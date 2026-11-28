@@ -1,3 +1,22 @@
+## 28 novembre 2026 - Post-promotion smoke test PASS (apex e www)
+
+**Ricevute HTTP reali fornite dal titolare (28 novembre, UTC):**
+
+- `GET https://onlinegarden.it/prodotto/rose/rosa-jasmina-rampicante/?utm_source=test301` -> `HTTP/2 301`; `Location: https://onlinegarden.it/products/rosa-jasmina-rampicante?utm_source=test301`; `Cache-Control: no-store`; `server: cloudflare`; `18:44:33 GMT`.
+- `GET https://www.onlinegarden.it/prodotto/rose/rosa-jasmina-rampicante/?utm_source=test301` -> `HTTP/2 301`; **stesso Location canonico diretto** con UTM preservato; `Cache-Control: no-store`; `server: cloudflare`; `18:44:34 GMT`.
+- I due smoke test sono PASS dopo la conferma visuale della schermata di promozione della candidata `d75968a0`. La coppia di risposte **non certifica da sola l'ID esatto della versione in servizio**. Verificare sul pannello Deployments che `d75968a0` riceva il 100% del traffico. La baseline di rollback deve restare `7d009cbd`.
+- **Stato del lotto:** codice da 50 salvato e con promozione eseguita secondo l'operatore; 301 del pilota funzionanti su entrambi gli host. Fino al collegamento delle route generali restano **solo le due route specifiche di Rosa Jasmina** note; non dichiarare 50 redirect LIVE.
+
+**Primo test additivo, con gate immediato:**
+
+1. Se `d75968a0` e' attiva al 100%, in Cloudflare Workers & Pages > `onlinegarden-301-redirects` > Domains > Add Route aggiungere SOLO `onlinegarden.it/prodotto/*` nella zona `onlinegarden.it`, con **Fail open (proceed)**. Non cancellare la route specifica pilota.
+2. `GET https://onlinegarden.it/prodotto/piante-da-interno/grasse-e-succulente/agave-americana-verde/?utm_source=test301` deve restituire **301** con `Location: https://onlinegarden.it/products/agave-americana-verde?utm_source=test301`. Questo percorso e' il **secondo mapping curato** del lotto 50 in `infra/seo/redirect-candidates.json`.
+3. Controllare di nuovo Rosa Jasmina con 301 diretto, piu un path estraneo `/prodotto/controllo-non-presente-onlinegarden-301/` che deve passare all'origine senza `Location` verso un prodotto Shopify arbitrario. Controllare storefront home/catalogo.
+4. Se PASS, aggiungere `www.onlinegarden.it/prodotto/*` **come seconda modifica separata**, con Fail open, e ripetere agave + Rosa Jasmina su www. Se problema: **rimuovere solo la route generica appena aggiunta**, e se necessario ripristinare versione `7d009cbd`.
+5. Solo dopo questi gate eseguire QA di tutte le 50 righe, pass-through, www, UTM e controlli storefront. Restanti lotti non ancora distribuiti.
+
+**Stato progetto:** PENDING_CLIENT_ACCEPTANCE - SAL 57,75%.
+
 ## 28 novembre 2026 · Pilota Cloudflare PASS apex + www (primo hop diretto)
 
 **Evidenza HTTP fornita dal titolare (28/11/2026, GET senza seguire redirect).** Il Worker `onlinegarden-301-redirects`, versione attiva prefisso `7d009cbd` da Dashboard Cloudflare, restituisce:
