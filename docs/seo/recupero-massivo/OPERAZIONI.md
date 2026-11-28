@@ -101,3 +101,11 @@ Questo conclude il gate di salvataggio non-live; il successivo change autorizzab
 Prima di associarvi route generali `/prodotto/*`, verificare deploy attivo e primo hop HTTP diretto sui due host. In caso di anomalia, menu della versione pilota `7d009cbd` > **Rollback** (non la vecchia `c1232c3b`). Nessun nuovo redirect massivo da segnare LIVE prima di associare le due route generali e provarle su sorgenti storiche approvate.
 
 Riferimenti ufficiali: https://developers.cloudflare.com/workers/versions-and-deployments/deployment-management/ e https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ .
+
+## 28 novembre: conferma modalita promozione 100% del lotto 50
+
+Screenshot fornito dal titolare mostra la finestra Cloudflare **Promote version** con current deployed version `7d009cbd` e candidate `d75968a0` ('Online Garden - Lotto 50 redirect 301') da promuovere al **100%**. Finestra di conferma visualizzata; **non ci sono ancora prove che il pulsante sia stato premuto, che il deployment sia completato o che i 50 redirect siano attivi**.
+
+Autorizzato nel percorso di rilascio: confermare questa singola promozione mantenendo le due route specifiche Rosa Jasmina. Immediatamente dopo, verificare in Deployments che `d75968a0` sia al 100%; ripetere GET non-following sull'apex e su www con `utm_source=test301` e attendersi `HTTP/2 301` e `location` alla stessa PDP canonical. Se fallisce, non modificare route; tornare alla versione `7d009cbd`. Anche con deploy riuscito, il codice del lotto non rende operativi gli altri redirect finche non sono collegate e verificate le route generiche dopo il gate pilota.
+
+Progetto: PENDING_CLIENT_ACCEPTANCE - SAL 57,75%.
