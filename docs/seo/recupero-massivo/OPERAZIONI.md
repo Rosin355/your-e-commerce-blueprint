@@ -85,3 +85,9 @@ Fonte: https://developers.cloudflare.com/workers/versions-and-deployments/deploy
 ## 28/11 screenshot Cloudflare Save non distribuito - lotto 50
 
 Screenshot del titolare, editor del Worker esistente `onlinegarden-301-redirects`: file `50/worker.mjs` incollato; menu a destra impostato su **Save**, finestra **Save changes - Save the changes to Script as a new version**, senza azione di Deploy visibile. Versione attiva indicata `7d009cbd` (abbreviata). A questo stadio lo screenshot **non dimostra che il nuovo codice sia gia stato salvato**, ne che sia in produzione. Il test sulla root `workers.dev` restituisce pagina di anteprima vuota, non prova di un errore per la route storica. Operatore istruito a nominare nuova versione `Online Garden - Lotto 50 redirect 301 - Preparazione`, premere Save, poi verificare in Deployments che la baseline `7d009cbd` resti al 100%, e la nuova versione non sia distribuita. Non collegare route generali `/prodotto/*` prima del deployment collaudato. Riferimento tecnico: https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/ .
+
+## 28 novembre: lotto 50 salvato come nuova versione (non attestato deploy)
+
+Screenshot Cloudflare editor, nuovo selettore versione `d75968a0 Latest` e pulsante `Deploy` ancora disponibile dopo il salvataggio del codice `50/worker.mjs`. Questo e' riscontro **visivo di versione preparata**, non prova di distribuzione. La precedente versione pilota `7d009cbd` era stata mostrata attiva al 100% in Deployments prima del salvataggio. Serve ora ricontrollare in **Deployments** che `7d009cbd` sia tuttora al 100%, registrare il nuovo ID versione completo `d75968a0...`, e solo dopo approvare l'eventuale change di deploy. Nell'anteprima l'accesso alla root `workers.dev` mostra 'There is nothing here yet': il dato non equivale a fallimento del redirect specifico. Nessuna route generica ancora autorizzata/attivata.
+
+Stato progetto `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75%.
