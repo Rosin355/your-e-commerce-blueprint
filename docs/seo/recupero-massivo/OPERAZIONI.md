@@ -1,3 +1,43 @@
+## 28 novembre: GO test massivo 50 dopo tre verifiche www
+
+**Evidenze HTTP fornite dal titolare, 28/11/2026 18:51:18-19 UTC (primo hop, nessun follow):**
+
+- www Agave: `HTTP/2 301`, `Location: https://onlinegarden.it/products/agave-americana-verde?utm_source=test301`, `Cache-Control: no-store`, `server: cloudflare`.
+- www Rosa Jasmina: `HTTP/2 301`, `Location: https://onlinegarden.it/products/rosa-jasmina-rampicante?utm_source=test301`, `Cache-Control: no-store`, `server: cloudflare`.
+- www path non mappato `/prodotto/controllo-non-presente-onlinegarden-301/`: `HTTP/2 301` ma **Location = stesso path su apex** (solo canonicalizzazione host), NON reindirizza a PDP arbitraria. Apex dello stesso path rispondeva `HTTP/2 200`, content-type HTML, senza Location. Il 200 dell'apex rimane rischio soft-404 da gestire separatamente, non blocca il gate di pass-through del Worker.
+- Smoke test precedenti apex Agave e Rosa PASS. Il codice 50 e le due route generali sono coerenti con l'esito osservato, ma **non e' ancora dimostrata la correttezza di tutte le 50 righe** e non e' stato ottenuto nel medesimo momento uno screenshot Deployment che attesti `d75968a0` al 100%.
+
+**Prossimo gate:** verifica sistematica su entrambe le host (100 richieste) usando `50/mapping.json` dal ZIP verificato SHA256. Per ogni vecchio path fare GET senza seguire redirect con `?utm_source=test301`, richiedendo **301** e `Location` esattamente uguale alla destinazione registrata con il parametro UTM. Ogni errore blocca il lotto successivo, senza cambiare altre route. Verificare inoltre le PDP, storefront e la versione attiva in Deployments.
+
+Esempio controllo senza dipendenze da eseguire dalla cartella principale del bundle (Node 18+):
+
+```sh
+node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs';
+const mapping=JSON.parse(readFileSync('50/mapping.json','utf8'));
+const entries=Object.entries(mapping);
+let pass=0,fail=0;
+for (const [oldPath,target] of entries) {
+  for (const host of ['onlinegarden.it','www.onlinegarden.it']) {
+    const url=`https://${host}${oldPath}?utm_source=test301`;
+    try {
+      const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(15000)});
+      const actual=res.headers.get('location');
+      const expected=`${target}?utm_source=test301`;
+      await res.body?.cancel();
+      if(res.status===301 && actual===expected)pass++;
+      else { fail++; console.log('FAIL',host,oldPath,res.status,actual,'EXPECTED',expected); }
+    } catch(e){fail++;console.log('ERROR',host,oldPath,e.message);}
+  }
+}
+console.log({mapping:entries.length,pass,fail,expected:entries.length*2});
+process.exitCode=fail===0 && entries.length===50 ? 0 : 1;
+JS
+```
+
+Non conservare cookie, token o dati di clienti nei rapporti pubblici. I risultati HTTP 301 e solo i path pubblici possono essere registrati nella documentazione del change.
+
+Stato: PENDING_CLIENT_ACCEPTANCE / SAL 57,75%.
 ## 28 novembre 2026 - Post-promotion smoke test PASS (apex e www)
 
 **Ricevute HTTP reali fornite dal titolare (28 novembre, UTC):**
