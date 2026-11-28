@@ -73,3 +73,11 @@ Il titolare ha mostrato lo ZIP `onlinegarden-301-redirects` estratto in Finder; 
 Possibile percorso senza CLI per preparare un candidato: Cloudflare Workers & Pages > Worker esistente > Edit code; sostituire integralmente il codice con il file `50/worker.mjs`, quindi usare il menu a discesa presso Deploy > **Save** (salva una versione senza distribuirla) e verificare la nuova versione separata da quella attiva `7d009cbd...`. Non premere Deploy prima di aver verificato codice, versione e prova pilota. Non incollare `mapping.json` o `wrangler.json` come codice JS; la loro mappatura e' gia generata dentro il file `worker.mjs`. **Non creare nuove route generali prima del collaudo della versione da 50**, perche intercetterebbero percorsi ancora gestiti da Lovable con il codice pilot.
 
 Questi passaggi non equivalgono a promozione del lotto. Verifica e pubblicazione del change restano distinte e tracciate nel verbale.
+
+## 28 novembre 2026: integrita pacchetto attestata su Mac
+
+Il titolare ha eseguito nel terminale macOS dalla cartella `onlinegarden-301-redirects` il comando `shasum -a 256 -c SHA256SUMS`. **Esito: tutte le 27 voci OK**, incluse `pilot`, `50`, `250`, `500`, `1000`, `full`, `rollback/pilota-originale.mjs`, `release.json` e `OPERAZIONI.md`. Questa verifica attesta l'integrita dei file ZIP, non la distribuzione o la funzionalita live di 50 redirect.
+
+**Gate successivo, senza traffico reale:** nel dashboard Cloudflare Worker esistente usare `Edit code` e copiare **soltanto** il contenuto di `50/worker.mjs`. Cloudflare documenta il salvataggio di una versione non distribuita tramite menu a discesa accanto a Deploy > **Save**. Confrontare che Deployments mantenga il prefisso precedente `7d009cbd` al 100%; non usare Deploy o aggiungere route generali prima del controllo del candidato. Le due route pilota Rosa Jasmina, apex e www, restano operative; la successiva attivazione generale e la promozione della versione da 50 richiedono verifiche separate.
+
+Fonte: https://developers.cloudflare.com/workers/versions-and-deployments/deployment-management/ .
