@@ -128,3 +128,11 @@ Screenshot fornito dal titolare mostra la finestra Cloudflare **Promote version*
 Autorizzato nel percorso di rilascio: confermare questa singola promozione mantenendo le due route specifiche Rosa Jasmina. Immediatamente dopo, verificare in Deployments che `d75968a0` sia al 100%; ripetere GET non-following sull'apex e su www con `utm_source=test301` e attendersi `HTTP/2 301` e `location` alla stessa PDP canonical. Se fallisce, non modificare route; tornare alla versione `7d009cbd`. Anche con deploy riuscito, il codice del lotto non rende operativi gli altri redirect finche non sono collegate e verificate le route generiche dopo il gate pilota.
 
 Progetto: PENDING_CLIENT_ACCEPTANCE - SAL 57,75%.
+
+## 28 novembre - test reale Agave sul percorso apex generale: PASS
+
+**Evidenza del titolare, 28 novembre 2026, 18:47:48 GMT.** GET senza seguire redirect di `https://onlinegarden.it/prodotto/piante-da-interno/grasse-e-succulente/agave-americana-verde/?utm_source=test301` => **HTTP/2 301**, `location: https://onlinegarden.it/products/agave-americana-verde?utm_source=test301`, `server: cloudflare`, `cache-control: no-store`. La risposta e' compatibile con il Worker da 50 e con l'attivazione della route generale `onlinegarden.it/prodotto/*`; non dimostra da sola il conteggio completo dei redirect attivi o la versione esatta distribuita.
+
+Nello stesso output il titolare riporta il retest di Rosa Jasmina: apex alle 18:44:33 GMT e www alle 18:44:34 GMT, entrambi **HTTP/2 301** diretto alla destinazione Shopify `https://onlinegarden.it/products/rosa-jasmina-rampicante?utm_source=test301`, UTM conservato. Non risultano ancora test di pass-through su un path non mappato, ne il test Agave sul www. **Gate:** verificare `/prodotto/controllo-non-presente-onlinegarden-301/` su apex (non deve reindirizzare arbitrariamente a una PDP), poi aggiungere la route `www.onlinegarden.it/prodotto/*` in modo additivo con Fail open, e ripetere test Agave, Rosa e pass-through su www. Verificare che `d75968a0` sia realmente al 100% del traffico in Deployments.
+
+**Stato:** test positivi su due prodotti e due host per il pilota, lotto da 50 NON ancora completamente certificato. Conservare il rollback `7d009cbd`; nessun claim di 1.113 redirect LIVE. Progetto `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75%.
