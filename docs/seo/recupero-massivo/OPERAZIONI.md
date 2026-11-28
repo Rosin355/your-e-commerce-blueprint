@@ -91,3 +91,13 @@ Screenshot del titolare, editor del Worker esistente `onlinegarden-301-redirects
 Screenshot Cloudflare editor, nuovo selettore versione `d75968a0 Latest` e pulsante `Deploy` ancora disponibile dopo il salvataggio del codice `50/worker.mjs`. Questo e' riscontro **visivo di versione preparata**, non prova di distribuzione. La precedente versione pilota `7d009cbd` era stata mostrata attiva al 100% in Deployments prima del salvataggio. Serve ora ricontrollare in **Deployments** che `7d009cbd` sia tuttora al 100%, registrare il nuovo ID versione completo `d75968a0...`, e solo dopo approvare l'eventuale change di deploy. Nell'anteprima l'accesso alla root `workers.dev` mostra 'There is nothing here yet': il dato non equivale a fallimento del redirect specifico. Nessuna route generica ancora autorizzata/attivata.
 
 Stato progetto `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75%.
+
+## Gate Deployments PASS per versione 50 salvata
+
+**28 novembre 2026, screenshot Cloudflare del titolare:** Workers & Pages > `onlinegarden-301-redirects` > Deployments mostra **Version ID attiva `7d009cbd` al 100%**, `0%` error rate a schermo, e nuova versione **`d75968a0`** descritta `Online Garden - Lotto 50 redirect 301`, con stato **Ready ma non distribuita**. I valori visualizzati sono ID abbreviati; ottenere l'ID completo prima del rilascio quando necessario.
+
+Questo conclude il gate di salvataggio non-live; il successivo change autorizzabile e' promuovere **solo** `d75968a0` in produzione, con le **due sole route specifiche Rosa Jasmina** gia operative. Procedura dashboard ufficiale: **Deployments > Promote deployment > selezionare `d75968a0`**; il menu azioni `...` potrebbe non offrire la promozione. Se non appare `Promote deployment`, aprire l'editor e scegliere la versione salvata, ma verificare attentamente la versione di destinazione e l'assenza di modifiche al codice.
+
+Prima di associarvi route generali `/prodotto/*`, verificare deploy attivo e primo hop HTTP diretto sui due host. In caso di anomalia, menu della versione pilota `7d009cbd` > **Rollback** (non la vecchia `c1232c3b`). Nessun nuovo redirect massivo da segnare LIVE prima di associare le due route generali e provarle su sorgenti storiche approvate.
+
+Riferimenti ufficiali: https://developers.cloudflare.com/workers/versions-and-deployments/deployment-management/ e https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ .
