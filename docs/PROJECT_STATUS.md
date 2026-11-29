@@ -1,3 +1,15 @@
+## 29 novembre 2026 - Deployments: lotto 50 confermato attivo 100%
+
+**Evidenza screenshot diretto del titolare**, Cloudflare Workers & Pages > `onlinegarden-301-redirects` > Production > Deployments (29/11/2026 ore locali circa 13:58): **Active deployment `d75968a0` al 100% del traffico**, error rate pannello **0%**, mediana CPU 0,31 ms; lista versioni include `7d009cbd` e `c1232c3b`. La versione attiva e' descritta "Online Garden - Lotto 50 redirect 301". Il valore richieste/sec e' 0 nel campione mostrato, non una metrica di traffico totale.
+
+**Evidenza HTTP precedente del titolare:** test Node dal bundle estratto, `50/mapping.json`, `redirect:'manual'`, `utm_source=test301`, 50 x 2 host: **RISULTATO 100/100 PASS; ERRORI 0**. Questo attesta codice+route+risposta per ciascuna sorgente pubblica del lotto, con Location attesa. Un path di controllo fuori mappa passa all'origine sull'apex (`HTTP 200` HTML) e viene soltanto canonicalizzato sul www (`HTTP 301` allo stesso path apex), senza PDP arbitraria; l'HTTP 200 su path sconosciuto resta una issue soft-404 separata.
+
+**Stato certificabile:** 50/50 vecchi percorsi del lotto attivati e testati in produzione su entrambi gli host. `d75968a0` e' ora la baseline tecnica di rollback per lo step 250; conservare l'UUID completo privatamente, non dedurlo dal prefisso.
+
+**Prossimo change:** dopo smoke test in lettura su homepage, catalogo, una PDP, login e carrello, aprire **Edit code** del medesimo Worker, sostituire con `250/worker.mjs` dal pacchetto con SHA256 verificato, scegliere **Save** dal menu a discesa (NON Deploy), descrizione `Online Garden - Lotto 250 redirect 301`. In Deployments verificare la nuova versione `Ready` e `d75968a0` ancora al 100%, poi promuovere consapevolmente al 100%. Le due route generali `onlinegarden.it/prodotto/*` e `www.onlinegarden.it/prodotto/*` sono gia' funzionanti: non ricrearle ne modificarle. Con la promozione saranno esposti immediatamente 200 nuovi mapping; verificare subito 250 x 2 = 500 risposte HTTP dirette al target esatto, UTM conservato, e ripetere controlli di navigazione. Se anomalia, rollback a `d75968a0` (route invariate).
+
+**Distinzione stato:** i rimanenti 1.063 percorsi approvati non sono ancora tutti attivi. Accettazione cliente `PENDING_CLIENT_ACCEPTANCE`; SAL di progetto 57,75%.
+
 ## 28 novembre 2026 - Lotto 50 verificato in produzione: 100/100 PASS
 
 **Evidenza di collaudo fornita dal titolare:** dal Mac, all'interno della cartella estratta `onlinegarden-301-redirects`, esecuzione di test Node con `50/mapping.json`, `fetch(...,{redirect:'manual'})` e parametro `utm_source=test301` per i due host `onlinegarden.it` e `www.onlinegarden.it`. Output esatto: `RISULTATO: 100/100 PASS`, `ERRORI: 0`, exit senza eccezioni. **Copertura:** 50 sorgenti x 2 host, codice primo hop HTTP 301 e header Location esattamente uguale alla destinazione prevista con UTM. Le due route generali `onlinegarden.it/prodotto/*` e `www.onlinegarden.it/prodotto/*` sono coerenti con le risposte live, ma leggere in dashboard la lista route e l'UUID attivo prima della promozione successiva.
