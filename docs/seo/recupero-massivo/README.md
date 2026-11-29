@@ -1,3 +1,13 @@
+## 29 novembre 2026 - Lotto cumulativo 250: 500/500 PASS
+
+**Evidenza del titolare:** esecuzione in Terminale dal pacchetto verificato SHA-256 del test Node per `250/mapping.json`, entrambi gli host (`onlinegarden.it`, `www.onlinegarden.it`), GET con `redirect:'manual'` e `?utm_source=test301`. Output esatto **`RISULTATO: 500/500 PASS`** e **`ERRORI: 0`**. Test positivo significa 250 path distinti × 2 host con HTTP 301 e header `Location` uguale alla destinazione prevista con UTM conservato. I test sono coerenti con il deployment `74848026` lotto 250 dopo promozione autorizzata, ma il *prefisso UUID attivo al 100%* non è ancora attestato da nuovo screenshot Deployments. Non dichiarare comprovato il runtime UUID solo dall'output HTTP.
+
+**Avanzamento redirect:** 250/1.113 APPROVED coperti da test primo hop, 863 ancora da attivare/collaudare. I lotti sono cumulativi. **Gate negozio** prima di ampliare: controllare lettura homepage, catalogo, PDP, login, carrello e avvio checkout (senza ordini), oltre a stato/errori/versione in Deployments. Conservare `74848026` come baseline di rollback una volta confermato attivo, oltre a `d75968a0` (lotto 50 già attestato).
+
+**Prossimo step 500:** nel Worker Cloudflare esistente sostituire il codice con `500/worker.mjs` del pacchetto SHA256 già verificato; scegliere esclusivamente **Save** per creare una versione candidata, non Deploy. Verificare che quella candidata sia Ready e la versione lotto 250 resti al 100%; quindi **Promote version** solo della candidata 500 al **100%**, mantenendo route generali apex/www invariate. Questa promozione attiverà immediatamente i 250 mapping aggiuntivi per la copertura cumulativa 500. Dopo promozione eseguire test identico sul file `500/mapping.json`: attesi **1.000/1.000 PASS, 0 errori**. Ripetere il controllo su path ignoto e negozio. Se errori, rollback alla versione verificata 250 e non ampliare.
+
+**Da trattare separatamente:** eventuale soft-404 dell'URL non mappato che riceve `HTTP 200` su apex; non altera i mapping approvati. Accettazione cliente `PENDING_CLIENT_ACCEPTANCE`, SAL progetto 57,75%.
+
 ## 29 novembre 2026 - schermata di conferma promozione lotto 250
 
 **Screenshot di conferma, non ancora prova dell'azione eseguita.** Cloudflare mostra la finestra `Promote version`: Current deployed version `d75968a0` (Online Garden - Lotto 50 redirect 301) -> Promoting to 100% `74848026` (Online Garden - Lotto 250 redirect 301). Il titolare e' autorizzato a confermare, mantenendo intatte le due route generali e conservando `d75968a0` come rollback. **Non registrare 250 come LIVE prima di conferma Deployments e del test live.**
