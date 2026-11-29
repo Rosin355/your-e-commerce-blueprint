@@ -26,3 +26,7 @@ verify_jwt = false
 # JWT e ruoli admin/tech_admin verificati dentro la funzione tramite Admin V2.
 [functions.shopify-publication-batch]
 verify_jwt = false
+
+# Verifica Auth in funzione per il portale, ticket monolotto distinto per il custode.
+[functions.woo-customer-archive]
+verify_jwt = false
