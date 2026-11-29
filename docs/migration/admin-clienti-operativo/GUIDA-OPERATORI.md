@@ -1,5 +1,7 @@
 # Clienti storici · Guida del titolare e di Marco
 
+La pagina è preparata. Al 29 novembre risultano zero clienti importati in produzione. Il programma di caricamento e il ticket rimangono nella disponibilità esclusiva del custode.
+
 Dopo la pubblicazione, accedere al portale Admin con il proprio account personale e aprire **Clienti storici**. Il permesso viene verificato dal server a ogni consultazione. Se manca la voce o compare un diniego, il gestore controlla il grant archivio associato all’account effettivo.
 
 1. Il cruscotto riporta i totali dell’intero archivio. Al primo caricamento riconciliato si attendono **5.450 clienti, 857 con acquisti, 4.593 senza acquisti e 952 acquisti attribuiti**. Il valore nella riga cliente è un contatore storico WooCommerce.

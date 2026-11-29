@@ -1,25 +1,17 @@
--- Revoca selettiva del solo change. Usare il riferimento univoco registrato nel verbale privato.
-\set ON_ERROR_STOP on
-\if :{?owner_id}
-\else
-\prompt 'UUID titolare del change originale: ' owner_id
-\prompt 'UUID Marco del change originale: ' staff_id
-\prompt 'Riferimento originale del change: ' approval_ref
-\endif
-\if :{?apply_change}
-\else
-\set apply_change off
-\endif
+-- SQL editor Lovable. Stessi UUID e riferimento della decisione originale.
 begin;
-lock table woo_archive.page_admins in share row exclusive mode;
-with revoked as (
-  delete from woo_archive.page_admins
-  where user_id in (:'owner_id'::uuid, :'staff_id'::uuid) and approval_ref=:'approval_ref'
-  returning 1
-)
-select count(*) as grant_da_ritirare from revoked;
-\if :apply_change
-commit;
-\else
+lock table public.woo_archive_page_admins in share row exclusive mode;
+do $revoke$
+declare
+  owner_id uuid := null;
+  staff_id uuid := null;
+  approval text := null;
+begin
+  if owner_id is null or staff_id is null or owner_id=staff_id or approval is null then
+    raise exception 'Riferimenti mancanti';
+  end if;
+  delete from public.woo_archive_page_admins
+    where user_id in (owner_id,staff_id) and approval_ref=approval;
+end $revoke$;
+select count(*) as grant_rimasti from public.woo_archive_page_admins;
 rollback;
-\endif

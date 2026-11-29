@@ -1,5 +1,7 @@
 # Decisione del titolare - Archivio storico WooCommerce esclusivamente nel portale Admin
 
+La procedura tecnica aggiornata per attuare questa decisione è nel [runbook Lovable Cloud](RILASCIO-2026-11-29.md). I riferimenti alla migrazione originaria identificano il candidato storico.
+
 Data: 29 novembre 2026. Stato: `SCOPE_APPROVED_IMPLEMENTATION_PENDING`. Riferimenti: PR #84, [README](README.md), [Gate finale](GATE-FINALE.md).
 
 ## Obiettivo di prodotto

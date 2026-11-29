@@ -1,10 +1,10 @@
 ## 29 novembre 2026 · Archivio clienti Woo nel portale privato
 
-**PREPARATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Riconciliati sull’originale 5.450 clienti, 857 acquirenti e 952 acquisti. Produzione verificata in sola lettura con schema archivio assente, zero clienti importati e nessun nuovo Publish. Il candidato comprende grant personali per titolare e Marco, dashboard, scheda, filtri, export con audit e gestione separata dei consensi. UAT reale da eseguire dopo attestazione del backup operativo e chiusura del verbale privacy e nominativo. [Consegna e collaudo](migration/admin-clienti-operativo/RILASCIO-2026-11-29.md) · [Guida](migration/admin-clienti-operativo/GUIDA-OPERATORI.md)
+**PREPARATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Archivio adattato al database Lovable Cloud operativo. Zero clienti importati in produzione. La migrazione controllata usa tabelle isolate nello schema predefinito e Auth tramite API. L’import privato HTTPS dalla postazione del custode è passato su 5.450 clienti sintetici. Il gateway del progetto è raggiungibile, il candidato Edge risponde ancora 404. La fonte originale riconcilia 857 acquirenti, 4.593 clienti senza acquisti e 952 acquisti. Backup ripristinabile, fascicolo privacy, autorizzazione, verifiche del canale e UAT titolare/Marco pendenti. Shopify e capability catalogo senza interventi. [Rilascio e rollback](migration/admin-clienti-operativo/RILASCIO-2026-11-29.md) · [Gate](migration/admin-clienti-operativo/GATE-FINALE.md) · [Guida](migration/admin-clienti-operativo/GUIDA-OPERATORI.md)
 
 ## 28 novembre 2026 · Archivio privato e accesso staff
 
-**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Originale verificato localmente: 5.450 customer, 857 acquirenti, 952 acquisti. Import produzione 0. Route live 404. Il candidato di parità amministrativa supera la prova PostgreSQL su identità sintetiche. Promozioni reali 0. [Ricevuta e decisioni del titolare](migration/admin-clienti-operativo/GATE-FINALE.md#ricevuta-del-28-novembre-2026).
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Originale verificato localmente: 5.450 customer, 857 acquirenti, 952 acquisti. Import produzione 0. Route live 404. Il candidato di parità amministrativa supera la prova PostgreSQL su identità sintetiche. Promozioni reali 0. [Ricevuta e decisioni del titolare](https://github.com/Rosin355/your-e-commerce-blueprint/blob/df4e462/docs/migration/admin-clienti-operativo/GATE-FINALE.md#ricevuta-del-28-novembre-2026).
 
 ## 27/11/2026 — Gate finale archivio Woo e parità Admin
 

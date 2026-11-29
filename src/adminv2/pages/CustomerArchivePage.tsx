@@ -80,13 +80,13 @@ function Archive() {
     setError("");
     setBusy(false);
     const run = async () => {
-      const { data, error } = await supabase.rpc("woo_archive_read", {
+      const { data, error } = await supabase.functions.invoke("woo-customer-archive", { signal: controller.signal, body: {
         p_action: "list",
         p_query: selection.query,
         p_filter: selection.filter,
         p_marketing: selection.marketing,
         p_page: selection.page,
-      }).abortSignal(controller.signal);
+      } });
       if (controller.signal.aborted) return;
       if (error || !data) {
         setError("Archivio non disponibile o autorizzazione scaduta.");
@@ -107,14 +107,14 @@ function Archive() {
     setError("");
     setDetail(null);
     try {
-      const { data, error } = await supabase.rpc("woo_archive_read", {
+      const { data, error } = await supabase.functions.invoke("woo-customer-archive", { signal: controller.signal, body: {
         p_action: action,
         p_query: selection.query,
         p_filter: selection.filter,
         p_marketing: selection.marketing,
         p_purpose: action === "export" ? purpose : undefined,
         p_id: id ? Number(id) : undefined,
-      }).abortSignal(controller.signal);
+      } });
       if (controller.signal.aborted) return;
       if (error) {
         setResult(null);

@@ -1,35 +1,22 @@
--- Eseguire tramite psql -X -f in sessione privata. Default transazione simulata.
-\set ON_ERROR_STOP on
-\if :{?owner_id}
-\else
-\prompt 'UUID titolare verificato: ' owner_id
-\prompt 'Email staff confermata titolare: ' owner_email
-\prompt 'UUID Marco verificato: ' staff_id
-\prompt 'Email staff confermata Marco: ' staff_email
-\prompt 'Riferimento opaco del verbale privato: ' approval_ref
-\endif
-\if :{?apply_change}
-\else
-\set apply_change off
-\endif
+-- SQL editor Lovable. In copia privata sostituire i tre NULL dopo verifica separata in Users.
+-- Simulazione per default. Sostituire soltanto il ROLLBACK finale con COMMIT dopo GO.
 begin;
-lock table woo_archive.page_admins in share row exclusive mode;
-create temp table archive_operators(id uuid primary key, email text unique not null, expected_role text not null) on commit drop;
-insert into archive_operators values (:'owner_id',lower(trim(:'owner_email')),'admin'),(:'staff_id',lower(trim(:'staff_email')),'editor');
-do $check$
+lock table public.woo_archive_page_admins in share row exclusive mode;
+do $grant$
+declare
+  owner_id uuid := null;
+  staff_id uuid := null;
+  approval text := null;
 begin
-  if (select count(*) from archive_operators o join auth.users u on u.id=o.id and lower(u.email)=o.email
-       where u.email_confirmed_at is not null and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now())
-       and exists(select from public.user_roles r where r.user_id=u.id and r.role::text=o.expected_role))<>2
-     or exists(select from woo_archive.page_admins p where not exists(select from archive_operators o where o.id=p.user_id)) then
-    raise exception 'Verifica nominativa o perimetro dei grant divergente';
+  if owner_id is null or staff_id is null or owner_id=staff_id or approval is null
+     or approval !~ '^[A-Za-z0-9_-]{1,64}$'
+     or not exists(select from public.user_roles where user_id=owner_id and role::text='admin')
+     or not exists(select from public.user_roles where user_id=staff_id and role::text='editor')
+     or exists(select from public.woo_archive_page_admins where user_id not in (owner_id,staff_id)) then
+    raise exception 'Verificare i due account personali, ruoli e perimetro';
   end if;
-end $check$;
-insert into woo_archive.page_admins(user_id,approval_ref)
-  select id,:'approval_ref' from archive_operators on conflict (user_id) do nothing;
-select count(*) as operatori_nominativi from woo_archive.page_admins;
-\if :apply_change
-commit;
-\else
+  insert into public.woo_archive_page_admins(user_id,approval_ref)
+    values(owner_id,approval),(staff_id,approval) on conflict(user_id) do nothing;
+end $grant$;
+select count(*) as grant_personali from public.woo_archive_page_admins;
 rollback;
-\endif

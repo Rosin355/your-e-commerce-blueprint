@@ -26,11 +26,9 @@ for (const role of ["admin", "editor"]) {
       if (u.pathname.endsWith("/product-admin-api")) {
         return route.fulfill({ json: { ok: true, roles: [role] } });
       }
-      if (u.pathname.endsWith("/woo_archive_access")) {
-        return route.fulfill({ json: true });
-      }
-      if (u.pathname.endsWith("/woo_archive_read")) {
+      if (u.pathname.endsWith("/woo-customer-archive")) {
         const args = route.request().postDataJSON();
+        if (args.p_action === "access") return route.fulfill({ json: true });
         expect(u.search).toBe("");
         if (args.p_action === "detail") {
           return route.fulfill({

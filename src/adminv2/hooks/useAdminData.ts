@@ -54,7 +54,7 @@ export function useArchiveAccess() {
     queryKey: ['admin', 'woo-archive-access', user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('woo_archive_access');
+      const { data, error } = await supabase.functions.invoke('woo-customer-archive', { body: { p_action: 'access' } });
       return !error && data === true;
     },
     staleTime: 0,

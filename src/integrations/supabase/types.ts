@@ -1841,9 +1841,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      woo_archive_access: { Args: Record<PropertyKey, never>; Returns: boolean }
+      woo_archive_audit_committed: { Args: { p_actor: string; p_id: number }; Returns: boolean }
+      woo_archive_transfer_status: { Args: { p_operation: string; p_value: string; p_bytes: number }; Returns: boolean }
+      woo_archive_transfer: { Args: { p_operation: string; p_payload: string; p_reference: string }; Returns: Json }
+      woo_archive_access: { Args: { p_actor: string }; Returns: boolean }
       woo_archive_read: {
-        Args: { p_action: string; p_query?: string; p_filter?: string; p_page?: number; p_id?: number; p_purpose?: string; p_marketing?: string }
+        Args: { p_actor: string; p_action: string; p_query?: string; p_filter?: string; p_page?: number; p_id?: number; p_purpose?: string; p_marketing?: string }
         Returns: Json
       }
       admin_claim_catalog_approval: {
