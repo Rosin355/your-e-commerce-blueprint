@@ -1,3 +1,13 @@
+## 29 novembre 2026 - Lotto 250 salvato, attivazione non ancora verificata
+
+**Screenshot Cloudflare Production > Deployments del titolare (29/11/2026 ore 14:05 circa):** nuova versione `74848026` descritta `Online Garden - Lotto 250 redirect 301`, stato **Ready**; versione realmente **attiva `d75968a0` lotto 50 al 100%**, error rate 0% visualizzato, CPU median 0,31 ms. La candidata da 250 e' stata **salvata ma NON promossa** al momento dello screenshot. Sono ancora presenti `7d009cbd` e `c1232c3b` come versioni storiche.
+
+**Gate di rilascio:** dopo smoke test storefront home, catalogo, PDP e carrello, usare il menu `...` della SOLA riga `74848026` > **Promote version**. Nella finestra controllare current `d75968a0` e promoting `74848026` al **100%**; confermare, quindi leggere Deployments per attestare l'ID realmente attivo. Le route generali per apex e www sono gia' collegate: la promozione rende immediatamente live fino a **250 percorsi totali cumulativi**; NON aggiungere nuove route o modificare DNS, SSL, origin, Shopify.
+
+**Collaudo immediato:** dal pacchetto zip SHA-256 gia' verificato dal titolare, usare `250/mapping.json` con client HTTP `redirect:'manual'`; richiedere 301 e Location esatta con `utm_source=test301` su entrambi gli host: attesi **500/500 PASS**. Aggiungere path negativo non mappato, regressioni su PDP/home/catalogo/account/carrello e checkout senza finalizzare ordine. Se errori, sospendere e promuovere la precedente versione `d75968a0` al 100% (route invariate); non dichiarare il lotto 250 completamente live prima dei controlli.
+
+**Stato certo al momento dello screenshot:** 50/50 verificati live su entrambi gli host; 250 solo Ready. Accettazione `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75%.
+
 ## 29 novembre 2026 - Deployments: lotto 50 confermato attivo 100%
 
 **Evidenza screenshot diretto del titolare**, Cloudflare Workers & Pages > `onlinegarden-301-redirects` > Production > Deployments (29/11/2026 ore locali circa 13:58): **Active deployment `d75968a0` al 100% del traffico**, error rate pannello **0%**, mediana CPU 0,31 ms; lista versioni include `7d009cbd` e `c1232c3b`. La versione attiva e' descritta "Online Garden - Lotto 50 redirect 301". Il valore richieste/sec e' 0 nel campione mostrato, non una metrica di traffico totale.
