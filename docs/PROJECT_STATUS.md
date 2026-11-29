@@ -1,3 +1,13 @@
+## 29 novembre 2026 - Versione 500 salvata in Cloudflare (Ready, non live)
+
+**Evidenza screenshot titolare** (Cloudflare > Workers & Pages > `onlinegarden-301-redirects` > Production > Deployments, 29 novembre 2026 circa 14:15): nuova versione **`d39cf558`**, descrizione `Online Garden - Lotto 500 redirect 301`, stato **Ready**, caricata circa 21 secondi prima dello screenshot. La versione mostrata nella sezione **Active deployment** resta **`74848026`** lotto 250, con la visualizzazione `Traffic % 0%`, `0 req/sec`, `No data`. Questo screenshot **non comprova la promozione del lotto 500**. Le precedenti versioni `d75968a0`, `7d009cbd`, `c1232c3b` restano nell'elenco.
+
+**Gate:** confermare che il negozio (home/catalogo/PDP/carrello) funzioni; dal menu `...` **sulla versione `d39cf558`**, scegliere `Promote version` e controllare nella finestra **Current `74848026` -> Promoting to 100% `d39cf558`** prima di confermare. Non toccare le route generali sui due host né DNS/SSL/origine. La promozione espone immediatamente 500 mapping cumulativi; conservare `74848026` come rollback.
+
+**Post-change da attestare:** versione `d39cf558` in Active deployment; test automatico `500/mapping.json` sui due host con GET manual-redirect e UTM: attesi **1.000/1.000 PASS**, `ERRORI: 0`, Location esatta; più prova pass-through su path sconosciuto e controlli negozio. In caso di errore sospendere e ripristinare `74848026`. La visualizzazione `0%` e `No data` in dashboard va monitorata e confrontata con `View rollout history`, senza confonderla con l'effettiva correttezza delle risposte HTTP.
+
+**Stato certo attuale:** lotto 250 verificato con 500/500 risposte HTTP corrette; candidato 500 salvato ma non ancora attestato live. Accettazione `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75%.
+
 ## 29 novembre 2026 - Screenshot 250 con 0% osservato, 100% configurato
 
 **Screenshot Cloudflare Workers & Pages > Production > Deployments (29 novembre ore 14:11):** versione `74848026` (Online Garden - Lotto 250 redirect 301) visibile nella sezione **Active deployment**; colonna `Traffic %` mostra **0%** e grafica graduata con marcatore **100%**. La stessa schermata mostra `0 req/sec`, CPU `0 ms`, grafico `No data`, error rate `0%`. Nella lista versioni non compare ancora una candidata per il lotto 500: presenti soltanto 250, 50, pilota e precedente.
