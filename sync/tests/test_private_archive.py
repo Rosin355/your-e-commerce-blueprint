@@ -146,6 +146,39 @@ class ArchiveTest(unittest.TestCase):
         transfer('rollback',ok=False)
         transfer(ok=False)
 
+        # Nuovo lotto isolato: stessa fonte, la decisione autorizza solo due ID sintetici.
+        self.setUp()
+        scope_path=self.folder/'scope.json'
+        scope_path.touch(mode=0o600)
+        scope={'reference':'fixture','customers':2,'buyers':1,'purchases':2,'woo_ids':[1,5450]}
+        scope_path.write_text(json.dumps(scope))
+        filtered,_=module.select_scope(rows,scope_path)
+        restricted=module.payload_for(filtered)
+        cmd=args.copy()
+        cmd[cmd.index(private)]=self.folder/'scoped-import'
+        cmd.extend(['--scope-file',scope_path])
+        self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,0)
+        def configure_ticket(folder):
+            (private/'cloud-secret.json').write_bytes((folder/'cloud-secret.json').read_bytes())
+            (private/'ticket').write_bytes((folder/'ticket').read_bytes())
+        configure_ticket(self.folder/'scoped-import')
+        with patch.object(module.http.client,'HTTPSConnection',local_transport):
+            with patch.object(module.http.client,'HTTPSConnection',side_effect=AssertionError('chiamata prematura')):
+                with self.assertRaises(ValueError): module.transfer(private/'ticket',payload,'import')
+            self.assertEqual(module.transfer(private/'ticket',restricted,'import'),'imported')
+            self.assertEqual(module.transfer(private/'ticket',restricted,'import'),'reconciled')
+            self.assertEqual(self.sql('select count(*),sum(purchases),count(*) filter(where purchases>0) from public.woo_archive_customers'),'2|2|1')
+            self.assertEqual(self.sql("select count(*) from public.woo_archive_customers where woo_id not in (1,5450)"),'0')
+            cmd[cmd.index('import')]='rollback'
+            cmd[cmd.index(self.folder/'scoped-import')]=self.folder/'scoped-rollback'
+            self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,0)
+            configure_ticket(self.folder/'scoped-rollback')
+            self.assertEqual(module.transfer(private/'ticket',restricted,'rollback'),'withdrawn')
+        self.assertEqual(self.sql('select count(*) from public.woo_archive_customers'),'0')
+        for overrides in [{'woo_ids':[1,1]}, {'woo_ids':[1,5453]}, {'woo_ids':[]}, {'purchases':0}]:
+            scope_path.write_text(json.dumps({**scope,**overrides}))
+            with self.assertRaises(ValueError): module.select_scope(rows,scope_path)
+
     def test_full_cycle(self):
         special = 'Città "Blu"\tA\nB\\C'
         self.sql("""insert into public.woo_archive_customers

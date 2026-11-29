@@ -63,7 +63,34 @@ def payload_for(rows):
     return data
 
 
-def prepare(folder, action, reference, payload):
+FULL_SCOPE = {'customers': 5450, 'buyers': 857, 'purchases': 952}
+
+
+def select_scope(rows, scope_file):
+    if scope_file is None:
+        return rows, None
+    with os.fdopen(os.open(scope_file, os.O_RDONLY | os.O_NOFOLLOW)) as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError('Elenco autorizzato non privato')
+        decision = json.load(stream)
+    if (not isinstance(decision, dict) or not isinstance(decision.get('reference'), str)
+            or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', decision['reference'])):
+        raise ValueError('Decisione non valida')
+    ids = decision.get('woo_ids')
+    if not isinstance(ids,list) or not ids or any(type(wid) is not int or wid <= 0 for wid in ids):
+        raise ValueError('Selezione non valida')
+    allowed = set(ids)
+    selected = [row for row in rows if row[0] in allowed]
+    if len(ids) != len(allowed) or len(selected) != len(ids):
+        raise ValueError('Elenco divergente dal censimento')
+    actual = {'customers':len(selected), 'buyers':sum(r[-1]>0 for r in selected), 'purchases':sum(r[-1] for r in selected)}
+    if any(type(decision.get(k)) is not int or decision[k] != v for k,v in actual.items()):
+        raise ValueError('Totali della decisione divergenti')
+    return selected, decision['reference']
+
+
+def prepare(folder, action, reference, payload, scope):
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', reference or ''):
         raise ValueError('Riferimento opaco richiesto')
     location = folder.resolve()
@@ -74,7 +101,7 @@ def prepare(folder, action, reference, payload):
     expires = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=30)
     config = dict(token_sha256=hashlib.sha256(token.encode()).hexdigest(),
                   payload_sha256=hashlib.sha256(payload).hexdigest(), payload_bytes=len(payload), operation=action,
-                  reference=reference, expires_at=expires.isoformat())
+                  reference=reference, scope=scope, expires_at=expires.isoformat())
     for name, value in [('ticket', token), ('cloud-secret.json', json.dumps(config))]:
         fd = os.open(folder/name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         with os.fdopen(fd, 'w') as output:
@@ -98,6 +125,13 @@ def transfer(ticket_file, payload, operation):
         token = ticket.read(65)
     if len(token) != 64 or any(ch not in '0123456789abcdef' for ch in token):
         raise ValueError('Ticket non valido')
+    config = json.loads(ticket_file.with_name('cloud-secret.json').read_text())
+    if not isinstance(config,dict) or hashlib.sha256(token.encode()).hexdigest() != config.get('token_sha256'):
+        raise ValueError('Ticket locale divergente')
+    expected = config.get('scope', FULL_SCOPE)
+    if operation != 'probe' and (operation != config.get('operation') or
+            hashlib.sha256(payload).hexdigest() != config.get('payload_sha256')):
+        raise ValueError('Lotto o operazione diversi dalla decisione: trasferimento interrotto in locale')
     # HTTPSConnection verifica il certificato, non usa proxy ambientali e non segue redirect.
     conn = http.client.HTTPSConnection(PROJECT_HOST, timeout=60)
     try:
@@ -114,7 +148,7 @@ def transfer(ticket_file, payload, operation):
                 raise ValueError('Probe fallito')
             return 'reachable'
         allowed = ['withdrawn'] if operation == 'rollback' else ['imported','reconciled']
-        if receipt.get('outcome') not in allowed or receipt.get('customers') != (0 if operation == 'rollback' else 5450):
+        if receipt.get('outcome') not in allowed or receipt.get('customers') != (0 if operation == 'rollback' else expected['customers']):
             raise ValueError('Ricevuta non valida')
         return receipt['outcome']
     finally:
@@ -129,7 +163,8 @@ def main():
     mode.add_argument('--apply', action='store_true')
     mode.add_argument('--simulate', action='store_true')
     mode.add_argument('--rollback-import', action='store_true', help='Ritira il solo primo lotto dopo revoca grant e GO al ripristino')
-    mode.add_argument('--prepare-transfer', choices=['import','rollback'])
+    mode.add_argument('--prepare-transfer', choices=['probe','import','rollback'])
+    parser.add_argument('--scope-file', type=Path, help='Decisione privata con ID Woo e totali approvati')
     parser.add_argument('--private-dir', type=Path)
     parser.add_argument('--reference')
     parser.add_argument('--ticket-file', type=Path)
@@ -149,21 +184,27 @@ def main():
     buyers = sum(row[-1] > 0 for row in rows)
     if (accounts,len(rows),buyers,count) != (args.expected_accounts,args.expected_customers,args.expected_buyers,args.expected_purchases):
         raise ValueError('Censimento divergente')
+    selected, scope_ref = select_scope(rows, args.scope_file)
+    totals = {'customers':len(selected), 'buyers':sum(r[-1]>0 for r in selected), 'purchases':sum(r[-1] for r in selected)}
     if args.simulate:
-        simulate(rows)
+        simulate(selected)
     mode_name = 'simulazione RAM' if args.simulate else 'verifica'
     if args.apply or args.rollback_import or args.prepare_transfer:
         if (accounts, len(rows), buyers, count) != (5453, 5450, 857, 952):
             raise ValueError('Contratto produzione non valido')
-        payload = payload_for(rows)
+        if args.prepare_transfer and scope_ref and scope_ref != args.reference:
+            raise ValueError('Riferimento di approvazione divergente')
+        payload = payload_for(selected)
         if args.prepare_transfer and args.private_dir:
-            prepare(args.private_dir, args.prepare_transfer, args.reference, payload)
+            prepare(args.private_dir, args.prepare_transfer, args.reference, payload, totals)
             mode_name = 'preparazione locale'
         elif (args.apply or args.rollback_import) and args.ticket_file:
             mode_name = transfer(args.ticket_file, payload, 'rollback' if args.rollback_import else 'import')
         else:
             raise ValueError('Parametri trasferimento mancanti')
-    print(f'Account {accounts}, clienti {len(rows)}, acquirenti {buyers}, acquisti {count}, modalità {mode_name}')
+    print(f'Fonte: {accounts} account, {len(rows)} clienti, {buyers} acquirenti, {count} acquisti.')
+    print(f"Lotto: {len(selected)} clienti, {totals['buyers']} acquirenti, {totals['purchases']} acquisti, "
+          f"senza acquisti {len(selected)-totals['buyers']}, esclusi {len(rows)-len(selected)}, modalità {mode_name}")
 
 
 if __name__ == '__main__':

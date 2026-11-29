@@ -90,13 +90,32 @@ export function archiveHandler(env: Environment, send: typeof fetch) {
         if (
           !config || !Number.isFinite(remaining) || remaining <= 0 ||
           remaining > 31 * 60_000 ||
-          (!["import", "rollback"].includes(config.operation) ||
+          (!["probe", "import", "rollback"].includes(config.operation) ||
             (transfer[1] !== "probe" && config.operation !== transfer[1])) ||
           !/^[A-Za-z0-9_-]{1,64}$/.test(config.reference ?? "") ||
           !/^Bearer [a-f0-9]{64}$/.test(auth) ||
           await sha(new TextEncoder().encode(auth.slice(7))) !==
             config.token_sha256
         ) return answer(null, 403, false);
+        const scope = config.scope === undefined
+          ? { customers: 5450, buyers: 857, purchases: 952 }
+          : config.scope;
+        if (
+          !scope ||
+          ![scope.customers, scope.buyers, scope.purchases].every(
+            Number.isInteger,
+          ) ||
+          scope.customers < 1 || scope.customers > 5450 || scope.buyers < 0 ||
+          scope.buyers > 857 ||
+          scope.buyers > scope.customers ||
+          scope.customers - scope.buyers > 4593 ||
+          scope.purchases < scope.buyers || scope.purchases > 952
+        ) return answer(null, 403, false);
+        const contract = {
+          p_customers: scope.customers,
+          p_buyers: scope.buyers,
+          p_purchases: scope.purchases,
+        };
         const bytes = await limited(request, 2097152);
         if (
           !Number.isInteger(config.payload_bytes) ||
@@ -121,6 +140,7 @@ export function archiveHandler(env: Environment, send: typeof fetch) {
         }
         const receipt = await rpc("woo_archive_transfer", {
           p_operation: config.operation,
+          ...contract,
           p_reference: config.reference,
           p_payload: new TextDecoder("utf-8", { fatal: true }).decode(bytes),
         });
@@ -129,11 +149,12 @@ export function archiveHandler(env: Environment, send: typeof fetch) {
           !(withdrawn
             ? receipt?.outcome === "withdrawn"
             : ["imported", "reconciled"].includes(receipt?.outcome)) ||
-          receipt.customers !== (withdrawn ? 0 : 5450)
+          receipt.customers !== (withdrawn ? 0 : scope.customers)
         ) return answer(null, 503, false);
         if (
           await rpc("woo_archive_transfer_status", {
             p_operation: config.operation,
+            ...contract,
             p_value: config.payload_sha256,
             p_bytes: bytes.length,
           }) !== true

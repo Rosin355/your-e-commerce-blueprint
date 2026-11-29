@@ -11,15 +11,22 @@ const fixtureEnv = (key: string) =>
 const handler = archiveHandler(fixtureEnv, async (target, options) => {
   const body = JSON.parse(String(options?.body));
   const literal = (s: string) => "'" + s.replaceAll("'", "''") + "'";
+  const scope = body.p_customers === undefined
+    ? []
+    : [body.p_customers, body.p_buyers, body.p_purchases].map(String);
   let sql: string;
   if (String(target) === url + "/rest/v1/rpc/woo_archive_transfer_status") {
     sql = "select to_json(public.woo_archive_transfer_status(" +
-      [body.p_operation, body.p_value, String(body.p_bytes)].map(literal).join(
+      [body.p_operation, body.p_value, String(body.p_bytes), ...scope].map(
+        literal,
+      ).join(
         ",",
       ) + "))";
   } else if (String(target) === url + "/rest/v1/rpc/woo_archive_transfer") {
     sql = "select public.woo_archive_transfer(" +
-      [body.p_operation, body.p_payload, body.p_reference].map(literal).join(
+      [body.p_operation, body.p_payload, body.p_reference, ...scope].map(
+        literal,
+      ).join(
         ",",
       ) + ")";
   } else {

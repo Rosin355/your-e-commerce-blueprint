@@ -151,6 +151,9 @@ Deno.test("Archivio Edge: ticket, origine, scadenza, operazione e impronta autor
         writes++;
         assertEquals(String(url), base + "/rest/v1/rpc/woo_archive_transfer");
         assertEquals(JSON.parse(String(init?.body)), {
+          p_customers: 5450,
+          p_buyers: 857,
+          p_purchases: 952,
           p_reference: "fixture",
           p_operation: "import",
           p_payload: payload,
@@ -162,6 +165,7 @@ Deno.test("Archivio Edge: ticket, origine, scadenza, operazione e impronta autor
   for (
     const [cfg, request] of [
       [null, req(u, "Bearer " + key, payload)],
+      [{ ...config, operation: "probe" }, req(u, "Bearer " + key, payload)],
       [
         config,
         req(u, "Bearer " + key, payload, { Origin: "https://example.invalid" }),
@@ -175,7 +179,7 @@ Deno.test("Archivio Edge: ticket, origine, scadenza, operazione e impronta autor
       ],
     ] as const
   ) assertEquals((await create(cfg)(request)).status, 403);
-  const probe = await create(config)(
+  const probe = await create({ ...config, operation: "probe" })(
     req(
       route + "/transfer/probe",
       "Bearer " + key,
