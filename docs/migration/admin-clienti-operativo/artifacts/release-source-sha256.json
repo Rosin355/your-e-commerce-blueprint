@@ -1,0 +1,10 @@
+{
+  "drizzle/migrations/0024_woo_archive_cloud_additive.sql": "37f34faf3fab683829f0170f509fafc8b580553ceddd922eebaa4b0bdfcbe6a9",
+  "supabase/functions/woo-customer-archive/index.ts": "a7c161a11dde0cdd5061b71c052bf8cab4a7a2d818564059b3223fcc7a1c580b",
+  "supabase/functions/woo-customer-archive/handler.ts": "3f9a5959ebbef57f57dbe086cc52c9e9318d6d02df23afe495cda0b7b65fc694",
+  "src/App.tsx": "45707dd4288fd6dc90f837a5ed88a30e11cfec9395d693c07d1855e84e61ef66",
+  "src/adminv2/components/AdminShell.tsx": "f338f0c8ea67b315bd19f99e25c1fb0a846cb35387738c76fb96a77ddaa7c3c7",
+  "src/adminv2/hooks/useAdminData.ts": "1ad89d74d0296f8d9c50e79d279e11c2db6722a1e88dc61a9cc62e435bcd042b",
+  "src/adminv2/pages/CustomerArchivePage.tsx": "eb05e084fc25754d0ac860e6edac3699c4314e001626ef5ab6a4b983aa31ebab",
+  "docs/migration/admin-clienti-operativo/artifacts/preview-v3-source-preserved.tar.gz": "055e98eee2b3fff98ffc14f076845b447db7b465e36b907ad673230d56a0dbd7"
+}

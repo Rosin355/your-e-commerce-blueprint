@@ -2,7 +2,8 @@
 
 - [x] Recuperare consegna 7f4d1cc e handoff documentale 207da38; schema/RPC assenti e pagina pubblica 404 verificati, nessun test locale ripetuto.
 - [x] Risposta titolare 16:39 UTC: autorizzazione riconfermata; documentazione ufficiale conferma dati/schema/account Auth, ma non attesta ruoli/ACL né il recupero del singolo snapshot; nessun canale agente di certificazione disponibile, nessun Restore.
-- [ ] Esecuzione autorizzata 16:45 UTC: schema isolato additivo, funzione privata, delta sulla base V2 pubblica verificata, test rapidi e Publish; backup presente/restore non verificato accettato dal titolare, nessuna sovrascrittura.
+- [x] Schema additivo 0024 e sola Edge woo-customer-archive distribuiti; RLS/ACL e dinieghi HTTPS verificati, 4 Edge + 3 minimizzazione PASS. Fonte e grant vuoti, nessuna sovrascrittura o Restore.
+- [x] Delta archivio sulla base V2 pubblica verificata, V3 non pubblicato conservato; preview login desktop/mobile PASS. Publish 134f66b osservato via nuovo asset pubblico index-B2ZGww0w.js, route login senza 404, catalogo/PDP caricati; nessun ordine.
 - [ ] Import/grant/UAT reali — fonte custodita sul dispositivo del titolare, perimetro privacy e identità da documentare; sessione --self non disponibile, vietata creazione utenti. Lasciare trasferimento chiuso e grant vuoti finché verificati.
 - [x] Aggiornare ricevuta e checklist con fatti effettivi: [ricevuta](docs/release/ARCHIVIO-CLIENTI-RICEVUTA-2026-11-29.md).
 
