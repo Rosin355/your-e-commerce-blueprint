@@ -1,3 +1,10 @@
+# Rilascio archivio clienti — 29 novembre 2026
+
+- [x] Recuperare consegna 7f4d1cc e handoff documentale 207da38; schema/RPC assenti e pagina pubblica 404 verificati, nessun test locale ripetuto.
+- [ ] Integrare e rilasciare archivio — attende pratica privata di recuperabilità/perimetro privacy/identità; SQL letto presenta GRANT mancanti e CHECK dipendente da now(), non applicato o modificato.
+- [ ] Probe/import/grant/UAT/Publish — dipendono dal gate precedente e dalla fonte custodita privatamente; zero scritture Shopify e newsletter.
+- [x] Aggiornare ricevuta e checklist con fatti effettivi: [ricevuta](docs/release/ARCHIVIO-CLIENTI-RICEVUTA-2026-11-29.md).
+
 # Consegna finale operativa — 28 novembre 2026
 
 - [x] Product Editor V3: pubblicazione/ricevute riconciliate, checksum rollback intatti, preview autenticata iniziale PASS; gate runtime e rollback operativo documentato, nessun rilascio.
