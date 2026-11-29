@@ -1,3 +1,9 @@
+## Elenco condivisibile e prova dei 1113 redirect - 29 novembre 2026
+
+**File per cliente, developer e designer:** [PROVA-REDIRECT-1113-2026-11-29.csv](PROVA-REDIRECT-1113-2026-11-29.csv). Il CSV e' composto da **1113 righe**, una per ogni vecchio path APPROVED; include due link storici (apex + www), link Shopify canonico, slug, categoria, stato HTTP **301 PASS** per ciascun host, esito confronto Location e UTM, data ed evidenza aggregata. Il risultato e' quello dell'esecuzione automatizzata **2226/2226 PASS, ERRORI 0** riferita dal titolare. L'esito e' una ricevuta storica della verifica, non un monitoraggio continuo o garanzia di comportamento futuro. Il CSV usa UTF-8 con BOM e `;` per compatibilita' Excel italiano. Non contiene informazioni sui clienti, ne' righe REVIEW/BLOCKED.
+
+**Conferma Admin clienti separata:** il fascicolo `refs/pull/84/head`, `docs/migration/admin-clienti-operativo/GATE-FINALE.md`, attesta nella sua ultima verifica 0 clienti WooCommerce importati, route staff storico non pubblicata (404), schema archivio assente e nessuna promozione Admin globale di Marco. I permessi del catalogo Admin V2, gia' operativi, non equivalgono ad accesso alla nuova sezione **Clienti storici**. La documentazione di PR #84 resta proposta locale/draft e richiede approvazione privacy, validazione backup, migrazione compatibile Lovable Cloud, import controllato, permessi e Publish. Confermare lo stato live prima di ogni successiva dichiarazione di attivazione. Nessun account cliente Shopify viene creato come effetto dell'archivio.
+
 ## 29 novembre 2026 - FULL live: 1113/1113 redirect approvati HTTP PASS
 
 **Evidenza di rilascio Cloudflare condivisa dal titolare, 29 novembre 2026 (screenshot Production > Deployments, circa 14:41 Europe/Rome):**
