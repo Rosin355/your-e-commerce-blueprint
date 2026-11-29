@@ -1,3 +1,22 @@
+## 29 novembre 2026 - FULL 1113: test HTTP 2226/2226 PASS
+
+**Evidenza del titolare, 29 novembre 2026:** dopo la procedura di rilascio finale della versione candidata Cloudflare Worker `3e0b4aff` (Online Garden - FULL 1113 redirect 301), l'esecuzione del test automatico Node usando `full/mapping.json` del pacchetto già verificato per SHA-256 ha restituito esattamente:
+
+```text
+RISULTATO: 2226/2226 PASS
+ERRORI: 0
+```
+
+Il controllo, eseguito sul pubblico, copre **1.113 vecchi percorsi approvati × 2 host (`onlinegarden.it`, `www.onlinegarden.it`)**. Per ogni GET HTTPS con `redirect:'manual'` e `?utm_source=test301`, verifica **HTTP 301** e **Location corrispondente esattamente alla destinazione Shopify dichiarata nel mapping**, con UTM conservato. La copertura HTTP delle **1.113 corrispondenze APPROVED e' completa (100%)**. NON interpretare le 2.226 risposte come 2.226 mapping unici.
+
+**Gate tecnici prima del verbale di chiusura:**
+1. Acquisire schermata Cloudflare Deployments con **`3e0b4aff` in Active deployment**, verificarne la configurazione (la colonna analytics `0%`/No data e' stata mostrata anche con verifiche HTTP positive: non confonderla con il rollout configurato; leggere anche View rollout history). Conservare privatamente l'ID completo per eventuali rollback.
+2. Smoke test browser reale di homepage, catalogo/ricerca, PDP esistente, login Customer Accounts, carrello e apertura checkout Shopify **senza creare ordini**; verificare che le due route generali `onlinegarden.it/prodotto/*` e `www.onlinegarden.it/prodotto/*` restino associate al Worker senza modifiche inattese.
+3. Controllo negativo: un `/prodotto/` sconosciuto non deve ricevere redirect verso una PDP arbitraria; gia' osservato HTTP 200 dal fallback SPA di Lovable su apex, possibile **soft-404 SEO** da gestire separatamente (con corretti status/canonical/noindex). Da `www` l'eventuale primo 301 puo' essere soltanto canonicalizzazione allo stesso percorso apex.
+4. Monitorare il Worker, errori 5xx, Google Search Console e SEO. Al verificarsi di regressioni del negozio o redirect errati, sospendere e **rollback alla precedente versione verificata `d46dd342` (lotto 1.000)**, mantenendo le route invarianti; ripetere i controlli pilota e negativi.
+
+**Conclusione circoscritta:** prova funzionale HTTP dei **1.113 redirect approvati completata**. Non dichiarare chiusa la migrazione e-commerce, l'accettazione cliente o tutte le URL storiche: il registro conserva **72 in REVIEW** e **225 BLOCKED** (297 non inclusi), il test completo del negozio post-release e l'ID di deployment FULL vanno ancora acquisiti. Stato `PENDING_CLIENT_ACCEPTANCE`, **SAL generale 57,75% invariato**, diverso dal 100% di copertura dei test SEO approvati.
+
 ## 29 novembre 2026 - FULL 1113 salvato, versione Ready non promossa
 
 **Screenshot del titolare** (Cloudflare Workers & Pages > `onlinegarden-301-redirects` > Production > Deployments, 29/11/2026 ~14:30): candidata **`3e0b4aff`**, descritta `Online Garden - FULL 1113 redirect 301`, presente come **Ready** nella lista versioni; **Active deployment resta `d46dd342` (lotto 1000)**. La sezione analytics mostra ancora `0%`, `0 req/sec`, `No data`, mentre il test live del titolare sul lotto 1000 ha restituito **2000/2000 PASS, ERRORI 0**. Lo screenshot non prova che la candidata FULL sia attiva.
