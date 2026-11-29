@@ -1,3 +1,15 @@
+## 29 novembre 2026 - Screenshot 250 con 0% osservato, 100% configurato
+
+**Screenshot Cloudflare Workers & Pages > Production > Deployments (29 novembre ore 14:11):** versione `74848026` (Online Garden - Lotto 250 redirect 301) visibile nella sezione **Active deployment**; colonna `Traffic %` mostra **0%** e grafica graduata con marcatore **100%**. La stessa schermata mostra `0 req/sec`, CPU `0 ms`, grafico `No data`, error rate `0%`. Nella lista versioni non compare ancora una candidata per il lotto 500: presenti soltanto 250, 50, pilota e precedente.
+
+**Interpretazione prudente supportata da documentazione Cloudflare:** il pannello distingue **percentuale effettivamente osservata** dalle analytics e **percentuale configurata**; un 0% osservato con `0 req/sec` e assenza di campioni non dimostra da solo che il Worker non stia eseguendo. Il marcatore grafico appare impostato al 100%; verificare eventualmente `View rollout history` o il deployment da dashboard per rimuovere ogni ambiguita', senza riconfigurare traffico alla cieca. Riferimenti: https://developers.cloudflare.com/changelog/post/2026-08-20-durable-objects-deployments-tab/ e https://developers.cloudflare.com/workers/versions-and-deployments/ .
+
+**Controprova disponibile:** il titolare ha appena completato il test indipendente di rete **500/500 PASS, 0 errori** per 250 path su entrambi gli host; questo valida il comportamento dei redirect ma non identifica da solo il codice del Worker che li ha serviti. Un alert basato unicamente sul numero `0%` sarebbe prematuro in assenza di richieste campionate.
+
+**Prossimo passo:** verificare le pagine commerciali (home/catalogo/PDP/login/carrello) e che i redirect ancora passino su apex/www; poi **solo salvare**, senza distribuire, `500/worker.mjs` nel Worker esistente con descrizione `Online Garden - Lotto 500 redirect 301`. La candidata 500 non compare ancora nello screenshot. Nessun DNS, route, SSL o cambio Shopify. Prima della promozione 500 conservare l'UUID completo e la baseline 250 `74848026` per rollback. Dopo promozione 500: collaudo 500x2 = 1000 GET 301 Location esatte con UTM, negativo e controllo negozio.
+
+**Stato:** 250 path approvati su 1.113 testati sul pubblico in 500 richieste; `PENDING_CLIENT_ACCEPTANCE`, SAL progetto 57,75%.
+
 ## 29 novembre 2026 - Lotto cumulativo 250: 500/500 PASS
 
 **Evidenza del titolare:** esecuzione in Terminale dal pacchetto verificato SHA-256 del test Node per `250/mapping.json`, entrambi gli host (`onlinegarden.it`, `www.onlinegarden.it`), GET con `redirect:'manual'` e `?utm_source=test301`. Output esatto **`RISULTATO: 500/500 PASS`** e **`ERRORI: 0`**. Test positivo significa 250 path distinti × 2 host con HTTP 301 e header `Location` uguale alla destinazione prevista con UTM conservato. I test sono coerenti con il deployment `74848026` lotto 250 dopo promozione autorizzata, ma il *prefisso UUID attivo al 100%* non è ancora attestato da nuovo screenshot Deployments. Non dichiarare comprovato il runtime UUID solo dall'output HTTP.
