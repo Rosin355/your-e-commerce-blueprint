@@ -1,3 +1,15 @@
+## 29 novembre 2026 - Lotto cumulativo 500: 1000/1000 PASS
+
+**Evidenza comunicata dal titolare nel Terminale (29/11/2026):** dopo la procedura di promozione prevista per la candidata `d39cf558` (`Online Garden - Lotto 500 redirect 301`), il test Node deterministico su `500/mapping.json` e sui due domini `onlinegarden.it` e `www.onlinegarden.it`, con GET `redirect: 'manual'` e query `utm_source=test301`, ha restituito esattamente `RISULTATO: 1000/1000 PASS` e `ERRORI: 0`. Il test copre 500 percorsi distinti × due host, controllando status **301** e header `Location` esatto verso la PDP Shopify con UTM conservato. Il risultato e' forte evidenza del comportamento pubblico del lotto da 500, ma **non sostituisce lo screenshot Deployments** per attestare quale ID versione riceva il 100% del traffico.
+
+**Stato SEO:** 500 dei 1.113 mapping APPROVED verificati sul pubblico (44,9%); rimangono **613** mapping approvati non ancora testati live nel lotto cumulativo successivo. Le risposte dei redirect non sono un test esaustivo di checkout, login, stato Cloudflare o validita' semantica delle PDP.
+
+**Gate prima del lotto 1.000:** (1) in Cloudflare Deployments verificare che `d39cf558` sia il deployment attivo e leggere `View rollout history` se il pannello continua a mostrare 0%/No data; conservare ID completo della versione corrente per rollback; (2) smoke test manuale home, catalogo, PDP, login, carrello e apertura checkout senza ordini; (3) sul Worker **esistente** caricare il file `1000/worker.mjs` dallo ZIP con SHA256 verificato, selezionare **Save** (non Deploy), etichetta `Online Garden - Lotto 1000 redirect 301`; (4) verificare in Deployments che il candidato sia **Ready** e la baseline 500 rimanga in uso; (5) promuovere l'esatta nuova versione al **100%** senza modificare le route generali. Il change rende subito disponibili fino a 1.000 mapping cumulativi.
+
+**Post-change 1.000:** testare `1000/mapping.json` sui due host con GET manual-redirect, query UTM e confronto Location: attesi **2.000/2.000 PASS, ERRORI 0**; ripetere URL ignoto senza PDP arbitraria, homepage/catalogo/PDP/account/carrello/checkout. Se fallimento, tornare alla versione confermata da 500, `d39cf558`, senza rimuovere le route generali. La soft-404 per path inesistenti passato a Lovable rimane issue SEO separata.
+
+**Stato progetto:** `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75% invariato (non confondere % SEO con SAL generale).
+
 ## 29 novembre 2026 - Versione 500 salvata in Cloudflare (Ready, non live)
 
 **Evidenza screenshot titolare** (Cloudflare > Workers & Pages > `onlinegarden-301-redirects` > Production > Deployments, 29 novembre 2026 circa 14:15): nuova versione **`d39cf558`**, descrizione `Online Garden - Lotto 500 redirect 301`, stato **Ready**, caricata circa 21 secondi prima dello screenshot. La versione mostrata nella sezione **Active deployment** resta **`74848026`** lotto 250, con la visualizzazione `Traffic % 0%`, `0 req/sec`, `No data`. Questo screenshot **non comprova la promozione del lotto 500**. Le precedenti versioni `d75968a0`, `7d009cbd`, `c1232c3b` restano nell'elenco.
