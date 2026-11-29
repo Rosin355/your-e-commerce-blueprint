@@ -1,3 +1,11 @@
+## 29 novembre 2026 - schermata di conferma promozione lotto 250
+
+**Screenshot di conferma, non ancora prova dell'azione eseguita.** Cloudflare mostra la finestra `Promote version`: Current deployed version `d75968a0` (Online Garden - Lotto 50 redirect 301) -> Promoting to 100% `74848026` (Online Garden - Lotto 250 redirect 301). Il titolare e' autorizzato a confermare, mantenendo intatte le due route generali e conservando `d75968a0` come rollback. **Non registrare 250 come LIVE prima di conferma Deployments e del test live.**
+
+Subito dopo promozione: accertare in Deployments l'ID `74848026` al 100%; da Mac, dentro il pacchetto già verificato SHA-256, testare tutte le righe di `250/mapping.json` sui due host con GET manual redirect e `?utm_source=test301`: richiedere `HTTP 301`, `Location` esattamente uguale alla destinazione mappata con UTM, attesi **500/500 PASS e 0 errori**. Controllare inoltre percorso sconosciuto, home, catalogo, PDP, login/carrello e checkout senza acquisto. In caso di fallimento, sospendere l'escalation ed eseguire rollback a `d75968a0` mantenendo route correnti.
+
+Stato progetto: `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75%; restanti lotti non promossi.
+
 ## 29 novembre 2026 - Lotto 250 salvato, attivazione non ancora verificata
 
 **Screenshot Cloudflare Production > Deployments del titolare (29/11/2026 ore 14:05 circa):** nuova versione `74848026` descritta `Online Garden - Lotto 250 redirect 301`, stato **Ready**; versione realmente **attiva `d75968a0` lotto 50 al 100%**, error rate 0% visualizzato, CPU median 0,31 ms. La candidata da 250 e' stata **salvata ma NON promossa** al momento dello screenshot. Sono ancora presenti `7d009cbd` e `c1232c3b` come versioni storiche.
