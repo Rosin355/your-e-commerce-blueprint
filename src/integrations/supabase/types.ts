@@ -1944,9 +1944,148 @@ export type Database = {
         }
         Relationships: []
       }
+      woo_archive_audit: {
+        Row: {
+          action: string
+          actor: string
+          id: number
+          purpose: string | null
+          quantity: number
+          recorded_at: string
+          staff_subject: string | null
+          woo_id: number | null
+        }
+        Insert: {
+          action: string
+          actor: string
+          id?: never
+          purpose?: string | null
+          quantity: number
+          recorded_at?: string
+          staff_subject?: string | null
+          woo_id?: number | null
+        }
+        Update: {
+          action?: string
+          actor?: string
+          id?: never
+          purpose?: string | null
+          quantity?: number
+          recorded_at?: string
+          staff_subject?: string | null
+          woo_id?: number | null
+        }
+        Relationships: []
+      }
+      woo_archive_customers: {
+        Row: {
+          email: string
+          first_name: string
+          last_name: string
+          purchases: number
+          woo_id: number
+        }
+        Insert: {
+          email: string
+          first_name: string
+          last_name: string
+          purchases: number
+          woo_id: number
+        }
+        Update: {
+          email?: string
+          first_name?: string
+          last_name?: string
+          purchases?: number
+          woo_id?: number
+        }
+        Relationships: []
+      }
+      woo_archive_marketing_events: {
+        Row: {
+          effective_at: string
+          email_digest: string
+          evidence_ref: string
+          id: number
+          recorded_at: string
+          recorded_by: string
+          source_kind: string
+          status: string
+          woo_id: number | null
+        }
+        Insert: {
+          effective_at: string
+          email_digest: string
+          evidence_ref: string
+          id?: never
+          recorded_at?: string
+          recorded_by?: string
+          source_kind: string
+          status: string
+          woo_id?: number | null
+        }
+        Update: {
+          effective_at?: string
+          email_digest?: string
+          evidence_ref?: string
+          id?: never
+          recorded_at?: string
+          recorded_by?: string
+          source_kind?: string
+          status?: string
+          woo_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "woo_archive_marketing_events_woo_id_fkey"
+            columns: ["woo_id"]
+            isOneToOne: false
+            referencedRelation: "woo_archive_customer_marketing"
+            referencedColumns: ["woo_id"]
+          },
+          {
+            foreignKeyName: "woo_archive_marketing_events_woo_id_fkey"
+            columns: ["woo_id"]
+            isOneToOne: false
+            referencedRelation: "woo_archive_customers"
+            referencedColumns: ["woo_id"]
+          },
+        ]
+      }
+      woo_archive_page_admins: {
+        Row: {
+          approval_ref: string
+          granted_at: string
+          user_id: string
+        }
+        Insert: {
+          approval_ref: string
+          granted_at?: string
+          user_id: string
+        }
+        Update: {
+          approval_ref?: string
+          granted_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      woo_archive_customer_marketing: {
+        Row: {
+          effective_at: string | null
+          email: string | null
+          evidence_ref: string | null
+          first_name: string | null
+          last_name: string | null
+          marketing_status: string | null
+          purchases: number | null
+          source_kind: string | null
+          woo_id: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_claim_catalog_approval: {
@@ -2036,6 +2175,46 @@ export type Database = {
           p_product_id: string
         }
         Returns: Json
+      }
+      woo_archive_access: { Args: { p_actor: string }; Returns: boolean }
+      woo_archive_audit_committed: {
+        Args: { p_actor: string; p_id: number }
+        Returns: boolean
+      }
+      woo_archive_read: {
+        Args: {
+          p_action: string
+          p_actor: string
+          p_filter?: string
+          p_id?: number
+          p_marketing?: string
+          p_page?: number
+          p_purpose?: string
+          p_query?: string
+        }
+        Returns: Json
+      }
+      woo_archive_transfer: {
+        Args: {
+          p_buyers?: number
+          p_customers?: number
+          p_operation: string
+          p_payload: string
+          p_purchases?: number
+          p_reference: string
+        }
+        Returns: Json
+      }
+      woo_archive_transfer_status: {
+        Args: {
+          p_buyers?: number
+          p_bytes: number
+          p_customers?: number
+          p_operation: string
+          p_purchases?: number
+          p_value: string
+        }
+        Returns: boolean
       }
     }
     Enums: {

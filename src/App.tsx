@@ -30,6 +30,7 @@ const AdminV2Guard = lazy(() => import("./adminv2/AdminV2Guard"));
 const AdminDashboard = lazy(() => import("./adminv2/pages/DashboardPage"));
 const AdminNewProduct = lazy(() => import("./adminv2/pages/NewProductPage"));
 const AdminProducts = lazy(() => import("./adminv2/pages/ProductsPage"));
+const CustomerArchive = lazy(() => import("./adminv2/pages/CustomerArchivePage"));
 const AdminProductDetail = lazy(() => import("./adminv2/pages/ProductDetailPage"));
 const AdminImportsPage = lazy(() =>
   import("./adminv2/pages/PlaceholderPages").then((m) => ({ default: m.ImportsPage })),
@@ -94,6 +95,7 @@ const App = () => (
 
             {/* Nuovo Admin Online Garden (sola lettura) */}
             <Route path="/admin" element={<SuspenseLoader><AuthProvider><AdminV2Guard /></AuthProvider></SuspenseLoader>}>
+              <Route path="clienti-storici" element={<SuspenseLoader><CustomerArchive /></SuspenseLoader>} />
               <Route index element={<SuspenseLoader><AdminDashboard /></SuspenseLoader>} />
               <Route path="products" element={<SuspenseLoader><AdminProducts /></SuspenseLoader>} />
               <Route path="products/new" element={<SuspenseLoader>{ADMIN_READ_ONLY_RELEASE ? <ReadOnlyFeaturePage title="Nuovo prodotto non ancora attivo" /> : <AdminNewProduct />}</SuspenseLoader>} />

@@ -9,12 +9,13 @@ import {
   Send,
   Settings,
   Upload,
+  Users,
   Wrench,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
-import { useAdminContext } from '../hooks/useAdminData';
+import { useAdminContext, useArchiveAccess } from '../hooks/useAdminData';
 import { LEGACY_TOOLS_ENABLED } from '../lib/flags';
 import { ADMIN_READ_ONLY_RELEASE, ADMIN_READ_ONLY_VERSION, READ_ONLY_RELEASE_NOTICE } from '../lib/readOnlyRelease';
 
@@ -30,6 +31,7 @@ const NAV = [
 export default function AdminShell() {
   const { user, signOut } = useAuth();
   const { data: context } = useAdminContext();
+  const archiveAccess = useArchiveAccess();
   const roles = context?.roles ?? [];
   const isTechAdmin = roles.includes('tech_admin');
 
@@ -82,6 +84,14 @@ export default function AdminShell() {
                 </NavLink>
               </li>
             ))}
+            {archiveAccess.data === true && <li>
+              <NavLink to="/admin/clienti-storici" className={({ isActive }) => cn(
+                'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}>
+                <Users className="h-4 w-4" aria-hidden="true" />Clienti storici
+              </NavLink>
+            </li>}
             {isTechAdmin && LEGACY_TOOLS_ENABLED && (
               <li>
                 <NavLink

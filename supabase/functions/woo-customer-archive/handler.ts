@@ -1,7 +1,10 @@
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+
 type Environment = (name: string) => string | undefined;
 const PROJECT = "https://iekwvvihjwghosqdxrdi.supabase.co";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cors = {
+  ...corsHeaders,
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":

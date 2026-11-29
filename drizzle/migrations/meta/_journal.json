@@ -169,6 +169,13 @@
       "when": 1795706953290,
       "tag": "0023_marco_product_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795971345436,
+      "tag": "0024_woo_archive_cloud_additive",
+      "breakpoints": true
     }
   ]
 }
