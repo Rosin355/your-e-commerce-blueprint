@@ -2,8 +2,8 @@
 
 - [x] Recuperare consegna 7f4d1cc e handoff documentale 207da38; schema/RPC assenti e pagina pubblica 404 verificati, nessun test locale ripetuto.
 - [x] Risposta titolare 16:39 UTC: autorizzazione riconfermata; documentazione ufficiale conferma dati/schema/account Auth, ma non attesta ruoli/ACL né il recupero del singolo snapshot; nessun canale agente di certificazione disponibile, nessun Restore.
-- [ ] Integrare e rilasciare archivio — attende pratica privata di recuperabilità/perimetro privacy/identità; SQL letto presenta GRANT mancanti e CHECK dipendente da now(), non applicato o modificato.
-- [ ] Probe/import/grant/UAT/Publish — dipendono dal gate precedente e dalla fonte custodita privatamente; zero scritture Shopify e newsletter.
+- [ ] Esecuzione autorizzata 16:45 UTC: schema isolato additivo, funzione privata, delta sulla base V2 pubblica verificata, test rapidi e Publish; backup presente/restore non verificato accettato dal titolare, nessuna sovrascrittura.
+- [ ] Import/grant/UAT reali — fonte custodita sul dispositivo del titolare, perimetro privacy e identità da documentare; sessione --self non disponibile, vietata creazione utenti. Lasciare trasferimento chiuso e grant vuoti finché verificati.
 - [x] Aggiornare ricevuta e checklist con fatti effettivi: [ricevuta](docs/release/ARCHIVIO-CLIENTI-RICEVUTA-2026-11-29.md).
 
 # Consegna finale operativa — 28 novembre 2026
