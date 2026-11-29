@@ -2,6 +2,8 @@
 
 La procedura tecnica aggiornata per attuare questa decisione è nel [runbook Lovable Cloud](RILASCIO-2026-11-29.md). I riferimenti alla migrazione originaria identificano il candidato storico.
 
+La presenza dei backup del 29 e 28 novembre è confermata dal titolare. La recuperabilità, la copertura puntuale, la base e la durata per ciascuna coorte e il GO al trasferimento restano da attestare. La decisione finale può limitare il lotto ai soli ID ammessi. [Stato aggiornato](GATE-FINALE.md)
+
 Data: 29 novembre 2026. Stato: `SCOPE_APPROVED_IMPLEMENTATION_PENDING`. Riferimenti: PR #84, [README](README.md), [Gate finale](GATE-FINALE.md).
 
 ## Obiettivo di prodotto
