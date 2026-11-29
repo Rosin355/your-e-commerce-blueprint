@@ -1,3 +1,14 @@
+## 28 novembre 2026 - Lotto 50 verificato in produzione: 100/100 PASS
+
+**Evidenza di collaudo fornita dal titolare:** dal Mac, all'interno della cartella estratta `onlinegarden-301-redirects`, esecuzione di test Node con `50/mapping.json`, `fetch(...,{redirect:'manual'})` e parametro `utm_source=test301` per i due host `onlinegarden.it` e `www.onlinegarden.it`. Output esatto: `RISULTATO: 100/100 PASS`, `ERRORI: 0`, exit senza eccezioni. **Copertura:** 50 sorgenti x 2 host, codice primo hop HTTP 301 e header Location esattamente uguale alla destinazione prevista con UTM. Le due route generali `onlinegarden.it/prodotto/*` e `www.onlinegarden.it/prodotto/*` sono coerenti con le risposte live, ma leggere in dashboard la lista route e l'UUID attivo prima della promozione successiva.
+
+- Esito: **50/50 redirect del lotto 50 verificati nel test GET automatizzato**, su entrambi gli host. Ulteriori 1.063 corrispondenze approvate NON ancora verificate/attivate come lotto successivo. Resta separata la certificazione del codice sorgente di ciascuna PDP e di frontend/carrello/checkout (ultime verifiche complete erano precedenti al deployment).
+- Gate per 250: smoke test storefront e versione attiva `d75968a0` al 100%, conservarne ID completo come rollback. Il pacchetto locale `250/worker.mjs` e' gia coperto dalla verifica SHA-256 del titolare. In Cloudflare editor salvare prima la nuova versione con **Save** (non Deploy), confrontare la candidata e solo successivamente promuoverla al 100%. **Poiche le route generali sono gia attive, questa promozione rendera immediatamente effettivi i nuovi 200 mapping**: non crearne altre, non toccare DNS/SSL/Shopify.
+- Post-promozione: rieseguire controllo deterministico su `250/mapping.json` per 250x2=500 richieste, UTM e Location exact-match, test negativo path sconosciuto senza reindirizzamento a PDP, test GET/HEAD sulla destinazione, homepage, catalogo, login, carrello e accesso checkout senza ordine. Se errori, ripristinare la versione `d75968a0` e mantenere le route gia documentate.
+- **Separato:** origine Lovable restituisce 200 sul vecchio URL inesistente passato dal Worker; possibile soft-404 da trattare come issue SEO propria senza fermare il rollout dei 301 corretti.
+- Il risultato 100/100 **non** dimostra automaticamente la salute dello storefront, la quota Cloudflare o la precisione degli ulteriori lotti; mantenere avanzamento progressivo.
+- Stato progetto: `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75%.
+
 ## 28 novembre: GO test massivo 50 dopo tre verifiche www
 
 **Evidenze HTTP fornite dal titolare, 28/11/2026 18:51:18-19 UTC (primo hop, nessun follow):**
