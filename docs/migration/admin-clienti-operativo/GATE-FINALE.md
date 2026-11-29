@@ -26,3 +26,11 @@
 
 **Stato corrente:** `PREPARATO - GATE BACKUP/PRIVACY/AUTORIZZAZIONE APERTI`; `PENDING_CLIENT_ACCEPTANCE`; SAL 57,75%. Il presente aggiornamento e' solo documentale e **non** modifica il runtime o l'esito dei test del candidato.
 
+
+## Risposta Lovable - verifica backup, 29 novembre 2026
+
+**Ricevuta condivisa dal titolare (Lovable chat, commit indicato `4944501`; non riscontrato come head della PR #84):** "L'autorizzazione è acquisita: la documentazione conferma copertura di dati, schema e account Auth, ma gli strumenti disponibili non attestano ruoli/ACL né il recupero dello snapshot del 29/11; serve quindi una ricevuta verificabile del gestore, senza Restore in produzione". Lovable comunica **nessun import, deploy, Publish o intervento Shopify** e solo documentazione aggiornata nel proprio contesto.
+
+**Valutazione:** il GO del titolare e' stato comunicato a Lovable, ma non sostituisce la ricevuta tecnica che attesta un recovery test, ne una base giuridica/retention verificata per entrambi i gruppi. Non richiedere ripetutamente all'agente Lovable di attestare cio' che non puo' vedere. Una richiesta di supporto al fornitore del servizio puo' fornire una conferma specifica del perimetro recovery o identificare prova isolata consentita. L'esistenza degli snapshot del 29/11 resta verificata da UI ma `restoreVerified=false`.
+
+**Scelta operativa:** non fare import reale in assenza di privacy/perimetro approvato; mantenere 0 import, PR #84 Draft, frontend/Edge/ruoli attivi invariati, Shopify intatto, `PENDING_CLIENT_ACCEPTANCE` e SAL 57,75%. L'eventuale accettazione documentata di un rischio di recuperabilita' non deve essere confusa con una falsa prova di ripristino: qualunque deroga e' una decisione separata del titolare con piano di recupero indipendente e senza richiesta di dati personali in chat. 
