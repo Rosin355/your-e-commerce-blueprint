@@ -1,4 +1,24 @@
-# Gate del 27 novembre 2026 · archivio e parità Admin
+# Gate finale · archivio clienti privato
+
+## Decisione operativa del 29 novembre 2026
+
+**Preparazione tecnica completata. Scritture e pubblicazione sospese. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il database Lovable operativo non contiene lo schema archivio. L’endpoint dei backup risponde 403 e il materiale consultabile non documenta il ripristino della produzione né le scadenze approvate. Il preflight originale e la simulazione in memoria riconciliano 5.450 clienti, 857 acquirenti e 952 acquisti. Il nuovo candidato applica grant nominativi per i due operatori e separa il consenso marketing dalla storia Woo. La parità globale di Marco è un change indipendente.
+
+| Gate | Stato e chiusura |
+|---|---|
+| Database, schema, sorgente, test isolati | Verificati. Riconciliazione completa e restore eseguiti su fixture. |
+| GO produzione | Titolare e gestore registrano nel fascicolo riservato base giuridica, informativa, scadenze, due identità verificate e prova del backup pertinente. Serve una connessione privata del gestore al database del portale per trasferire il CSV direttamente. |
+| Rilascio | Il gestore applica le due migrazioni, importa e riconcilia il lotto, assegna solo i due grant archivio e registra la versione del frontend. |
+| Accesso e accettazione | Titolare e Marco collaudano separatamente ricerca, scheda ed export, con audit distinto. Accettazione personale pendente. |
+
+[Procedura, rollback e verbale](RILASCIO-2026-11-29.md) · [Guida operatori](GUIDA-OPERATORI.md)
+
+---
+
+## Verbali storici del 27 e 28 novembre
+
+I prospetti sottostanti descrivono le revisioni precedenti. La procedura applicabile al rilascio dell’archivio è quella del 29 novembre.
+
 
 **Decisione operativa: BLOCKED.** Base della verifica: PR #84, revisione documentale `1d483152`. Il database esistente è stato interrogato soltanto con SELECT. Il browser e PostgreSQL locale hanno lavorato su fixture. Nessuna autorizzazione di fase è stata consumata. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
 

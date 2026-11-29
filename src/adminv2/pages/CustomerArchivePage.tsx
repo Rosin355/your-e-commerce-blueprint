@@ -5,7 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useArchiveAccess } from "../hooks/useAdminData";
 
-type Row = { id: string; name: string; purchases: number; email?: string };
+const marketingLabels = {
+  unknown: "Non verificato", consented: "Consenso verificato", opposed: "Opposizione",
+  unsubscribed: "Disiscritto", revoked: "Consenso revocato",
+};
+type MarketingStatus = keyof typeof marketingLabels;
+type Row = { id: string; name: string; purchases: number; email: string; marketing_status: MarketingStatus };
 type Listing = {
   total: number;
   accounts: number;
@@ -17,15 +22,19 @@ type Detail = {
   id: string;
   first_name: string;
   last_name: string;
+  marketing_status: MarketingStatus;
+  evidence_ref: string | null;
+  evidence_source: string | null;
+  evidence_at: string | null;
   email: string;
   purchases: number;
 };
-type Selection = { query: string; filter: string; page: number };
+type Selection = { query: string; filter: string; marketing: string; page: number };
 
 function download(rows: Row[]) {
   const lines = [
-    ["ID Woo", "Nome", "Email", "Conteggio ordini WooCommerce"],
-    ...rows.map((r) => [r.id, r.name, r.email ?? "", String(r.purchases)]),
+    ["ID Woo", "Nome", "Email", "Conteggio ordini WooCommerce", "Stato marketing"],
+    ...rows.map((r) => [r.id, r.name, r.email ?? "", String(r.purchases), marketingLabels[r.marketing_status] ?? marketingLabels.unknown]),
   ];
   const csv = lines.map((line) =>
     line.map((value) => {
@@ -48,9 +57,11 @@ function download(rows: Row[]) {
 function Archive() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [marketing, setMarketing] = useState("all");
   const [selection, select] = useState<Selection>({
     query: "",
     filter: "all",
+    marketing: "all",
     page: 0,
   });
   const [result, setResult] = useState<Listing | null>(null);
@@ -73,6 +84,7 @@ function Archive() {
         p_action: "list",
         p_query: selection.query,
         p_filter: selection.filter,
+        p_marketing: selection.marketing,
         p_page: selection.page,
       }).abortSignal(controller.signal);
       if (controller.signal.aborted) return;
@@ -99,6 +111,7 @@ function Archive() {
         p_action: action,
         p_query: selection.query,
         p_filter: selection.filter,
+        p_marketing: selection.marketing,
         p_purpose: action === "export" ? purpose : undefined,
         p_id: id ? Number(id) : undefined,
       }).abortSignal(controller.signal);
@@ -117,12 +130,13 @@ function Archive() {
   }
   return (
     <section className="space-y-5">
-      <h1 className="text-2xl font-semibold">Clienti storici e migrazione</h1>
+      <h1 className="text-2xl font-semibold">Clienti storici</h1>
       {result && (
-        <dl className="grid gap-3 sm:grid-cols-3">
+        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Clienti WooCommerce", result.accounts],
             ["Clienti con acquisti", result.buyers],
+            ["Clienti senza acquisti", result.accounts - result.buyers],
             ["Ordini storici dichiarati", result.purchases],
           ].map(([label, value]) => (
             <div className="rounded-lg border bg-card p-4" key={label}>
@@ -136,11 +150,12 @@ function Archive() {
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
           e.preventDefault();
-          select({ query: query.trim(), filter, page: 0 });
+          setPurpose("");
+          select({ query: query.trim(), filter, marketing, page: 0 });
         }}
       >
         <label>
-          Nome, email o ID Woo<Input
+          Nome, cognome, email o ID Woo<Input
             autoComplete="off"
             maxLength={200}
             value={query}
@@ -158,6 +173,12 @@ function Archive() {
             <option value="without">Senza acquisti</option>
           </select>
         </label>
+        <label>Marketing newsletter
+          <select className="block rounded border p-2" value={marketing} onChange={(e) => setMarketing(e.target.value)}>
+            <option value="all">Tutti gli stati</option>
+            <option value="eligible">Solo consenso verificato</option>
+          </select>
+        </label>
         <Button type="submit">Cerca</Button>
       </form>
       {error && <p role="alert">{error}</p>}
@@ -173,7 +194,9 @@ function Archive() {
               <thead>
                 <tr>
                   <th>ID Woo</th>
-                  <th>Nome</th>
+                  <th>Nome e cognome</th>
+                  <th>Email storica</th>
+                  <th>Stato marketing</th>
                   <th>Ordini storici</th>
                   <th>Scheda</th>
                 </tr>
@@ -183,6 +206,8 @@ function Archive() {
                   <tr key={r.id} className="border-t">
                     <td>{r.id}</td>
                     <td>{r.name || "Non disponibile"}</td>
+                    <td>{r.email || "Non disponibile"}</td>
+                    <td>{marketingLabels[r.marketing_status] ?? marketingLabels.unknown}</td>
                     <td>{r.purchases}</td>
                     <td>
                       <Button
@@ -229,6 +254,13 @@ function Archive() {
               </p>
               <p>Email storica · {detail.email || "Non disponibile"}</p>
               <p>Conteggio ordini WooCommerce · {detail.purchases}</p>
+              <p>Origine · WooCommerce</p>
+              <p>Marketing · {marketingLabels[detail.marketing_status] ?? marketingLabels.unknown}</p>
+              {detail.evidence_ref && <p>Prova · {detail.evidence_ref} · {({
+                consent_record: "Registro dei consensi", customer_request: "Richiesta del cliente",
+                unsubscribe_record: "Registro disiscrizioni",
+              } as Record<string,string>)[detail.evidence_source ?? ""]}
+                {detail.evidence_at && " · " + new Date(detail.evidence_at).toLocaleDateString("it-IT")}</p>}
               <p>Dettaglio transazioni non disponibile.</p>
               <Button variant="outline" onClick={() => setDetail(null)}>
                 Chiudi scheda
@@ -245,6 +277,7 @@ function Archive() {
               >
                 <option value="">Seleziona motivo</option>
                 <option value="verifica_archivio">Verifica archivio</option>
+                {selection.marketing === "eligible" && <option value="verifica_newsletter">Verifica contatti newsletter</option>}
                 <option value="assistenza_cliente">Assistenza cliente</option>
               </select>
             </label>
@@ -267,7 +300,7 @@ export default function CustomerArchivePage() {
   if (context.isLoading) return <p role="status">Verifica accesso…</p>;
   if (!user || context.data !== true) {
     return (
-      <p role="alert">La consultazione richiede un grant Admin verificato.</p>
+      <p role="alert">La consultazione richiede un grant personale per l’archivio.</p>
     );
   }
   return <Archive key={user.id} />;
