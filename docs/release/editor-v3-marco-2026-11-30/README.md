@@ -92,3 +92,5 @@ Backend: artefatti storici `../admin-v2-consegna-2026-11-28/artifacts/rollback-a
 Node 127/127 (suite AI), nuovo `admin-ai-v3-atom-coverage.test.ts` 7/7; browser 43/46 (3 falliscono identici sulla base `9a5634d`: PDP metafield storici ×2, «AI descrizione esistente»); `deno check` PASS; build OK.
 
 **Release**: deploy nominativo solo `product-admin-ai`, source SHA-256 `452405ed15cad38357e8f391fad2de17a57091b2416d4aaef0cde35e1e24d2e2`; OPTIONS 200, token assente/invalido 401. `product-admin-api` e `woo-customer-archive` **non** distribuite (l'API condivide solo tipi e una stringa di prompt che non usa). Rollback selettivo: ridistribuire `product-admin-ai` dal commit `9a5634d` (`git restore --source=9a5634d supabase/functions/_shared supabase/functions/product-admin-ai` + deploy nominativo); frontend: ripubblicare da `9a5634d`.
+
+**Publish verificato**: commit `5cc0374`, asset `index-7EG2CTYO.js`, chunk `NewProductPage-DORxkD4M.js` (contiene «Scheda incompleta – NON approvare»); `/`, `/admin/products/new`, `/admin/clienti-storici` HTTP 200. Conteggi archivio non riletti in questo change (nessuna scrittura DB eseguita).
