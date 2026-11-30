@@ -17,3 +17,6 @@ Stato: infrastruttura attiva, **0 clienti importati** (import avviabile solo dal
 - Frontend: ripubblicare la revisione precedente (`ad986c6`).
 - Edge: ridistribuire `woo-customer-archive` da `ad986c6`.
 - DB: nuova migrazione che ripristina il corpo di `woo_archive_transfer` di 0024 e revoca/elimina le due RPC owner. Ritiro dati: revocare i grant, poi `rollback` del runbook.
+
+## Publish
+Live su https://onlinegarden.it/admin/clienti-storici (200): asset `index-CT1fRrjj.js`, chunk `CustomerArchivePage-DlkWL8WN.js` contiene il percorso owner-import. Accesso reale titolare/Marco con sessione non testato da questa esecuzione.
