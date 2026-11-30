@@ -1,0 +1,47 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "headings": [
+        "Piante da giardino,\nscelte con cura"
+      ],
+      "staffLogin": false
+    },
+    {
+      "path": "/collections/all",
+      "status": 200,
+      "headings": [
+        "Tutti i prodotti"
+      ],
+      "staffLogin": false
+    },
+    {
+      "path": "/products/rosa-jasmina-rampicante",
+      "status": 200,
+      "headings": [
+        "Rosa Jasmina - Rampicante"
+      ],
+      "staffLogin": false
+    },
+    {
+      "path": "/admin/clienti-storici",
+      "status": 200,
+      "headings": [],
+      "staffLogin": true
+    },
+    {
+      "path": "/admin/products/new",
+      "status": 200,
+      "headings": [],
+      "staffLogin": true
+    },
+    {
+      "path": "checkout",
+      "title": "Check-out - Online Garden",
+      "shopify": true,
+      "orderPlaced": false
+    }
+  ],
+  "errors": []
+}

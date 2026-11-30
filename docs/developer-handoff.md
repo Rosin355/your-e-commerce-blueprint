@@ -1,6 +1,6 @@
 ## 30 novembre 2026 · Delta Editor V3 e metafield
 
-Backend API/AI distribuiti selettivamente, anteprima V3 integrata sulla base pubblica `365fd39`; Publish frontend ancora da verificare. 102 Node + 36 Deno + 8 browser simulati PASS, preview build OK. Una sola chiamata V3 iniziale, SEO/tag derivati; grant Editor invariati. Curiosità solo anteprima senza grant. Shopify reale non toccato, certificazione metafield remota pendente. Sessioni reali Marco/titolare e UAT Gemini non testate. Archivio 5.450/857/4.593/952 preservato. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Ricevuta e rollback selettivo](release/editor-v3-marco-2026-11-30/README.md).
+Backend API/AI distribuiti selettivamente, anteprima V3 integrata sulla base pubblica `365fd39`; **Publish verificato LIVE** dal commit applicativo `d7ed284`, asset `index-DlsnAUKj.js`, chunk `NewProductPage-JO4sPuby.js`: comando V3 e Anteprima cliente presenti. Homepage/catalogo/PDP/carrello/checkout ospite senza ordine e login archivio PASS; sessioni staff reali non disponibili. 102 Node + 36 Deno + 8 browser simulati PASS, preview build OK. Una sola chiamata V3 iniziale, SEO/tag derivati; grant Editor invariati. Curiosità solo anteprima senza grant. Shopify reale non toccato, certificazione metafield remota pendente. Sessioni reali Marco/titolare e UAT Gemini non testate. Archivio 5.450/857/4.593/952 preservato. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Ricevuta e rollback selettivo](release/editor-v3-marco-2026-11-30/README.md).
 
 # Online Garden — developer handoff
 

@@ -1,5 +1,22 @@
 # Rilascio isolato Product Editor V3 per Marco — 30 novembre 2026
 
+## Riscontro post-Publish verificato
+
+**LIVE:** frontend applicativo `d7ed284`, asset `index-DlsnAUKj.js`, chunk `NewProductPage-JO4sPuby.js` HTTP 200 con «Genera scheda completa con AI», «Anteprima cliente» e avviso di singola richiesta. URL https://onlinegarden.it/admin/products/new. Distribuite solo API e AI; ricevute sopra. Nessuna lettura binaria del runtime API disponibile.
+
+Homepage, `/collections/all`, PDP `/products/rosa-jasmina-rampicante`, login shopper, `/admin/clienti-storici` e `/admin/products/new` HTTP 200 con contenuto atteso. Admin anonimo mostra login; non attesta accesso staff. Carrello con un articolo e checkout ospite Shopify «Check-out - Online Garden» raggiunto, zero ordini/pagamenti, nessun dato personale inserito; sola sessione browser effimera. Nessuna mutation di catalogo Shopify. Login shopper verificato prima del Publish e sorgenti Auth invariati; nessun OTP eseguito. Zero page errors nel percorso post-Publish.
+
+Mobile 390×844: anteprima V3 con fixture sintetica 254 parole, 15/15 e 14/14, nessun overflow, una richiesta intercettata, nessun provider live. Screenshot verificato. Sessioni reali Marco/titolare indisponibili: non dichiarare UAT reale superata.
+
+Lettura aggregata post-Publish: **5.450 clienti / 857 acquirenti / 4.593 senza acquisti / 952 acquisti**, un Editor con grant AI/bozze senza Admin, un Admin+Editor; invariati. Nessuna migrazione, modifica ruoli/grant, import, salvataggio prodotto reale, invocazione AI a consumo o ordine. Nessun cambio Worker/DNS/Cloudflare o funzioni archivio.
+
+Scansione backend fresca: 0 criticità/warning, 1 informazione sullo storage pubblico delle immagini prodotto. La scansione deep salvata precedente contiene un warning storico sui log clienti e non è una nuova attestazione di questo delta; nessuna modifica fuori scope.
+
+Rollback **non attivato**, procedura selettiva sopra. Il ritorno immediato nell’interfaccia è **Editor avanzato**; un ritiro del rilascio richiede ripristino dei soli file del manifest e nuovo Publish, non Revert globale.
+
+**Punto 5 LIVE, UAT personale pendente. Punto 4 mapping/riletture integrati e testati simulati, attestazione di scrittura Shopify reale pendente e non autorizzata in questa consegna. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+
 ## Perimetro e baseline
 
 Base corrente verificata: `365fd39`, checkout iniziale pulito, asset pubblico `index-Bi5xF2fv.js`. Nessun merge o cambio branch. Delta funzionale estratto dal candidato integrato #83/#78 `14cd12a82192e54156815100ce7e5689e03a8654`: soli moduli Admin per anteprima cliente, revisione per sezione, confronto, approvazione, conferme botaniche, salvataggio e recupero. Renderer editoriale aggiunto, non collegato a pagine storefront. Archivio e modale `CustomerArchivePage`, autenticazione, carrello, checkout, DNS, Cloudflare e Shopify invariati nel sorgente.

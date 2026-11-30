@@ -1,5 +1,7 @@
 # Marco · Product Editor V3
 
+**LIVE verificato:** `d7ed284`, pagina `NewProductPage-JO4sPuby.js`; UAT personale ancora pendente.
+
 Apri https://onlinegarden.it/admin/products/new con il tuo account Editor. In **Anteprima cliente** inserisci nome e fatti botanici verificati, conferma la fonte e premi **Genera scheda completa con AI**. La generazione iniziale è una richiesta a consumo; SEO e tag derivati sono proposte, non una seconda chiamata nascosta.
 
 Controlla copertura, conflitti e sezioni. Usa **Accetta**, **Scarta**, **Modifica** o **Modifica con AI → Prepara revisione** (ulteriore chiamata esplicita). Il confronto permette di confermare o annullare senza cancellare altre modifiche. Un risultato incompleto non è applicato automaticamente.
