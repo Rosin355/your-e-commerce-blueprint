@@ -1,0 +1,49 @@
+# Online Garden — fotografia operativa e prossime priorita' (30 novembre 2026)
+
+> **Questa e' la fotografia piu' recente per gli ambiti qui elencati.** I verbali precedenti (12-29 novembre) conservano esiti storici e in alcuni punti indicano ancora "0 clienti" o "0 redirect" perche' precedono i rilasci del 29-30 novembre. Non usarli come fonte dello stato live attuale. Il rilascio di funzionalita' nel progetto Lovable non implica necessariamente che le relative PR Draft siano merged su `main`.
+
+## A. Concluso tecnicamente / operativo oggi
+
+| Area | Riscontro operativo | Accettazione residua |
+| --- | --- | --- |
+| Archivio privato WooCommerce | Database live: **5.450 clienti, 857 acquirenti, 4.593 senza acquisti, 952 acquisti storici aggregati**; fonte da 5 campi minimi; ricerca/filtri/pagine/export; scheda cliente in **Dialog** pubblicato da Lovable il 30/11, commit `365fd39`, asset `CustomerArchivePage-CrgJndKz.js` | **Titolare e Marco:** eseguire il controllo personale di una scheda/ricerca/esportazione nelle rispettive sessioni; audit senza PII. Stato privacy/retention dell'archivio separato, specie per account senza acquisti |
+| Permessi archivio | Due grant nominativi verificati da DB, titolare Admin e Marco Editor; test `woo_archive_access` true per i due account; ruoli catalogo non alterati | Non elevare Marco ad Admin globale come effetto della sola funzione clienti; niente import tramite suo ruolo Editor |
+| Shopify rispetto allo storico | **Nessun cliente o ordine Woo creato/sincronizzato su Shopify**, per espressa decisione del titolare. Stato newsletter storica `unknown`, nessun invio | Nessun consenso marketing dedotto dal vecchio acquisto |
+| Redirect SEO Woo → Shopify | Cloudflare Worker FULL `3e0b4aff` attivo; **1.113 mapping approvati**, **2.226/2.226 controlli HTTP PASS**, apex e www; URL canonici e UTM verificati. CSV di prova in `docs/seo/recupero-massivo/PROVA-REDIRECT-1113-2026-11-29.csv` sul ramo `codex/woo-recupero-301` | 72 percorsi REVIEW e 225 BLOCKED non pubblicati; analizzare separatamente soft 404 e andamento Search Console 7/14/30/60 giorni |
+| Storefront/Checkout | Homepage, catalogo, PDP, carrello, reindirizzamento checkout Shopify, metodi attivati e account cliente separato risultano funzionanti in prove precedenti; DNS/Cloudflare ora operativi | Nessuna prova di pagamento effettivamente acquisito, ordine/email end-to-end certificato o collaudo Safari/iOS conclusivo |
+
+## B. Priorita' residue — ordine consigliato
+
+### P0 — Consegna commerciale e legale
+1. **Spedizioni / isole minori.** Verificare e correggere le tariffe sulle localita' insulari con scostamenti noti, inclusi Portoferraio, Lido di Venezia, Pellestrina, Capri, Ischia, Procida, Ponza, Ventotene e Isole Tremiti. Baseline precedente: **42/69 preventivi conformi**, **27 difformi**, da ricontrollare dopo eventuali cambi; non introdurre supplementi indiscriminati a tutta una provincia. Riferimento `docs/release/FINAL-COMMERCIAL-CLOSEOUT-2026-11-22.md`.
+2. **Policy e consensi.** Approvare e pubblicare contenuti definitivi di Termini, Privacy aggiornata, Spedizioni, Resi/Rimborsi e Cookie; completare dati commerciali reali e gestione di analytics/consensi (Visitor Analytics e pixel inclusi) prima di dichiarare conformita'. Riferimenti `docs/legal/CLIENT-LEGAL-PUBLICATION-CHECKLIST.md` e report commerciale.
+3. **Ordine/checkout/notifiche.** Eseguire un collaudo autorizzato con un ordine controllato, distinguendo sandbox/denaro vero, verificando contenuto/ricezione delle email cliente e staff, tracciamento Shopify e assenza di evasione/etichette automatiche indesiderate; ad oggi e' verificata soprattutto l'apertura del checkout. Safari/iOS, logout e isolamento tra account staff e customer da ricontrollare.
+
+### P1 — Accettazione Admin, schede prodotto e sync Shopify
+4. **Marco UAT.** Effettuare una prova autentica con il suo account: clienti storici (ricerca/scheda/export) e flussi principali Admin V2 (bozza, editor, permessi, immagini e varianti); registrare il suo esito di accettazione senza impersonare l'account.
+5. **Metafield Shopify.** Rivedere e completare la PR [#78](https://github.com/Rosin355/your-e-commerce-blueprint/pull/78) per salvataggio/sync dei campi editoriali e verifica della visibilita' sulla PDP pubblica; la PR e' Draft, candidate testati in isolamento ma non una prova di pubblicazione live. Evitare modifiche arbitrarie a prodotti/pagamenti.
+6. **Editor AI V3.** La PR [#83](https://github.com/Rosin355/your-e-commerce-blueprint/pull/83) e' Draft/READY_FOR_UAT isolato, non attestata come distribuita in produzione. Verificare qualita' descrizioni, fatti botanici, proposta-per-sezione, accetta/rifiuta/rigenera e protezioni; collaudare prima di qualsiasi merge/deploy. La #79 e' review dell'editor per campo. Nessuna pubblicazione automatica.
+
+### P2 — SEO, documentazione, monitoraggio
+7. **Monitorare indicizzazione e soft-404.** Ricontrollare eventuali URL non mappati che restituiscono HTML 200 con pagina inesistente; evitare redirect indiscriminati. Rivedere i soli 72 REVIEW con dati certi; non forzare 225 BLOCKED. Seguire Search Console senza promettere posizionamenti.
+8. **Allineare GitHub con il live.** PR [#84](https://github.com/Rosin355/your-e-commerce-blueprint/pull/84) (archivio) e [#82](https://github.com/Rosin355/your-e-commerce-blueprint/pull/82) (redirect) risultano ancora Draft e con descrizioni di pre-release non allineate al live; riconciliare i diff effettivamente pubblicati da Lovable con le PR prima di merge. Non fare merge ciechi su main e non retrocedere il frontend live.
+9. **Newsletter futura, non attuale.** Conservare archivio Woo separato da Shopify; stabilire base giuridica, gestione consensi/revoche e integrazione provider solo successivamente. I 5.450 indirizzi non sono 5.450 iscritti marketing.
+
+## C. Esplicitamente fuori dal perimetro di questa chiusura
+
+- **Ordini WooCommerce singoli:** fonte incompleta/corrotta, 0/953 transazioni importate; per decisione del titolare **non** importarli in Shopify ne' usarli per creare account Shopify. I 952 conteggi storici dell'archivio non ricostruiscono il dettaglio degli ordini.
+- **Backup:** snapshot Lovable visibili; nessun test di restore live effettuato. Non dichiarare una ripristinabilita' provata senza evidenza.
+- **Percentuale SAL:** il valore storico ufficiale registrato **57,75%** e' riferito a un piano anteriore a questi rilasci e non e' stato ricalcolato; NON attribuire un nuovo valore numerico senza ripesatura delle voci e accettazione del cliente. Stato complessivo **PENDING_CLIENT_ACCEPTANCE**.
+
+## D. Prossimo ciclo di lavoro raccomandato
+
+**Primo intervento: spedizioni nelle localita' insulari, con i casi gia' misurati e senza cambiare Shopify finche' la soluzione sia verificata.** Poi policy/consenso, ordine controllato/notifiche, prova autentica con Marco e gate metafield/AI. Il lavoro SEO 301 e l'import clienti Woo non vanno riaperti salvo regressioni o richieste esplicite.
+
+**Fonti operative:**
+- Rilascio modale: `docs/migration/admin-clienti-operativo/FIX-SCHEDA-MODALE-2026-11-30.md` nel progetto Lovable
+- Studio SEO completo: `docs/seo/recupero-massivo/README.md` ramo `codex/woo-recupero-301`
+- Checklist commerciale: `docs/release/PROJECT-CLOSEOUT-CHECKLIST.md`
+- Requisiti legali: `docs/legal/CLIENT-LEGAL-PUBLICATION-CHECKLIST.md`
+- Report spedizioni/analytics: `docs/release/FINAL-COMMERCIAL-CLOSEOUT-2026-11-22.md`
+
+**Privacy:** nessun dato anagrafico, CSV personale, email privata, UID staff o credenziale in questo documento.
