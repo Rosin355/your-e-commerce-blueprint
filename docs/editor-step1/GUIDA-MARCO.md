@@ -1,3 +1,22 @@
+# Marco · Come preparare una scheda botanica
+
+Questa guida si applica all’editor in prova dopo l’attivazione da parte del titolare. Il tuo account resta quello che usi già per il catalogo.
+
+1. Apri **Prodotti** e cerca la pianta. Se esiste, apri quella scheda. Usa **Nuovo prodotto** solo per iniziare la bozza di una pianta nuova.
+2. In **Inserisci informazioni** controlla il nome botanico e leggi o incolla la descrizione di partenza. Inserisci le informazioni che conosci. Puoi scegliere **Scrivi a mano** oppure **Genera scheda con AI**. Quest’ultimo comando utilizza una chiamata.
+3. In **Controlla e modifica** leggi la scheda come farebbe un cliente. Le sezioni seguono l’ordine del tuo prompt. Per correggere una frase scegli **Modifica** accanto al titolo. **Riscrivi con AI** consuma una chiamata per quella singola sezione. **Informazione da verificare** indica un punto da controllare o completare. Puoi lasciare vuota una sezione priva di fonti.
+4. Apri **Anteprima nei motori di ricerca** per controllare parola chiave, titolo e descrizione. Con **Vai al salvataggio** raggiungi direttamente i comandi finali.
+5. Premi **Salva bozza** anche se vuoi terminare in seguito. Ritrovi il lavoro in **Bozze salvate**. Se hai bisogno di recuperare un testo precedente, apri **Descrizione precedente e versioni salvate**, scegli la versione e salvala per conservarla come nuova revisione.
+6. Quando hai letto e controllato la scheda, scegli **Segna come revisionata** e conferma. Il successivo stato **Pronta per sincronizzazione** indica che la revisione è disponibile per la fase successiva. Il prodotto in negozio resta quello già pubblicato.
+
+Se leggi «Limite AI raggiunto», continua a scrivere o salva e riprendi in seguito. Se un’altra persona ha modificato la scheda mentre lavoravi, conserva le correzioni che vuoi riprendere e riapri la versione aggiornata prima del salvataggio.
+
+[Anteprima desktop](../release/editor-botanico-marco/anteprima-desktop.png) · [Anteprima telefono](../release/editor-botanico-marco/anteprima-mobile.png)
+
+---
+
+## Istruzioni storiche per le versioni precedenti
+
 # Marco · Product Editor V3
 
 **LIVE verificato:** `d7ed284`, pagina `NewProductPage-JO4sPuby.js`; UAT personale ancora pendente.

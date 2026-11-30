@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict';
+import {
+  marcoWorkspace,
+  verifiedSession,
+  workspaceMeter,
+} from '../../supabase/functions/product-admin-ai/marco-workspace.ts';
+import { emptyMarcoDocument } from '../../supabase/functions/_shared/marco-sheet.ts';
+import type { AuthContext } from '../../supabase/functions/_shared/admin-v2-types.ts';
+const id = '10000000-0000-4000-8000-000000000001', actor = crypto.randomUUID(), session = crypto.randomUUID();
+const req = new Request('https://synthetic.invalid', {
+  headers: { authorization: 'Bearer x.' + btoa(JSON.stringify({ sub: actor, session_id: session })) + '.x' },
+});
+const auth: AuthContext = {
+  userId: actor,
+  roles: ['editor'],
+  catalogGrant: { enabled: true, capabilities: ['edit', 'drafts', 'ai'], fieldKeys: ['description'] },
+};
+type Dependencies = Parameters<typeof marcoWorkspace>;
+Deno.test('sessione di quota legata allo stesso bearer autenticato', () => {
+  assert.equal(verifiedSession(req, actor), session);
+  assert.throws(() => verifiedSession(req, crypto.randomUUID()));
+  assert.throws(() => verifiedSession(new Request(req.url), actor));
+});
+Deno.test('il servizio salva e rilegge il documento sul prodotto; revisione separata e anteprima storica', async () => {
+  const old = Deno.env.get('PRODUCT_ADMIN_WRITES_ENABLED');
+  Deno.env.set('PRODUCT_ADMIN_WRITES_ENABLED', 'true');
+  let row: Record<string, unknown> | null = null;
+  const versions: unknown[] = [];
+  const repo = {
+    getProduct: async () => ({ id, is_active: true, entity_type: 'simple' }),
+    getContextValues: async () => [{ field_key: 'description', value_text: '<p>Originale.</p>' }],
+  };
+  const db = {
+    from(name: string) {
+      const q = {
+        select: () => q,
+        eq: () => q,
+        order: () => q,
+        limit: async () => ({ data: versions, error: null }),
+        maybeSingle: async () => ({ data: row, error: null }),
+        single: async () => ({ data: row, error: null }),
+      };
+      assert.ok(['marco_editor_drafts', 'marco_editor_versions'].includes(name));
+      return q;
+    },
+    async rpc(method: string, p: Record<string, unknown>) {
+      assert.equal(method, 'marco_editor_save');
+      assert.equal(p.p_id, id);
+      assert.equal(p.p_product, id);
+      assert.equal(p.p_original, '<p>Originale.</p>');
+      if ((row?.revision ?? 0) !== p.p_version) return { data: null, error: { code: '40001' } };
+      row = {
+        ...row,
+        product_id: id,
+        original_description: p.p_original,
+        document: structuredClone(p.p_doc),
+        revision: Number(p.p_version) + 1,
+        state: p.p_state,
+      };
+      versions.push(row);
+      return { data: row.revision, error: null };
+    },
+  };
+  const call = (p: Record<string, unknown>) =>
+    marcoWorkspace(
+      req,
+      auth,
+      { id, productId: id, ...p },
+      db as unknown as Dependencies[3],
+      repo as unknown as Dependencies[4],
+    );
+  try {
+    const doc = emptyMarcoDocument('Yucca filamentosa');
+    doc.texts.Irrigazione = 'Testo manuale.';
+    doc.warnings.Temperature = 'Da verificare';
+    const saved = await call({ action: 'marco_save', version: 0, document: doc, intent: 'edit' });
+    assert.equal('revision' in saved && saved.revision, 1);
+    const reopened = await call({ action: 'marco_open' });
+    assert.deepEqual('row' in reopened && reopened.row.document, doc);
+    await assert.rejects(
+      call({ action: 'marco_save', version: 1, document: doc, intent: 'review', confirm: false }),
+    );
+    await assert.rejects(
+      call({ action: 'marco_save', version: 1, document: doc, intent: 'ready', confirm: true }),
+    );
+    const reviewed = await call({
+      action: 'marco_save',
+      version: 1,
+      document: doc,
+      intent: 'review',
+      confirm: true,
+    });
+    assert.equal('state' in reviewed && reviewed.state, 'reviewed');
+    const changed = { ...doc, name: 'Nome cambiato' };
+    await assert.rejects(
+      call({ action: 'marco_save', version: 2, document: changed, intent: 'ready', confirm: true }),
+    );
+    await assert.rejects(call({ action: 'marco_save', version: 0, document: changed, intent: 'edit' }));
+    await assert.rejects(
+      call({ action: 'marco_save', version: 2, document: { ...doc, price: 8 }, intent: 'edit' }),
+    );
+    await assert.rejects(call({ action: 'marco_open', productId: null })); // cannot turn an existing identity into a new draft
+  } finally {
+    if (old === undefined) Deno.env.delete('PRODUCT_ADMIN_WRITES_ENABLED');
+    else Deno.env.set('PRODUCT_ADMIN_WRITES_ENABLED', old);
+  }
+});
+Deno.test('prenotazione precede il provider, conserva I/O e ragionamento nulli in assenza di ricevuta', async () => {
+  let ceiling = 0;
+  const events: string[] = [];
+  const updates: Record<string, unknown>[] = [];
+  const stub = {
+    rpc: async () => {
+      events.push('reserve');
+      return { data: ceiling, error: null };
+    },
+    from: () => ({
+      update: (v: Record<string, unknown>) => {
+        updates.push(v);
+        const q = {
+          eq: () => q,
+          select: () => q,
+          single: async () => ({ data: { request_id: id }, error: null }),
+        };
+        return q;
+      },
+    }),
+  };
+  const meter = workspaceMeter(
+    stub as unknown as Dependencies[3],
+    actor,
+    id,
+    session,
+    'sheet',
+    crypto.randomUUID(),
+  );
+  const run: Parameters<typeof meter>[2] = async (max, receive) => {
+    assert.equal(max, 1500);
+    events.push('provider');
+    receive({
+      reported_model: 'modello-risposto',
+      input_tokens: 32,
+      output_tokens: 44,
+      total_tokens: 76,
+      reasoning_tokens: null,
+    });
+    return { model: 'modello-richiesto', value: 'fixture', provider: 'lovable', usageTokens: 76 };
+  };
+  await assert.rejects(meter(3000, 'fixture', run), /Limite AI/);
+  assert.deepEqual(events, ['reserve']);
+  ceiling = 1500;
+  await meter(3000, 'fixture', run);
+  assert.deepEqual(events, ['reserve', 'reserve', 'provider']);
+  assert.equal(updates[1].input_tokens, 32);
+  assert.equal(updates[1].reasoning_tokens, null);
+  assert.equal(updates[1].reported_model, 'modello-risposto');
+  await assert.rejects(meter(3000, 'fixture', async () => {
+    throw Error('timeout');
+  }));
+  assert.equal(updates.at(-1)?.outcome, 'error');
+  assert.ok(!('input_tokens' in updates.at(-1)!));
+});

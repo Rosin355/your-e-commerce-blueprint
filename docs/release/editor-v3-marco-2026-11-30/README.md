@@ -1,3 +1,9 @@
+## UAT Yucca del 30 novembre e candidato successivo
+
+La prima prova reale della V3 ha conservato 155 parole su 312 grezze e coperto 2/15 fatti. Nel secondo riscontro comunicato dal titolare la descrizione finale contava 198 parole e copriva 4/15 fatti. Non è disponibile una misura grezza certificata per il secondo caso. Entrambe le prove lasciano aperta l’accettazione personale. Il candidato della stessa PR #83 recepisce il prompt di Marco e separa la revisione della bozza dal giudizio numerico. Il verbale seguente conserva la cronologia della versione precedente. [Candidato, prove offline e condizioni del pilota](../editor-botanico-marco/README.md)
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
 # Rilascio isolato Product Editor V3 per Marco — 30 novembre 2026
 
 ## Riscontro post-Publish verificato

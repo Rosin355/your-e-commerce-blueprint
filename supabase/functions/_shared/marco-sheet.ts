@@ -1,0 +1,147 @@
+export const marcoHeadings = [
+  'Descrizione breve',
+  'Descrizione lunga e dettagliata',
+  'Irrigazione',
+  'Coltivazione',
+  'Cura e manutenzione',
+  'Malattie e parassiti',
+  'Famiglia',
+  'Origine e habitat',
+  'Misure massime',
+  'Temperature',
+  'Fioritura',
+  'Dettagli del fiore',
+  'Frutto (se presente)',
+  'Tipologia foglia',
+  'Periodo di potatura',
+  'Tossicità',
+  'Curiosità',
+  'Benefici',
+  'Attira insetti',
+  'Domande frequenti (Q&A)',
+] as const;
+export type MarcoHeading = typeof marcoHeadings[number];
+export type MarcoTexts = Partial<Record<MarcoHeading, string>>;
+export const marcoVersion = 'online-garden-marco@1';
+export const isMarcoHeading = (value: unknown): value is MarcoHeading =>
+  typeof value === 'string' && marcoHeadings.some((heading) => heading === value);
+
+export function marcoSchema(target?: MarcoHeading) {
+  const keys = target ? [target] : marcoHeadings;
+  const section = {
+    type: 'object',
+    properties: { text: { type: 'string' }, atoms: { type: 'array', items: { type: 'integer' } } },
+    required: ['text', 'atoms'],
+    additionalProperties: false,
+  };
+  return {
+    type: 'object',
+    properties: {
+      suggested_value: {
+        type: 'object',
+        properties: Object.fromEntries(keys.map((key) => [key, section])),
+        required: keys,
+        additionalProperties: false,
+      },
+    },
+    required: ['suggested_value'],
+    additionalProperties: false,
+  };
+}
+
+export const stateLabels = {
+  incomplete: 'Da completare',
+  ai: 'Bozza AI',
+  review: 'Da revisionare',
+  reviewed: 'Revisionata',
+  ready: 'Pronta per sincronizzazione',
+} as const;
+export type MarcoState = keyof typeof stateLabels;
+export interface MarcoDocument {
+  name: string;
+  notes: string;
+  texts: MarcoTexts;
+  generated: MarcoTexts;
+  warnings: MarcoTexts;
+  evidence?: Partial<Record<MarcoHeading, string[]>>;
+  citations?: Partial<Record<MarcoHeading, number[]>>;
+  sourceWarnings: string[];
+  seo: { keyword: string; title: string; description: string };
+  promptVersion: string | null;
+}
+export function emptyMarcoDocument(name = '', notes = ''): MarcoDocument {
+  return {
+    name,
+    notes,
+    texts: {},
+    generated: {},
+    warnings: {},
+    sourceWarnings: [],
+    seo: { keyword: '', title: '', description: '' },
+    promptVersion: null,
+  };
+}
+export function suggestMarcoSeo(name: string, texts: MarcoTexts) {
+  const first = texts[marcoHeadings[0]] || texts[marcoHeadings[1]] || '';
+  const sentences = first.split(/(?<=[.!?])\s+/);
+  let description = '';
+  for (const sentence of sentences) {
+    const next = [description, sentence].filter(Boolean).join(' ');
+    if (next.length > 160) {
+      if (description) break;
+      continue;
+    }
+    description = next;
+  }
+  const phrase = sentences.find((s) => s.includes(name) && s.length <= 60)?.replace(/[.!?]$/, '');
+  return {
+    keyword: name.trim().toLocaleLowerCase('it'),
+    title: phrase || (name.length <= 60 ? name : ''),
+    description,
+  };
+}
+function bounded(value: unknown, max: number): value is string {
+  return typeof value === 'string' && value.length <= max && !/[<>\u0000]|https?:\/\/|\S+@\S+/iu.test(value);
+}
+function record(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+export function isMarcoDocument(d: unknown): d is MarcoDocument {
+  if (
+    !record(d) || !bounded(d.name, 255) || !d.name.trim() || !bounded(d.notes, 12000) ||
+    !record(d.seo) || !bounded(d.seo.title, 60) || !bounded(d.seo.description, 160) ||
+    !bounded(d.seo.keyword, 255) || !Array.isArray(d.sourceWarnings) || d.sourceWarnings.length > 32 ||
+    !d.sourceWarnings.every((w) => bounded(w, 300)) ||
+    (d.promptVersion !== null && d.promptVersion !== marcoVersion)
+  ) return false;
+  return Object.keys(d).every((k) =>
+    [
+      'name',
+      'notes',
+      'texts',
+      'generated',
+      'warnings',
+      'sourceWarnings',
+      'seo',
+      'promptVersion',
+      'citations',
+      'evidence',
+    ].includes(k)
+  ) &&
+    (d.evidence === undefined ||
+      (record(d.evidence) &&
+        Object.entries(d.evidence).every(([h, v]) =>
+          isMarcoHeading(h) && Array.isArray(v) && v.length <= 500 && v.every((t) => bounded(t, 500))
+        ))) &&
+    (d.citations === undefined ||
+      (record(d.citations) &&
+        Object.entries(d.citations).every(([h, v]) =>
+          isMarcoHeading(h) && Array.isArray(v) && v.length <= 500 &&
+          v.every((i) => Number.isSafeInteger(i) && i >= 0)
+        ))) &&
+    Object.keys(d.seo).every((k) => ['keyword', 'title', 'description'].includes(k)) &&
+    [d.texts, d.generated, d.warnings].every((map) =>
+      record(map) && Object.entries(map).every(([h, t]) => isMarcoHeading(h) && bounded(t, 8000))
+    ) &&
+    JSON.stringify(d).length <= 320000;
+}

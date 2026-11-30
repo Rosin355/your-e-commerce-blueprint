@@ -1,3 +1,4 @@
+import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { isManualDraftCuriosity } from '../../../supabase/functions/_shared/admin-v2-field-policy';
 import { useAuth } from '@/hooks/useAuth';
 import CustomerDraftEditor from '../components/CustomerDraftEditor';
@@ -10,7 +11,7 @@ import DraftSheetAssistant from '../components/DraftSheetAssistant';
 import VariantEditor from '../components/VariantEditor';
 import RichTextEditor from '../components/RichTextEditor';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,6 +34,19 @@ import type { FieldDefinition } from '../../../supabase/functions/_shared/admin-
 const steps = ['Dati prodotto', 'Anteprima e salvataggio'];
 export default function NewProductPage() {
   const {user}=useAuth();
+  const [params]=useSearchParams();
+  const [newId]=useState(()=>crypto.randomUUID());
+  const ctx=useAdminContext();
+  const catalogue=useCategoryCatalogue();
+  if (marcoEnabled && !params.has('gestione')) {
+    if (ctx.isLoading || catalogue.isLoading) return <p role="status">Apertura editor…</p>;
+    if (ctx.data?.ordinaryCatalog && ctx.data.canWrite && catalogue.data?.canAuthorDraft) {
+      const id=params.get('bozza');
+      if (!id) return <Navigate replace to={'/admin/products/new?bozza='+newId}/>;
+      return <MarcoBotanicalEditor key={user?.id+id} id={id} productId={null} title="" canAi={ctx.data.canUseAi===true}
+        owner={ctx.data.roles.includes('admin')} management={'/admin/products/new?gestione=1&bozza='+id}/>;
+    }
+  }
   return <NewProductForm key={user?.id}/>;
 }
 function NewProductForm() {

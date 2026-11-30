@@ -183,6 +183,13 @@
       "when": 1796037595023,
       "tag": "0025_woo_archive_owner_import",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796053387869,
+      "tag": "0026_marco_editor_workspace_budget",
+      "breakpoints": true
     }
   ]
 }

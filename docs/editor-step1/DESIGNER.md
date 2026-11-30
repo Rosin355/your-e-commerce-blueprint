@@ -1,3 +1,9 @@
+## Editor botanico di Marco · candidato del 30 novembre
+
+Il flusso usa una colonna e tre azioni riconoscibili. Dopo la generazione la prima lettura riguarda la pianta. Nome e appunti si riaprono a richiesta. Nel testo ogni titolo ha la propria modifica; il collegamento **Vai al salvataggio** evita di attraversare tutte le sezioni. Verificare con Marco sul suo dispositivo lettura, navigazione da tastiera, correzione di una frase, comprensione dell’avviso e riapertura. Le immagini provengono da Chromium con dati sintetici. [Desktop](../release/editor-botanico-marco/anteprima-desktop.png) · [Telefono](../release/editor-botanico-marco/anteprima-mobile.png) · [Guida di Marco](GUIDA-MARCO.md)
+
+### Verbali precedenti
+
 # Step 1 — UX di verifica
 
 ## Stato operativo · 28 novembre 2026

@@ -94,6 +94,7 @@ export default function ProductsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-semibold">Prodotti</h1>
+        {import.meta.env.VITE_MARCO_EDITOR_ENABLED === 'true' && !ADMIN_READ_ONLY_RELEASE && <Button asChild variant="outline" className="mr-2"><Link to="/admin/bozze-editoriali">Bozze salvate</Link></Button>}
         {canAuthorDraft && (ADMIN_READ_ONLY_RELEASE
           ? <Button disabled className="my-2 min-h-11">Nuovo prodotto</Button>
           : <Button asChild className="my-2 min-h-11"><Link to="/admin/products/new">Nuovo prodotto</Link></Button>)}

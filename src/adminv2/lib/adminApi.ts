@@ -312,6 +312,11 @@ export async function callCatalogCommand<T = unknown>(body: Record<string, unkno
 
 export async function callAdminAiApi<T = unknown>(body: Record<string, unknown>): Promise<T> {
   if (ADMIN_READ_ONLY_RELEASE) throw new AdminApiError('WRITES_DISABLED', READ_ONLY_RELEASE_NOTICE);
+  if (import.meta.env.VITE_MARCO_EDITOR_ENABLED === 'true' && body.action === 'suggest_confirmed_field') {
+    const url = new URL(window.location.href);
+    const workspaceId = url.pathname.match(/^\/admin\/products\/([0-9a-f-]{36})$/i)?.[1] ?? url.searchParams.get('bozza');
+    if (workspaceId) body = {...body,workspaceId};
+  }
   return invokeWithAdminSession<T>('product-admin-ai', body);
 }
 

@@ -1,3 +1,9 @@
+## 30 novembre 2026 · Editor botanico per Marco, candidato della PR #83
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%. Il punto 5 resta aperto.** La V3 pubblicata ha prodotto 155 e 198 parole nei due UAT Yucca, coprendo 2/15 e 4/15 fatti. Il candidato integra il prompt originale a venti sezioni, il salvataggio privato con storico e quote AI preventive. Il collaudo usa risposte simulate e un database PostgreSQL locale. Chiamate AI reali della sessione: zero. Il titolare deve autorizzare il rilascio selettivo. La spesa nel pilota di 12 prodotti richiede consenso specifico. [Consegna, collaudo e rollback](release/editor-botanico-marco/README.md) · [Guida per Marco](editor-step1/GUIDA-MARCO.md)
+
+### Verbali delle versioni precedenti
+
 ## 30 novembre 2026 · Fix motore AI V3 dopo UAT reale FAIL
 
 UAT reale Yucca (2/15 fatti, 155 parole) **FAIL**; correzione offline senza chiamate Gemini: citazioni per atomo, validazione per frase, audit grezzo non gonfiato, introduzione/SEO/tag da fonti, banner «Scheda incompleta – NON approvare». Deploy solo `product-admin-ai` (`452405ed…e2d2e2`), Publish solo delta Admin. Test OFFLINE: degradata bloccata, atomica 8/8 (non prova live). **UAT: FAIL/PENDING** fino al prossimo test manuale del titolare. API, archivio 5.450, grant Marco, Shopify, Cloudflare invariati. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Dettagli](release/editor-v3-marco-2026-11-30/README.md#fix-motore-v3--30112026-pomeriggio-dopo-uat-reale-fail)

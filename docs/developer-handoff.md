@@ -1,3 +1,11 @@
+## Editor botanico · candidato del 30 novembre 2026
+
+La nuova generazione usa il contratto `online-garden-marco@1` nella sola Edge `product-admin-ai`. Il portale riutilizza sessione e grant del catalogo. Nome, appunti, venti sezioni, SEO e storico sono privati alla bozza. La selezione del prodotto usa il suo UUID. La dashboard delle quote richiede il ruolo amministrativo e il grant catalogo. Un rifiuto di budget lascia disponibile l’editing manuale.
+
+Per il rilascio confrontare la base con il Publish più recente, verificare il ledger e registrare il rollback recuperabile della singola Edge e del frontend. Applicare nell’ordine migrazione 0026, Edge e frontend Admin, inizialmente con zero chiamate. Per il collaudo usare i test nativi Node, Deno, PostgreSQL locale e Chromium con fixture. Gli errori riprodotti sulla baseline sono riportati nel verbale. [Specifica, prove, pilota e procedura unica](release/editor-botanico-marco/README.md) · [Prompt sotto controllo versione](editor-step1/PROMPT-MARCO-ORIGINALE-2026-11-30.md)
+
+### Consegne precedenti
+
 ## 30 novembre 2026 · Delta Editor V3 e metafield
 
 Backend API/AI distribuiti selettivamente, anteprima V3 integrata sulla base pubblica `365fd39`; **Publish verificato LIVE** dal commit applicativo `d7ed284`, asset `index-DlsnAUKj.js`, chunk `NewProductPage-JO4sPuby.js`: comando V3 e Anteprima cliente presenti. Homepage/catalogo/PDP/carrello/checkout ospite senza ordine e login archivio PASS; sessioni staff reali non disponibili. 102 Node + 36 Deno + 8 browser simulati PASS, preview build OK. Una sola chiamata V3 iniziale, SEO/tag derivati; grant Editor invariati. Curiosità solo anteprima senza grant. Shopify reale non toccato, certificazione metafield remota pendente. Sessioni reali Marco/titolare e UAT Gemini non testate. Archivio 5.450/857/4.593/952 preservato. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Ricevuta e rollback selettivo](release/editor-v3-marco-2026-11-30/README.md).

@@ -1,3 +1,4 @@
+import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { useState } from 'react';
 import ExistingSheetAssistant from '../components/ExistingSheetAssistant';
 import AiErrorNotice from '../components/AiErrorNotice';
@@ -9,7 +10,7 @@ import CatalogActions from '../components/CatalogActions';
 import ProductOperations from '../components/ProductOperations';
 import { ADMIN_READ_ONLY_RELEASE, readOnlyField, READ_ONLY_RELEASE_NOTICE } from '../lib/readOnlyRelease';
 // F6 — Scheda prodotto in sola lettura, organizzata per sezioni.
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -50,6 +51,7 @@ export default function ProductDetailPage() {
 function ProductEditor({ productId }: {productId: string | undefined}) {
   const { data, isLoading, isError, error, refetch } = useProductDetail(productId);
   const { data: context } = useAdminContext();
+  const [params]=useSearchParams();
   const [working,setWorking]=useState<Record<string,unknown>>({});
   function workingValue(key:string,value:unknown,editing:boolean) {
     setWorking(previous=>{const next={...previous}; if(editing)next[key]=value;else delete next[key];return next;});
@@ -107,6 +109,12 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
     workingValue(field.key,undefined,false);
     const id = product.productId + field.key;
     setPrepared(previous => ({ ...previous, [id]: {value, version, hash, revision:(previous[id]?.revision ?? 0) + 1} }));
+  }
+  if (marcoEnabled && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog &&
+    context.canWrite && context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation') {
+    return <MarcoBotanicalEditor key={product.productId} id={product.productId} productId={product.productId} title={title}
+      owner={context.roles.includes('admin')} canAi={context.canUseAi===true && long?.aiAllowed===true}
+      management={'/admin/products/'+product.productId+'?gestione=1'}/>;
   }
   const renderField = (field: AdminField) => (
     <FieldCard

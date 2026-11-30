@@ -1,3 +1,9 @@
+## UAT Yucca del 30 novembre e candidato successivo
+
+La prima prova reale della V3 ha conservato 155 parole su 312 grezze e coperto 2/15 fatti. Nel secondo riscontro comunicato dal titolare la descrizione finale contava 198 parole e copriva 4/15 fatti. Non è disponibile una misura grezza certificata per il secondo caso. Entrambe le prove lasciano aperta l’accettazione personale. Il candidato della stessa PR #83 recepisce il prompt di Marco e separa la revisione della bozza dal giudizio numerico. Il verbale seguente conserva la cronologia della versione precedente. [Candidato, prove offline e condizioni del pilota](../editor-botanico-marco/README.md)
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
 # Stato corrente · consegna finale del 28 novembre 2026
 
 **Product Editor V3 è la funzionalità, Admin V2 la piattaforma.** Candidato #83 `14cd12a` invariato; frontend pubblico ancora baseline del 26/11. Preview autenticata iniziale verificata, nessuna generazione e nessun salvataggio. Mapping live degli otto contenuti confermato, Curiosità manuale con zero grant e API live senza supporto dedicato. Rollback operativo non attestato; nessuna distribuzione. Gemini 3 Flash Preview mantenuto, nessun A/B. [Rapporto finale e azioni di sblocco](../CONSEGNA-FINALE-2026-11-28.md). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**

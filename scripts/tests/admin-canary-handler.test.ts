@@ -22,7 +22,7 @@ const draft = { title: 'Bozza sintetica', sku: 'QA-DRAFT-ONLY', description: 'Fi
   variants: [{ sku: 'QA-DRAFT-ONLY', price: '10.00', compareAtPrice: null, option: 'Unico' }] };
 
 // Execute the real HTTP entrypoint and local module graph. All I/O is synthetic and closed.
-function load(options: { anonymous?: boolean; scope?: unknown; status?: string; sku?: string; role?: string; roles?: string[]; master?: boolean; mapping?: string; opKey?: string; opState?: string; endpoint?: string; catalog?: boolean; fullMode?: boolean; assets?: boolean; imageAssigned?:boolean; commerce?: boolean; publishable?: boolean; indexed?: boolean; media?: boolean; ai?: { grant: boolean; reserved?: boolean; output?: unknown; descriptionOutput?: unknown; http?: number; maxLength?: number; batch?: boolean; fields?: string[]; optIns?: string[]; tagsAi?: boolean; badReservation?: boolean; reservationError?: string } } = {}) {
+function load(options: { marco?: boolean; anonymous?: boolean; scope?: unknown; status?: string; sku?: string; role?: string; roles?: string[]; master?: boolean; mapping?: string; opKey?: string; opState?: string; endpoint?: string; catalog?: boolean; fullMode?: boolean; assets?: boolean; imageAssigned?:boolean; commerce?: boolean; publishable?: boolean; indexed?: boolean; media?: boolean; ai?: { grant: boolean; reserved?: boolean; output?: unknown; descriptionOutput?: unknown; http?: number; maxLength?: number; batch?: boolean; fields?: string[]; optIns?: string[]; tagsAi?: boolean; badReservation?: boolean; reservationError?: string } } = {}) {
   let handler!: (request: Request) => Promise<Response>;
   const calls = { rpc: 0, shopifyMutations: 0, statusReads: 0, events: 0, uploads: 0 };
   const traces: string[] = [];
@@ -33,6 +33,7 @@ function load(options: { anonymous?: boolean; scope?: unknown; status?: string; 
     PRODUCT_ADMIN_DRAFT_SHOPIFY_ENABLED: 'true', PRODUCT_ADMIN_SHOPIFY_SYNC_ENABLED:'true', PRODUCT_ADMIN_CANARY_SCOPE: JSON.stringify(options.scope === undefined ? scope() : options.scope),
     PRODUCT_ADMIN_OPERATIONAL_APPROVAL: JSON.stringify({ action: 'create_shopify_draft', target: operationId, expiresAt: scope().expiresAt }),
   };
+  if (options.marco) env.MARCO_EDITOR_ENABLED = 'true';
   const product = { id: productId, sku: options.sku ?? 'QA-DRAFT-ONLY', entity_type: 'simple', is_active: true };
   const definition = options.ai ? {key:'description', label:'Descrizione', field_group:'main', data_type:'text', editor_type:'richtext', visible:true, editable:true, manual_only:false, ai_allowed:true, applies_to:'both', validation_rules:{maxLength:options.ai.maxLength}} : { key: 'title', label: 'Titolo', field_group: 'main', data_type: 'text', editor_type: 'text',
     visible: true, editable: true, manual_only: false, applies_to: 'both', validation_rules: {}, ai_allowed: false };
@@ -581,4 +582,18 @@ test('V3: la stessa revisione passa da grant, riserva e verifica di origine per 
   assert.equal((await (await denied.request(payload)).json()).error.code,'FORBIDDEN');
   assert.equal((await (await denied.request({...payload,revision:{...revision,target:'key_features'}})).json()).error.code,'VALIDATION_ERROR');
   assert.equal(denied.providerRequests.length,0);assert.equal(denied.calls.shopifyMutations,0);
+});
+
+test('editor botanico: handler autenticato, master, ruolo, permesso budget e rollout',async()=>{
+  for(const [options,expected] of [
+    [{anonymous:true,marco:true},401],
+    [{marco:true,role:'editor',catalog:false},403],
+    [{marco:true,roles:['editor'],catalog:true,master:false},403],
+    [{marco:true,roles:['editor'],catalog:true,ai:{grant:true}},403],
+    [{roles:['editor'],catalog:true},503],
+  ] as const){
+    const s=load({...options,endpoint:'product-admin-ai'} as Parameters<typeof load>[0]);
+    const response=await s.request({action:'marco_budget'});
+    assert.equal(response.status,expected);assert.equal(s.providerRequests.length,0);assert.equal(s.calls.shopifyMutations,0);
+  }
 });

@@ -1,3 +1,4 @@
+import { marcoSchema, type MarcoHeading } from '../_shared/marco-sheet.ts';
 import type { EditorialKey, EditorialOptions } from '../_shared/admin-draft-editorial.ts';
 import { articleDescriptionSchema, descriptionSchema, selectionInstruction } from '../_shared/admin-ai-editorial-contract.ts';
 import { articleVersion } from "../_shared/admin-ai-revision.ts";
@@ -58,13 +59,23 @@ function outputSchema(strategy: PromptStrategy): Record<string, unknown> {
 }
 
 interface GatewayCompletion {
+  model?: unknown;
   message?: unknown;
   error?: {message?: unknown};
-  choices?: {message?: {tool_calls?: {function?: {name?: unknown; arguments?: unknown}}[]}}[];
-  usage?: {total_tokens?: unknown};
+  choices?: {finish_reason?: string; message?: {tool_calls?: {function?: {name?: unknown; arguments?: unknown}}[]}}[];
+  usage?: {total_tokens?: unknown; prompt_tokens?: unknown; completion_tokens?: unknown; completion_tokens_details?: {reasoning_tokens?: unknown}};
 }
 
+export interface MeterReceipt {
+  reported_model: string | null; input_tokens: number | null; output_tokens: number | null;
+  reasoning_tokens: number | null; total_tokens: number | null;
+}
+export const configuredModel = () => Deno.env.get('ADMIN_AI_MODEL') ?? DEFAULT_MODEL;
+export type ProviderMeter = (bound:number, model:string, call:(max:number,receive:(r:MeterReceipt)=>void)=>Promise<AiProviderResult>)=>Promise<AiProviderResult>;
 interface ProviderOptions {
+  meter?: ProviderMeter;
+  maxOutput?: number;
+  onReceipt?: (receipt: MeterReceipt) => void;
   fetchImpl?: typeof fetch;
   apiKey?: string | null;
   model?: string;
@@ -100,6 +111,10 @@ export function callDraftSheetProvider(facts: string[], candidates: Partial<Edit
   }, schema, 'select_draft_editorial', options);
 }
 
+export function callMarcoProvider(prompt: {system: string; user: string}, target?: MarcoHeading, options: ProviderOptions = {}) {
+  return complete(prompt, marcoSchema(target), 'propose_marco_sheet', options);
+}
+
 async function complete(prompt: {system: string; user: string}, schema: Record<string, unknown>,
   toolName: string, options: ProviderOptions): Promise<AiProviderResult> {
   const apiKey = options.apiKey ?? Deno.env.get("LOVABLE_API_KEY");
@@ -110,6 +125,13 @@ async function complete(prompt: {system: string; user: string}, schema: Record<s
     );
   }
 
+  if (options.meter) {
+    const model = options.model ?? configuredModel();
+    const bound = new TextEncoder().encode(JSON.stringify([prompt,schema])).length + 1024;
+    return options.meter(bound, model, (max, receive) => complete(prompt,schema,toolName,{
+      ...options, meter:undefined, model, maxOutput:Math.min(max,toolName==='select_draft_editorial'?256:2000), onReceipt:receive,
+    }));
+  }
   const fetchImpl = options.fetchImpl ?? fetch;
   const model = options.model ?? Deno.env.get("ADMIN_AI_MODEL") ??
     DEFAULT_MODEL;
@@ -129,7 +151,7 @@ async function complete(prompt: {system: string; user: string}, schema: Record<s
       body: JSON.stringify({
         model,
         temperature: 0.2,
-        max_tokens: toolName === "select_draft_editorial" ? 256 : 2_000,
+        max_tokens: options.maxOutput ?? (toolName === "select_draft_editorial" ? 256 : 2_000),
         messages: [
           { role: "system", content: prompt.system },
           { role: "user", content: prompt.user },
@@ -151,6 +173,15 @@ async function complete(prompt: {system: string; user: string}, schema: Record<s
     });
 
     const payload = await response.json().catch(() => null) as GatewayCompletion | null;
+    const tokens = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+    options.onReceipt?.({
+      reported_model: typeof payload?.model === 'string' ? payload.model : null,
+      input_tokens: tokens(payload?.usage?.prompt_tokens), output_tokens: tokens(payload?.usage?.completion_tokens),
+      reasoning_tokens: tokens(payload?.usage?.completion_tokens_details?.reasoning_tokens), total_tokens: tokens(payload?.usage?.total_tokens),
+    });
+    if (toolName === 'propose_marco_sheet' && payload?.choices?.[0]?.finish_reason === 'length') {
+      throw new AiProviderError('MALFORMED_AI_OUTPUT','La risposta ha raggiunto il limite di lunghezza. La bozza resta modificabile.');
+    }
     if (!response.ok) {
       throw new AiProviderError(
         "AI_PROVIDER_ERROR",
