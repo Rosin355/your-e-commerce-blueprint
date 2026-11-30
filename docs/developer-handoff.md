@@ -2,6 +2,8 @@
 
 Release applicativa `d31c881`, candidato `e49f512`, base pubblicata `5cc0374` / baseline recuperabile `14944f2`. Solo delta Admin e `product-admin-ai`; marker live `marco-botanical-e49f512-20261130-zero-budget`, source/settings SHA `2f3e2fe8ebeae8a66b87536442b0c622508a6d90735ad2e0c3df570375d84c64`. `MARCO_EDITOR_ENABLED=true` lato server; flag frontend condiviso default-on con override esplicito false. SQL 0026 identica applicata una volta; la ricevuta 0027 non introduce modifiche operative. RLS attiva e ACL/RPC solo service-role, revisioni append-only senza DELETE. Quote call zero/zero, provider non invocato. Salvataggio manuale operativo titolare: una bozza tecnica, 20 testi, tre revisioni e riapertura/storico verificati. Marco resta Editor: grant effettivi invariati, prove UI/denial simulate; sua sessione non attestata. [Ricevuta, limiti e rollback selettivo](release/editor-botanico-marco/rilascio-2026-11-30/README.md). Il rollback mantiene tutte le tabelle/bozze/contabilità: non usare Restore o revert globale e non riportare l'AI storica priva di budget senza preservare il blocco della spesa.
 
+**Post-Publish verificato:** asset `index-CfPBeTYW.js` (SHA `2c6a761ba02007c739b5fb8d9105aa799dec94ef91e158267013aa157038aac9`), NewProductPage-ClKJLdmU, MarcoDraftsPage-CB835zZS, modulo condiviso editor admin-operational-core-ZCEX3Yr7; HTTP/render Home/catalogo/PDP e login archivio PASS. Zero errori pagina. Sessione titolare terminata dopo Publish, rinnovo self non disponibile: non attestare riapertura sul dominio o sessione Marco. Persistenza reale pre-Publish contro DB operativo PASS; AI sempre FAIL/PENDING, quota zero e usage zero.
+
 ### Specifica prima del rilascio
 
 ## Editor botanico · candidato del 30 novembre 2026

@@ -22,6 +22,18 @@ const proposal = (value: unknown) => ({
   provider: 'lovable' as const,
   usageTokens: null,
 });
+const initialBudget = () => {
+  const sql = readFileSync(new URL('../../drizzle/migrations/0026_marco_editor_workspace_budget.sql', import.meta.url), 'utf8');
+  const values = sql.match(/insert into public\.marco_editor_budget values \(true,([^;]+)\);/i)?.[1];
+  assert.ok(values, 'The authorized migration must initialize its budget');
+  return values.split(',').map(Number);
+};
+test('rilascio autorizzato: quota giornaliera AI iniziale ZERO', () => {
+  assert.equal(initialBudget()[0], 0);
+});
+test('rilascio autorizzato: quota mensile AI iniziale ZERO', () => {
+  assert.equal(initialBudget()[1], 0);
+});
 test('il prompt di produzione riproduce integralmente il testo ufficiale e i venti titoli', () => {
   const original = readFileSync(
     new URL('../../docs/editor-step1/PROMPT-MARCO-ORIGINALE-2026-11-30.md', import.meta.url),
