@@ -49,12 +49,67 @@ async function sha(bytes: Uint8Array<ArrayBuffer>) {
   );
 }
 
+let importing = false;
+const ROW_KEYS = ["woo_id", "first_name", "last_name", "email", "purchases"];
+
+/** Valida il lotto proiettato del titolare; restituisce un payload canonico ordinato per woo_id. */
+export function parseOwnerBatch(text: string) {
+  let body: any;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (
+    !body || typeof body !== "object" ||
+    Object.keys(body).sort().join() !== "buyers,customers,purchases,rows" ||
+    !Array.isArray(body.rows) ||
+    ![body.customers, body.buyers, body.purchases].every(Number.isInteger) ||
+    body.rows.length !== body.customers || body.customers < 1 ||
+    body.customers > 5450
+  ) return null;
+  const seen = new Set<number>();
+  let buyers = 0, purchases = 0;
+  const rows = [];
+  for (const r of body.rows) {
+    if (
+      !r || typeof r !== "object" || Array.isArray(r) ||
+      Object.keys(r).sort().join() !== [...ROW_KEYS].sort().join() ||
+      !Number.isSafeInteger(r.woo_id) || r.woo_id < 1 || seen.has(r.woo_id) ||
+      typeof r.first_name !== "string" || r.first_name.length > 200 ||
+      typeof r.last_name !== "string" || r.last_name.length > 200 ||
+      typeof r.email !== "string" || r.email.length > 320 ||
+      !/^[^\s@]+@[^\s@]+$/.test(r.email) ||
+      !Number.isInteger(r.purchases) || r.purchases < 0 || r.purchases > 952
+    ) return null;
+    seen.add(r.woo_id);
+    if (r.purchases > 0) buyers++;
+    purchases += r.purchases;
+    rows.push({
+      woo_id: r.woo_id,
+      first_name: r.first_name,
+      last_name: r.last_name,
+      email: r.email,
+      purchases: r.purchases,
+    });
+  }
+  if (
+    buyers !== body.buyers || purchases !== body.purchases ||
+    (body.customers === 5450 && (buyers !== 857 || purchases !== 952))
+  ) return null;
+  rows.sort((a, b) => a.woo_id - b.woo_id);
+  const payload = JSON.stringify(rows);
+  if (new TextEncoder().encode(payload).length > 2097152) return null;
+  return { payload, customers: body.customers, buyers, purchases };
+}
+
 export function archiveHandler(env: Environment, send: typeof fetch) {
   return async (request: Request) => {
     const path = new URL(request.url).pathname;
     const transfer =
       /\/woo-customer-archive\/transfer\/(import|rollback|probe)$/.exec(path);
-    const browser = /\/woo-customer-archive\/?$/.test(path);
+    const ownerImport = /\/woo-customer-archive\/owner-import$/.test(path);
+    const browser = ownerImport || /\/woo-customer-archive\/?$/.test(path);
     if (!transfer && !browser) return answer(null, 404, false);
     if (browser && request.method === "OPTIONS") {
       return new Response(null, { headers: cors });
@@ -195,6 +250,48 @@ export function archiveHandler(env: Environment, send: typeof fetch) {
         !user.email_confirmed_at || user.deleted_at ||
         (user.banned_until && Date.parse(user.banned_until) > Date.now())
       ) return answer(null, 403, true);
+      if (ownerImport) {
+        if (
+          (await rpc("woo_archive_owner_can_import", { p_actor: user.id })) !==
+            true
+        ) return answer(null, 403, true);
+        const batch = parseOwnerBatch(
+          new TextDecoder("utf-8", { fatal: true }).decode(
+            await limited(request, 2097152),
+          ),
+        );
+        if (!batch) return answer({ error: "invalid_batch" }, 422, true);
+        if (importing) return answer({ error: "busy" }, 429, true);
+        importing = true;
+        try {
+          const receipt = await rpc("woo_archive_owner_import", {
+            p_actor: user.id,
+            p_payload: batch.payload,
+            p_customers: batch.customers,
+            p_buyers: batch.buyers,
+            p_purchases: batch.purchases,
+          });
+          if (
+            !["imported", "reconciled"].includes(receipt?.outcome) ||
+            receipt.customers !== batch.customers ||
+            await rpc("woo_archive_transfer_status", {
+                p_operation: "import",
+                p_value: await sha(new TextEncoder().encode(batch.payload)),
+                p_bytes: 0,
+                p_customers: batch.customers,
+                p_buyers: batch.buyers,
+                p_purchases: batch.purchases,
+              }) !== true
+          ) return answer(null, 503, true);
+          return answer(
+            { outcome: receipt.outcome, customers: receipt.customers },
+            200,
+            true,
+          );
+        } finally {
+          importing = false;
+        }
+      }
       const args = JSON.parse(
         new TextDecoder().decode(await limited(request, 4096)),
       );
@@ -211,6 +308,14 @@ export function archiveHandler(env: Environment, send: typeof fetch) {
         !args || typeof args !== "object" ||
         Object.keys(args).some((k) => !fields.includes(k))
       ) return answer(null, 400, true);
+      if (args.p_action === "owner_access") {
+        return answer(
+          (await rpc("woo_archive_owner_can_import", { p_actor: user.id })) ===
+            true,
+          200,
+          true,
+        );
+      }
       if (args.p_action === "access") {
         return answer(
           (await rpc("woo_archive_access", { p_actor: user.id })) === true,

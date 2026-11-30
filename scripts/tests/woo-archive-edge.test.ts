@@ -193,3 +193,30 @@ Deno.test("Archivio Edge: ticket, origine, scadenza, operazione e impronta autor
   assertEquals(receipt.headers.get("access-control-allow-origin"), null);
   assertEquals(writes, 1);
 });
+
+Deno.test("Import titolare: diniego non titolare e lotto validato", async () => {
+  const { parseOwnerBatch } = await import("../../supabase/functions/woo-customer-archive/handler.ts");
+  const row = { woo_id: 1, first_name: "A", last_name: "B", email: "a@x.it", purchases: 2 };
+  assertEquals(parseOwnerBatch(JSON.stringify({ customers: 1, buyers: 1, purchases: 2, rows: [row] }))?.customers, 1);
+  assertEquals(parseOwnerBatch(JSON.stringify({ customers: 1, buyers: 0, purchases: 2, rows: [row] })), null);
+  assertEquals(parseOwnerBatch(JSON.stringify({ customers: 1, buyers: 1, purchases: 2, rows: [{ ...row, phone: "1" }] })), null);
+  assertEquals(parseOwnerBatch(JSON.stringify({ customers: 2, buyers: 2, purchases: 4, rows: [row, row] })), null);
+  const calls: string[] = [];
+  for (const owner of [false, true]) {
+    const handler = archiveHandler((k) => environment[k], async (url) => {
+      const u = String(url);
+      calls.push(u.split("/").pop()!);
+      if (u.endsWith("/auth/v1/user")) return Response.json(user);
+      if (u.endsWith("woo_archive_owner_can_import")) return Response.json(owner);
+      if (u.endsWith("woo_archive_owner_import")) return Response.json({ outcome: "imported", customers: 1 });
+      if (u.endsWith("woo_archive_transfer_status")) return Response.json(true);
+      return new Response(null, { status: 500 });
+    });
+    const res = await handler(req(route + "/owner-import", bearer(claims), JSON.stringify({ customers: 1, buyers: 1, purchases: 2, rows: [row] })));
+    assertEquals(res.status, owner ? 200 : 403);
+    await res.body?.cancel();
+  }
+  assertEquals(calls.filter((c) => c === "woo_archive_owner_import").length, 1);
+  const anon = await archiveHandler((k) => environment[k], fetch)(req(route + "/owner-import", "", "{}"));
+  assertEquals(anon.status, 401);
+});

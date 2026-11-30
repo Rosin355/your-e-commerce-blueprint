@@ -3,7 +3,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
 import { useArchiveAccess } from "../hooks/useAdminData";
+import { parseArchiveCsv, type ArchiveBatch } from "../lib/wooArchiveCsv";
 
 const marketingLabels = {
   unknown: "Non verificato", consented: "Consenso verificato", opposed: "Opposizione",
@@ -54,6 +56,58 @@ function download(rows: Row[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function OwnerImport({ onDone }: { onDone: () => void }) {
+  const owner = useQuery({
+    queryKey: ["admin", "woo-archive-owner"],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("woo-customer-archive", { body: { p_action: "owner_access" } });
+      return !error && data === true;
+    },
+  });
+  const [batch, setBatch] = useState<ArchiveBatch | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  if (owner.data !== true) return null;
+  async function choose(file: File | undefined) {
+    setBatch(null); setConfirmed(false); setMessage("");
+    if (!file) return;
+    try { setBatch(parseArchiveCsv(await file.text())); }
+    catch (e) { setMessage(e instanceof Error ? e.message : "File non leggibile."); }
+  }
+  async function send() {
+    if (!batch || !confirmed || sending) return;
+    setSending(true); setMessage("");
+    const { data, error } = await supabase.functions.invoke("woo-customer-archive/owner-import", { body: batch });
+    setSending(false);
+    if (error || !data) { setMessage("Import rifiutato: lotto non valido, già importato con contenuto diverso o accesso non autorizzato."); return; }
+    const r = data as { outcome: string; customers: number };
+    setBatch(null); setConfirmed(false);
+    setMessage(r.outcome === "reconciled" ? `Archivio già allineato: ${r.customers} clienti, nessun duplicato.` : `Importati ${r.customers} clienti.`);
+    onDone();
+  }
+  return (
+    <section aria-label="Importa da CSV" className="space-y-3 rounded-lg border bg-card p-4">
+      <h2 className="font-semibold">Importa da CSV</h2>
+      <p className="text-sm">CSV WooCommerce con intestazioni woo_id,first_name,last_name,email,purchases. Il file è letto solo in questo browser; vengono inviati soltanto questi 5 campi. Marketing resta «Non verificato», nessuna newsletter.</p>
+      <label className="block">File CSV
+        <input type="file" accept=".csv,text/csv" className="block" onChange={(e) => void choose(e.target.files?.[0])} />
+      </label>
+      {batch && (
+        <>
+          <p role="status">{batch.customers} clienti · {batch.buyers} con acquisti · {batch.customers - batch.buyers} senza acquisti · {batch.purchases} acquisti totali</p>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+            Come titolare confermo la base del trattamento per entrambe le coorti (con e senza acquisti), solo consultazione interna, senza finalità di marketing.
+          </label>
+          <Button disabled={!confirmed || sending} onClick={() => void send()}>{sending ? "Importazione…" : "Importa"}</Button>
+        </>
+      )}
+      {message && <p role="alert">{message}</p>}
+    </section>
+  );
+}
+
 function Archive() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
@@ -65,6 +119,7 @@ function Archive() {
     page: 0,
   });
   const [result, setResult] = useState<Listing | null>(null);
+  const [reload, setReload] = useState(0);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [purpose, setPurpose] = useState("");
   const [error, setError] = useState("");
@@ -97,7 +152,7 @@ function Archive() {
       controller.abort();
       operation.current?.abort();
     };
-  }, [selection]);
+  }, [selection, reload]);
 
   async function act(action: "detail" | "export", id?: string) {
     if (busy || !current.current || current.current.signal.aborted) return;
@@ -131,6 +186,7 @@ function Archive() {
   return (
     <section className="space-y-5">
       <h1 className="text-2xl font-semibold">Clienti storici</h1>
+      <OwnerImport onDone={() => setReload((n) => n + 1)} />
       {result && (
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[

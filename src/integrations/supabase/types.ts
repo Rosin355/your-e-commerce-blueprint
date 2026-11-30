@@ -2181,6 +2181,20 @@ export type Database = {
         Args: { p_actor: string; p_id: number }
         Returns: boolean
       }
+      woo_archive_owner_can_import: {
+        Args: { p_actor: string }
+        Returns: boolean
+      }
+      woo_archive_owner_import: {
+        Args: {
+          p_actor: string
+          p_buyers: number
+          p_customers: number
+          p_payload: string
+          p_purchases: number
+        }
+        Returns: Json
+      }
       woo_archive_read: {
         Args: {
           p_action: string

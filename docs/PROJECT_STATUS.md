@@ -898,3 +898,6 @@ Applicati gli script approvati (registro, journal, ciclo di vita, 5 abilitazioni
 
 ## Aggiornamento 26/11/2026
 - `product-admin-api` distribuita da `f32989d`; marker `admin-editor-20261125`. Stato: GO_FOR_MARCO_UAT. Dettagli `docs/release/ADMIN-V2-RILASCIO-PRODUCT-ADMIN-API-2026-11-26.md`.
+
+## 2026-11-30 — Archivio clienti: import CSV dal portale (solo titolare)
+Blocco «Importa da CSV» in `/admin/clienti-storici` riservato al titolare Admin; Marco/anonimi negati. Clienti importati: 0. Dettagli, diff e rollback: `docs/migration/admin-clienti-operativo/IMPORT-TITOLARE-UI-2026-11-30.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
