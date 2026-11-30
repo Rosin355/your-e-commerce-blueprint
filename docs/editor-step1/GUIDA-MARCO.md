@@ -1,6 +1,8 @@
 # Marco · Come preparare una scheda botanica
 
-Questa guida si applica all’editor in prova dopo l’attivazione da parte del titolare. Il tuo account resta quello che usi già per il catalogo.
+L’Editor botanico è attivato per il tuo account Editor attuale, senza ruolo Admin aggiuntivo. Apri **https://onlinegarden.it/admin/products/new**; le bozze sono in **https://onlinegarden.it/admin/bozze-editoriali**. Quote AI **ZERO al giorno e al mese**: per questo rilascio usa **Scrivi a mano**, non Genera o Riscrivi. I comandi AI vengono rifiutati prima del provider e non aumentano automaticamente i limiti. Il collaudo AI reale resta **FAIL/PENDING** fino a una futura autorizzazione specifica.
+
+Il titolare ha verificato modifica manuale di tutte le 20 sezioni, salvataggio, riapertura e recupero dello storico su una bozza tecnica privata. La tua interfaccia con ruolo Editor è stata verificata con risposte simulate; il tuo accesso personale deve ancora essere collaudato. Tutte le venti sezioni, inclusa Curiosità, sono conservate nel documento editoriale privato, **non** trasferite automaticamente nei campi catalogo o Shopify. **Pronta per sincronizzazione** è soltanto uno stato interno. [Versione e prove effettive](../release/editor-botanico-marco/rilascio-2026-11-30/README.md). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
 
 1. Apri **Prodotti** e cerca la pianta. Se esiste, apri quella scheda. Usa **Nuovo prodotto** solo per iniziare la bozza di una pianta nuova.
 2. In **Inserisci informazioni** controlla il nome botanico e leggi o incolla la descrizione di partenza. Inserisci le informazioni che conosci. Puoi scegliere **Scrivi a mano** oppure **Genera scheda con AI**. Quest’ultimo comando utilizza una chiamata.

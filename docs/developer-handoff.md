@@ -1,3 +1,9 @@
+## Editor botanico · rilascio selettivo del 30 novembre 2026
+
+Release applicativa `d31c881`, candidato `e49f512`, base pubblicata `5cc0374` / baseline recuperabile `14944f2`. Solo delta Admin e `product-admin-ai`; marker live `marco-botanical-e49f512-20261130-zero-budget`, source/settings SHA `2f3e2fe8ebeae8a66b87536442b0c622508a6d90735ad2e0c3df570375d84c64`. `MARCO_EDITOR_ENABLED=true` lato server; flag frontend condiviso default-on con override esplicito false. SQL 0026 identica applicata una volta; la ricevuta 0027 non introduce modifiche operative. RLS attiva e ACL/RPC solo service-role, revisioni append-only senza DELETE. Quote call zero/zero, provider non invocato. Salvataggio manuale operativo titolare: una bozza tecnica, 20 testi, tre revisioni e riapertura/storico verificati. Marco resta Editor: grant effettivi invariati, prove UI/denial simulate; sua sessione non attestata. [Ricevuta, limiti e rollback selettivo](release/editor-botanico-marco/rilascio-2026-11-30/README.md). Il rollback mantiene tutte le tabelle/bozze/contabilità: non usare Restore o revert globale e non riportare l'AI storica priva di budget senza preservare il blocco della spesa.
+
+### Specifica prima del rilascio
+
 ## Editor botanico · candidato del 30 novembre 2026
 
 La nuova generazione usa il contratto `online-garden-marco@1` nella sola Edge `product-admin-ai`. Il portale riutilizza sessione e grant del catalogo. Nome, appunti, venti sezioni, SEO e storico sono privati alla bozza. La selezione del prodotto usa il suo UUID. La dashboard delle quote richiede il ruolo amministrativo e il grant catalogo. Un rifiuto di budget lascia disponibile l’editing manuale.
