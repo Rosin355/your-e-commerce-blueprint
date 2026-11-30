@@ -1,3 +1,7 @@
+## 30 novembre 2026 · Product Editor V3 per Marco, rilascio isolato
+
+Backend API/AI distribuiti selettivamente, anteprima V3 integrata sulla base pubblica `365fd39`; Publish frontend ancora da verificare. 102 Node + 36 Deno + 8 browser simulati PASS, preview build OK. Una sola chiamata V3 iniziale, SEO/tag derivati; grant Editor invariati. Curiosità solo anteprima senza grant. Shopify reale non toccato, certificazione metafield remota pendente. Sessioni reali Marco/titolare e UAT Gemini non testate. Archivio 5.450/857/4.593/952 preservato. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Ricevuta e rollback selettivo](release/editor-v3-marco-2026-11-30/README.md).
+
 ## 29 novembre 2026 · Archivio clienti, esecuzione additiva autorizzata
 
 **Verifica post-Publish:** `/admin/clienti-storici` HTTP 200 con login staff, non più 404; asset pubblico `index-B2ZGww0w.js`, sorgente Publish `134f66b1d4ea4361c97128bab2f90c5c493fd65a`. Catalogo caricato e PDP con pulsanti acquisto; nessun ordine o checkout creato. **0 clienti e 0 grant: archivio non ancora consultabile**, accessi reali titolare/Marco non testati. Il passo esterno resta il trasferimento privato previsto dal runbook su perimetro privacy documentato, senza CSV in chat.

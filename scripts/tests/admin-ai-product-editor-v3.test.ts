@@ -11,6 +11,7 @@ import {
   application,
   articleAssessment,
   articleRows,
+  articleSections,
   categoryMatches,
   faqPairs,
   historicalText,
@@ -360,4 +361,25 @@ test('una citazione con fiori penduli e foglie lineari non trasferisce la direzi
       ['Le foglie sono lineari.','Fiori penduli.']);
     assert.ok(review.problems.some(reason=>reason.includes('Orientamento')));
   }
+});
+
+test('V3 iniziale fa una sola chiamata anche con SEO e tag autorizzati; revisioni restano esplicite',async()=>{
+  const definitions=['seo_title','seo_description','tags'].map(key=>({...description,key,
+    editor_type:key==='tags'?'multiselect':'text',data_type:key==='tags'?'json':'text',
+    shopify_mapping:{type:'core',field:key==='tags'?'tags':key}} as FieldDefinition));
+  let descriptionCalls=0,seoCalls=0;
+  const result=await generateDraftSheet(description,facts,ctx.title,definitions,definitions.map(d=>d.key),
+    async()=>{descriptionCalls++;return {value:fixture};},async()=>{seoCalls++;throw Error('Seconda chiamata non autorizzata');},true);
+  assert.equal(descriptionCalls,1);assert.equal(seoCalls,0);
+  assert.equal(result.editorial.seoTitle?.source,'deterministic');
+  assert.deepEqual(result.editorial.tags?.value,['Yucca filamentosa','arbusto sempreverde']);
+});
+
+test('Scarta una sezione o un campo non persiste il valore e non cancella le altre modifiche',()=>{
+  const rows=articleRows(fixture.sections,facts).map(r=>r.key==='Fioritura'||r.key==='key_features'?{...r,review:'rejected' as const}:r);
+  const context={...ctx,definitions:[description,{...description,key:'key_features',editor_type:'multiselect',data_type:'json'} as FieldDefinition],editableKeys:['description','key_features']};
+  const draft=application(rows,context);
+  assert.equal(articleSections(rows).some(s=>s.heading==='Fioritura'),false);
+  assert.match(String(draft.change.description),/lineari/);
+  assert.equal(draft.botanical.key_features,undefined);
 });

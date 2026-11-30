@@ -54,7 +54,9 @@ export async function generateDraftSheet(description: FieldDefinition, facts: st
 
   if (revision && !Object.keys(candidates).length) throw new ConfirmedProposalError('INVALID_FIELD_VALUE','La prenotazione non autorizza AI per questo campo.');
   let choices: Record<string, unknown> = {};
-  if (safeFacts.length && Object.keys(candidates).length) {
+  // V3 initial generation uses one paid description request. SEO/tag candidates
+  // remain explicitly deterministic; only a targeted operator revision calls SEO AI.
+  if (safeFacts.length && Object.keys(candidates).length && (!article || revision)) {
     const output = (await generateSheet(safeFacts, candidates, {}, revision)).value;
     if (!output || typeof output !== 'object' || Array.isArray(output)) {
       throw new ConfirmedProposalError('INVALID_MODEL_PROPOSAL', 'Risposta editoriale illeggibile.');

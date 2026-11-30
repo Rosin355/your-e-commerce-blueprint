@@ -63,7 +63,7 @@ const DEFAULT_DEPS: HandlerDependencies = {
   generate: callAiProvider,
 };
 
-export const ADMIN_AI_VERSION = 'verified-editorial-20261126-r2';
+export const ADMIN_AI_VERSION = 'admin-editor-v3-20261130-one-call';
 const responseHeaders = { ...corsHeaders, 'X-Admin-AI-Version': ADMIN_AI_VERSION };
 
 function json(body: unknown, status = 200): Response {

@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
         canWrite: canWriteNow,
         canSync: (catalogAllowed(auth,'sync') || canSyncShopify(auth.roles)) && shopifySyncEnabled() && enabled &&
           (mode === "full" || (canWriteNow && scope?.actions.includes("sync_field"))),
-        backendVersion: "admin-editor-20261125",
+        backendVersion: "admin-editor-v3-20261130",
         supportsDistinctDescriptions: true,
         supportsSheetEvidence: true,
         supportsManualDraftCuriosity: true,

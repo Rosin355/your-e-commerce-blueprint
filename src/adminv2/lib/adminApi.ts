@@ -1,4 +1,6 @@
-import type { DescriptionIssue } from '../../../supabase/functions/_shared/admin-ai-description';
+import type { EditorialSection, Heading } from '../../../supabase/functions/_shared/admin-ai-sections';
+import type { FactOutcome } from '../../../supabase/functions/_shared/admin-ai-evidence';
+import type { DescriptionIssue, GenerationAudit } from '../../../supabase/functions/_shared/admin-ai-description';
 import type { EditorialKey, EditorialProposal } from '../../../supabase/functions/_shared/admin-draft-editorial';
 // F6 — Unico canale dati dell'Admin: la Edge Function product-admin-api.
 // Il browser non interroga mai direttamente le tabelle del catalogo.
@@ -15,6 +17,7 @@ export interface AdminContext {
   lifecycleActions?: string[];
   supportsDistinctDescriptions?: boolean;
   supportsSheetEvidence?: boolean;
+  supportsManualDraftCuriosity?: boolean;
   supportsCatalogSourceAndProductType?: boolean;
   canUseAi?: boolean;
   canUploadImages?: boolean;
@@ -254,7 +257,7 @@ async function invokeWithAdminSession<T>(
         const code = payload?.error?.code ?? (functionName === 'product-admin-ai' && ctx.status === 401 ? 'UNAUTHENTICATED' : 'INTERNAL_ERROR');
         throw new AdminApiError(
           code,
-          code === 'AI_PROVIDER_ERROR' ? payload?.error?.message ?? MESSAGES[code] : MESSAGES[code] ?? payload?.error?.message ?? MESSAGES.INTERNAL_ERROR,
+          functionName === 'product-admin-ai' && ['INVALID_MODEL_PROPOSAL','INVALID_FIELD_VALUE','AI_PROVIDER_ERROR'].includes(code) ? payload?.error?.message ?? MESSAGES[code] : MESSAGES[code] ?? payload?.error?.message ?? MESSAGES.INTERNAL_ERROR,
           payload?.error?.details,
         );
       } catch (parsed) {
@@ -286,7 +289,8 @@ export async function callCatalogCommand<T = unknown>(body: Record<string, unkno
   let key = catalogRequests.get(fingerprint);
   if (!key) {
     key = typeof supplied === 'string' ? supplied : crypto.randomUUID();
-    if (catalogRequests.size >= 100) catalogRequests.delete(catalogRequests.keys().next().value!);
+    const oldest = catalogRequests.keys().next().value;
+    if (catalogRequests.size >= 100 && oldest !== undefined) catalogRequests.delete(oldest);
     catalogRequests.set(fingerprint, key);
   }
   const command = { ...body, idempotencyKey: key };
@@ -301,7 +305,7 @@ export async function callCatalogCommand<T = unknown>(body: Record<string, unkno
     return await callAdminApi<T>({ ...command, approvalId: approval.approvalId, confirm: true });
   } catch (error) {
     // Recovery never creates remotely and may need a fresh confirmation after expiry.
-    if (body.action === 'recover_shopify_draft') catalogRequests.delete(fingerprint);
+    if (body.action === 'recover_shopify_draft' || (body.action === 'save_new_product' && body.operationId)) catalogRequests.delete(fingerprint);
     throw error;
   }
 }
@@ -382,24 +386,37 @@ export async function sendFieldSyncCommand(input: {
   });
 }
 
-export async function suggestConfirmedField(input: { fieldKey: string; facts: string[]; confirmed: boolean; requestKey: string }) {
-  const result = await callAdminAiApi<{ok:true;value:unknown;source?: 'model' | 'confirmed_facts';descriptionIssues?: DescriptionIssue[]; missingInformation?: string[]}>({
+interface EditorialReviewResponse {
+  sections?: EditorialSection[];
+  coverage?: FactOutcome[];
+  promptVersion?: string;
+  sectionAudit?: {received: number; accepted: number; rejected: number; derived: number};
+  generationAudit?: GenerationAudit;
+  descriptionIssues?: DescriptionIssue[];
+  missingInformation?: string[];
+}
+function hasDescriptionResult(result: EditorialReviewResponse & {source?: string; value?: unknown}) {
+  return result.source === 'model' || (result.source === 'source_review' && result.value === '' &&
+    result.sections?.length === 0 && Boolean(result.coverage?.length));
+}
+type ArticleOptions = {article?: true; revision?: import("../../../supabase/functions/_shared/admin-ai-revision").EditorialRevision};
+export async function suggestConfirmedField(input: ArticleOptions & { productName?: string; section?: Heading; fieldKey: string; facts: string[]; confirmed: boolean; requestKey: string }) {
+  const result = await callAdminAiApi<EditorialReviewResponse & {ok:true;value:unknown;source?: 'model' | 'confirmed_facts' | 'source_review'}>({
     action: 'suggest_confirmed_field', ...input,
   });
-  if (!result?.ok || result.value == null || result.source !== 'model') {
+  if (!result?.ok || result.value == null || !hasDescriptionResult(result)) {
     throw new AdminApiError('INVALID_MODEL_PROPOSAL', MESSAGES.INVALID_MODEL_PROPOSAL);
   }
   return result;
 }
 
-export async function suggestDraftEditorial(input: {draftTitle: string; facts: string[]; requestKey: string}) {
-  const result = await callAdminAiApi<{
-    ok: boolean; value?: unknown; source?: 'model' | 'confirmed_facts';
+export async function suggestDraftEditorial(input: ArticleOptions & {draftTitle: string; facts: string[]; requestKey: string}) {
+  const result = await callAdminAiApi<EditorialReviewResponse & {
+    ok: boolean; value?: unknown; source?: 'model' | 'confirmed_facts' | 'source_review';
     descriptionError?: {code: string; message: string};
-    descriptionIssues?: DescriptionIssue[]; missingInformation?: string[];
     editorial?: Partial<Record<EditorialKey, EditorialProposal>>;
   }>({action: 'suggest_confirmed_field', fieldKey: 'description', confirmed: true, ...input});
-  if (!result?.ok || (!result.descriptionError && (typeof result.value !== 'string' || result.source !== 'model')))
+  if (!result?.ok || (!result.descriptionError && (typeof result.value !== 'string' || !hasDescriptionResult(result))))
     throw new AdminApiError('INVALID_MODEL_PROPOSAL', MESSAGES.INVALID_MODEL_PROPOSAL);
   return result;
 }

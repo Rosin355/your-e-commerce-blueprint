@@ -85,3 +85,10 @@
 - [x] Post-Publish verification after coordinated release: verify AI/Admin-only frontend diff, deploy only product-admin-ai and Publish; stop on scope drift, no product-admin-api or Shopify writes.
 
 - [ ] Authenticated production retest and real Gemini acceptance — requires Marco’s session/device; do not create accounts or impersonate.
+
+# Mandato Editor V3 e metafield — 30 novembre 2026
+- [ ] Verificare baseline live, grant in sola lettura e rollback selettivo.
+- [ ] Integrare solo delta V3 e mapping #78 sulla base 365fd39.
+- [ ] Eseguire test mirati offline e UI simulata; nessuna AI reale o scrittura commerciale.
+- [ ] Deploy selettivi necessari, Publish e smoke pubblici.
+- [ ] Aggiornare ricevuta, guida Marco e stato, mantenendo accettazione pendente.

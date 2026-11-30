@@ -1,3 +1,17 @@
+# Marco · Product Editor V3
+
+Apri https://onlinegarden.it/admin/products/new con il tuo account Editor. In **Anteprima cliente** inserisci nome e fatti botanici verificati, conferma la fonte e premi **Genera scheda completa con AI**. La generazione iniziale è una richiesta a consumo; SEO e tag derivati sono proposte, non una seconda chiamata nascosta.
+
+Controlla copertura, conflitti e sezioni. Usa **Accetta**, **Scarta**, **Modifica** o **Modifica con AI → Prepara revisione** (ulteriore chiamata esplicita). Il confronto permette di confermare o annullare senza cancellare altre modifiche. Un risultato incompleto non è applicato automaticamente.
+
+In **Rivedi scheda completa** conferma i campi strutturati, poi **Approva scheda e applica alla bozza**. Questo modifica soltanto il modulo. **Salva bozza interna** richiede dati validi e conferma; riapri con **Apri scheda prodotto e storico**. Il prezzo del formato resta un dato manuale obbligatorio per il salvataggio, mai generato dall’AI. Nessun prodotto viene creato o pubblicato su Shopify dalla generazione o dal salvataggio interno.
+
+Curiosità senza permesso dedicato: **solo anteprima**, non persistenza autonoma. **Editor avanzato** mantiene il percorso precedente e i dati tecnici.
+
+**TESTATO SIMULATO:** fixture Yucca, modifica, confronto, annullamento, salvataggio idempotente e riapertura. **UAT PERSONALE PENDENTE:** login Marco, qualità Gemini reale e salvataggio reale. Nessuna generazione a consumo eseguita dall’agente. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+---
+
 # Marco · Prima prova dell’editor prodotti
 
 ## Collaudo V3 · Yucca filamentosa
