@@ -79,3 +79,11 @@
 - Non sono stati pubblicati frontend/Edge in questa operazione; nessuna modifica a Shopify, 5.450 clienti WooCommerce, ruoli staff o Cloudflare; salvo il vincolo temporaneo e il budget, nessun altro dato aggiornato.
 
 **Accettazione:** `PENDING_CLIENT_ACCEPTANCE`, SAL 57,75% invariato, benchmark Gemini ancora da effettuare.
+
+### Rettifica quota token pilot — 30 novembre 2026
+
+Dopo riscontro del titolare sull'interfaccia **Yucca filamentosa** (20 sezioni vuote e messaggio "Limite AI raggiunto"), verifica read-only ha confermato **zero prenotazioni e zero invii Gemini**, pur con `day_calls=1`, `month_calls=1`. Il componente `MarcoBotanicalEditor` conserva messaggi locali di errore fino a un nuovo caricamento della bozza: il vecchio avviso puo' quindi persistere anche dopo lo sblocco lato DB. **Non confondere l'avviso UX con addebito.**
+
+Il cap preventivo di token era 12.000/giorno e mese; per evitare un falso blocco prima dell'unica chiamata (il server prenota una stima del prompt + output), il titolare ha gia' autorizzato una sola prova. E' stato applicato un aggiornamento **solo ai limiti di token**: `day_tokens=30000`, `month_tokens=30000`; invariati `day_calls=1`, `month_calls=1`, `product_generations=1`, `session_rewrites=0`, `output_tokens=2000`. Rimane il vincolo temporaneo DB su **account titolare + sola bozza Yucca + operazione sheet**. Verifica post-write: **0 prenotazioni, 0 chiamate inviate**, vincolo presente. Nessun deploy/publish/generazione effettuati. 
+
+I 30.000 token sono **tetto di prenotazione**, non token consumati o garanzia di costo: il limite effettivo di output per singola chiamata rimane 2.000 token; non riapre altre generazioni. Per il test: ricaricare la bozza `/admin/products/new?bozza=...` tramite menu **Bozze salvate**, verificare che l'avviso sparisca; premere una sola volta "Genera scheda con AI" e, in caso di errore, fermarsi e leggere ledger senza retry. Dopo il test richiudere quota e pianificare pulizia vincolo DB mediante percorso migrazioni Lovable per risolvere drift (non aggiungere migrazione che replichi DDL già applicato).
