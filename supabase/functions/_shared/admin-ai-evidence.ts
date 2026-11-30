@@ -3,6 +3,8 @@ import type { EditorialSection } from './admin-ai-sections.ts';
 export type FactStatus = 'included' | 'equivalent' | 'contradictory' | 'unverified' | 'uncovered';
 export interface SourceFact {
   row: number;
+  /** Stable position in analyzeFacts output; the provider cites this, not the row. */
+  atom?: number;
   text: string;
   exclusion?: 'contradictory' | 'unverified';
   reason?: string;
@@ -32,10 +34,12 @@ const commercial = /\b(?:prezz\w*|sku|disponibil\w*|inventario|stock|giacenz\w*|
 // In particular, "sviluppo verticale dello stelo" describes a different subject.
 const uprightHabit = /^(?:(?:il|lo) )?(?:portamento|sviluppo)(?: della pianta)? (?:e )?(?:eretto|verticale)$/;
 function hasUprightHabit(text: string) {
-  return normalize(text).split(/[.!?;\n]/).some(sentence => {
+  // " ed " joins a separate predicate: "portamento eretto ed è generalmente priva di fusto"
+  // carries the qualifier on the stem, not on the habit.
+  return normalize(text).split(/[.!?;\n]| ed | e (?=(?:la|il|lo|le|gli|i) )/).some(sentence => {
     if (frequency(sentence) || growthContext(sentence) ||
       /\b(?:non|senza|mai|solo|soltanto|se|salvo|tranne|purche|quando|esclusivamente|durante)\b/.test(sentence)) return false;
-    const clause = sentence.split(':')[0].trim();
+    const clause = sentence.split(':')[0].trim().replace(/^(?:ha|presenta|mostra) un /, 'il ');
     if (uprightHabit.test(clause)) return true;
     const match = /\bportamento(?: della pianta)? (?:e )?(?:eretto|verticale)\b/.exec(clause);
     if (!match || !/^(?:$|,| e )/.test(clause.slice(match.index + match[0].length))) return false;
@@ -127,7 +131,8 @@ function clauses(row: string) {
     .map((part) => part.trim()).filter(Boolean);
 }
 export function analyzeFacts(rows: string[]): SourceFact[] {
-  const facts: SourceFact[] = rows.flatMap((line, row) => clauses(line).map((text) => ({ row, text })));
+  const facts: SourceFact[] = rows.flatMap((line, row) => clauses(line).map((text) => ({ row, text })))
+    .map((fact, atom) => ({ ...fact, atom }));
   const names = new Set<string>();
   const heights: { fact: SourceFact; value: number; context: string }[] = [];
   for (const fact of facts) {
@@ -494,6 +499,8 @@ function coverageTerms(text: string) {
     .replace(/\b(?:produce|produrre)\b/g, 'produce')
     .replace(/\b(?:di altezza|in altezza)\b/g, ' ')
     .replace(/\b(?:possono arrivare|puo arrivare|raggiungono|sviluppa)\b/g, ' ')
+    // Neutral verbs of timing ("la fioritura avviene/arriva a giugno") carry no botanical content.
+    .replace(/\b(?:avviene|arriva|ha luogo|si verifica|cade)\b/g, ' ')
     .replace(/(\d)\s*(?:metri|metro|m)\b/g, '$1 metri'));
 }
 
@@ -518,15 +525,56 @@ export function independentlyGrounded(sentence: string, cited: SourceFact[]) {
 export const factIdentity = (text: string) =>
   normalize(text).replace(/^si tratta di un(?:a)? /,'').replace(/[.!;]+$/, '');
 
-export function factCoverage(facts: SourceFact[], sections: EditorialSection[]): FactOutcome[] {
-  const validated = sections.filter(s => !unsupportedSection(s.text, facts.filter(f => s.factIndices.includes(f.row))));
+/** Atoms a section actually cites: atom-level citations when present, otherwise every atom of the cited rows. */
+export function citedFacts(facts: SourceFact[], section: Pick<EditorialSection, 'factIndices' | 'atomIndices'>) {
+  return section.atomIndices
+    ? facts.filter(f => f.atom !== undefined && section.atomIndices!.includes(f.atom))
+    : facts.filter(f => section.factIndices.includes(f.row));
+}
+const SENTENCE = /(?<=[.!?;])\s+|\n+/;
+const anaphoric = /^(?:quest[oaie]|ess[oaie]|tali|cio|inoltre|anche|pertanto|quindi|cosi|in questo modo|ognun[oa]|ciascun[oa]|da quest[ie])\b/;
+/**
+ * Validate one sentence at a time against the cited atoms. A sentence that
+ * refers back to a discarded one (anaphora) is discarded too, so retained prose
+ * never changes meaning. Guards (numbers, organs, negations, claims) are unchanged.
+ */
+export function supportedSentences(text: string, cited: SourceFact[]) {
+  const kept: string[] = [];
+  const dropped: { index: number; reason: string }[] = [];
+  let previousDropped = false;
+  text.trim().split(SENTENCE).filter(Boolean).forEach((sentence, index) => {
+    const reason = unsupportedSection(sentence, cited) ??
+      (previousDropped && anaphoric.test(normalize(sentence)) ? 'Frase dipendente da una frase esclusa.' : undefined);
+    if (reason) dropped.push({ index, reason });
+    else kept.push(sentence.trim());
+    previousDropped = !!reason;
+  });
+  // A discarded restriction, contrast or negation may qualify the sentences kept around it:
+  // then the whole section is rejected. Frequency qualifiers ("generalmente") are intra-sentence
+  // and are checked by the property guards instead.
+  const restrictive = /\b(?:solo|soltanto|eccetto|salvo|tranne|invece|tuttavia|pero|ma|se|purche|quando|mentre|anche se|rettifica|limitatamente|eccezione|condizione|contrario|esclusivamente|solamente|in realta|correzione|falso)\b|^(?:lo|la|li|le) (?:e|sono)\b/;
+  const sentences = text.trim().split(SENTENCE).filter(Boolean);
+  const keptTerms = new Set(kept.flatMap(terms));
+  // A discarded negation only matters when its object touches what was kept.
+  const touchesKept = (v: string) => negativeObjects(v).some(obj => obj.some(t => keptTerms.has(t)));
+  if (dropped.some(d => {
+    const v = normalize(sentences[d.index]);
+    return restrictive.test(v) || touchesKept(v);
+  })) return { kept: [], dropped };
+  return { kept, dropped };
+}
+export function factCoverage(facts: SourceFact[], sections: EditorialSection[], options: { validate?: boolean } = {}): FactOutcome[] {
+  const validated = options.validate === false ? sections
+    : sections.filter(s => !unsupportedSection(s.text, citedFacts(facts, s)));
   const first = new Map<string, number>();
   return facts.map((fact) => {
     const identity = factIdentity(fact.text);
     const duplicateOf = first.get(identity);
     if (duplicateOf === undefined) first.set(identity, fact.row);
-    const citationRows = facts.filter(f => !f.exclusion && factIdentity(f.text) === identity).map(f => f.row);
-    const cited = validated.filter(s => s.factIndices.some(i => citationRows.includes(i)));
+    const group = facts.filter(f => !f.exclusion && factIdentity(f.text) === identity);
+    const cited = validated.filter(s => s.atomIndices
+      ? group.some(f => f.atom !== undefined && s.atomIndices!.includes(f.atom))
+      : s.factIndices.some(i => group.some(f => f.row === i)));
     const source = identity;
     const relevant = hasUprightHabit(source) ? cited.filter(s => hasUprightHabit(s.text)) : cited;
     const exact = relevant.filter((s) => normalize(s.text).includes(source));

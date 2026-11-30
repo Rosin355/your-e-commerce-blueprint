@@ -9,7 +9,7 @@ import {
   isHeading,
   renderSections,
 } from './admin-ai-sections.ts';
-import { analyzeFacts, countEditorialWords, factCoverage, independentlyGrounded, normalize, unsupportedSection, type SourceFact } from './admin-ai-evidence.ts';
+import { analyzeFacts, countEditorialWords, factCoverage, normalize, supportedSentences, unsupportedSection, type SourceFact } from './admin-ai-evidence.ts';
 
 export interface DescriptionIssue {
   section: string;
@@ -27,21 +27,11 @@ export interface GenerationAudit {
   // Positions in the returned coverage array, one entry per distinct usable fact.
   filteredFacts: number[];
   unmatchedFacts: number[];
+  /** Subset of unmatchedFacts that no raw section cited at all: an omission by the provider, not by the validator. */
+  uncitedFacts?: number[];
+  citationMode?: 'atom' | 'row';
 }
 
-// Salvage only standalone, positive, single-clause statements. A restriction,
-// continuation or correction anywhere may change what the preceding sentence means.
-function independentSentences(text: string, cited: SourceFact[]) {
-  const linked = /\b(?:non|ne|senza|solo|soltanto|eccetto|salvo|tranne|invece|tuttavia|ma|se|purche|quando|mentre|anche se|talvolta|solitamente|generalmente|raramente|rettifica|limitatamente|eccezione|condizione|contrario|esclusivamente|solamente|in realta|correzione|falso)\b/;
-  if (linked.test(normalize(text)) || cited.some(f => linked.test(normalize(f.text)))) return [];
-  const sentences = text.trim().split(/(?<=[.!?])\s+/);
-  const explicitSubject = /^(?:(?:il|lo|la|i|le|gli|un|una) )?(?:portamento|sviluppo|fior[ei]|coroll[ae]|foglia|foglie|fogliame|stel[oi]|pianta|terreno|substrato|suolo|arbusto)\b/;
-  if (sentences.length < 2 || !sentences.every(s =>
-    explicitSubject.test(normalize(s)) && /^[\p{L}\p{M}\d ’'-]+\.$/u.test(s) &&
-    !/\b(?:che|quindi|anzi|oppure|quest[oaie]|quell[oaie]|precedente|precedenti)\b/.test(normalize(s))
-  )) return [];
-  return sentences;
-}
 export interface DescriptionRequest {
   productName?: string;
   section?: Heading;
@@ -67,16 +57,25 @@ function completeSupportedHeadings(sections: EditorialSection[], analysis: Sourc
   const canAdd = (heading: Heading) => !sections.some(s => s.heading === heading);
   const add = (heading: Heading, text: string, fact: SourceFact) => {
     if (canAdd(heading) && !unsupportedSection(text, [fact])) {
-      sections.push({ heading, text, factIndices: [fact.row], origin: 'derived' });
+      sections.push({ heading, text, factIndices: [fact.row], ...(fact.atom !== undefined ? { atomIndices: [fact.atom] } : {}), origin: 'derived' });
     }
   };
   if (!title || title.length > 120 || !/^[\p{L}\p{M} ’'-]+$/u.test(title)) return;
   // Cross-sentence restrictions must be reviewed together.
   if (atoms.some(f => /\b(?:non|solo|soltanto|salvo|eccetto|tranne|tuttavia|purché|rettifica|invece)\b/iu.test(f.text))) return;
   for (const fact of atoms) {
-    const value = fact.text.replace(/[.]$/, '');
+    const value = fact.text.replace(/[.;]$/, '').trim();
     if (/^(?:arbusto|albero) (?:sempreverde|caducifoglio)$/iu.test(value)) {
       add('Introduzione', title + ' è un ' + value.toLocaleLowerCase('it') + '.', fact);
+    }
+    // "<titolo> è una pianta sempreverde da fiore[, originaria …]" or the bare noun phrase.
+    const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const habit = new RegExp('^(?:(?:la |il )?' + escaped + ' è )?(?:una? )?(pianta (?:sempreverde|perenne)(?: da fiore)?)(?:,? (originari[oa] de(?:gli|i|l|lla|lle) [\\p{L} -]+))?$', 'iu').exec(value);
+    if (habit) {
+      // Keep identity and provenance in their own headings when both are missing.
+      const split = habit[2] && canAdd('Introduzione') && canAdd('Descrizione botanica');
+      add('Introduzione', title + ' è una ' + habit[1].toLocaleLowerCase('it') + (habit[2] && !split ? ', ' + habit[2] : '') + '.', fact);
+      if (split) add('Descrizione botanica', 'La specie è ' + habit[2] + '.', fact);
     }
     const place = /^originari[oa] (de(?:gli|i|l|lla|lle) [\p{L} -]+)$/iu.exec(value);
     if (place) add('Descrizione botanica', 'La specie è originaria ' + place[1] + '.', fact);
@@ -109,17 +108,26 @@ export function validateEditorialDescription(
   const rawSentences: EditorialSection[] = [];
   let generatedWords: number | null = 0;
   let partialSections = 0;
+  let citationMode: 'atom' | 'row' = 'row';
   const seen = new Set<Heading>();
   for (const item of data.sections) {
     const { heading, text, factIndices } = item ?? {};
     if (request.article && generatedWords !== null) {
       generatedWords = typeof text === 'string' ? generatedWords + countEditorialWords(text) : null;
     }
-    const validIndices = Array.isArray(factIndices) && factIndices.length > 0 &&
+    const atomIndices = (item as {atomIndices?: unknown})?.atomIndices;
+    // Atom mode (V3 prompt): the provider cites stable atom ids; rows are derived, never trusted.
+    const atomMode = request.article && atomIndices !== undefined;
+    const validAtoms = atomMode && Array.isArray(atomIndices) && atomIndices.length > 0 &&
+      atomIndices.every(i => Number.isInteger(i) && i >= 0 && i < analysis.length);
+    const validIndices = atomMode ? validAtoms : Array.isArray(factIndices) && factIndices.length > 0 &&
       factIndices.every(i => Number.isInteger(i) && i >= 0 && i < facts.length);
+    if (atomMode) citationMode = 'atom';
+    const atoms = validAtoms ? [...new Set(atomIndices as number[])] : undefined;
+    const rows = atoms ? [...new Set(atoms.map(i => analysis[i].row))] : factIndices as number[];
     if (request.article && validIndices && isHeading(heading) && typeof text === 'string') {
       for (const sentence of text.split(/(?<=[.!?;])\s+|\n+/).filter(Boolean)) {
-        rawSentences.push({heading, text: sentence, factIndices});
+        rawSentences.push({heading, text: sentence, factIndices: rows, ...(atoms ? {atomIndices: atoms} : {})});
       }
     }
     if (
@@ -134,25 +142,21 @@ export function validateEditorialDescription(
       continue;
     }
     if (!request.article) seen.add(heading);
-    const cited = analysis.filter((a) => factIndices.includes(a.row) && (!request.article || !a.exclusion));
+    const cited = atoms ? atoms.map(i => analysis[i]).filter(a => !a.exclusion)
+      : analysis.filter((a) => rows.includes(a.row) && (!request.article || !a.exclusion));
     const unsupported = unsupportedSection(text, cited);
     let acceptedText = text.trim();
     if (unsupported) {
-      const sentences = request.article && request.review && !request.section ? independentSentences(text, cited) : [];
-      const retained: string[] = [];
-      const discarded: DescriptionIssue[] = [];
-      for (const [index, sentence] of sentences.entries()) {
-        const reason = unsupportedSection(sentence, cited) ?? (!independentlyGrounded(sentence, cited)
-          ? 'Frase non separabile con una singola fonte verificata.' : undefined);
-        if (reason) discarded.push({section: heading, code: 'UNSUPPORTED_FACT', message: reason, sentence: index + 1});
-        else retained.push(sentence);
-      }
-      if (!retained.length || !discarded.length) {
+      // Full-sheet V3 review: keep each sentence that stands on the cited atoms; a targeted
+      // section regeneration stays all-or-nothing because the operator asked for that text.
+      const {kept, dropped} = request.article && request.review && !request.section
+        ? supportedSentences(text, cited) : {kept: [], dropped: []};
+      if (!kept.length) {
         issues.push({section: heading, code: 'UNSUPPORTED_FACT', message: unsupported});
         continue;
       }
-      issues.push(...discarded);
-      acceptedText = retained.join(' ');
+      issues.push(...dropped.map(d => ({section: heading, code: 'UNSUPPORTED_FACT' as const, message: d.reason, sentence: d.index + 1})));
+      acceptedText = kept.join(' ');
     }
     if (copiedFromSource(acceptedText, facts)) {
       issues.push({
@@ -164,7 +168,7 @@ export function validateEditorialDescription(
     }
     if (unsupported) partialSections++;
     seen.add(heading);
-    sections.push({ heading, text: acceptedText, factIndices: [...new Set<number>(factIndices)] });
+    sections.push({ heading, text: acceptedText, factIndices: [...new Set<number>(rows)], ...(atoms ? {atomIndices: atoms} : {}) });
   }
   if (!sections.length && (!request.review || request.section)) {
     throw new Error('Nessuna sezione verificabile. ' + issues.map((i) => i.message).join(' '));
@@ -178,14 +182,19 @@ export function validateEditorialDescription(
   const coverage = factCoverage(analysis, sections);
   let generationAudit: GenerationAudit | undefined;
   if (request.article) {
-    const before = factCoverage(analysis, rawSentences);
+    // Raw audit: what the provider wrote and cited, BEFORE the validator. Validation here
+    // would move validator rejections into "provider omissions" and inflate them.
+    const before = factCoverage(analysis, rawSentences, {validate: false});
     const derivedWords = sections.filter(s => s.origin === 'derived').reduce((n, s) => n + countEditorialWords(s.text), 0);
     const audit: GenerationAudit = {partialSections, words: {generated: generatedWords, accepted: acceptedWords,
-      derived: derivedWords, final: acceptedWords + derivedWords}, filteredFacts: [], unmatchedFacts: []};
+      derived: derivedWords, final: acceptedWords + derivedWords}, filteredFacts: [], unmatchedFacts: [], uncitedFacts: [], citationMode};
+    const citedByRaw = (f: SourceFact) => rawSentences.some(s => s.atomIndices
+      ? f.atom !== undefined && s.atomIndices.includes(f.atom) : s.factIndices.includes(f.row));
     coverage.forEach((f, index) => {
       if (f.status !== 'uncovered' || f.duplicateOf !== undefined) return;
       const recognized = before[index].status === 'included' || before[index].status === 'equivalent';
       (recognized ? audit.filteredFacts : audit.unmatchedFacts).push(index);
+      if (!recognized && !citedByRaw(analysis[index])) audit.uncitedFacts!.push(index);
     });
     generationAudit = audit;
   }

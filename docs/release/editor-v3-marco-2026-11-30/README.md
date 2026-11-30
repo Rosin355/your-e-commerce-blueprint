@@ -69,3 +69,26 @@ Frontend: ripristinare soltanto i file elencati in `rollback-delta.json` dalla b
 Backend: artefatti storici `../admin-v2-consegna-2026-11-28/artifacts/rollback-api.tar.gz` (`f32989d`) e `rollback-ai.tar.gz` (`874f2d3`) ricontrollati per ogni file SHA-256, estrazione byte-per-byte PASS. Ridistribuire nominativamente la sola funzione interessata con il suo grafo shared, senza ridistribuire archivio. Non copiare config o secrets storici sui valori correnti. Queste sono baseline documentate recuperabili, non attestazione del precedente runtime né restore operativo già eseguito. Nessun rollback applicato.
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Nessuna AI reale, scrittura commerciale, migrazione o ordine effettuati dall'agente.
+
+## Fix motore V3 · 30/11/2026 pomeriggio (dopo UAT reale FAIL)
+
+**UAT reale Yucca 30/11 = FAIL** (2/15 fatti, 155 parole finali su 312 grezze). Stato UAT: **FAIL/PENDING** fino al prossimo singolo test manuale del titolare. Nessuna chiamata Gemini eseguita per diagnosi o test (gateway: ultima chiamata 14:08 UTC, quella del test utente; payload non conservato).
+
+**Cause verificate offline**
+1. Il validatore scartava l'intera sezione per una sola frase non supportata: il recupero per frase si disattivava se il testo *o la fonte* contenevano `generalmente`, `non`, `senza`… (la fonte pulita contiene «generalmente priva di fusto»).
+2. Citazioni per RIGA: più atomi condividevano lo stesso indice, quindi copertura e validazione non distinguevano il fatto realmente usato.
+3. L'audit "grezzo" rivalidava le frasi grezze: gli scarti del validatore finivano conteggiati come omissioni del provider (metrica gonfiata).
+4. `hasUprightHabit` perdeva «portamento eretto ed è generalmente priva di fusto» (qualificatore del fusto attribuito al portamento); «avviene/arriva» impediva l'equivalenza della fioritura.
+5. Introduzione derivata solo da «arbusto/albero sempreverde»: nessuna per «pianta sempreverde da fiore»; SEO/tag tautologici per lo stesso motivo.
+
+**Patch** (`_shared/admin-ai-evidence.ts`, `admin-ai-description.ts`, `admin-ai-confirmed.ts`, `admin-ai-revision.ts`, `admin-ai-editorial-contract.ts`, `admin-ai-sections.ts`, `admin-ai-core.ts`, `product-admin-ai/provider.ts`, `draft-sheet.ts`; UI `customerArticle.ts`, `CustomerDraftEditor.tsx`, `ArticleRevisionPanel.tsx`): atomi con id univoco + riga d'origine, schema V3 con `atomIndices` obbligatorio; validazione frase per frase (scartata intera sezione solo se la frase esclusa è restrittiva o nega l'oggetto conservato); audit grezzo non rivalidato + conteggio separato «mai citati dal modello»; introduzione/botanica derivate da «pianta sempreverde da fiore»; SEO title con portamento, tag solo letterali dalle fonti (max 5); FAQ/caratteristiche deduplicate; banner **«Scheda incompleta – NON approvare»** (approvazione già bloccata); curiosità con avviso «Solo anteprima». Guardie invariate: numeri, misure organo/pianta, negazioni, famiglie, claim protetti. Modello invariato, una sola chiamata per click, nessun retry.
+
+**Test OFFLINE (nessun Gemini)** — fonte 30/11 ricostruita dalla descrizione del titolare (testo esatto non disponibile: payload non conservato), fonte 27/11 conflittuale separata.
+| Caso | Prima | Dopo |
+|---|---|---|
+| Risposta degradata ~300 parole (citazioni errate, claim inventati) | 0/8 fatti, 0 parole, 7/7 sezioni rifiutate | 5/8, 106 parole, gate **bloccato** (corretto) |
+| Risposta atomica corretta 30/11 | n/d | 8/8, nessun blocco — prova OFFLINE, non della generazione live |
+| Stelo vs pianta, negazione, «generalmente» omesso | bloccati | bloccati |
+Node 127/127 (suite AI), nuovo `admin-ai-v3-atom-coverage.test.ts` 7/7; browser 43/46 (3 falliscono identici sulla base `9a5634d`: PDP metafield storici ×2, «AI descrizione esistente»); `deno check` PASS; build OK.
+
+**Release**: deploy nominativo solo `product-admin-ai`, source SHA-256 `452405ed15cad38357e8f391fad2de17a57091b2416d4aaef0cde35e1e24d2e2`; OPTIONS 200, token assente/invalido 401. `product-admin-api` e `woo-customer-archive` **non** distribuite (l'API condivide solo tipi e una stringa di prompt che non usa). Rollback selettivo: ridistribuire `product-admin-ai` dal commit `9a5634d` (`git restore --source=9a5634d supabase/functions/_shared supabase/functions/product-admin-ai` + deploy nominativo); frontend: ripubblicare da `9a5634d`.

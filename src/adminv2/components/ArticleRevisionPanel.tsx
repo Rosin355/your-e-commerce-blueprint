@@ -53,7 +53,7 @@ export default function ArticleRevisionPanel({ row, mode, facts, title, starting
           if (heading) {
             const s = response.sections?.length === 1 ? response.sections[0] : undefined;
             if (s?.heading === heading) {
-              next = { key: heading, text: s.text, origin: 'model', factIndices: s.factIndices };
+              next = { key: heading, text: s.text, origin: 'model', factIndices: s.factIndices, ...(s.atomIndices ? { atomIndices: s.atomIndices } : {}) };
             }
           } else if (
             typeof response.value === 'string' ||
@@ -168,7 +168,8 @@ export default function ArticleRevisionPanel({ row, mode, facts, title, starting
         <Button
           disabled={busy || (mode === 'manual' ? !text.trim() : !proposal)}
           onClick={() => {
-            const next = mode === 'manual' ? { ...row, text: text.trim(), factIndices: indices, origin: 'manual' as const } : proposal;
+            // Manual edits cite whole rows chosen by the operator; stale model atom citations are dropped.
+            const next = mode === 'manual' ? { ...row, atomIndices: undefined, text: text.trim(), factIndices: indices, origin: 'manual' as const } : proposal;
             if (next) onConfirm(next);
           }}
         >

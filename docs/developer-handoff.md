@@ -461,3 +461,9 @@ Frontend AI pubblicato; una generazione su OG_264361 `seo_title` → suggestion 
 
 ## 2D.9 — Controlled accept (2026-10-02)
 Accept live su OG_264361/seo_title v1→v2, history/command +1, replay idempotente e conflict 409 verificati, Shopify non toccato, provider 0, canary attivo, restore non eseguito. Dettagli: `docs/fase2d/ai-controlled-accept-2D9.md`.
+
+## V3 · citazioni atomiche (30/11/2026)
+- `analyzeFacts` assegna `atom` stabile; il provider V3 riceve `{index: atom, row, text}` e deve restituire `atomIndices` (schema `articleDescriptionSchema`). `factIndices` delle sezioni restano righe derivate dagli atomi.
+- `citedFacts()` è l'unico modo per ottenere i fatti citati da una sezione (atomi se presenti, altrimenti righe). Le modifiche manuali azzerano `atomIndices`.
+- `supportedSentences()` valida frase per frase; audit grezzo con `factCoverage(..., {validate:false})`; `uncitedFacts` = omissioni del provider.
+- Test: `scripts/tests/admin-ai-v3-atom-coverage.test.ts` (fixture `yucca-filamentosa-uat-20261130.txt`, `-v3-atomi-`, `-v3-degradata-`). Sono OFFLINE.

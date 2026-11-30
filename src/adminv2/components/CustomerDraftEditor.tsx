@@ -278,7 +278,9 @@ export default function CustomerDraftEditor(
         <ArticleRevisionPanel
           key={row.key + edit.mode}
           row={{...row, factIndices: [...new Set([...row.factIndices, ...assessment.missing.filter(
-            f => suggestionHeading(f.text) === row.key).map(f => f.row)])]}}
+            f => suggestionHeading(f.text) === row.key).map(f => f.row)])],
+            ...(row.atomIndices ? { atomIndices: [...new Set([...row.atomIndices, ...assessment.missing.filter(
+              f => suggestionHeading(f.text) === row.key && f.atom !== undefined).map(f => f.atom!)])] } : {})}}
           mode={edit.mode}
           title={draft.title}
           startingInstruction={edit.instruction}
@@ -299,7 +301,10 @@ export default function CustomerDraftEditor(
         {row.key === 'faq'
           ? <ProductFaq items={faqPairs(row.text)} />
           : row.key === 'curiosity'
-          ? <ProductCuriosity items={row.text.split('\n')} />
+          ? <>
+              <ProductCuriosity items={row.text.split('\n')} />
+              {row.origin !== 'manual' && <p className='mt-1 text-sm text-muted-foreground'>Solo anteprima: la curiosità non viene salvata finché non la confermi con Modifica.</p>}
+            </>
           : ['key_features', 'key_benefits', 'tags'].includes(row.key)
           ? <ProductHighlights items={row.text.split('\n')} />
           : <p className='mt-2 whitespace-pre-line leading-7'>{plain(row.text)}</p>}
@@ -420,13 +425,22 @@ export default function CustomerDraftEditor(
                   {' '}{proposal.generationAudit.words.derived} derivate localmente · {proposal.generationAudit.words.final} finali iniziali</p>
                 <p>{proposal.generationAudit.partialSections} sezioni conservate in parte ·
                   {' '}{proposal.generationAudit.filteredFacts.length} fatti distinti riconosciuti nel grezzo e scartati ·
-                  {' '}{proposal.generationAudit.unmatchedFacts.length} fatti distinti scoperti senza riscontro nel grezzo citato</p>
+                  {' '}{proposal.generationAudit.unmatchedFacts.length} fatti distinti scoperti senza riscontro nel grezzo citato
+                  {proposal.generationAudit.uncitedFacts && <>{' '}(di cui {proposal.generationAudit.uncitedFacts.length} mai citati dal modello: omissione del provider; {proposal.generationAudit.unmatchedFacts.length - proposal.generationAudit.uncitedFacts.length} citati ma non scritti nel testo)</>}
+                  {proposal.generationAudit.citationMode && <>{' '}· citazioni {proposal.generationAudit.citationMode === 'atom' ? 'per singolo fatto' : 'per riga'}</>}</p>
                 {proposal.generationAudit.filteredFacts.length > 0 && <ul>{proposal.generationAudit.filteredFacts.map(i =>
                   <li key={i}>{assessment.coverage[i]?.text}</li>)}</ul>}
               </details>}
             </div>
             <Button size='sm' variant='outline' disabled={locked} onClick={discard}>Rivedi le fonti</Button>
           </div>
+          {(assessment.missing.length > 0 || assessment.problems.length > 0) && (
+            <div role='alert' className='rounded-md border border-destructive bg-destructive/10 p-3 text-sm'>
+              <p className='font-semibold text-destructive'>Scheda incompleta – NON approvare</p>
+              <p>{assessment.missing.length} informazioni verificate ancora da coprire.
+                Recupera le sezioni indicate o completale a mano: l’approvazione resta bloccata finché la scheda non è completa.</p>
+            </div>
+          )}
           {!current && (
             <p role='alert'>La bozza o i permessi sono cambiati. Rivedi le fonti prima di applicare queste proposte.</p>
           )}

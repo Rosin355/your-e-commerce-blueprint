@@ -43,7 +43,7 @@ export async function generateConfirmedProposal(
     }),
   }, {
     ...(request.revision ? {revision:request.revision} : {}),
-    ...(request.article ? {sourceAtoms:analysis.filter(f=>!f.exclusion).map(f=>({index:f.row,text:f.text, ...(!request.section && description ? {suggestedHeading:suggestionHeading(f.text)} : {})}))} : {}),
+    ...(request.article ? {sourceAtoms:analysis.filter(f=>!f.exclusion).map(f=>({index:f.atom!,row:f.row,text:f.text, ...(!request.section && description ? {suggestedHeading:suggestionHeading(f.text)} : {})}))} : {}),
     sku: '', fieldKey: def.key, fieldLabel: def.label,
     currentValue: strategy.kind === 'text' ? inputs.join('\n') : inputs,
     wordpressOriginal: null, sourceSnapshotId: null, trustedRelatedValues: {}, ...(request.productName ? {productName:request.productName} : {}),

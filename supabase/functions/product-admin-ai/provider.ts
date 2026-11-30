@@ -1,5 +1,6 @@
 import type { EditorialKey, EditorialOptions } from '../_shared/admin-draft-editorial.ts';
-import { descriptionSchema, selectionInstruction } from '../_shared/admin-ai-editorial-contract.ts';
+import { articleDescriptionSchema, descriptionSchema, selectionInstruction } from '../_shared/admin-ai-editorial-contract.ts';
+import { articleVersion } from "../_shared/admin-ai-revision.ts";
 import {
   type AiTrustedContext,
   buildPrompt,
@@ -31,7 +32,8 @@ export class AiProviderError extends Error {
 }
 
 function outputSchema(strategy: PromptStrategy): Record<string, unknown> {
-  const suggested = strategy.id === 'verified-editorial-description' ? descriptionSchema : strategy.kind === "text"
+  const suggested = strategy.id === 'verified-editorial-description'
+    ? (strategy.version === articleVersion ? articleDescriptionSchema : descriptionSchema) : strategy.kind === "text"
     ? { type: "string" }
     : strategy.kind === "string_list"
     ? { type: "array", items: { type: "string" } }

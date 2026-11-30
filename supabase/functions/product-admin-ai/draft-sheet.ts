@@ -18,13 +18,22 @@ export async function generateDraftSheet(description: FieldDefinition, facts: st
     const qualified = safeFacts.some(f => /\b(non|ma|solo|soltanto|salvo|eccetto|tranne|tuttavia|purché|rettifica|invece)\b/iu.test(f));
     if (!qualified) {
       // An entire, verified noun phrase; never extract a label from a qualified sentence.
-      const habit = safeFacts.map(f => f.replace(/[.]$/, '').trim()).find(f =>
-        /^(?:arbusto|albero|erbacea|rampicante) (?:sempreverde|caducifogli[oa]|perenne)$/iu.test(f));
+      const habit = safeFacts.map(f => f.replace(/[.;]$/, '').trim()).find(f =>
+        /^(?:arbusto|albero|erbacea|rampicante) (?:sempreverde|caducifogli[oa]|perenne)$/iu.test(f)) ??
+        // The complete noun phrase "pianta sempreverde da fiore" from a positive, unqualified identity sentence.
+        safeFacts.map(f => /\b(pianta (?:sempreverde|perenne)(?: da fiore)?)\b/iu.exec(f)?.[1]).find(Boolean);
       const titleWithHabit = habit && title + ' – ' + habit.toLocaleLowerCase('it');
       if (titleWithHabit && titleWithHabit.length <= 70) {
         options.seoTitle = [titleWithHabit, ...options.seoTitle.filter(v => v !== title)];
       }
       if (habit) options.tags = [...new Set([...options.tags, habit.toLocaleLowerCase('it')])];
+      // Descriptive tags only when a single source atom states them literally.
+      const literal: [RegExp, string][] = [
+        [/\bfiori\b[^.;]*\b(?:a forma di campana|campanulat[ie])\b/iu, 'fiori a campana'],
+        [/\bfilamenti bianchi\b/iu, 'filamenti bianchi'],
+        [/\bfoglie\b[^.;]*\bnastriformi\b/iu, 'foglie nastriformi'],
+      ];
+      for (const [pattern, tag] of literal) if (safeFacts.some(f => pattern.test(f))) options.tags = [...new Set([...options.tags, tag])];
       const sections = 'sections' in proposal ? proposal.sections ?? [] : [];
       const sentences = sections.map(s => s.text.replace(/\*\*/g,'').split(/(?<=[.!?])\s+/u)[0]);
       const care = safeFacts.find(f => /^(?:predilige|preferisce) (?:un |il )?(?:terreno|suolo|substrato) /iu.test(f));

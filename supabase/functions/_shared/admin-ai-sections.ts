@@ -17,6 +17,8 @@ export interface EditorialSection {
   heading: Heading;
   text: string;
   factIndices: number[];
+  /** Atom positions from analyzeFacts; when present, coverage and validation use them instead of whole rows. */
+  atomIndices?: number[];
   origin?: 'derived';
 }
 

@@ -202,7 +202,7 @@ test('UAT ricostruita: 137 parole, tre equivalenze, recupero locale e SEO senza 
     ['Introduzione','Descrizione botanica','Coltivazione e manutenzione']);
   assert.equal(result.editorial.seoTitle?.value,'Yucca filamentosa – arbusto sempreverde');
   assert.match(String(result.editorial.seoDescription?.value),/terreno fertile e ben drenato/);
-  assert.deepEqual(result.editorial.tags?.value,['Yucca filamentosa','arbusto sempreverde']);
+  assert.deepEqual(result.editorial.tags?.value,['Yucca filamentosa','arbusto sempreverde','fiori a campana','filamenti bianchi','foglie nastriformi']);
   assert.equal(result.editorial.tags?.source,'deterministic');
 });
 
@@ -320,12 +320,22 @@ test('scarta la misura attribuita alla pianta conservando soltanto il portamento
 
 test('rifiuta il recupero parziale se cambia una condizione, un riferimento o la sicurezza del formato', () => {
   for (const tail of ['Tuttavia i fiori sono eleganti.', 'Lo sono soltanto in vaso.', 'Le foglie sono eleganti solo in estate.',
-    'La pianta non richiede irrigazione quotidiana.', 'I fiori sono eleganti; tranne in estate.', '<b>Fiori eleganti</b>.']) {
+    'I fiori sono eleganti; tranne in estate.', '<b>Fiori eleganti</b>.']) {
     const result = validateEditorialDescription(description,['Portamento eretto.','Fiori penduli.'],
       {sections:[{heading:'Portamento e sviluppo',text:'Il portamento è verticale. '+tail,factIndices:[0,1]}],
         missingInformation:[]},{article:true,review:true});
     assert.equal(result.sectionAudit?.accepted,0,tail);
   }
+  // 30/11 policy: an unsupported negation about another property is dropped alone; the verified sentence stays.
+  const negation = validateEditorialDescription(description,['Portamento eretto.','Fiori penduli.'],
+    {sections:[{heading:'Portamento e sviluppo',text:'Il portamento è verticale. La pianta non richiede irrigazione quotidiana.',factIndices:[0,1]}],
+      missingInformation:[]},{article:true,review:true});
+  assert.equal(negation.sections[0]?.text,'Il portamento è verticale.');
+  // A discarded negation touching the kept subject still rejects the section.
+  const touching = validateEditorialDescription(description,['Portamento eretto.','Fiori penduli.'],
+    {sections:[{heading:'Portamento e sviluppo',text:'Il portamento è verticale. Il portamento non è sempre verticale in vaso.',factIndices:[0,1]}],
+      missingInformation:[]},{article:true,review:true});
+  assert.equal(touching.sectionAudit?.accepted,0);
   const mixed = {sections:[{heading:'Fioritura', text:'I fiori sono penduli. I fiori sono eleganti.',factIndices:[0]}],missingInformation:[]};
   const extractive = validateEditorialDescription(description,['I fiori sono penduli.'],mixed,{article:true,review:true});
   assert.equal(extractive.sectionAudit?.rejected,1);
@@ -372,7 +382,7 @@ test('V3 iniziale fa una sola chiamata anche con SEO e tag autorizzati; revision
     async()=>{descriptionCalls++;return {value:fixture};},async()=>{seoCalls++;throw Error('Seconda chiamata non autorizzata');},true);
   assert.equal(descriptionCalls,1);assert.equal(seoCalls,0);
   assert.equal(result.editorial.seoTitle?.source,'deterministic');
-  assert.deepEqual(result.editorial.tags?.value,['Yucca filamentosa','arbusto sempreverde']);
+  assert.deepEqual(result.editorial.tags?.value,['Yucca filamentosa','arbusto sempreverde','fiori a campana','filamenti bianchi','foglie nastriformi']);
 });
 
 test('Scarta una sezione o un campo non persiste il valore e non cancella le altre modifiche',()=>{

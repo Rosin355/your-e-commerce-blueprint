@@ -3,6 +3,7 @@ import type { EditorialSection, Heading } from '../../../supabase/functions/_sha
 import { descriptionHeadings, isHeading, renderSections, suggestionHeading } from '../../../supabase/functions/_shared/admin-ai-sections';
 import {
   analyzeFacts,
+  citedFacts,
   countEditorialWords,
   factCoverage,
   normalize,
@@ -31,6 +32,7 @@ export interface ArticleRow {
   key: ArticleKey;
   text: string;
   factIndices: number[];
+  atomIndices?: number[];
   origin: 'model' | 'derived' | 'manual';
   review?: 'accepted' | 'rejected';
 }
@@ -112,6 +114,7 @@ export function articleRows(
     key: s.heading,
     text: s.text,
     factIndices: s.factIndices,
+    ...(s.atomIndices ? { atomIndices: s.atomIndices } : {}),
     origin: s.origin ?? 'model',
   }));
   function add(key: ArticleKey, text: string, indices: number[], origin: ArticleRow['origin'] = 'derived') {
@@ -133,7 +136,8 @@ export function articleRows(
     ['Fogliame e caratteristiche distintive', 'Fioritura', 'Portamento e sviluppo', 'Caratteristiche principali']
       .includes(s.heading)
   );
-  add('key_features', distinct.map((s) => sentences(s.text)[0]).join('\n'), distinct.flatMap((s) => s.factIndices));
+  const featureLines = [...new Map(distinct.map((s) => sentences(s.text)[0]).filter(Boolean).map((l) => [normalize(l), l])).values()];
+  add('key_features', featureLines.join('\n'), distinct.flatMap((s) => s.factIndices));
   const benefits = usable.filter((f) => /^Punto di forza\s*:/i.test(f.text));
   const use = sections.find((s) => s.heading === 'Utilizzo ornamentale');
   const merit = use ??
@@ -157,8 +161,10 @@ export function articleRows(
   add(
     'faq',
     [
-      ...pairs.map((f) => f.text.replace(/^FAQ\s*:\s*/i, '')),
-      ...answers.map((s) => questions[s.heading] + ' ' + sentences(s.text).slice(0, 2).join(' ')),
+      ...new Map([
+        ...pairs.map((f) => f.text.replace(/^FAQ\s*:\s*/i, '')),
+        ...answers.map((s) => questions[s.heading] + ' ' + sentences(s.text).slice(0, 2).join(' ')),
+      ].map((line) => [normalize(line.replace(/^.+?\?\s+/, '')), line] as const)).values(),
     ].join('\n'),
     [...pairs.map((f) => f.row), ...answers.flatMap((s) => s.factIndices)],
   );
@@ -192,7 +198,7 @@ export function articleRows(
 }
 export function articleSections(rows: ArticleRow[]) {
   return descriptionHeadings.flatMap((heading) =>
-    rows.filter((r) => r.key === heading && r.review !== 'rejected').map((r) => ({ heading, text: r.text, factIndices: r.factIndices }))
+    rows.filter((r) => r.key === heading && r.review !== 'rejected').map((r) => ({ heading, text: r.text, factIndices: r.factIndices, ...(r.atomIndices ? { atomIndices: r.atomIndices } : {}) }))
   );
 }
 export const faqPairs = (text: string) =>
@@ -229,7 +235,7 @@ export function articleAssessment(rows: ArticleRow[], facts: string[]) {
   const missing = coverage.filter((f) => f.status === 'uncovered');
   const distinct = coverage.filter(f => !f.exclusion && f.duplicateOf === undefined);
   const problems = sections.flatMap((s) => {
-    const reason = unsupportedSection(s.text, analysis.filter((f) => s.factIndices.includes(f.row)));
+    const reason = unsupportedSection(s.text, citedFacts(analysis, s));
     return reason ? [s.heading + ' · ' + reason] : [];
   });
   if (!sections.some((s) => s.heading === 'Introduzione')) problems.push('Introduzione da recuperare.');

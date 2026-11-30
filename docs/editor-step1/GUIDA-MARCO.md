@@ -55,3 +55,6 @@ Per capire se un prodotto è acquistabile leggi lo stato di vendita in alto. **R
 Se trovi un avviso, un campo bloccato, una foto vuota o un valore inatteso, fermati. Comunica al responsabile Online Garden il codice del prodotto, il pulsante usato e le parole dell’avviso. Tieni la password per te. Durante la prima prova evita salvataggi, nuovi caricamenti di foto, richieste AI e operazioni sul negozio.
 
 [Checklist della prima prova](CHECKLIST.md) · [Versioni precedenti della guida, per consultazione](GUIDA-MARCO-STORICO.md)
+
+## Aggiornamento 30/11 · scheda incompleta
+Se compare il riquadro rosso **«Scheda incompleta – NON approvare»**, non approvare: usa «Recupera» sulle sezioni indicate o completale con Modifica. In «Misure della prima generazione» vedi separatamente i fatti mai citati dal modello e quelli scartati dal controllo. La curiosità resta **solo anteprima** finché non la confermi con Modifica. Ogni clic su «Genera» fa una sola richiesta AI.
