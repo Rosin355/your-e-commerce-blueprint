@@ -47,3 +47,14 @@
 - Report spedizioni/analytics: `docs/release/FINAL-COMMERCIAL-CLOSEOUT-2026-11-22.md`
 
 **Privacy:** nessun dato anagrafico, CSV personale, email privata, UID staff o credenziale in questo documento.
+
+## E. Addendum confermato 30/11 — Nuovo Editor botanico Marco
+
+- **Release tecnica confermata da report Lovable:** `d31c881`; commit finale documentale `cf134f8`; asset frontend `index-CfPBeTYW.js`. Migrazione `0026_marco_editor_workspace_budget.sql` applicata, `0027` solo ricevuta commentata; Edge distribuita **solo** `product-admin-ai`. PR #83 riferimento candidato `e49f512` (non confondere con merge su `main`).
+- **Verifica indipendente in sola lettura sul DB Lovable Cloud**: `public.marco_editor_budget` contiene `day_calls=0`, `month_calls=0`, `day_tokens=100000`, `month_tokens=1000000`, `product_generations=2`, `session_rewrites=3`, `output_tokens=2000`. La quota **zero chiamate** blocca nuove generazioni, a prescindere dai massimali token; `marco_editor_usage`: **0 inviate e 0 prenotate**. `marco_editor_drafts`: **1 bozza** salvata, revisione massima **3**. Non divulgare contenuto o PII della bozza tecnica.
+- **Archivio storico preservato:** query aggregata conferma **5.450 clienti**, di cui **857** acquirenti, e **952** acquisti totali. Shopify, DNS/Worker, checkout e catalogo non sono stati modificati da questa verifica.
+- **Ambito concluso:** infrastruttura editor privato + salvataggio/versioni + ACL/quote; la prova di salvataggio/reopening e' stata effettuata dal rilascio Lovable su account titolare in preview DB operativo, non e' un test personale con Marco sul dominio.
+- **Ambito pendente:** login personale di Marco e prova manuale di editing/salvataggio/riapertura; poi **una sola generazione Gemini esplicitamente autorizzata** con limite strettissimo, dopo verifica del costo. Il primo benchmark live della nuova versione NON e' stato eseguito. Il limite di 2000 token output potrebbe troncare una scheda in 20 sezioni. Resta **PENDING_CLIENT_ACCEPTANCE** e il SAL numerico storico **57,75%** non ancora ricalcolato.
+- **Evitare:** merge integrale della PR #83 su `main` (rami divergenti), pubblicazioni Shopify, rilancio massivo su ~800 prodotti, apertura prematura del pilota 12/18, alterazione dei permessi Marco, cambio provider o quota AI senza esplicita decisione di spesa.
+
+**Riferimenti:** [verbale candidate PR #83](https://github.com/Rosin355/your-e-commerce-blueprint/blob/e49f512c0a20304925e57db619db9b4de4677e56/docs/release/editor-botanico-marco/README.md), [rilevamento preflight DB](https://github.com/Rosin355/your-e-commerce-blueprint/blob/codex/ai-product-editor-v3-20261127/docs/release/editor-botanico-marco/VERIFICA-GO-SELETTIVO-2026-11-30.md).
