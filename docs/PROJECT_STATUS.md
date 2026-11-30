@@ -901,3 +901,6 @@ Applicati gli script approvati (registro, journal, ciclo di vita, 5 abilitazioni
 
 ## 2026-11-30 — Archivio clienti: import CSV dal portale (solo titolare)
 Blocco «Importa da CSV» in `/admin/clienti-storici` riservato al titolare Admin; Marco/anonimi negati. Clienti importati: 0. Dettagli, diff e rollback: `docs/migration/admin-clienti-operativo/IMPORT-TITOLARE-UI-2026-11-30.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-11-30 — Fix scheda cliente in modale
+«Apri» ora mostra la scheda in un modale visibile. Solo frontend. Nota: `docs/migration/admin-clienti-operativo/FIX-SCHEDA-MODALE-2026-11-30.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.

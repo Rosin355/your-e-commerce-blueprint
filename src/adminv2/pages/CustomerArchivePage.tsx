@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useArchiveAccess } from "../hooks/useAdminData";
 import { parseArchiveCsv, type ArchiveBatch } from "../lib/wooArchiveCsv";
@@ -121,6 +122,9 @@ function Archive() {
   const [result, setResult] = useState<Listing | null>(null);
   const [reload, setReload] = useState(0);
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [detailError, setDetailError] = useState("");
+  const detailRequest = useRef<AbortController | null>(null);
   const [purpose, setPurpose] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -132,6 +136,8 @@ function Archive() {
     current.current = controller;
     setResult(null);
     setDetail(null);
+    detailRequest.current?.abort();
+    setOpenId(null);
     setError("");
     setBusy(false);
     const run = async () => {
@@ -151,8 +157,37 @@ function Archive() {
     return () => {
       controller.abort();
       operation.current?.abort();
+      detailRequest.current?.abort();
     };
   }, [selection, reload]);
+
+  async function openDetail(id: string) {
+    detailRequest.current?.abort();
+    const controller = new AbortController();
+    detailRequest.current = controller;
+    setOpenId(id);
+    setDetail(null);
+    setDetailError("");
+    const { data, error } = await supabase.functions.invoke("woo-customer-archive", { signal: controller.signal, body: {
+      p_action: "detail",
+      p_query: selection.query,
+      p_filter: selection.filter,
+      p_marketing: selection.marketing,
+      p_id: Number(id),
+    } });
+    if (controller.signal.aborted || detailRequest.current !== controller) return;
+    const d = data as unknown as Detail | null;
+    if (error || !d || String(d.id) !== id) setDetailError("Scheda non disponibile o autorizzazione scaduta.");
+    else setDetail(d);
+  }
+
+  function closeDetail() {
+    detailRequest.current?.abort();
+    detailRequest.current = null;
+    setOpenId(null);
+    setDetail(null);
+    setDetailError("");
+  }
 
   async function act(action: "detail" | "export", id?: string) {
     if (busy || !current.current || current.current.signal.aborted) return;
@@ -267,10 +302,11 @@ function Archive() {
                     <td>{r.purchases}</td>
                     <td>
                       <Button
+                        type="button"
                         variant="ghost"
                         disabled={busy}
                         aria-label={"Apri scheda Woo " + r.id}
-                        onClick={() => void act("detail", r.id)}
+                        onClick={() => void openDetail(r.id)}
                       >
                         Apri
                       </Button>
@@ -297,32 +333,33 @@ function Archive() {
               Successiva
             </Button>
           </div>
-          {detail && (
-            <section
-              aria-label="Scheda cliente"
-              className="rounded-lg border bg-card p-4"
-            >
-              <h2 className="font-semibold">Scheda Woo {detail.id}</h2>
-              <p>
-                {[detail.first_name, detail.last_name].filter(Boolean).join(
-                  " ",
-                ) || "Nome non disponibile"}
-              </p>
-              <p>Email storica · {detail.email || "Non disponibile"}</p>
-              <p>Conteggio ordini WooCommerce · {detail.purchases}</p>
-              <p>Origine · WooCommerce</p>
-              <p>Marketing · {marketingLabels[detail.marketing_status] ?? marketingLabels.unknown}</p>
-              {detail.evidence_ref && <p>Prova · {detail.evidence_ref} · {({
-                consent_record: "Registro dei consensi", customer_request: "Richiesta del cliente",
-                unsubscribe_record: "Registro disiscrizioni",
-              } as Record<string,string>)[detail.evidence_source ?? ""]}
-                {detail.evidence_at && " · " + new Date(detail.evidence_at).toLocaleDateString("it-IT")}</p>}
-              <p>Dettaglio transazioni non disponibile.</p>
-              <Button variant="outline" onClick={() => setDetail(null)}>
-                Chiudi scheda
-              </Button>
-            </section>
-          )}
+          <Dialog open={openId !== null} onOpenChange={(o) => { if (!o) closeDetail(); }}>
+            <DialogContent aria-label="Scheda cliente">
+              <DialogHeader>
+                <DialogTitle>Scheda Woo {openId}</DialogTitle>
+                <DialogDescription>Origine · WooCommerce</DialogDescription>
+              </DialogHeader>
+              {!detail && !detailError && <p role="status">Caricamento scheda…</p>}
+              {detailError && <p role="alert" className="text-destructive">{detailError}</p>}
+              {detail && (
+                <div className="space-y-1">
+                  <p>{[detail.first_name, detail.last_name].filter(Boolean).join(" ") || "Nome non disponibile"}</p>
+                  <p>Email storica · {detail.email || "Non disponibile"}</p>
+                  <p>Conteggio ordini WooCommerce · {detail.purchases}</p>
+                  <p>Marketing · {marketingLabels[detail.marketing_status] ?? marketingLabels.unknown}</p>
+                  {detail.evidence_ref && <p>Prova · {detail.evidence_ref} · {({
+                    consent_record: "Registro dei consensi", customer_request: "Richiesta del cliente",
+                    unsubscribe_record: "Registro disiscrizioni",
+                  } as Record<string,string>)[detail.evidence_source ?? ""]}
+                    {detail.evidence_at && " · " + new Date(detail.evidence_at).toLocaleDateString("it-IT")}</p>}
+                  <p>Dettaglio transazioni non disponibile.</p>
+                </div>
+              )}
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={closeDetail}>Chiudi</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
           <section className="flex flex-wrap items-end gap-3 border-t pt-4">
             <label>
               Motivo dell’esportazione
