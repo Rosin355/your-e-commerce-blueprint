@@ -58,3 +58,11 @@
 - **Evitare:** merge integrale della PR #83 su `main` (rami divergenti), pubblicazioni Shopify, rilancio massivo su ~800 prodotti, apertura prematura del pilota 12/18, alterazione dei permessi Marco, cambio provider o quota AI senza esplicita decisione di spesa.
 
 **Riferimenti:** [verbale candidate PR #83](https://github.com/Rosin355/your-e-commerce-blueprint/blob/e49f512c0a20304925e57db619db9b4de4677e56/docs/release/editor-botanico-marco/README.md), [rilevamento preflight DB](https://github.com/Rosin355/your-e-commerce-blueprint/blob/codex/ai-product-editor-v3-20261127/docs/release/editor-botanico-marco/VERIFICA-GO-SELETTIVO-2026-11-30.md).
+
+## F. Riscontro UI manuale titolare - 30 novembre 2026
+
+- Il titolare ha aperto il nuovo editor botanico sul portale pubblicato e ha condiviso una schermata di `/admin/products/new` con pianta di prova **Yucca filamentosa**. Il flusso di inserimento manuale e' visibile e giudicato dall'utente piu' semplice; **non e' stato eseguito il collaudo del provider AI**.
+- La schermata mostra **\"Limite AI raggiunto\"** e **\"Modifiche da salvare · Bozza interna\"**: il primo e' il blocco previsto per le quote a zero, il secondo indica che **non e' ancora attestato il salvataggio e la riapertura di questa specifica prova del titolare**. Non confondere con la bozza tecnica gia' verificata nel rilascio.
+- Verifica SQL read-only sul DB live: `marco_editor_budget.day_calls=0`, `month_calls=0`, `output_tokens=2000`, `marco_editor_usage=0` (0 inviate), `marco_editor_drafts=1` (max revision 3). Nessun limite AI modificato.
+- **Prossima azione:** il titolare salva e riapre questa bozza; successivamente una **sola generazione** Gemini puo' essere abilitata soltanto su consenso distinto di spesa, senza batch sugli ~800 prodotti. Al termine ripristinare quota a zero e osservare token, qualita' delle 20 sezioni ed eventuali troncamenti. Marco continua UAT personale con il suo ruolo Editor. Nessun Publish o modifica a Shopify richiesti.
+
