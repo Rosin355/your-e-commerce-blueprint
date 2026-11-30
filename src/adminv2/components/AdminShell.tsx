@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdminContext, useArchiveAccess } from '../hooks/useAdminData';
-import { LEGACY_TOOLS_ENABLED } from '../lib/flags';
+import { LEGACY_TOOLS_ENABLED, MARCO_EDITOR_ENABLED } from '../lib/flags';
 import { ADMIN_READ_ONLY_RELEASE, ADMIN_READ_ONLY_VERSION, READ_ONLY_RELEASE_NOTICE } from '../lib/readOnlyRelease';
 
 const NAV = [
@@ -33,7 +33,7 @@ export default function AdminShell() {
   const { data: context } = useAdminContext();
   const archiveAccess = useArchiveAccess();
   const location=useLocation();
-  const simpleEditor=import.meta.env.VITE_MARCO_EDITOR_ENABLED==='true' && !ADMIN_READ_ONLY_RELEASE && context?.canWrite &&
+  const simpleEditor=MARCO_EDITOR_ENABLED && context?.canWrite &&
     (/^\/admin\/products\/[^/]+$/.test(location.pathname) || location.pathname==='/admin/bozze-editoriali') &&
     !new URLSearchParams(location.search).has('gestione');
   const roles = context?.roles ?? [];

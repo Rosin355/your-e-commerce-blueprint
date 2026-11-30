@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { callAdminAiApi } from '../lib/adminApi';
+import { MARCO_EDITOR_ENABLED } from '../lib/flags';
 import {
   emptyMarcoDocument,
   type MarcoDocument,
@@ -16,7 +17,7 @@ import {
   suggestMarcoSeo,
 } from '../../../supabase/functions/_shared/marco-sheet';
 
-export const marcoEnabled = import.meta.env.VITE_MARCO_EDITOR_ENABLED === 'true';
+export const marcoEnabled = MARCO_EDITOR_ENABLED;
 export type DraftRow = { revision: number; state: MarcoState; document: MarcoDocument };
 type OpenResult = {
   row: DraftRow | null;

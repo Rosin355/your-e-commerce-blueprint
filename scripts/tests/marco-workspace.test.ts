@@ -21,6 +21,28 @@ Deno.test('sessione di quota legata allo stesso bearer autenticato', () => {
   assert.throws(() => verifiedSession(req, crypto.randomUUID()));
   assert.throws(() => verifiedSession(new Request(req.url), actor));
 });
+Deno.test('workspace richiede il ruolo Editor e il grant edit description, anche per Admin', async () => {
+  const old = Deno.env.get('PRODUCT_ADMIN_WRITES_ENABLED');
+  Deno.env.set('PRODUCT_ADMIN_WRITES_ENABLED', 'true');
+  const forbiddenIo = new Proxy({}, { get() { throw new Error('Unexpected database or provider access'); } });
+  try {
+    for (const deniedAuth of [
+      { ...auth, roles: ['admin'] },
+      { ...auth, roles: ['user'] },
+      { ...auth, catalogGrant: { ...auth.catalogGrant, enabled: false } },
+      { ...auth, catalogGrant: { enabled: true, capabilities: ['edit'], fieldKeys: [] } },
+    ]) {
+      await assert.rejects(
+        marcoWorkspace(req, deniedAuth as AuthContext, { action: 'marco_open', id, productId: id },
+          forbiddenIo as Dependencies[3], forbiddenIo as Dependencies[4]),
+        (error: unknown) => error instanceof Error && 'code' in error && error.code === 'FORBIDDEN',
+      );
+    }
+  } finally {
+    if (old === undefined) Deno.env.delete('PRODUCT_ADMIN_WRITES_ENABLED');
+    else Deno.env.set('PRODUCT_ADMIN_WRITES_ENABLED', old);
+  }
+});
 Deno.test('il servizio salva e rilegge il documento sul prodotto; revisione separata e anteprima storica', async () => {
   const old = Deno.env.get('PRODUCT_ADMIN_WRITES_ENABLED');
   Deno.env.set('PRODUCT_ADMIN_WRITES_ENABLED', 'true');

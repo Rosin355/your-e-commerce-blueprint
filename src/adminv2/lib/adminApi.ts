@@ -7,6 +7,7 @@ import type { EditorialKey, EditorialProposal } from '../../../supabase/function
 import { supabase } from '@/integrations/supabase/client';
 import { AdminApiError } from './AdminApiError';
 import { ADMIN_READ_ONLY_RELEASE, readOnlyRequest, READ_ONLY_RELEASE_NOTICE } from './readOnlyRelease';
+import { MARCO_EDITOR_ENABLED } from './flags';
 export { AdminApiError } from './AdminApiError';
 
 export type EntityType = 'simple' | 'variable' | 'variation';
@@ -312,7 +313,7 @@ export async function callCatalogCommand<T = unknown>(body: Record<string, unkno
 
 export async function callAdminAiApi<T = unknown>(body: Record<string, unknown>): Promise<T> {
   if (ADMIN_READ_ONLY_RELEASE) throw new AdminApiError('WRITES_DISABLED', READ_ONLY_RELEASE_NOTICE);
-  if (import.meta.env.VITE_MARCO_EDITOR_ENABLED === 'true' && body.action === 'suggest_confirmed_field') {
+  if (MARCO_EDITOR_ENABLED && body.action === 'suggest_confirmed_field') {
     const url = new URL(window.location.href);
     const workspaceId = url.pathname.match(/^\/admin\/products\/([0-9a-f-]{36})$/i)?.[1] ?? url.searchParams.get('bozza');
     if (workspaceId) body = {...body,workspaceId};

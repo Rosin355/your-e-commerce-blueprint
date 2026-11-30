@@ -1,4 +1,5 @@
 import { ADMIN_READ_ONLY_RELEASE } from './adminv2/lib/readOnlyRelease';
+import { MARCO_EDITOR_ENABLED } from './adminv2/lib/flags';
 import ReadOnlyFeaturePage from './adminv2/pages/ReadOnlyFeaturePage';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -99,7 +100,7 @@ const App = () => (
               <Route path="clienti-storici" element={<SuspenseLoader><CustomerArchive /></SuspenseLoader>} />
               <Route index element={<SuspenseLoader><AdminDashboard /></SuspenseLoader>} />
               <Route path="products" element={<SuspenseLoader><AdminProducts /></SuspenseLoader>} />
-              {import.meta.env.VITE_MARCO_EDITOR_ENABLED === 'true' && !ADMIN_READ_ONLY_RELEASE && <Route path="bozze-editoriali" element={<SuspenseLoader><MarcoDrafts /></SuspenseLoader>} />}
+              {MARCO_EDITOR_ENABLED && <Route path="bozze-editoriali" element={<SuspenseLoader><MarcoDrafts /></SuspenseLoader>} />}
               <Route path="products/new" element={<SuspenseLoader>{ADMIN_READ_ONLY_RELEASE ? <ReadOnlyFeaturePage title="Nuovo prodotto non ancora attivo" /> : <AdminNewProduct />}</SuspenseLoader>} />
               <Route path="products/:productId" element={<SuspenseLoader><AdminProductDetail /></SuspenseLoader>} />
               <Route path="imports" element={<SuspenseLoader><AdminImportsPage /></SuspenseLoader>} />

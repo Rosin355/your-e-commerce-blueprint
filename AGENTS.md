@@ -13,3 +13,6 @@
 - Archive-only releases use the verified public frontend baseline plus the archive delta; unpublished editor source is preserved separately rather than silently shipped with an unrelated release.- Historical Woo archive import from the Admin UI is owner-only, checked server-side by a pinned owner UUID + grant + admin role RPC; the CSV is parsed in-browser and only 5 minimized fields are sent, to avoid storing source files anywhere.
 
 - V3 article citations are per source atom (stable analyzeFacts index) and validated sentence by sentence; raw-output audits are never re-validated, so coverage and provider-omission metrics cannot be inflated by row sharing or validator rejections.
+
+- Botanical workspace documents and immutable revisions remain separate from synchronizable product values; the verified Edge gates and transactional budget protect editing without Shopify side effects.
+- Enable the authorized botanical frontend through one shared flag with an explicit false rollback override; keep the server workspace flag independent so UI rollback does not remove drafts or accounting.

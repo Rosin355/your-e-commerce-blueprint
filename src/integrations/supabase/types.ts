@@ -483,6 +483,175 @@ export type Database = {
           },
         ]
       }
+      marco_editor_budget: {
+        Row: {
+          day_calls: number
+          day_tokens: number
+          id: boolean
+          month_calls: number
+          month_tokens: number
+          output_tokens: number
+          product_generations: number
+          session_rewrites: number
+        }
+        Insert: {
+          day_calls: number
+          day_tokens: number
+          id: boolean
+          month_calls: number
+          month_tokens: number
+          output_tokens: number
+          product_generations: number
+          session_rewrites: number
+        }
+        Update: {
+          day_calls?: number
+          day_tokens?: number
+          id?: boolean
+          month_calls?: number
+          month_tokens?: number
+          output_tokens?: number
+          product_generations?: number
+          session_rewrites?: number
+        }
+        Relationships: []
+      }
+      marco_editor_drafts: {
+        Row: {
+          created_by: string
+          document: Json
+          id: string
+          original_description: string
+          product_id: string | null
+          revision: number
+          state: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          created_by: string
+          document: Json
+          id: string
+          original_description: string
+          product_id?: string | null
+          revision: number
+          state: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          created_by?: string
+          document?: Json
+          id?: string
+          original_description?: string
+          product_id?: string | null
+          revision?: number
+          state?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marco_editor_drafts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marco_editor_usage: {
+        Row: {
+          actor: string
+          input_tokens: number | null
+          max_output: number
+          operation: string
+          outcome: string
+          output_tokens: number | null
+          reasoning_tokens: number | null
+          reported_model: string | null
+          request_id: string
+          requested_model: string
+          reserved_at: string
+          reserved_tokens: number
+          sent: boolean
+          session_id: string
+          target: string
+          total_tokens: number | null
+        }
+        Insert: {
+          actor: string
+          input_tokens?: number | null
+          max_output: number
+          operation: string
+          outcome?: string
+          output_tokens?: number | null
+          reasoning_tokens?: number | null
+          reported_model?: string | null
+          request_id: string
+          requested_model: string
+          reserved_at?: string
+          reserved_tokens: number
+          sent?: boolean
+          session_id: string
+          target: string
+          total_tokens?: number | null
+        }
+        Update: {
+          actor?: string
+          input_tokens?: number | null
+          max_output?: number
+          operation?: string
+          outcome?: string
+          output_tokens?: number | null
+          reasoning_tokens?: number | null
+          reported_model?: string | null
+          request_id?: string
+          requested_model?: string
+          reserved_at?: string
+          reserved_tokens?: number
+          sent?: boolean
+          session_id?: string
+          target?: string
+          total_tokens?: number | null
+        }
+        Relationships: []
+      }
+      marco_editor_versions: {
+        Row: {
+          actor: string
+          document: Json
+          draft_id: string
+          revision: number
+          saved_at: string
+          state: string
+        }
+        Insert: {
+          actor: string
+          document: Json
+          draft_id: string
+          revision: number
+          saved_at?: string
+          state: string
+        }
+        Update: {
+          actor?: string
+          document?: Json
+          draft_id?: string
+          revision?: number
+          saved_at?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marco_editor_versions_draft_id_fkey"
+            columns: ["draft_id"]
+            isOneToOne: false
+            referencedRelation: "marco_editor_drafts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pipeline_jobs: {
         Row: {
           ai_enriched_count: number | null
@@ -2153,6 +2322,32 @@ export type Database = {
         }
         Returns: boolean
       }
+      marco_editor_reserve: {
+        Args: {
+          p_actor: string
+          p_context_hash?: string
+          p_input_bound: number
+          p_key: string
+          p_model: string
+          p_op: string
+          p_session: string
+          p_target: string
+        }
+        Returns: number
+      }
+      marco_editor_save: {
+        Args: {
+          p_actor: string
+          p_doc: Json
+          p_id: string
+          p_original: string
+          p_product: string
+          p_state: string
+          p_version: number
+        }
+        Returns: number
+      }
+      marco_editor_summary: { Args: never; Returns: Json }
       reserve_confirmed_ai_request: {
         Args: {
           p_action: string
