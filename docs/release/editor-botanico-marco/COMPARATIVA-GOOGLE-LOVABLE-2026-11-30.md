@@ -2,6 +2,8 @@
 
 **Data:** 30/11/2026. **Ambito:** collaudo di `Yucca filamentosa` con prompt originale di Marco e medesima fonte botanica. **Stato:** analisi comparativa in sola lettura; nessun deploy, Publish, variazione quote o scrittura Shopify.
 
+**Seguito del 1° dicembre 2026.** Il registro del gateway conferma il modello e i token della prova. L’audit distingue l’output generato dagli scarti del validatore, documenta le mappature del negozio e propone una verifica a costo controllato. [Audit tecnico dell’Editor](AUDIT-AI-PRODUCT-EDITOR-2026-12-01.md)
+
 ## Materiale esaminato
 
 - Risposta della normale app Google, fornita dal titolare come file testuale `Testo incollato(1).txt`. Non riprodurre in questo repository l'intero testo senza necessità; conservare originale nel contesto privato del collaudo.
