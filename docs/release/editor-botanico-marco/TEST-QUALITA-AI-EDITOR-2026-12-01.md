@@ -2,6 +2,8 @@
 
 **Fase 2 eseguita il 2 dicembre 2026. Stato editoriale `PENDING_CLIENT_ACCEPTANCE`. SAL 57,75%.**
 
+Il confronto B/C con Gemini è predisposto e attende autorizzazione. [Protocollo Fase 3, fonti e limite di spesa](PROTOCOLLO-FASE-3-GEMINI-BC-2026-12-02.md)
+
 ## Obiettivo e risultato per il cliente
 
 Verificare se il percorso tecnico dell’Editor può consegnare a Marco una descrizione lunga, conservare le frasi documentate e rendere visibili le lacune. Il validatore della release ha conservato **369 parole su 369** quando il simulatore ha fornito una descrizione articolata. Ha anche respinto un numero inventato in una sezione diversa. Il sistema può quindi trasportare quel testo fino alla proposta di bozza. La capacità di Gemini di scriverlo e il giudizio di Marco restano da misurare.

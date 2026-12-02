@@ -4,6 +4,8 @@
 
 **Seguito del 2 dicembre 2026.** Il banco offline misura per ciascuna delle venti sezioni le omissioni del simulatore e gli scarti del validatore. [Quattro scenari e risultati della fase 2](TEST-QUALITA-AI-EDITOR-2026-12-01.md)
 
+Il confronto B/C con Gemini è predisposto e attende autorizzazione. [Protocollo Fase 3, fonti e limite di spesa](PROTOCOLLO-FASE-3-GEMINI-BC-2026-12-02.md)
+
 ## Diagnosi per il cliente
 
 Gemini ha restituito una scheda breve già all’uscita del gateway. Il registro del pilota riporta **973 token di output su 2.000 consentiti**, 2.084 di input e zero di ragionamento riportati. La richiesta è riuscita. Il limite di 2.000 non è stato esaurito in questa prova. Il registro identifica il modello richiesto e quello restituito come **`google/gemini-3-flash-preview`**. La lunghezza effettivamente persa dopo la generazione della Yucca resta sconosciuta.

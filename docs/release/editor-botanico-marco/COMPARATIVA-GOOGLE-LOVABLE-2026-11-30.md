@@ -4,6 +4,8 @@
 
 **Seguito del 1° dicembre 2026.** Il registro del gateway conferma il modello e i token della prova. L’audit distingue l’output generato dagli scarti del validatore, documenta le mappature del negozio e propone una verifica a costo controllato. [Audit tecnico dell’Editor](AUDIT-AI-PRODUCT-EDITOR-2026-12-01.md)
 
+Il confronto B/C con Gemini è predisposto e attende autorizzazione. [Protocollo Fase 3, fonti e limite di spesa](PROTOCOLLO-FASE-3-GEMINI-BC-2026-12-02.md)
+
 ## Materiale esaminato
 
 - Risposta della normale app Google, fornita dal titolare come file testuale `Testo incollato(1).txt`. Non riprodurre in questo repository l'intero testo senza necessità; conservare originale nel contesto privato del collaudo.
