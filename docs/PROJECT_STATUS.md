@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Alternative OpenAI e Claude per l'Editor
+
+**Valutazione tecnica, nessuna implementazione · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Confrontata l'integrazione OpenAI e Claude per migliorare qualità e profondità. Editor e bozze riutilizzabili. Stima indicativa: 3–6 ore OpenAI tramite gateway compatibile, 4–8 ore API diretta OpenAI, 6–12 ore Claude diretto. Rilevato che il limite di 2.000 token è anche un vincolo SQL: ampliarlo richiede una modifica circoscritta, non solo una variabile. Nessun provider selezionato o attivato. [Analisi e assunzioni della stima](release/editor-botanico-marco/SCELTA-EDITOR-AI-COSTI-20261203.md)
+
 ## 3 dicembre 2026 · Chiarimento: qualità e lunghezza dell'Editor AI
 
 **Proposta, nessuna modifica applicativa · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il titolare chiarisce che l'obiettivo è migliorare lunghezza e qualità delle schede, non ridurre il costo Lovable. Distinti cambio di collegamento API e cambio di modello: il primo da solo non garantisce miglioramenti; il secondo può incidere insieme a prompt, esempi e spazio di output. La precedente raccomandazione economica non è la priorità. [Valutazione aggiornata](release/editor-botanico-marco/SCELTA-EDITOR-AI-COSTI-20261203.md)
