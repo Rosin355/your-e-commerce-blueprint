@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Valutazione della semplificazione e dei costi dell'Editor AI
+
+**Proposta, nessuna modifica applicativa · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Esaminate le alternative per contenere il costo dello sviluppo e della generazione. Raccomandazione: riutilizzare l'Editor e completare un flusso ordinario essenziale; API Google diretta facoltativa per fatturazione indipendente. Nessuna decisione del titolare sulla sostituzione del provider viene presunta. [Ragionamento, costi indicativi e alternative](release/editor-botanico-marco/SCELTA-EDITOR-AI-COSTI-20261203.md)
+
 ## 3 dicembre 2026 · Candidato Editor con revisione SEO
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La generazione completa propone quattro campi SEO oltre alle venti sezioni botaniche. Accettazione per campo e salvataggio esplicito nella bozza. Compatibilità verificata offline; rilascio e collaudo SEO reale da autorizzare. [Contratto, mapping e procedura di rilascio](release/editor-botanico-marco/SEO-REVISIONE-UMANA.md)
