@@ -964,3 +964,6 @@ Blocco «Importa da CSV» in `/admin/clienti-storici` riservato al titolare Admi
 SHA 0028 MATCH con GitHub 4c96b2c; prenotazione AI unica = test Yucca 30/11, fuori dai contatori di dicembre; ripristino backup non verificato. Migrazione 0028 BLOCKED (vedi docs/release/editor-botanico-marco/VERBALE-MIGRAZIONE-0028.md). PENDING_CLIENT_ACCEPTANCE · SAL 57,75
 ## 2026-12-03 — Sblocco 0028
 SHA 0028 MATCH con GitHub 4c96b2c; prenotazione AI unica = test Yucca 30/11, fuori dai contatori di dicembre; ripristino backup non verificato. Migrazione 0028 BLOCKED (vedi docs/release/editor-botanico-marco/VERBALE-MIGRAZIONE-0028.md). PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 — 0028 applicata
+MIGRATION SUCCESS: 0028 applicata una volta (SHA = 4c96b2c), quote 0/0, bozze/versioni/prenotazioni intatte. Nessun deploy/Publish/Gemini/Shopify. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

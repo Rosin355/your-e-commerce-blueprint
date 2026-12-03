@@ -9,3 +9,11 @@ Stato: **BLOCKED** (migrazione NON applicata). `PENDING_CLIENT_ACCEPTANCE` · SA
 5. **Blocco residuo:** conferma del titolare del timestamp UTC dell'ultimo backup nella pagina Backups (o accettazione esplicita del solo rollback SQL).
 
 Nessuna migrazione, deploy, Publish, Gemini, Shopify; codice, quote e permessi invariati.
+
+## Applicazione 0028 — 2026-12-03 — MIGRATION SUCCESS
+
+Autorizzazione titolare: backup visibile 2026-12-03 05:31:05 UTC (ripristino non testato).
+Preflight: baseline 0027 (28 voci storico), SHA copia `8b625dae…9f45f9b37` = GitHub 4c96b2c, rollback SQL presente.
+Eseguito: una sola migrazione tramite strumento Lovable → `drizzle/migrations/0028_marco_botanical_quota.sql`, SHA identico all'originale; tipi rigenerati automaticamente.
+Post: storico 29 voci; 6 colonne presenti (`marco_editor_usage.botanical` boolean; `botanical_day_calls`/`botanical_month_calls` integer = 0; `botanical_trial_actor`/`_draft` uuid e `_until` timestamptz = null); RPC `marco_editor_reserve` aggiornata; quote 0/0 generiche e botaniche; output 2.000 token; bozze 3, versioni 5, prenotazioni 1 (non botanica) preservate.
+Nessun Restore, deploy, Publish, Gemini, Shopify, permessi o prodotti. Rilascio applicativo da autorizzare separatamente.
