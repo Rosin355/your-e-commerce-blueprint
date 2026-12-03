@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Quota nominativa C aperta
+
+**QUOTA_READY_NO_SEND · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Una generazione botanica per il titolare sulla bozza `bce01e5a…`, scadenza 20:00:29 UTC; generici 0/0; nessun invio.
+
 ## 3 dicembre 2026 · Prompt C attivato lato server
 
 **PROMPT_C_ACTIVE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** `MARCO_EDITOR_PROMPT=C` impostato; quote 0/0, nessuna quota nominativa, nessuna generazione, bozza `bce01e5a…` invariata.

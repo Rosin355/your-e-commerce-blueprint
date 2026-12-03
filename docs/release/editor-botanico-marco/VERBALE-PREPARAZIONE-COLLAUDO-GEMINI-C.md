@@ -27,3 +27,7 @@ Nota: il ramo UAT locale accetta solo il nome esatto «Yucca filamentosa», ma n
 ## 3 dicembre 2026 · Attivazione server prompt C
 
 **PROMPT_C_ACTIVE (configurazione) · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Impostato secret `MARCO_EDITOR_PROMPT=C` (unica scrittura). La Edge pubblicata legge il valore a ogni richiesta (`marco-workspace.ts`, `=== 'C'`), senza deploy. Verifica: bozza `bce01e5a…` invariata (revisione 1, `updated_at` 18:55:47 UTC), 0 prenotazioni sulla bozza, budget botanico 0/0, generici 0/0, nessun trial; AI Gateway 0 richieste dalle 18:00 UTC. Prompt effettivo non osservabile dal runtime senza una richiesta; rollback: eliminare il secret per tornare a B.
+
+## 3 dicembre 2026 · Apertura quota nominativa
+
+**QUOTA_READY_NO_SEND · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Precontrollo: bozza `bce01e5a…` del titolare, `product_id` NULL, revisione 1, 0 prenotazioni; `MARCO_EDITOR_PROMPT=C`. Aperta alle 19:00:29 UTC: botanica 1/1, trial attore `7c7cf913…`, bozza `bce01e5a…`, scadenza **2026-12-03 20:00:29 UTC**. Generici 0/0, `product_generations` 1, output 2.000. Chiusura automatica: `marco_editor_reserve` (0028) riporta la botanica a 0/0 e la scadenza a `-infinity` nella stessa transazione della prima prenotazione valida, prima dell'invio; verificata sul codice, non eseguita. Rollback: `collaudo-gemini-c-bozza/CHIUDI-QUOTA-NOMINATIVA.sql`. Zero chiamate Gemini.
