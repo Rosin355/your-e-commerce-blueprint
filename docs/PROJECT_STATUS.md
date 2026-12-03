@@ -967,3 +967,6 @@ SHA 0028 MATCH con GitHub 4c96b2c; prenotazione AI unica = test Yucca 30/11, fuo
 
 ## 2026-12-03 — 0028 applicata
 MIGRATION SUCCESS: 0028 applicata una volta (SHA = 4c96b2c), quote 0/0, bozze/versioni/prenotazioni intatte. Nessun deploy/Publish/Gemini/Shopify. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 — Rilascio tecnico Editor 4c96b2c
+DEPLOY SUCCESS con AI disabilitata: Edge `product-admin-ai` sha `3a30f478…e334b`, Publish asset `index-BPno5nfS.js`. Prompt B, quote 0/0. Sessioni Admin reali non verificate. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
