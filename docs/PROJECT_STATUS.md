@@ -1,3 +1,8 @@
+## 2 dicembre 2026 · Editor AI botanico
+
+Completata la fase di test offline sulla Yucca filamentosa. Superati 26 test con provider simulato e regressioni locali. Il collaudo con Gemini e la valutazione di Marco restano aperti. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Risultati dei quattro scenari](release/editor-botanico-marco/TEST-QUALITA-AI-EDITOR-2026-12-01.md)
+
+
 ## 30 novembre 2026 · Editor botanico per Marco, candidato della PR #83
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%. Il punto 5 resta aperto.** La V3 pubblicata ha prodotto 155 e 198 parole nei due UAT Yucca, coprendo 2/15 e 4/15 fatti. Il candidato integra il prompt originale a venti sezioni, il salvataggio privato con storico e quote AI preventive. Il collaudo usa risposte simulate e un database PostgreSQL locale. Chiamate AI reali della sessione: zero. Il titolare deve autorizzare il rilascio selettivo. La spesa nel pilota di 12 prodotti richiede consenso specifico. [Consegna, collaudo e rollback](release/editor-botanico-marco/README.md) · [Guida per Marco](editor-step1/GUIDA-MARCO.md)
