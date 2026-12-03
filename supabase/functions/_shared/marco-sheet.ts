@@ -21,6 +21,21 @@ export const marcoHeadings = [
   'Domande frequenti (Q&A)',
 ] as const;
 export type MarcoHeading = typeof marcoHeadings[number];
+export const seoFields = {
+  seo_title: { key: 'title', label: 'Titolo SEO', max: 60 },
+  seo_description: { key: 'description', label: 'Descrizione SEO', max: 160 },
+  seo_keywords: { key: 'keyword', label: 'Keyword SEO', max: 255 },
+  seo_slug: { key: 'slug', label: 'Slug SEO suggerito', max: 255 },
+} as const;
+export type SeoField = keyof typeof seoFields;
+export type MarcoField = MarcoHeading | SeoField;
+export const seoKeys = Object.keys(seoFields) as SeoField[];
+export const allMarcoFields: MarcoField[] = [...marcoHeadings, ...seoKeys];
+export const isSeoField = (field: MarcoField): field is SeoField => seoKeys.some(key => key === field);
+export const validSlug = (value: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+export const speciesName = (doc: { name: string; botanicalName?: string }) =>
+  doc.botanicalName ?? doc.name.replace(/\s+[—–-]\s+Collaudo AI C\s*$/iu, '');
+export const paraphraseReason = 'Confrontare la riformulazione con le fonti citate.';
 export type MarcoEditorialStatus = 'SUPPORTED' | 'REVIEW_REQUIRED' | 'MISSING';
 export interface MarcoAssessment {
   status: MarcoEditorialStatus;
@@ -31,8 +46,8 @@ export const marcoVersion = 'online-garden-marco@1';
 export const isMarcoHeading = (value: unknown): value is MarcoHeading =>
   typeof value === 'string' && marcoHeadings.some((heading) => heading === value);
 
-export function marcoSchema(target?: MarcoHeading) {
-  const keys = target ? [target] : marcoHeadings;
+export function marcoSchema(target?: MarcoHeading, includeSeo = false) {
+  const keys = target ? [target] : includeSeo ? allMarcoFields : marcoHeadings;
   const section = {
     type: 'object',
     properties: { text: { type: 'string' }, atoms: { type: 'array', items: { type: 'integer' } } },
@@ -64,14 +79,15 @@ export const stateLabels = {
 export type MarcoState = keyof typeof stateLabels;
 export interface MarcoDocument {
   name: string;
+  botanicalName?: string;
   notes: string;
   texts: MarcoTexts;
-  generated: MarcoTexts;
-  warnings: MarcoTexts;
-  evidence?: Partial<Record<MarcoHeading, string[]>>;
-  citations?: Partial<Record<MarcoHeading, number[]>>;
+  generated: Partial<Record<MarcoField, string>>;
+  warnings: Partial<Record<MarcoField, string>>;
+  evidence?: Partial<Record<MarcoField, string[]>>;
+  citations?: Partial<Record<MarcoField, number[]>>;
   sourceWarnings: string[];
-  seo: { keyword: string; title: string; description: string };
+  seo: { keyword: string; title: string; description: string; slug?: string };
   promptVersion: string | null;
 }
 export function emptyMarcoDocument(name = '', notes = ''): MarcoDocument {
@@ -114,7 +130,9 @@ function record(value: unknown): value is Record<string, unknown> {
 export function isMarcoDocument(d: unknown): d is MarcoDocument {
   if (
     !record(d) || !bounded(d.name, 255) || !d.name.trim() || !bounded(d.notes, 12000) ||
+    (d.botanicalName !== undefined && (!bounded(d.botanicalName, 255) || !d.botanicalName.trim())) ||
     !record(d.seo) || !bounded(d.seo.title, 60) || !bounded(d.seo.description, 160) ||
+    (d.seo.slug !== undefined && (!bounded(d.seo.slug, 255) || (d.seo.slug !== '' && !validSlug(d.seo.slug)))) ||
     !bounded(d.seo.keyword, 255) || !Array.isArray(d.sourceWarnings) || d.sourceWarnings.length > 32 ||
     !d.sourceWarnings.every((w) => bounded(w, 300)) ||
     (d.promptVersion !== null && d.promptVersion !== marcoVersion)
@@ -122,6 +140,7 @@ export function isMarcoDocument(d: unknown): d is MarcoDocument {
   return Object.keys(d).every((k) =>
     [
       'name',
+      'botanicalName',
       'notes',
       'texts',
       'generated',
@@ -136,17 +155,18 @@ export function isMarcoDocument(d: unknown): d is MarcoDocument {
     (d.evidence === undefined ||
       (record(d.evidence) &&
         Object.entries(d.evidence).every(([h, v]) =>
-          isMarcoHeading(h) && Array.isArray(v) && v.length <= 500 && v.every((t) => bounded(t, 500))
+          allMarcoFields.includes(h as MarcoField) && Array.isArray(v) && v.length <= 500 && v.every((t) => bounded(t, 500))
         ))) &&
     (d.citations === undefined ||
       (record(d.citations) &&
         Object.entries(d.citations).every(([h, v]) =>
-          isMarcoHeading(h) && Array.isArray(v) && v.length <= 500 &&
+          allMarcoFields.includes(h as MarcoField) && Array.isArray(v) && v.length <= 500 &&
           v.every((i) => Number.isSafeInteger(i) && i >= 0)
         ))) &&
-    Object.keys(d.seo).every((k) => ['keyword', 'title', 'description'].includes(k)) &&
+    Object.keys(d.seo).every((k) => ['keyword', 'title', 'description', 'slug'].includes(k)) &&
+    record(d.texts) && Object.keys(d.texts).every(isMarcoHeading) &&
     [d.texts, d.generated, d.warnings].every((map) =>
-      record(map) && Object.entries(map).every(([h, t]) => isMarcoHeading(h) && bounded(t, 8000))
+      record(map) && Object.entries(map).every(([h, t]) => allMarcoFields.includes(h as MarcoField) && bounded(t, 8000))
     ) &&
     JSON.stringify(d).length <= 320000;
 }

@@ -74,6 +74,7 @@ export const configuredModel = () => Deno.env.get('ADMIN_AI_MODEL') ?? DEFAULT_M
 export type ProviderMeter = (bound:number, model:string, call:(max:number,receive:(r:MeterReceipt)=>void)=>Promise<AiProviderResult>)=>Promise<AiProviderResult>;
 interface ProviderOptions {
   meter?: ProviderMeter;
+  includeSeo?: boolean;
   maxOutput?: number;
   onReceipt?: (receipt: MeterReceipt) => void;
   fetchImpl?: typeof fetch;
@@ -112,7 +113,7 @@ export function callDraftSheetProvider(facts: string[], candidates: Partial<Edit
 }
 
 export function callMarcoProvider(prompt: {system: string; user: string}, target?: MarcoHeading, options: ProviderOptions = {}) {
-  return complete(prompt, marcoSchema(target), 'propose_marco_sheet', options);
+  return complete(prompt, marcoSchema(target, options.includeSeo), 'propose_marco_sheet', options);
 }
 
 async function complete(prompt: {system: string; user: string}, schema: Record<string, unknown>,

@@ -11,7 +11,7 @@ import {
   type MarcoHeading,
   marcoHeadings,
   type MarcoState,
-  type MarcoTexts,
+  allMarcoFields, type MarcoField, seoFields, seoKeys, isSeoField, validSlug, speciesName, paraphraseReason,
   marcoVersion,
   stateLabels,
   type MarcoAssessment,
@@ -28,26 +28,33 @@ type OpenResult = {
 };
 type Generated = Pick<
   MarcoDocument,
-  'texts' | 'generated' | 'warnings' | 'sourceWarnings' | 'promptVersion' | 'citations' | 'evidence'
-> & { assessments: Partial<Record<MarcoHeading, MarcoAssessment>> };
+  'generated' | 'warnings' | 'sourceWarnings' | 'promptVersion' | 'citations' | 'evidence'
+> & { texts: Partial<Record<MarcoField, string>>; assessments: Partial<Record<MarcoField, MarcoAssessment>> };
 type FieldProposal = { original: string; edited: string; assessment: MarcoAssessment; atoms: number[]; sources: string[]; warnings: string; sourceWarnings: string[] };
 function ReviewField({ heading, field, onEdit, onAccept, onReject, onRegenerate }: {
-  heading: MarcoHeading;
+  heading: MarcoField;
   field: FieldProposal;
   onEdit: (value: string) => void;
   onAccept: () => void;
   onReject: () => void;
   onRegenerate?: () => void;
 }) {
-  return <section aria-label={'Proposta ' + heading} className='space-y-2 rounded-md border p-3'>
+  const label = isSeoField(heading) ? seoFields[heading].label : heading;
+  const max = isSeoField(heading) ? seoFields[heading].max : 8000;
+  const stylistic = field.assessment.issues.filter(issue => issue.reason === paraphraseReason);
+  return <section aria-label={'Proposta ' + label} className='space-y-2 rounded-md border p-3'>
     <p>Proposta originale · {field.assessment.status}</p>
-    <Textarea aria-label={'Modifica proposta ' + heading} maxLength={8000} value={field.edited}
+    <Textarea aria-label={'Modifica proposta ' + label} maxLength={max} value={field.edited}
       onChange={e => onEdit(e.target.value)} />
     <details><summary>Testo integrale generato</summary><p className='whitespace-pre-line'>{field.original}</p></details>
-    {field.assessment.issues.map((issue, i) => <p key={i}><mark>{issue.claim}</mark> — {issue.reason}</p>)}
+    {stylistic.length > 0 && <details><summary>Riformulazioni da confrontare ({stylistic.length})</summary>
+      {stylistic.map((issue, i) => <p key={i}>{issue.claim}</p>)}</details>}
+    {field.assessment.issues.filter(issue => issue.reason !== paraphraseReason).map((issue, i) => <p key={i}><mark>{issue.claim}</mark> — {issue.reason}</p>)}
     {field.sources.map((source, i) => <p key={i}>Fonte {field.atoms[i]} · {source}</p>)}
     {field.sourceWarnings.map(w => <p key={w}>{w}</p>)}
-    <Button disabled={!field.edited.trim()} onClick={onAccept}>Accetta campo</Button>
+    {field.edited.length > max && <p>Riduci il testo a {max} caratteri prima di accettare.</p>}
+    {heading === 'seo_slug' && field.edited && !validSlug(field.edited) && <p>Usa minuscole, numeri e trattini singoli.</p>}
+    <Button disabled={!field.edited.trim() || field.edited.length > max || (heading === 'seo_slug' && !validSlug(field.edited))} onClick={onAccept}>Accetta campo</Button>
     <Button variant='outline' onClick={onReject}>Rifiuta proposta</Button>
     {onRegenerate && <Button variant='link' onClick={onRegenerate}>Rigenera campo</Button>}
   </section>;
@@ -72,7 +79,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const [original, setOriginal] = useState(''), [history, setHistory] = useState<OpenResult['history']>([]);
   const [loaded, setLoaded] = useState(false), [reload, setReload] = useState(0);
   const [trial, setTrial] = useState<Generated>();
-  const [pending, setPending] = useState<Partial<Record<MarcoHeading, FieldProposal>>>({});
+  const [pending, setPending] = useState<Partial<Record<MarcoField, FieldProposal>>>({});
   const scope = useRef(0);
   const [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(''),
@@ -119,7 +126,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
   function change(next: MarcoDocument) {
-    if (next.name !== doc.name || next.notes !== doc.notes) setPending({});
+    if (next.botanicalName !== doc.botanicalName || next.name !== doc.name || next.notes !== doc.notes) setPending({});
     setDoc(next);
     setDirty(true);
     setMessage('');
@@ -146,14 +153,14 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     void perform(target ?? 'generation', async () => {
       const current = target && pending[target];
       const response = await callAdminAiApi<{ proposal: Generated } | { trialPreview: Generated }>({
-        action: 'marco_generate', id, productId, version, requestKey: crypto.randomUUID(), target,
+        action: 'marco_generate', id, productId, version, includeSeo: !target, requestKey: crypto.randomUUID(), target,
         document: target && current ? { ...doc, texts: { ...doc.texts, [target]: current.edited } } : doc,
       });
       if (generationScope !== scope.current) return;
       const result = 'trialPreview' in response ? response.trialPreview : response.proposal;
       if (
         !result || result.promptVersion !== marcoVersion || !result.texts || !result.generated || !result.warnings ||
-        !(target ? [target] : marcoHeadings).every((h) =>
+        !(target ? [target] : allMarcoFields).every((h) =>
           typeof result.texts[h] === 'string' && typeof result.generated[h] === 'string'
         )
       ) throw new Error('Risposta incompleta. I testi precedenti sono conservati.');
@@ -162,7 +169,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         return;
       }
       const next = target ? { ...pending } : {};
-      for (const h of target ? [target] : marcoHeadings) {
+      for (const h of target ? [target] : allMarcoFields) {
         const assessment = result.assessments?.[h];
         if (!assessment) throw new Error('Manca la valutazione della proposta.');
         next[h] = { original: result.generated[h]!, edited: result.generated[h]!, assessment,
@@ -175,12 +182,15 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       setMessage('Proposte disponibili per la revisione.');
     });
   }
-  function dismiss(h: MarcoHeading) {
+  function dismiss(h: MarcoField) {
     setPending(previous => { const next = { ...previous }; delete next[h]; return next; });
   }
-  function accept(h: MarcoHeading, field: FieldProposal) {
+  function accept(h: MarcoField, field: FieldProposal) {
     if (!field.edited.trim()) return;
-    change({ ...doc, texts: { ...doc.texts, [h]: field.edited },
+    const value = isSeoField(h)
+      ? { seo: { ...doc.seo, [seoFields[h].key]: field.edited } }
+      : { texts: { ...doc.texts, [h]: field.edited } };
+    change({ ...doc, ...value,
       generated: { ...doc.generated, [h]: field.original }, warnings: { ...doc.warnings, [h]: field.warnings },
       citations: { ...doc.citations, [h]: field.atoms }, evidence: { ...doc.evidence, [h]: field.sources },
       sourceWarnings: field.sourceWarnings, promptVersion: marcoVersion });
@@ -188,6 +198,10 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     setMessage('Campo accettato nella bozza in lavorazione.');
   }
   function save(intent: 'edit' | 'review' | 'ready') {
+    if (doc.seo.slug && !validSlug(doc.seo.slug)) {
+      setError('Correggi lo slug SEO usando minuscole ASCII, cifre e trattini singoli.');
+      return;
+    }
     if (
       intent !== 'edit' && !window.confirm(
         intent === 'review'
@@ -266,9 +280,9 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         <section aria-label='Collaudo editoriale C' className='space-y-4'>
           <h2 className='text-xl font-semibold'>Collaudo editoriale C</h2>
           {trial.sourceWarnings?.map((warning) => <p key={warning}>{warning}</p>)}
-          {marcoHeadings.map((heading) => (
+          {allMarcoFields.map((heading) => (
             <section key={heading}>
-              <h3 className='font-semibold'>{heading}</h3>
+              <h3 className='font-semibold'>{isSeoField(heading) ? seoFields[heading].label : heading}</h3>
               <p className='whitespace-pre-line'>{trial.texts[heading] || 'Sezione da completare'}</p>
               {trial.warnings[heading] && <p>{trial.warnings[heading]}</p>}
               {trial.generated[heading] !== trial.texts[heading] && (
@@ -302,10 +316,17 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
               <h2 id='marco-input' className='text-xl font-semibold'>Inserisci informazioni</h2>
               <label className='block'>
                 Nome botanico<Input
-                  value={doc.name}
+                  value={speciesName(doc)}
                   maxLength={255}
-                  onChange={(e) => change({ ...doc, name: e.target.value })}
+                  onChange={(e) => change(doc.botanicalName !== undefined || speciesName(doc) !== doc.name
+                    ? { ...doc, botanicalName: e.target.value } : { ...doc, name: e.target.value })}
                 />
+              </label>
+              <label className='block'>
+                Etichetta interna della bozza (facoltativa)<Input maxLength={255}
+                  value={doc.botanicalName !== undefined || speciesName(doc) !== doc.name ? doc.name : ''}
+                  onChange={e => change({ ...doc, name: e.target.value || speciesName(doc),
+                    botanicalName: e.target.value ? speciesName(doc) : undefined })} />
               </label>
               <label className='block'>
                 Descrizione originale o appunti<Textarea
@@ -316,7 +337,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
                 />
               </label>
               <div className='flex flex-wrap gap-2'>
-                <Button disabled={!canAi || !doc.name.trim() || !doc.notes.trim()} onClick={() => generate()}>
+                <Button disabled={!canAi || !speciesName(doc).trim() || !doc.notes.trim()} onClick={() => generate()}>
                   Genera scheda completa con AI
                 </Button>
                 {!showSheet && (
@@ -398,23 +419,26 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
                   )}
                 </section>
               ))}
-              <details>
+              <details open={seoKeys.some(h => pending[h]) || undefined}>
                 <summary className='cursor-pointer font-medium'>Anteprima nei motori di ricerca</summary>
-                <div className='mt-3 space-y-2'>
-                  {([['keyword', 'Parola chiave', 255], ['title', 'Titolo SEO', 60], [
-                    'description',
-                    'Descrizione SEO',
-                    160,
-                  ]] as const).map(([key, label, max]) => (
-                    <label key={key} className='block'>
-                      {label}
-                      <Input
-                        value={doc.seo[key]}
-                        maxLength={max}
-                        onChange={(e) => change({ ...doc, seo: { ...doc.seo, [key]: e.target.value } })}
-                      />
-                    </label>
-                  ))}
+                <div className='mt-3 space-y-3'>
+                  {seoKeys.map(h => {
+                    const { key, label, max } = seoFields[h];
+                    const field = pending[h];
+                    return <section key={h}>
+                      <label className='block'>{label}
+                        <Input value={doc.seo[key] ?? ''} maxLength={max}
+                          onChange={e => change({ ...doc, seo: { ...doc.seo, [key]: e.target.value } })} />
+                      </label>
+                      {field && <ReviewField heading={h} field={field}
+                        onEdit={edited => setPending({ ...pending, [h]: { ...field, edited } })}
+                        onAccept={() => accept(h, field)} onReject={() => dismiss(h)} />}
+                      {doc.generated[h] && <details><summary>Originale AI e fonti · {label}</summary>
+                        <p>{doc.generated[h]}</p><p>{doc.warnings[h]}</p>
+                        {doc.evidence?.[h]?.map((source, i) => <p key={i}>Fonte {doc.citations?.[h]?.[i]} · {source}</p>)}
+                      </details>}
+                    </section>;
+                  })}
                 </div>
               </details>
             </section>
