@@ -41,6 +41,7 @@ test('una generazione con lacune conserva la prosa, separa grezzo e sensibile e 
     assert.ok(prompt.system.includes(marcoPrompt));
     assert.equal(JSON.parse(prompt.user).fonti.length, 2);
     return proposal({
+      ...Object.fromEntries(marcoHeadings.map(h => [h, {text:'', atoms:[]}])),
       'Descrizione lunga e dettagliata': {
         text: 'Il fogliame nastriforme disegna un profilo riconoscibile.',
         atoms: [0],
@@ -48,7 +49,7 @@ test('una generazione con lacune conserva la prosa, separa grezzo e sensibile e 
       'Temperature': { text: 'La pianta tollera -24 °C.', atoms: [0] },
       'Curiosità': { text: 'I fiori sono penduli. La Yucca filamentosa è innocua per i gatti.', atoms: [1] },
       'Tossicità': { text: 'La Yucca filamentosa è innocua per i gatti.', atoms: [0] },
-      'Benefici': { text: 'Prezzo 12 euro.', atoms: [0] },
+      'Domande frequenti (Q&A)': { text: 'Resiste al freddo?\nResiste a -24 °C.', atoms: [0] },
     });
   });
   assert.equal(calls, 1);
@@ -57,12 +58,15 @@ test('una generazione con lacune conserva la prosa, separa grezzo e sensibile e 
     sheet.texts['Descrizione lunga e dettagliata'],
     'Il fogliame nastriforme disegna un profilo riconoscibile.',
   );
-  assert.equal(sheet.texts.Temperature, '');
+  assert.equal(sheet.texts.Temperature, sheet.generated.Temperature);
+  assert.equal(sheet.assessments.Temperature?.status, 'REVIEW_REQUIRED');
+  assert.equal(sheet.assessments.Irrigazione?.status, 'MISSING');
+  assert.equal(sheet.texts['Domande frequenti (Q&A)'], 'Resiste al freddo?\nResiste a -24 °C.');
   assert.match(sheet.generated.Temperature!, /-24/);
   assert.ok(sheet.warnings.Irrigazione);
   assert.equal(sheet.texts.Benefici, '');
-  assert.equal(sheet.texts.Tossicità, '');
-  assert.equal(sheet.texts.Curiosità, 'I fiori sono penduli.');
+  assert.equal(sheet.texts.Tossicità, sheet.generated.Tossicità);
+  assert.equal(sheet.texts.Curiosità, sheet.generated.Curiosità);
   assert.match(sheet.generated.Tossicità!, /innocua/);
   const safety = 'Le foglie sono irritanti per contatto.';
   const verified = await generateMarcoSheet(
@@ -73,6 +77,7 @@ test('una generazione con lacune conserva la prosa, separa grezzo e sensibile e 
     async () => proposal({ Tossicità: { text: safety, atoms: [0] } }),
   );
   assert.equal(verified.texts.Tossicità, safety);
+  assert.equal(verified.assessments.Tossicità?.status, 'SUPPORTED');
   assert.equal(Object.keys(sheet.texts).length, 20);
 });
 test('la revisione usa una sola sezione, respinge destinazioni estranee e HTML', async () => {
@@ -82,7 +87,7 @@ test('la revisione usa una sola sezione, respinge destinazioni estranee e HTML',
     return proposal({ Fioritura: { text: 'I fiori sono penduli.', atoms: [1] } });
   });
   assert.deepEqual(Object.keys(revised.texts), ['Fioritura']);
-  for (const bad of [{ SKU: { text: 'x', atoms: [] } }, { Fioritura: { text: '<img>', atoms: [1] } }]) {
+  for (const bad of [{Fioritura: {text:'Prezzo 12 euro.',atoms:[0]}}, {Fioritura:{text:'Testo',atoms:'0'}}, {}, { SKU: { text: 'x', atoms: [] } }, { Fioritura: { text: '<img>', atoms: [1] } }]) {
     await assert.rejects(generateMarcoSheet(plant, rows, 'Fioritura', '', async () => proposal(bad)));
   }
 });

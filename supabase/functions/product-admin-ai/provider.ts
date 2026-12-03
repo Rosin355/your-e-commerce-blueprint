@@ -210,7 +210,7 @@ async function complete(prompt: {system: string; user: string}, schema: Record<s
         "Risposta AI non valida",
       );
     }
-    if (!parsed || typeof parsed !== "object" || !("suggested_value" in parsed)) {
+    if (!parsed || typeof parsed !== "object" || (toolName === "propose_marco_sheet" && Object.keys(parsed).length !== 1) || !("suggested_value" in parsed)) {
       throw new AiProviderError(
         "MALFORMED_AI_OUTPUT",
         "Valore suggerito mancante",

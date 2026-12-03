@@ -1,3 +1,7 @@
+## Editor botanico · Revisione umana per campo
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il candidato conserva testo originale e FAQ, evidenzia le affermazioni da verificare e trasferisce nella bozza soltanto i campi accettati. Rilascio coordinato frontend/Edge e attivazione di C in attesa di autorizzazione. [Flusso, limiti e rollback](release/editor-botanico-marco/EDITOR-REVISIONE-UMANA.md)
+
 ## 3 dicembre 2026 · Sblocco locale UAT
 
 **BLOCCATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sul Mac Apple silicon non è stato trovato un runtime Docker avviabile. Le porte alternative sono risultate disponibili al controllo. Stack e frontend fermi in attesa del primo avvio manuale di Docker Desktop. [Verifica e intervento richiesto](release/editor-botanico-marco/FASE-6-COLLAUDO-REALE.md#tentativo-di-sblocco-sul-mac-apple-silicon)

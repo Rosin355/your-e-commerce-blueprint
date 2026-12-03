@@ -35,7 +35,7 @@ Per ripetere la verifica specifica dalla radice del checkout:
 
 ```sh
 deno test --no-config --no-lock --cached-only --no-npm --deny-net --no-prompt \
-  --allow-env=PRODUCT_ADMIN_WRITES_ENABLED,PRODUCT_ADMIN_DRAFTS_ENABLED,MARCO_C_UAT,SUPABASE_URL,ADMIN_AI_MODEL,ADMIN_AI_TIMEOUT_MS,LOVABLE_API_KEY \
+  --allow-env=PRODUCT_ADMIN_WRITES_ENABLED,PRODUCT_ADMIN_DRAFTS_ENABLED,MARCO_C_UAT,MARCO_EDITOR_PROMPT,SUPABASE_URL,ADMIN_AI_MODEL,ADMIN_AI_TIMEOUT_MS,LOVABLE_API_KEY \
   --allow-read=docs/editor-step1 scripts/tests/marco-botanical.test.ts \
   scripts/tests/marco-workspace.test.ts scripts/tests/marco-prompt-c-uat_test.ts
 VITE_MARCO_EDITOR_ENABLED=true npm run test:editor-browser -- marco-botanico.spec.ts

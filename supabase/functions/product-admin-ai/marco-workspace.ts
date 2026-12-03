@@ -196,7 +196,7 @@ export async function marcoWorkspace(
   const session = verifiedSession(req, auth.userId);
   let key = browserKey;
   const trial = Deno.env.get('MARCO_C_UAT');
-  let variant: 'B' | 'C' = 'B';
+  let variant: 'B' | 'C' = Deno.env.get('MARCO_EDITOR_PROMPT') === 'C' ? 'C' : 'B';
   if (trial !== undefined) {
     // This hostname belongs exclusively to the isolated local UAT stack.
     if (Deno.env.get('SUPABASE_URL') !== 'http://supabase_kong_marco-c-uat:8000') return deny();
@@ -253,7 +253,7 @@ export async function marcoWorkspace(
       await db.from('marco_editor_usage').update({ outcome: 'ok' }).eq('request_id', key).select('request_id')
         .single(),
     );
-    return variant === 'C' ? { trialPreview: result } : result;
+    return trial !== undefined ? { trialPreview: result } : { proposal: result };
   } catch (e) {
     if (metered) {
       dataOf(await db.from('marco_editor_usage').update({ outcome: 'error' }).eq('request_id', key));

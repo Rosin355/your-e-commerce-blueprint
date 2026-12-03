@@ -21,6 +21,11 @@ export const marcoHeadings = [
   'Domande frequenti (Q&A)',
 ] as const;
 export type MarcoHeading = typeof marcoHeadings[number];
+export type MarcoEditorialStatus = 'SUPPORTED' | 'REVIEW_REQUIRED' | 'MISSING';
+export interface MarcoAssessment {
+  status: MarcoEditorialStatus;
+  issues: { claim: string; reason: string }[];
+}
 export type MarcoTexts = Partial<Record<MarcoHeading, string>>;
 export const marcoVersion = 'online-garden-marco@1';
 export const isMarcoHeading = (value: unknown): value is MarcoHeading =>
