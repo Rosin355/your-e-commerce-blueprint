@@ -43,3 +43,31 @@ Un bind temporaneo su loopback è riuscito sulle porte candidate 55321 (API/Kong
 **Intervento manuale** — Installare Docker Desktop per Mac con Apple silicon se utilizzabile con licenza gratuita o già coperta. Aprire il DMG, trascinare Docker in Applicazioni e aprirlo. Per gli avvii successivi usare `open -a Docker`. Da un nuovo Terminale, `docker info --format '{{.ServerVersion}}'` deve restituire la versione del server. Per arrestare Docker Desktop usare **Quit Docker Desktop** dal suo menu. [Istruzioni ufficiali Docker](https://docs.docker.com/desktop/setup/install/mac-install/)
 
 I comandi di avvio e arresto dello stack dedicato restano da verificare dopo la disponibilità del daemon e della directory UAT isolata. Lanciare Supabase dal checkout corrente userebbe la configurazione di un altro progetto. **Isolamento runtime non verificato · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+
+## Verifica diretta da Lovable · 3 dicembre 2026
+
+**NO-GO nel percorso applicativo disponibile. Zero generazioni; nessuna modifica di produzione. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+- Checkout Lovable effettivo: `codex/ai-product-editor-v3-20261127`, `cf134f830fb8f09b445ae8fc7ce6a0a5529f8ee2`, pulito. Non è il candidato C. Nessun cambio ramo o merge. Il candidato `e2677ebedebda835e536e8c61eb9febd548e546e` e il runbook `c6776710d71678ed04effa145ccc0646358561ae` sono stati letti da GitHub senza integrarli.
+- Lo strumento Cloud è collegato alla stessa istanza configurata nel client. La Preview corrente non è un ambiente di prova separato: Auth, database, Storage e `product-admin-ai` sono operativi condivisi. Il percorso applicativo genera una prenotazione e aggiorna il ledger, anche senza salvare il prodotto. Non è stato invocato. Shopify è una connessione reale, non una sandbox; non è stato contattato.
+- Il candidato consente C soltanto con ticket server valido e URL interno dello stack locale `marco-c-uat`. In sua assenza usa B; un ticket su Cloud viene respinto. Nessuna variabile cambiata, identità simulata o protezione aggirata.
+- La documentazione ufficiale distingue Draft con backend proprio e Draft condivise, ma secrets e servizi collegati mantengono valori live. Non è stata creata alcuna Draft o altra istanza. Una Preview frontend non certifica isolamento. [Documentazione Drafts](https://docs.lovable.dev/features/drafts#which-backend-a-draft-uses)
+
+### Modello e costo, senza inferenza
+
+Il catalogo autenticato del workspace risponde `workspace_models: included` e include `google/gemini-3-flash-preview`, non deprecato, superficie `chat-completions`. Disponibilità di catalogo verificata; inferenza e qualità non provate. Credenziale gateway disponibile nel sandbox, mai esposta o copiata. È la credenziale del progetto/workspace, non una credenziale economica separata di UAT.
+
+Tariffe correnti del catalogo in crediti: testo input `0,000001` per token, output `0,000006` per token, input cached `0,0000001` per token. Per testo senza cache: **costo = input_tokens × 0,000001 + output_tokens × 0,000006**. Il cap applicativo C è il minimo tra prenotazione e 2.000 token: a tariffa ordinaria 2.000 token output corrispondono a **0,012 crediti di sola uscita**, non al tetto dell'intera richiesta. Input, contabilizzazione del ragionamento e risultato reale vanno verificati; nessun costo complessivo vincolante attestato. La lettura dei limiti AI restituisce nessun limite configurato: non equivale a saldo o quota disponibili. Nessuna quota modificata.
+
+Il provider rileva input/output/ragionamento/totale solo se presenti nella ricevuta; rileva il troncamento, non conserva `finish_reason` nel ledger o nella UI. Nessun numero di token reale è disponibile senza una generazione. Il cap 2.000 può essere insufficiente per venti sezioni e una lunga da 350–500 parole; non è stato aumentato. Il timeout applicativo non annulla necessariamente l'addebito; nessun retry autorizzato.
+
+### Unica strada alternativa proposta, non implementata né autorizzata all'invio
+
+Un banco effimero **nel sandbox Lovable**, senza backend applicativo e senza nuovo cloud, potrebbe richiamare la composizione C esportata dal candidato, contratto `suggested_value`, parser e validatore originali, su 28 fatti e cinque riferimenti congelati. Nessun import di client DB/Auth/Shopify, nessun workspace RPC, nessuna modifica della guardia o della produzione. Userebbe il gateway reale e i crediti dello stesso workspace: isolamento dei dati applicativi, **non della spesa AI**. Un solo invio autorizzato, chiave fissa e blocco persistente locale prima dell'invio, nessun retry, conservazione della ricevuta nel sandbox e risultato in sola lettura. Preparazione e verifica del banco restano da autorizzare; non si dichiara una schermata disponibile.
+
+Questo percorso proverebbe prompt/provider/parser/validatore e venti sezioni, **non** Auth, prenotazione DB e flusso completo dell'Admin C. Nessuna URL locale fittizia o equivalenza con UAT end-to-end. La schermata dovrebbe mostrare testi, fonti, scarti, vuoti e token ricevuti, senza azioni di salvataggio/sync.
+
+**Prossimo singolo passaggio:** autorizzare separatamente la preparazione di questo banco effimero senza invio AI. Prima della successiva autorizzazione alla singola generazione occorreranno payload congelato, prova del limite economico totale e verifica anti-duplicato. In assenza, mantenere NO-GO.
+
+Documentazione aggiornata esclusivamente sul ramo `codex/fase-6-collaudo-reale`, tramite la connessione GitHub esistente, senza collegarla al runtime del progetto. Nessun Publish, deploy, migrazione, cambio permessi, scrittura applicativa o operazione Shopify.
