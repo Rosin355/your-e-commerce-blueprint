@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Collaudo reale Yucca, Fase 6
+
+**NO-GO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La CLI locale non raggiunge Docker. Admin UAT, autorizzazione, quota residua e massimale economico della singola chiamata restano da attestare. Verificati il dataset di 28 fatti e il solo collegamento TLS della postazione al gateway. Zero generazioni. [Riscontri e checklist operativa](release/editor-botanico-marco/FASE-6-COLLAUDO-REALE.md)
+
 ## 3 dicembre 2026 · Prompt C nel percorso Admin di collaudo
 
 B resta il default. Il candidato integra C per una sola bozza Yucca autorizzata e mostra il risultato in anteprima separata. Verificati offline contratto, autorizzazioni e conservazione della SEO. Il collaudo gateway e il giudizio di Marco restano aperti. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Rapporto e rollback della Fase 5](release/editor-botanico-marco/FASE-5-ADMIN-PROMPT-C.md)
