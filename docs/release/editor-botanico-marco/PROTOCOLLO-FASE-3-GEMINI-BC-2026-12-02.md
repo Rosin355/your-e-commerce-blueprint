@@ -155,3 +155,7 @@ Per ciascuna scheda Marco assegna sette voti interi da **1 a 5**. Il valore 1 in
 Otto test del runner hanno usato esclusivamente trasporti sintetici con rete negata. Coprono parità dei payload con la Fase 2, autorizzazioni e importi, misure, timeout e troncamento, errori del gateway e di schema, mancato secondo invio dopo B inconcludente, esito di C fallita, revisione semantica, concorrenza, riavvio e assegnazione anonima. Ripetuti anche i 13 test del banco Fase 2. [Test del runner](../../../scripts/gemini-bc/pair_test.ts)
 
 **Gate reale chiuso.** Servono conferma di Marco, prova economica vincolante riferita alla credenziale dedicata e autorizzazione successiva del titolare. La preparazione non ha letto credenziali di produzione, attivato quote o coinvolto Admin, Supabase e Shopify. Le bozze, le ricevute e l’evidenza privata di fatturazione restano fuori da GitHub.
+
+## Seguito del 3 dicembre 2026
+
+Il committente ha riferito il confronto manuale B/C su Gemini 3.1 Flash Lite. Le verifiche offline sul contratto Lovable, il limite dei 2.000 token e il piano per una prova singola sono registrati nel [rapporto di Fase 4](FASE-4-PROMPT-C.md).

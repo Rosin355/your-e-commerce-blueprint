@@ -26,7 +26,7 @@ common=(--no-config --no-lock --no-npm --cached-only --no-prompt --deny-run)
 cd "$stage"
 if [[ $mode == test ]]; then
   mkdir "$stage/test-data"
-  deno test "${common[@]}" --deny-env --deny-net --allow-read="$stage" --allow-write="$stage/test-data" ./pair_test.ts
+  deno test "${common[@]}" --deny-env --deny-net --allow-read="$stage" --allow-write="$stage/test-data" ./pair_test.ts ./phase4_test.ts
   exit
 fi
 # Canonical OS account home, independent of the checkout and caller's environment.
