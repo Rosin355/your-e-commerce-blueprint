@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Candidato Editor con revisione SEO
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La generazione completa propone quattro campi SEO oltre alle venti sezioni botaniche. Accettazione per campo e salvataggio esplicito nella bozza. Compatibilità verificata offline; rilascio e collaudo SEO reale da autorizzare. [Contratto, mapping e procedura di rilascio](release/editor-botanico-marco/SEO-REVISIONE-UMANA.md)
+
 ## 3 dicembre 2026 · Quota nominativa C aperta
 
 **QUOTA_READY_NO_SEND · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Una generazione botanica per il titolare sulla bozza `bce01e5a…`, scadenza 20:00:29 UTC; generici 0/0; nessun invio.

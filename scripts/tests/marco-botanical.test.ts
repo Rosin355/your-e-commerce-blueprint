@@ -9,6 +9,7 @@ import {
   marcoSchema,
   marcoVersion,
   suggestMarcoSeo,
+  speciesName,
 } from '../../supabase/functions/_shared/marco-sheet.ts';
 import { marcoPrompt } from '../../supabase/functions/_shared/marco-editorial-prompt.ts';
 import { generateMarcoSheet } from '../../supabase/functions/product-admin-ai/marco-sheet.ts';
@@ -151,4 +152,26 @@ test('provider simulato rispetta il limite, distingue modello e ragionamento, no
     reasoning_tokens: 240,
     total_tokens: 2350,
   }]);
+});
+
+test('contratto SEO esteso e dati editoriali separati dalla bozza', async () => {
+  const keys = ['seo_title', 'seo_description', 'seo_keywords', 'seo_slug'];
+  assert.deepEqual(marcoSchema(undefined, true).properties.suggested_value.required, [...marcoHeadings, ...keys]);
+  assert.deepEqual(marcoSchema('Fioritura', true).properties.suggested_value.required, ['Fioritura']);
+  const sections = Object.fromEntries(marcoHeadings.map(h => [h, {text:'', atoms:[]}]));
+  const result = await generateMarcoSheet(plant, rows, undefined, '', async (_, target, options) => {
+    assert.equal(target, undefined);
+    assert.ok(options?.includeSeo);
+    return proposal({...sections, seo_title:{text:plant, atoms:[]}, seo_description:{text:'', atoms:[]},
+      seo_keywords:{text:'Yucca, yucca', atoms:[0]}, seo_slug:{text:'yucca-filamentosa', atoms:[]}});
+  }, 'C', true);
+  assert.equal(result.assessments.seo_title?.status, 'SUPPORTED');
+  assert.equal(result.assessments.seo_description?.status, 'MISSING');
+  assert.equal(result.assessments.seo_keywords?.status, 'REVIEW_REQUIRED');
+  assert.equal(result.assessments.seo_slug?.status, 'SUPPORTED');
+  const document = emptyMarcoDocument(plant);
+  assert.equal(speciesName({...document, name:plant + ' — Collaudo AI C'}), plant);
+  assert.equal(speciesName({...document, name:'Bozza interna', botanicalName:plant}), plant);
+  assert.ok(isMarcoDocument({...document, seo:{...document.seo, slug:'yucca'}, generated:result.generated}));
+  assert.ok(!isMarcoDocument({...document, seo:{...document.seo, handle:'prodotto'}}));
 });

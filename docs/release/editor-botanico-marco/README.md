@@ -1,5 +1,7 @@
 # Editor botanico di Marco
 
+Per il candidato successivo al collaudo Gemini C consultare la [guida alle quattro proposte SEO e alla revisione umana](SEO-REVISIONE-UMANA.md). Le sezioni seguenti documentano il candidato storico.
+
 **Candidato della PR #83 per collaudo controllato. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La base applicativa pubblicata è `5cc0374`, riconosciuta dal bundle `index-7EG2CTYO.js`. La testa di partenza `14944f2` aggiunge soltanto la ricevuta del Publish. Il prompt ufficiale proviene da `4d5f48a` su main. Il titolare ha riportato due UAT Yucca fallite, rispettivamente 2/15 fatti con 155 parole finali su 312 grezze e 4/15 con 198 parole finali. Per il secondo caso il numero di parole grezze è sconosciuto. [Verbale del motore pubblicato](../editor-v3-marco-2026-11-30/README.md) · [PR #79](https://github.com/Rosin355/your-e-commerce-blueprint/pull/79) · [PR #83](https://github.com/Rosin355/your-e-commerce-blueprint/pull/83)
 
 ## Esperienza di Marco

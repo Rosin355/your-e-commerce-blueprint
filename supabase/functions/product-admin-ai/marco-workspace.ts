@@ -5,7 +5,7 @@ import { catalogAllowed } from '../_shared/admin-catalog-policy.ts';
 import { payloadHash, writesEnabled } from '../_shared/admin-v2-commands.ts';
 import { authorizeConfirmedAi } from '../_shared/admin-ai-confirmed.ts';
 import { factsFromText } from '../_shared/admin-ai-facts.ts';
-import { isMarcoDocument, isMarcoHeading, type MarcoState } from '../_shared/marco-sheet.ts';
+import { speciesName, isMarcoDocument, isMarcoHeading, type MarcoState } from '../_shared/marco-sheet.ts';
 import type { AiRepository } from './service.ts';
 import { generateMarcoSheet } from './marco-sheet.ts';
 import { callMarcoProvider, configuredModel, type MeterReceipt, type ProviderMeter } from './provider.ts';
@@ -152,7 +152,7 @@ export async function marcoWorkspace(
       if (
         p.intent === 'ready' &&
         (!row || !['reviewed', 'ready'].includes(row.state) || version !== row.revision ||
-          Object.entries(doc).some(([k, v]) => !equalJson(v, row.document[k])))
+          !equalJson(doc, row.document))
       ) return conflict();
       state = p.intent === 'review' ? 'reviewed' : 'ready';
     } else if (p.intent === 'edit') {
@@ -193,6 +193,9 @@ export async function marcoWorkspace(
   } catch (e) {
     return invalid((e as Error).message);
   }
+  const botanicalNameForPrompt = speciesName(doc).trim();
+  if (!botanicalNameForPrompt) return invalid();
+  const includeSeo = !target && p.includeSeo === true;
   const session = verifiedSession(req, auth.userId);
   let key = browserKey;
   const trial = Deno.env.get('MARCO_C_UAT');
@@ -209,7 +212,7 @@ export async function marcoWorkspace(
     if (!grant || grant.actor !== auth.userId || grant.session !== session ||
         grant.draft !== id || grant.revision !== version || !uuid(grant.requestKey) ||
         !Number.isSafeInteger(grant.expiresAt) || grant.expiresAt <= Date.now()) return deny();
-    if (!row || productId !== null || target || doc.name !== 'Yucca filamentosa' ||
+    if (!row || productId !== null || target || doc.name !== 'Yucca filamentosa' || botanicalNameForPrompt !== 'Yucca filamentosa' ||
         configuredModel() !== 'google/gemini-3-flash-preview' ||
         await payloadHash({ facts }) !== yuccaTrialFactsHash) return deny();
     // Use the existing atomic reservation, even when the browser supplies a fresh UUID.
@@ -228,19 +231,21 @@ export async function marcoWorkspace(
       id,
       target,
       version,
-      name: doc.name,
+      name: botanicalNameForPrompt,
+      ...(includeSeo ? { includeSeo } : {}),
       notes: doc.notes,
       current: target ? doc.texts[target] : null,
     }),
   );
   try {
     const result = await generateMarcoSheet(
-      doc.name,
+      botanicalNameForPrompt,
       facts,
       target,
       target ? doc.texts[target] : '',
       (prompt, h) =>
         callMarcoProvider(prompt, h, {
+          includeSeo,
           meter: (bound, model, call) =>
             meter(bound, model, async (max, receive) => {
               metered = true;
@@ -248,6 +253,7 @@ export async function marcoWorkspace(
             }),
         }),
       variant,
+      includeSeo,
     );
     dataOf(
       await db.from('marco_editor_usage').update({ outcome: 'ok' }).eq('request_id', key).select('request_id')
