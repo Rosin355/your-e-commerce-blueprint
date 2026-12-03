@@ -23,3 +23,7 @@ Nota: il ramo UAT locale accetta solo il nome esatto «Yucca filamentosa», ma n
 ## 3 dicembre 2026 · Verifica sola lettura nuova bozza
 
 **READY_FOR_SINGLE_GENERATION · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza `bce01e5a-bb39-4da9-b378-7df25f49ad63` «Yucca filamentosa — Collaudo AI C», salvata dal titolare 18:55:47 UTC: `created_by` `7c7cf913…` (titolare), `product_id` NULL, stato `incomplete`, revisione 1, 1 versione. Appunti identici al file del commit `cb9f637` (SHA `4573a41b…e03c`); 28 fatti, impronta `b0d54493…8f88`. Prenotazioni AI sulla bozza: 0. Budget: botanica 0/0, generici 0/0, nessun trial, `product_generations` 1, output 2.000. Secret `MARCO_EDITOR_PROMPT` e `MARCO_C_UAT` assenti: prompt B attivo. Nessuna scrittura.
+
+## 3 dicembre 2026 · Attivazione server prompt C
+
+**PROMPT_C_ACTIVE (configurazione) · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Impostato secret `MARCO_EDITOR_PROMPT=C` (unica scrittura). La Edge pubblicata legge il valore a ogni richiesta (`marco-workspace.ts`, `=== 'C'`), senza deploy. Verifica: bozza `bce01e5a…` invariata (revisione 1, `updated_at` 18:55:47 UTC), 0 prenotazioni sulla bozza, budget botanico 0/0, generici 0/0, nessun trial; AI Gateway 0 richieste dalle 18:00 UTC. Prompt effettivo non osservabile dal runtime senza una richiesta; rollback: eliminare il secret per tornare a B.

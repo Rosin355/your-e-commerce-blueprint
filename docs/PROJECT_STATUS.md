@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Prompt C attivato lato server
+
+**PROMPT_C_ACTIVE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** `MARCO_EDITOR_PROMPT=C` impostato; quote 0/0, nessuna quota nominativa, nessuna generazione, bozza `bce01e5a…` invariata.
+
 ## 3 dicembre 2026 · Bozza Collaudo AI C verificata
 
 **READY_FOR_SINGLE_GENERATION · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza `bce01e5a…` del titolare, privata, 28 fatti originali, 0 generazioni. Quote 0/0 e prompt B invariati; C e quota nominativa non attivati.
