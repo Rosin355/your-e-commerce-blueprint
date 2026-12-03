@@ -959,3 +959,8 @@ Blocco «Importa da CSV» in `/admin/clienti-storici` riservato al titolare Admi
 
 ## 2026-11-30 — Fix scheda cliente in modale
 «Apri» ora mostra la scheda in un modale visibile. Solo frontend. Nota: `docs/migration/admin-clienti-operativo/FIX-SCHEDA-MODALE-2026-11-30.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-03 — Sblocco 0028
+SHA 0028 MATCH con GitHub 4c96b2c; prenotazione AI unica = test Yucca 30/11, fuori dai contatori di dicembre; ripristino backup non verificato. Migrazione 0028 BLOCKED (vedi docs/release/editor-botanico-marco/VERBALE-MIGRAZIONE-0028.md). PENDING_CLIENT_ACCEPTANCE · SAL 57,75
+## 2026-12-03 — Sblocco 0028
+SHA 0028 MATCH con GitHub 4c96b2c; prenotazione AI unica = test Yucca 30/11, fuori dai contatori di dicembre; ripristino backup non verificato. Migrazione 0028 BLOCKED (vedi docs/release/editor-botanico-marco/VERBALE-MIGRAZIONE-0028.md). PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
