@@ -8,7 +8,7 @@ test.skip(
   process.env.VITE_MARCO_EDITOR_ENABLED !== 'true',
   'Eseguire la build candidata con editor botanico abilitato.',
 );
-async function simulate(page: Page) {
+async function simulate(page: Page, trialPreviewOnly = false) {
   const calls: string[] = [];
   let row = null, limited = false;
   await page.addInitScript(() =>
@@ -78,13 +78,14 @@ async function simulate(page: Page) {
           });
         }
         const result = p.target ? { [p.target]: 'Fiori penduli, con campane color crema.' } : texts;
-        return reply({
+        const proposal = {
           texts: result,
           generated: result,
           warnings: {},
           sourceWarnings: [],
           promptVersion: marcoVersion,
-        });
+        };
+        return reply(trialPreviewOnly ? { trialPreview: proposal } : proposal);
       }
       case 'marco_save':
         row = {
@@ -160,4 +161,26 @@ test('prodotto esistente mantiene identità e fonte, modifica manuale senza AI',
   expect(page.url()).toContain(id);
   expect(fixture.calls).not.toContain('marco_generate');
   expect(fixture.calls).not.toContain('save_new_product');
+});
+
+test('il collaudo C mostra la proposta separatamente e conserva bozza e SEO manuali', async ({page}) => {
+  const fixture = await simulate(page, true);
+  await page.goto('/admin/products/new');
+  await page.getByLabel('Nome botanico').fill('Yucca filamentosa');
+  await page.getByLabel('Descrizione originale o appunti').fill('Fonti sintetiche del test browser.');
+  await page.getByRole('button', {name:'Scrivi a mano'}).click();
+  await page.getByRole('textbox', {name:'Irrigazione',exact:true}).fill('Correzione manuale');
+  await page.getByText('Anteprima nei motori di ricerca').click();
+  await page.getByLabel('Titolo SEO').fill('SEO manuale');
+  page.on('dialog', dialog => dialog.accept());
+  await page.getByRole('button', {name:'Genera scheda con AI'}).click();
+  const view = page.getByRole('region', {name:'Collaudo editoriale C'});
+  await expect(view.getByRole('heading', {level:3})).toHaveCount(20);
+  await expect(page.getByRole('button', {name:'Salva bozza'})).toHaveCount(0);
+  await page.getByRole('button', {name:'Chiudi il collaudo'}).click();
+  await expect(page.getByRole('textbox', {name:'Irrigazione',exact:true})).toHaveValue('Correzione manuale');
+  await page.getByText('Anteprima nei motori di ricerca').click();
+  await expect(page.getByLabel('Titolo SEO')).toHaveValue('SEO manuale');
+  expect(fixture.calls.filter(a => a === 'marco_generate')).toHaveLength(1);
+  expect(fixture.calls.some(a => /marco_save|publish|shopify|sync_field/.test(a))).toBe(false);
 });

@@ -49,6 +49,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const [version, setVersion] = useState(0), [state, setState] = useState<MarcoState>('incomplete');
   const [original, setOriginal] = useState(''), [history, setHistory] = useState<OpenResult['history']>([]);
   const [loaded, setLoaded] = useState(false), [reload, setReload] = useState(0);
+  const [trial, setTrial] = useState<Generated>();
   const [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(''),
     [error, setError] = useState(''),
@@ -60,6 +61,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   useEffect(() => {
     let active = true;
     setLoaded(false);
+    setTrial(undefined);
     setError('');
     callAdminAiApi<OpenResult>({ action: 'marco_open', id, productId }).then((res) => {
       if (!active) return;
@@ -117,7 +119,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       !window.confirm('Sostituire la scheda in lavorazione con una nuova proposta AI?')
     ) return;
     void perform(target ?? 'generation', async () => {
-      const result = await callAdminAiApi<Generated>({
+      const response = await callAdminAiApi<Generated | { trialPreview: Generated }>({
         action: 'marco_generate',
         id,
         productId,
@@ -126,12 +128,17 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         requestKey: crypto.randomUUID(),
         target,
       });
+      const result = 'trialPreview' in response ? response.trialPreview : response;
       if (
         result.promptVersion !== marcoVersion || !result.texts || !result.generated || !result.warnings ||
         !(target ? [target] : marcoHeadings).every((h) =>
           typeof result.texts[h] === 'string' && typeof result.generated[h] === 'string'
         )
       ) throw new Error('Risposta incompleta. I testi precedenti sono conservati.');
+      if ('trialPreview' in response) {
+        setTrial(result);
+        return;
+      }
       if (target && !result.texts[target]?.trim()) {
         throw new Error(
           'Informazione da verificare. La riscrittura non contiene testo utilizzabile. Puoi correggere la sezione a mano.',
@@ -240,7 +247,31 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         </div>
       )}
       {!loaded && !error && <p role='status'>Apertura della bozza…</p>}
-      {loaded && (
+      {loaded && trial && (
+        <section aria-label='Collaudo editoriale C' className='space-y-4'>
+          <h2 className='text-xl font-semibold'>Collaudo editoriale C</h2>
+          {trial.sourceWarnings?.map((warning) => <p key={warning}>{warning}</p>)}
+          {marcoHeadings.map((heading) => (
+            <section key={heading}>
+              <h3 className='font-semibold'>{heading}</h3>
+              <p className='whitespace-pre-line'>{trial.texts[heading] || 'Sezione da completare'}</p>
+              {trial.warnings[heading] && <p>{trial.warnings[heading]}</p>}
+              {trial.generated[heading] !== trial.texts[heading] && (
+                <details><summary>Testo prima della validazione</summary>
+                  <p className='whitespace-pre-line'>{trial.generated[heading]}</p>
+                </details>
+              )}
+              {!!trial.evidence?.[heading]?.length && (
+                <details><summary>Fonti citate</summary>
+                  <ul>{trial.evidence[heading]!.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+                </details>
+              )}
+            </section>
+          ))}
+          <Button onClick={() => setTrial(undefined)}>Chiudi il collaudo</Button>
+        </section>
+      )}
+      {loaded && !trial && (
         <fieldset disabled={!!busy} className='space-y-7'>
           {showSheet && (
             <Button

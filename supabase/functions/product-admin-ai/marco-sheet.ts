@@ -9,6 +9,14 @@ import { marcoPrompt } from '../_shared/marco-editorial-prompt.ts';
 import { type MarcoHeading, marcoHeadings, type MarcoTexts, marcoVersion } from '../_shared/marco-sheet.ts';
 import { callMarcoProvider } from './provider.ts';
 
+export const marcoPromptC = [
+  'Nella descrizione lunga sviluppa portamento, particolari botanici, valore ornamentale,',
+  'uso paesaggistico ed esigenze colturali documentate. Collega ogni consiglio alla fonte.',
+  'Scrivi in italiano naturale, con paragrafi distinti e senza ripetere le altre sezioni.',
+  'Punta indicativamente a 350–500 parole solo se i fatti lo consentono. Con appunti scarsi fermati prima.',
+  'Non aggiungere informazioni botaniche prive di fonte, prezzi, misure commerciali o disponibilità.',
+].join(' ');
+
 function invalid(): never {
   throw new ConfirmedProposalError(
     'INVALID_MODEL_PROPOSAL',
@@ -63,6 +71,7 @@ export async function generateMarcoSheet(
   target?: MarcoHeading,
   current = '',
   generate = callMarcoProvider,
+  variant: 'B' | 'C' = 'B',
 ) {
   const analysis = analyzeFacts(rows);
   const sources = analysis.filter((f) => !f.exclusion);
@@ -77,6 +86,7 @@ export async function generateMarcoSheet(
       'Usa esclusivamente le informazioni documentate. Per ogni sezione cita gli indici atoms dei fatti usati. Se mancano dati restituisci testo vuoto e nessun indice.',
       'Conserva qualificatori, negazioni, organi e misure. Nessun prezzo, disponibilità o consiglio sanitario. Restituisci testo semplice. Se le fonti lo consentono, scrivi le tre FAQ separando ogni coppia con una riga vuota.',
       'Il portale prepara separatamente la SEO. Per una revisione restituisci soltanto la sezione richiesta, conservando il senso delle correzioni umane supportate.',
+      ...(variant === 'C' ? [marcoPromptC] : []),
     ].join('\n\n'),
     user: JSON.stringify({
       nome: name,

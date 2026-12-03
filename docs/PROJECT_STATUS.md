@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Prompt C nel percorso Admin di collaudo
+
+B resta il default. Il candidato integra C per una sola bozza Yucca autorizzata e mostra il risultato in anteprima separata. Verificati offline contratto, autorizzazioni e conservazione della SEO. Il collaudo gateway e il giudizio di Marco restano aperti. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Rapporto e rollback della Fase 5](release/editor-botanico-marco/FASE-5-ADMIN-PROMPT-C.md)
+
 ## 2 dicembre 2026 · Editor AI botanico
 
 Completata la fase di test offline sulla Yucca filamentosa. Superati 26 test con provider simulato e regressioni locali. Il collaudo con Gemini e la valutazione di Marco restano aperti. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Risultati dei quattro scenari](release/editor-botanico-marco/TEST-QUALITA-AI-EDITOR-2026-12-01.md)
