@@ -1,3 +1,7 @@
+## GO tecnico Editor · Finestra fermata prima della 0028
+
+**ROLLBACK/BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Baseline produzione riconfermata. Accesso di gestione Edge negato; nessuna modifica da ripristinare. Restano attivi il frontend precedente e il budget condiviso 0/0. [Verbale e ricevute](release/editor-botanico-marco/ESITO-GO-4c96b2c.md)
+
 ## Quota botanica dedicata · Candidato al rilascio controllato
 
 **READY tecnico · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preparata la 0028 additiva, non applicata, e integrato l’Editor 675b7ff. I suggerimenti Admin restano sul budget ordinario. La quota botanica può aprirsi per una sola prenotazione nominativa e si richiude prima del provider. Produzione invariata. [Gestione quote e costo](release/editor-botanico-marco/GESTIONE-QUOTE-AI.md) · [Ordine operativo](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md)
