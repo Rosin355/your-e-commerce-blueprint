@@ -993,3 +993,6 @@ DEPLOY SUCCESS con AI disabilitata: Edge `product-admin-ai` sha `3a30f478…e334
 
 ## 2026-12-03 19:08 UTC — Incidente servizio bozze
 Vincolo pilota legato alla vecchia bozza; correzione preparata non applicata; quota nominativa chiusa senza invii. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 19:10 UTC — Vincolo Yucca aggiornato (0029)
+CONSTRAINT_UPDATED, quota ancora chiusa, nessuna generazione. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

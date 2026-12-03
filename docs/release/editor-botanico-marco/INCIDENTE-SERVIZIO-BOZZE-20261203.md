@@ -25,3 +25,10 @@ Una migrazione che sostituisce solo il vincolo `marco_editor_pilot_yucca_owner_o
 - Quota nominativa chiusa alle ~19:08 UTC (botanica 0/0, scadenza `-infinity`), nessuna prenotazione; generici 0/0; prompt C invariato.
 - Migrazione preparata, NON applicata: `correzione-incidente-20261203/up.sql`; rollback `rollback.sql`. `NOT VALID` evita di ricontrollare righe storiche (la tabella ne ha 1 sulla vecchia bozza).
 - Per il collaudo servono due autorizzazioni separate: applicare la migrazione e riaprire una quota nominativa.
+
+## Aggiornamento 19:10 UTC — CONSTRAINT_UPDATED
+- Preflight: vincolo attivo identico alla definizione documentata (bozza 42ff1821…, validato).
+- Applicata una sola migrazione transazionale `drizzle/migrations/0029_marco_pilot_constraint_bce01e5a.sql`, SQL identico a `up.sql` del commit 7d7f076.
+- Dopo: vincolo su titolare + bozza bce01e5a… + `sheet`, `NOT VALID`; prenotazione storica della vecchia bozza preservata (1); nuova bozza revisione 1, 0 prenotazioni; quote botaniche 0/0, generici 0/0; secret MARCO_EDITOR_PROMPT presente e non modificato; Gateway 0 richieste dalle 18:00.
+- Nessun altro vincolo/funzione/codice riferisce la vecchia bozza.
+- Rollback: `correzione-incidente-20261203/rollback.sql` (da applicare come nuova migrazione).
