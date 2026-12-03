@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Bozza Collaudo AI C verificata
+
+**READY_FOR_SINGLE_GENERATION · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza `bce01e5a…` del titolare, privata, 28 fatti originali, 0 generazioni. Quote 0/0 e prompt B invariati; C e quota nominativa non attivati.
+
 ## 3 dicembre 2026 · Nuova bozza Collaudo AI C
 
 **IN ATTESA DEL TITOLARE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza non creata dall'agente, che non ha una sessione reale del titolare. Il testo dei 28 fatti da inserire a mano è pronto. Limiti, quote 0/0, prompt B e permessi invariati.
