@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Preparazione rilascio controllato Editor
+
+**READY tecnico · collaudo con generazione BLOCKED dalle quote 0/giorno e 0/mese · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Confrontati bundle pubblico e marker Edge con la ricevuta della release. Preparati cambio coordinato e rollback verso d31c881 per il candidato 675b7ff. Nessuna attivazione. [Guida developer e rollback](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md) · [Checklist titolare e riscontro UI](release/editor-botanico-marco/COLLAUDO-TITOLARE-REVISIONE-UMANA.md)
+
 ## Editor botanico · Revisione umana per campo
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il candidato conserva testo originale e FAQ, evidenzia le affermazioni da verificare e trasferisce nella bozza soltanto i campi accettati. Rilascio coordinato frontend/Edge e attivazione di C in attesa di autorizzazione. [Flusso, limiti e rollback](release/editor-botanico-marco/EDITOR-REVISIONE-UMANA.md)
