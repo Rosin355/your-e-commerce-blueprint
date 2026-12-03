@@ -19,3 +19,9 @@ Contratto DB: vincolo pilota legato alla vecchia bozza, non a quella autorizzata
 
 ## Intervento minimo proposto (non eseguito, richiede autorizzazione)
 Una migrazione che sostituisce solo il vincolo `marco_editor_pilot_yucca_owner_only` ammettendo `target = bce01e5a-bb39-4da9-b378-7df25f49ad63` (stesso titolare, `operation='sheet'`). Rollback: ripristino della definizione originale.
+
+## Aggiornamento 19:08 UTC — correzione preparata
+- Origine POST: unico percorso nel codice è il pulsante «Genera scheda completa con AI» (`MarcoBotanicalEditor.tsx`, onClick → `generate()`); nessun useEffect, retry o invio al caricamento; `invokeWithAdminSession` fa una sola chiamata; guard `running` blocca doppi invii concorrenti. I due POST sono quindi due attivazioni esplicite del pulsante (o equivalenti dal browser); l'autore del clic non è verificabile dai log. Nessuna correzione frontend necessaria.
+- Quota nominativa chiusa alle ~19:08 UTC (botanica 0/0, scadenza `-infinity`), nessuna prenotazione; generici 0/0; prompt C invariato.
+- Migrazione preparata, NON applicata: `correzione-incidente-20261203/up.sql`; rollback `rollback.sql`. `NOT VALID` evita di ricontrollare righe storiche (la tabella ne ha 1 sulla vecchia bozza).
+- Per il collaudo servono due autorizzazioni separate: applicare la migrazione e riaprire una quota nominativa.
