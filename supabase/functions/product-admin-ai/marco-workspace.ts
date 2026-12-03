@@ -222,7 +222,7 @@ export async function marcoWorkspace(
     auth.userId,
     id,
     session,
-    target ? 'rewrite' : 'sheet',
+    target ? 'botanical_rewrite' : 'botanical_sheet',
     key,
     await payloadHash({
       id,
@@ -266,7 +266,7 @@ export function workspaceMeter(
   actor: string,
   id: string,
   session: string,
-  operation: 'sheet' | 'rewrite',
+  operation: 'sheet' | 'rewrite' | 'botanical_sheet' | 'botanical_rewrite',
   firstKey: string,
   contextHash: string | null = null,
 ): ProviderMeter {

@@ -7,8 +7,8 @@ import { callAdminAiApi } from '../lib/adminApi';
 import { type MarcoState, stateLabels } from '../../../supabase/functions/_shared/marco-sheet';
 type Item = { id: string; product_id: string | null; name: string; state: MarcoState };
 const labels = {
-  day_calls: 'Chiamate al giorno',
-  month_calls: 'Chiamate al mese',
+  day_calls: 'Altri suggerimenti Admin · chiamate al giorno',
+  month_calls: 'Altri suggerimenti Admin · chiamate al mese',
   day_tokens: 'Token riservabili al giorno',
   month_tokens: 'Token riservabili al mese',
   product_generations: 'Generazioni per prodotto',

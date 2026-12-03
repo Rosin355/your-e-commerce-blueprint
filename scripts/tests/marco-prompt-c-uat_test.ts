@@ -48,8 +48,9 @@ Deno.test('marco_generate: B originale, autorizzazione server C, prenotazione si
       assert.equal(name, 'marco_editor_usage');
       return { update: () => ({ eq: () => ({ select: () => ({ single: () => ({ data: {} }) }) }) }) };
     },
-    rpc(name: string, p: { p_key: string }) {
+    rpc(name: string, p: { p_key: string; p_op: string }) {
       assert.equal(name, 'marco_editor_reserve');
+      assert.equal(p.p_op, 'botanical_sheet');
       const limit = reserved.has(p.p_key) ? 0 : 2000;
       reserved.add(p.p_key);
       return { data: limit };

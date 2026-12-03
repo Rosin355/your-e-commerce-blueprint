@@ -1,3 +1,7 @@
+## Quota botanica dedicata · Candidato al rilascio controllato
+
+**READY tecnico · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preparata la 0028 additiva, non applicata, e integrato l’Editor 675b7ff. I suggerimenti Admin restano sul budget ordinario. La quota botanica può aprirsi per una sola prenotazione nominativa e si richiude prima del provider. Produzione invariata. [Gestione quote e costo](release/editor-botanico-marco/GESTIONE-QUOTE-AI.md) · [Ordine operativo](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md)
+
 ## 3 dicembre 2026 · Ordine unico di rilascio e collaudo personale
 
 **BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il candidato 675b7ff resta tecnicamente pronto. Il budget 0/giorno e 0/mese verificato in produzione è condiviso da generazione botanica, proposte e riscritture Admin. Una quota 1/1 non riserva la chiamata al titolare. Finestra sospesa prima di qualsiasi modifica; baseline B, 0/0 e 2.000 token di output. [Ordine operativo e condizioni di arresto](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md#ordine-operativo-unico--decisione-sulla-quota)

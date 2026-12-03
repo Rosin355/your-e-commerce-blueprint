@@ -197,6 +197,13 @@
       "when": 1796055518073,
       "tag": "0027_receipt_marco_editor_0026",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796313600000,
+      "tag": "0028_marco_botanical_quota",
+      "breakpoints": true
     }
   ]
 }
