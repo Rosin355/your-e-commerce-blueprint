@@ -33,3 +33,13 @@ Il controllo riguarda la postazione disponibile e il candidato `e2677ebedebda835
 10. **Disattiva C.** Il gestore chiude la finestra, rimuove il ticket dal solo processo UAT e riavvia l’istanza locale se necessario. Verifica fuori banda che la variabile sia assente. B torna il default. Conserva ledger e ricevuta senza una seconda generazione.
 
 Il prossimo passo è rendere disponibile lo stack locale UAT dedicato con daemon raggiungibile. Anche dopo il ripristino, l’invio resta subordinato alle verifiche di isolamento, identità, quota e costo sopra indicate. [Percorso applicativo e rollback di Fase 5](FASE-5-ADMIN-PROMPT-C.md)
+
+## Tentativo di sblocco sul Mac Apple silicon
+
+La ricerca nelle applicazioni di sistema e utente, in Spotlight, nei percorsi Homebrew e nei socket dei runtime non ha individuato un motore container avviabile. La CLI Supabase restituisce errore sul daemon Docker. Come richiesto, il lavoro operativo si è fermato qui. Nessuna configurazione UAT creata, nessun container o frontend avviato, nessun URL Admin verificato.
+
+Un bind temporaneo su loopback è riuscito sulle porte candidate 55321 (API/Kong), 55322 (PostgreSQL), 55323 (Studio) e 55173 (frontend). Le porte sono state subito rilasciate e andranno ricontrollate all’avvio. Nessuna porta assegnata e nessun intervento su CleanMyMac.
+
+**Intervento manuale** — Installare Docker Desktop per Mac con Apple silicon se utilizzabile con licenza gratuita o già coperta. Aprire il DMG, trascinare Docker in Applicazioni e aprirlo. Per gli avvii successivi usare `open -a Docker`. Da un nuovo Terminale, `docker info --format '{{.ServerVersion}}'` deve restituire la versione del server. Per arrestare Docker Desktop usare **Quit Docker Desktop** dal suo menu. [Istruzioni ufficiali Docker](https://docs.docker.com/desktop/setup/install/mac-install/)
+
+I comandi di avvio e arresto dello stack dedicato restano da verificare dopo la disponibilità del daemon e della directory UAT isolata. Lanciare Supabase dal checkout corrente userebbe la configurazione di un altro progetto. **Isolamento runtime non verificato · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
