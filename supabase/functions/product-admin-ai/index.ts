@@ -205,7 +205,7 @@ export async function handleProductAdminAi(
     }
     let generate = deps.generate;
     let generateSheet = callDraftSheetProvider;
-    if (Deno.env.get('MARCO_EDITOR_ENABLED') === 'true' && (action === 'suggest_confirmed_field' || action === 'generate_ai_suggestion')) {
+    if (action === 'suggest_confirmed_field' || action === 'generate_ai_suggestion') {
       const target = payload.productId ?? payload.workspaceId;
       if (!isUuid(target)) return fail('MARCO_INPUT','Riapri la scheda dall’editor botanico per generare una proposta.',undefined,422);
       const existing = await repo.getProduct(target);

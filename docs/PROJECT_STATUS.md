@@ -1,3 +1,36 @@
+## Quota botanica dedicata · Candidato al rilascio controllato
+
+**READY tecnico · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preparata la 0028 additiva, non applicata, e integrato l’Editor 675b7ff. I suggerimenti Admin restano sul budget ordinario. La quota botanica può aprirsi per una sola prenotazione nominativa e si richiude prima del provider. Produzione invariata. [Gestione quote e costo](release/editor-botanico-marco/GESTIONE-QUOTE-AI.md) · [Ordine operativo](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md)
+
+## 3 dicembre 2026 · Ordine unico di rilascio e collaudo personale
+
+**BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il candidato 675b7ff resta tecnicamente pronto. Il budget 0/giorno e 0/mese verificato in produzione è condiviso da generazione botanica, proposte e riscritture Admin. Una quota 1/1 non riserva la chiamata al titolare. Finestra sospesa prima di qualsiasi modifica; baseline B, 0/0 e 2.000 token di output. [Ordine operativo e condizioni di arresto](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md#ordine-operativo-unico--decisione-sulla-quota)
+
+## 3 dicembre 2026 · Preparazione rilascio controllato Editor
+
+**READY tecnico · collaudo con generazione BLOCKED dalle quote 0/giorno e 0/mese · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Confrontati bundle pubblico e marker Edge con la ricevuta della release. Preparati cambio coordinato e rollback verso d31c881 per il candidato 675b7ff. Nessuna attivazione. [Guida developer e rollback](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md) · [Checklist titolare e riscontro UI](release/editor-botanico-marco/COLLAUDO-TITOLARE-REVISIONE-UMANA.md)
+
+## Editor botanico · Revisione umana per campo
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il candidato conserva testo originale e FAQ, evidenzia le affermazioni da verificare e trasferisce nella bozza soltanto i campi accettati. Rilascio coordinato frontend/Edge e attivazione di C in attesa di autorizzazione. [Flusso, limiti e rollback](release/editor-botanico-marco/EDITOR-REVISIONE-UMANA.md)
+
+## 3 dicembre 2026 · Sblocco locale UAT
+
+**BLOCCATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sul Mac Apple silicon non è stato trovato un runtime Docker avviabile. Le porte alternative sono risultate disponibili al controllo. Stack e frontend fermi in attesa del primo avvio manuale di Docker Desktop. [Verifica e intervento richiesto](release/editor-botanico-marco/FASE-6-COLLAUDO-REALE.md#tentativo-di-sblocco-sul-mac-apple-silicon)
+
+## 3 dicembre 2026 · Collaudo reale Yucca, Fase 6
+
+**NO-GO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La CLI locale non raggiunge Docker. Admin UAT, autorizzazione, quota residua e massimale economico della singola chiamata restano da attestare. Verificati il dataset di 28 fatti e il solo collegamento TLS della postazione al gateway. Zero generazioni. [Riscontri e checklist operativa](release/editor-botanico-marco/FASE-6-COLLAUDO-REALE.md)
+
+## 3 dicembre 2026 · Prompt C nel percorso Admin di collaudo
+
+B resta il default. Il candidato integra C per una sola bozza Yucca autorizzata e mostra il risultato in anteprima separata. Verificati offline contratto, autorizzazioni e conservazione della SEO. Il collaudo gateway e il giudizio di Marco restano aperti. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Rapporto e rollback della Fase 5](release/editor-botanico-marco/FASE-5-ADMIN-PROMPT-C.md)
+
+## 2 dicembre 2026 · Editor AI botanico
+
+Completata la fase di test offline sulla Yucca filamentosa. Superati 26 test con provider simulato e regressioni locali. Il collaudo con Gemini e la valutazione di Marco restano aperti. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Risultati dei quattro scenari](release/editor-botanico-marco/TEST-QUALITA-AI-EDITOR-2026-12-01.md)
+
+
 ## 30 novembre 2026 · Editor botanico Marco, rilascio tecnico selettivo autorizzato
 
 Base pubblica verificata `5cc0374` / `index-7EG2CTYO.js`, delta `e49f512` integrato senza merge globale. Release applicativa `d31c881`. Applicata la sola SQL operativa 0026 (hash identico al candidato); 0027 è una ricevuta commentata senza statements operativi. Distribuita esclusivamente `product-admin-ai`, marker `marco-botanical-e49f512-20261130-zero-budget`, ricevuta source/settings `2f3e2fe8…5d84c64`. Quote **0/giorno e 0/mese**, ledger AI vuoto. **Verifica reale con titolare in preview collegata al DB operativo:** 20 sezioni modificate manualmente, una bozza tecnica privata, tre revisioni, riapertura da elenco e recupero versione 1 come nuova revisione; nessuna AI o scrittura commerciale. Marco: gate del ruolo Editor e grant esistenti verificati; UI Editor e quota testate in simulazione, non nella sua sessione reale. Publish e asset finali in verifica nella [ricevuta corrente](release/editor-botanico-marco/rilascio-2026-11-30/README.md). Archivio 5.450/857/4.593/952 e due grant invariati; API catalogo, archivio, Shopify e Cloudflare non distribuiti/modificati. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%. UAT AI reale FAIL/PENDING**, non concluso da test sintetici.

@@ -14,7 +14,7 @@ import {
   type MarcoTexts,
   marcoVersion,
   stateLabels,
-  suggestMarcoSeo,
+  type MarcoAssessment,
 } from '../../../supabase/functions/_shared/marco-sheet';
 
 export const marcoEnabled = MARCO_EDITOR_ENABLED;
@@ -29,7 +29,29 @@ type OpenResult = {
 type Generated = Pick<
   MarcoDocument,
   'texts' | 'generated' | 'warnings' | 'sourceWarnings' | 'promptVersion' | 'citations' | 'evidence'
->;
+> & { assessments: Partial<Record<MarcoHeading, MarcoAssessment>> };
+type FieldProposal = { original: string; edited: string; assessment: MarcoAssessment; atoms: number[]; sources: string[]; warnings: string; sourceWarnings: string[] };
+function ReviewField({ heading, field, onEdit, onAccept, onReject, onRegenerate }: {
+  heading: MarcoHeading;
+  field: FieldProposal;
+  onEdit: (value: string) => void;
+  onAccept: () => void;
+  onReject: () => void;
+  onRegenerate?: () => void;
+}) {
+  return <section aria-label={'Proposta ' + heading} className='space-y-2 rounded-md border p-3'>
+    <p>Proposta originale · {field.assessment.status}</p>
+    <Textarea aria-label={'Modifica proposta ' + heading} maxLength={8000} value={field.edited}
+      onChange={e => onEdit(e.target.value)} />
+    <details><summary>Testo integrale generato</summary><p className='whitespace-pre-line'>{field.original}</p></details>
+    {field.assessment.issues.map((issue, i) => <p key={i}><mark>{issue.claim}</mark> — {issue.reason}</p>)}
+    {field.sources.map((source, i) => <p key={i}>Fonte {field.atoms[i]} · {source}</p>)}
+    {field.sourceWarnings.map(w => <p key={w}>{w}</p>)}
+    <Button disabled={!field.edited.trim()} onClick={onAccept}>Accetta campo</Button>
+    <Button variant='outline' onClick={onReject}>Rifiuta proposta</Button>
+    {onRegenerate && <Button variant='link' onClick={onRegenerate}>Rigenera campo</Button>}
+  </section>;
+}
 function plainOriginal(html: string) {
   const template = document.createElement('template');
   template.innerHTML = html.replace(/<\/(?:p|div|li|h[1-6])>/gi, '$&\n').replace(/<br\s*\/?>/gi, '\n');
@@ -49,6 +71,9 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const [version, setVersion] = useState(0), [state, setState] = useState<MarcoState>('incomplete');
   const [original, setOriginal] = useState(''), [history, setHistory] = useState<OpenResult['history']>([]);
   const [loaded, setLoaded] = useState(false), [reload, setReload] = useState(0);
+  const [trial, setTrial] = useState<Generated>();
+  const [pending, setPending] = useState<Partial<Record<MarcoHeading, FieldProposal>>>({});
+  const scope = useRef(0);
   const [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(''),
     [error, setError] = useState(''),
@@ -60,6 +85,8 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   useEffect(() => {
     let active = true;
     setLoaded(false);
+    setTrial(undefined);
+    setPending({});
     setError('');
     callAdminAiApi<OpenResult>({ action: 'marco_open', id, productId }).then((res) => {
       if (!active) return;
@@ -78,6 +105,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     });
     return () => {
       active = false;
+      scope.current++;
     };
   }, [id, productId, title, reload]);
   useEffect(() => {
@@ -91,6 +119,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
   function change(next: MarcoDocument) {
+    if (next.name !== doc.name || next.notes !== doc.notes) setPending({});
     setDoc(next);
     setDirty(true);
     setMessage('');
@@ -112,59 +141,51 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     }
   }
   function generate(target?: MarcoHeading) {
-    if (
-      !target && Object.values(doc.texts).some(Boolean) &&
-      !window.confirm('Sostituire la scheda in lavorazione con una nuova proposta AI?')
-    ) return;
+    if (!target && Object.keys(pending).length && !window.confirm('Sostituire le proposte ancora da valutare?')) return;
+    const generationScope = scope.current;
     void perform(target ?? 'generation', async () => {
-      const result = await callAdminAiApi<Generated>({
-        action: 'marco_generate',
-        id,
-        productId,
-        document: doc,
-        version,
-        requestKey: crypto.randomUUID(),
-        target,
+      const current = target && pending[target];
+      const response = await callAdminAiApi<{ proposal: Generated } | { trialPreview: Generated }>({
+        action: 'marco_generate', id, productId, version, requestKey: crypto.randomUUID(), target,
+        document: target && current ? { ...doc, texts: { ...doc.texts, [target]: current.edited } } : doc,
       });
+      if (generationScope !== scope.current) return;
+      const result = 'trialPreview' in response ? response.trialPreview : response.proposal;
       if (
-        result.promptVersion !== marcoVersion || !result.texts || !result.generated || !result.warnings ||
+        !result || result.promptVersion !== marcoVersion || !result.texts || !result.generated || !result.warnings ||
         !(target ? [target] : marcoHeadings).every((h) =>
           typeof result.texts[h] === 'string' && typeof result.generated[h] === 'string'
         )
       ) throw new Error('Risposta incompleta. I testi precedenti sono conservati.');
-      if (target && !result.texts[target]?.trim()) {
-        throw new Error(
-          'Informazione da verificare. La riscrittura non contiene testo utilizzabile. Puoi correggere la sezione a mano.',
-        );
+      if ('trialPreview' in response) {
+        setTrial(result);
+        return;
       }
-      const replace = (old: MarcoTexts, next: MarcoTexts): MarcoTexts =>
-        target ? { ...old, [target]: next[target] ?? '' } : next;
-      const texts = replace(doc.texts, result.texts);
-      change({
-        ...doc,
-        texts,
-        generated: replace(doc.generated, result.generated),
-        warnings: replace(doc.warnings, result.warnings),
-        evidence: target ? { ...doc.evidence, [target]: result.evidence?.[target] ?? [] } : result.evidence,
-        citations: target
-          ? { ...doc.citations, [target]: result.citations?.[target] ?? [] }
-          : result.citations,
-        promptVersion: marcoVersion,
-        sourceWarnings: result.sourceWarnings ?? [],
-        seo: target ? doc.seo : suggestMarcoSeo(doc.name, texts),
-      });
+      const next = target ? { ...pending } : {};
+      for (const h of target ? [target] : marcoHeadings) {
+        const assessment = result.assessments?.[h];
+        if (!assessment) throw new Error('Manca la valutazione della proposta.');
+        next[h] = { original: result.generated[h]!, edited: result.generated[h]!, assessment,
+          atoms: result.citations?.[h] ?? [], sources: result.evidence?.[h] ?? [],
+          warnings: result.warnings[h] ?? '', sourceWarnings: result.sourceWarnings };
+      }
+      setPending(next);
       setShowSheet(true);
       setInputsOpen(false);
-      if (!target) {
-        setEditing(undefined);
-        setPreview(true);
-      }
-      setMessage(
-        target
-          ? 'Sezione riscritta. Controlla il testo.'
-          : 'Scheda generata. Puoi leggere e modificare ogni sezione.',
-      );
+      setMessage('Proposte disponibili per la revisione.');
     });
+  }
+  function dismiss(h: MarcoHeading) {
+    setPending(previous => { const next = { ...previous }; delete next[h]; return next; });
+  }
+  function accept(h: MarcoHeading, field: FieldProposal) {
+    if (!field.edited.trim()) return;
+    change({ ...doc, texts: { ...doc.texts, [h]: field.edited },
+      generated: { ...doc.generated, [h]: field.original }, warnings: { ...doc.warnings, [h]: field.warnings },
+      citations: { ...doc.citations, [h]: field.atoms }, evidence: { ...doc.evidence, [h]: field.sources },
+      sourceWarnings: field.sourceWarnings, promptVersion: marcoVersion });
+    dismiss(h);
+    setMessage('Campo accettato nella bozza in lavorazione.');
   }
   function save(intent: 'edit' | 'review' | 'ready') {
     if (
@@ -203,6 +224,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       if (!res.previous || res.row?.revision !== version) {
         throw new Error('La bozza è cambiata. Riaprila prima di recuperare una versione.');
       }
+      setPending({});
       change(res.previous);
       setPreview(false);
       setShowSheet(true);
@@ -240,7 +262,31 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         </div>
       )}
       {!loaded && !error && <p role='status'>Apertura della bozza…</p>}
-      {loaded && (
+      {loaded && trial && (
+        <section aria-label='Collaudo editoriale C' className='space-y-4'>
+          <h2 className='text-xl font-semibold'>Collaudo editoriale C</h2>
+          {trial.sourceWarnings?.map((warning) => <p key={warning}>{warning}</p>)}
+          {marcoHeadings.map((heading) => (
+            <section key={heading}>
+              <h3 className='font-semibold'>{heading}</h3>
+              <p className='whitespace-pre-line'>{trial.texts[heading] || 'Sezione da completare'}</p>
+              {trial.warnings[heading] && <p>{trial.warnings[heading]}</p>}
+              {trial.generated[heading] !== trial.texts[heading] && (
+                <details><summary>Testo prima della validazione</summary>
+                  <p className='whitespace-pre-line'>{trial.generated[heading]}</p>
+                </details>
+              )}
+              {!!trial.evidence?.[heading]?.length && (
+                <details><summary>Fonti citate</summary>
+                  <ul>{trial.evidence[heading]!.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+                </details>
+              )}
+            </section>
+          ))}
+          <Button onClick={() => setTrial(undefined)}>Chiudi il collaudo</Button>
+        </section>
+      )}
+      {loaded && !trial && (
         <fieldset disabled={!!busy} className='space-y-7'>
           {showSheet && (
             <Button
@@ -271,7 +317,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
               </label>
               <div className='flex flex-wrap gap-2'>
                 <Button disabled={!canAi || !doc.name.trim() || !doc.notes.trim()} onClick={() => generate()}>
-                  Genera scheda con AI
+                  Genera scheda completa con AI
                 </Button>
                 {!showSheet && (
                   <Button variant='outline' onClick={() => setShowSheet(true)}>Scrivi a mano</Button>
@@ -306,6 +352,16 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
               {marcoHeadings.map((h) => (
                 <section key={h} aria-label={h} className='space-y-2 border-b py-3'>
                   <h3 className='text-lg font-semibold'>{h}</h3>
+                  {pending[h] && <ReviewField heading={h} field={pending[h]}
+                    onEdit={edited => setPending({ ...pending, [h]: { ...pending[h]!, edited } })}
+                    onAccept={() => accept(h, pending[h]!)} onReject={() => dismiss(h)}
+                    onRegenerate={canAi ? () => generate(h) : undefined} />}
+                  {pending[h] && <p className='text-sm font-medium'>Testo attuale della bozza</p>}
+                  {doc.generated[h] && <details><summary>Originale AI e fonti</summary>
+                    <p className='whitespace-pre-line'>{doc.generated[h]}</p>
+                    <p>{doc.warnings[h]}</p>
+                    {doc.evidence?.[h]?.map((source, i) => <p key={i}>Fonte {doc.citations?.[h]?.[i]} · {source}</p>)}
+                  </details>}
                   {preview && editing !== h
                     ? <p className='whitespace-pre-line break-words leading-relaxed'>{doc.texts[h]}</p>
                     : (
@@ -330,7 +386,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
                       {editing === h ? 'Chiudi modifica' : 'Modifica'}
                     </Button>
                   )}
-                  {(!preview || editing === h) && canAi && (
+                  {!pending[h] && (!preview || editing === h) && canAi && (
                     <Button
                       variant='link'
                       className='px-0'

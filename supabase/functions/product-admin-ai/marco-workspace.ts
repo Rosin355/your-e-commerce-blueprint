@@ -8,7 +8,7 @@ import { factsFromText } from '../_shared/admin-ai-facts.ts';
 import { isMarcoDocument, isMarcoHeading, type MarcoState } from '../_shared/marco-sheet.ts';
 import type { AiRepository } from './service.ts';
 import { generateMarcoSheet } from './marco-sheet.ts';
-import { callMarcoProvider, type MeterReceipt, type ProviderMeter } from './provider.ts';
+import { callMarcoProvider, configuredModel, type MeterReceipt, type ProviderMeter } from './provider.ts';
 
 export class WorkspaceError extends Error {
   constructor(public code: string, message: string, public status: number) {
@@ -24,6 +24,8 @@ const invalid = (message = 'Rileggi la bozza e verifica i dati inseriti.'): neve
 const conflict = (): never => {
   throw new WorkspaceError('MARCO_CONFLICT', 'La bozza è cambiata. Riaprila prima di salvare.', 409);
 };
+// SHA-256 of the canonical { facts } payload for the 28 reference rows from Phase 4.
+const yuccaTrialFactsHash = 'b0d5449342e1e6809ae4237df7f4a1b99d05b1c4a8b1d063c64c1b67461f8f88';
 const uuid = (v: unknown): v is string =>
   typeof v === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v);
 function dataOf<T>(result: { data: T; error: { code?: string } | null }): T {
@@ -177,8 +179,8 @@ export async function marcoWorkspace(
   }
   if (action !== 'marco_generate') return invalid();
   if ((row?.revision ?? 0) !== version) return conflict();
-  const key = p.requestKey;
-  if (!uuid(key) || (p.target !== undefined && !isMarcoHeading(p.target))) return invalid();
+  const browserKey = p.requestKey;
+  if (!uuid(browserKey) || (p.target !== undefined && !isMarcoHeading(p.target))) return invalid();
   const target = isMarcoHeading(p.target) ? p.target : undefined;
   try {
     authorizeConfirmedAi(auth, await repo.getDefinition('description'), 'suggest_confirmed_field');
@@ -192,13 +194,35 @@ export async function marcoWorkspace(
     return invalid((e as Error).message);
   }
   const session = verifiedSession(req, auth.userId);
+  let key = browserKey;
+  const trial = Deno.env.get('MARCO_C_UAT');
+  let variant: 'B' | 'C' = Deno.env.get('MARCO_EDITOR_PROMPT') === 'C' ? 'C' : 'B';
+  if (trial !== undefined) {
+    // This hostname belongs exclusively to the isolated local UAT stack.
+    if (Deno.env.get('SUPABASE_URL') !== 'http://supabase_kong_marco-c-uat:8000') return deny();
+    let grant;
+    try {
+      grant = JSON.parse(trial);
+    } catch {
+      return deny();
+    }
+    if (!grant || grant.actor !== auth.userId || grant.session !== session ||
+        grant.draft !== id || grant.revision !== version || !uuid(grant.requestKey) ||
+        !Number.isSafeInteger(grant.expiresAt) || grant.expiresAt <= Date.now()) return deny();
+    if (!row || productId !== null || target || doc.name !== 'Yucca filamentosa' ||
+        configuredModel() !== 'google/gemini-3-flash-preview' ||
+        await payloadHash({ facts }) !== yuccaTrialFactsHash) return deny();
+    // Use the existing atomic reservation, even when the browser supplies a fresh UUID.
+    key = grant.requestKey;
+    variant = 'C';
+  }
   let metered = false;
   const meter = workspaceMeter(
     db,
     auth.userId,
     id,
     session,
-    target ? 'rewrite' : 'sheet',
+    target ? 'botanical_rewrite' : 'botanical_sheet',
     key,
     await payloadHash({
       id,
@@ -223,12 +247,13 @@ export async function marcoWorkspace(
               return call(max, receive);
             }),
         }),
+      variant,
     );
     dataOf(
       await db.from('marco_editor_usage').update({ outcome: 'ok' }).eq('request_id', key).select('request_id')
         .single(),
     );
-    return result;
+    return trial !== undefined ? { trialPreview: result } : { proposal: result };
   } catch (e) {
     if (metered) {
       dataOf(await db.from('marco_editor_usage').update({ outcome: 'error' }).eq('request_id', key));
@@ -241,7 +266,7 @@ export function workspaceMeter(
   actor: string,
   id: string,
   session: string,
-  operation: 'sheet' | 'rewrite',
+  operation: 'sheet' | 'rewrite' | 'botanical_sheet' | 'botanical_rewrite',
   firstKey: string,
   contextHash: string | null = null,
 ): ProviderMeter {

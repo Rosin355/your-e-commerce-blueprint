@@ -98,7 +98,7 @@ Deno.test('il servizio salva e rilegge il documento sul prodotto; revisione sepa
     const saved = await call({ action: 'marco_save', version: 0, document: doc, intent: 'edit' });
     assert.equal('revision' in saved && saved.revision, 1);
     const reopened = await call({ action: 'marco_open' });
-    assert.deepEqual('row' in reopened && reopened.row.document, doc);
+    assert.deepEqual('row' in reopened && reopened.row?.document, doc);
     await assert.rejects(
       call({ action: 'marco_save', version: 1, document: doc, intent: 'review', confirm: false }),
     );
