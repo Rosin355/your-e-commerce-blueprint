@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Ordine unico di rilascio e collaudo personale
+
+**BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il candidato 675b7ff resta tecnicamente pronto. Il budget 0/giorno e 0/mese verificato in produzione è condiviso da generazione botanica, proposte e riscritture Admin. Una quota 1/1 non riserva la chiamata al titolare. Finestra sospesa prima di qualsiasi modifica; baseline B, 0/0 e 2.000 token di output. [Ordine operativo e condizioni di arresto](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md#ordine-operativo-unico--decisione-sulla-quota)
+
 ## 3 dicembre 2026 · Preparazione rilascio controllato Editor
 
 **READY tecnico · collaudo con generazione BLOCKED dalle quote 0/giorno e 0/mese · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Confrontati bundle pubblico e marker Edge con la ricevuta della release. Preparati cambio coordinato e rollback verso d31c881 per il candidato 675b7ff. Nessuna attivazione. [Guida developer e rollback](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md) · [Checklist titolare e riscontro UI](release/editor-botanico-marco/COLLAUDO-TITOLARE-REVISIONE-UMANA.md)
