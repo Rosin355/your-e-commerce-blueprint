@@ -66,7 +66,7 @@ function simulation(
     seo: { title: options.useDefaultSeoTitle ? null : draft.seoTitle, description: draft.seoDescription },
     productType: draft.productType ?? '',
     vendor: options.remoteVendor ?? draft.vendor,
-    metafield: { value: id },
+    metafield: { namespace:'online_garden', key:'creation_id', type:'single_line_text_field', value: id },
     variants: {
       nodes: [{
         id: 'gid://shopify/ProductVariant/2',

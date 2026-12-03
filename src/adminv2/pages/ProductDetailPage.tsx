@@ -1,3 +1,4 @@
+import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { useState } from 'react';
 import ExistingSheetAssistant from '../components/ExistingSheetAssistant';
@@ -159,6 +160,12 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         </p>
       </header>
 
+      {marcoEnabled && context?.ordinaryCatalog && context.canWrite && !ADMIN_READ_ONLY_RELEASE && Number(params.get('revisione'))>0 &&
+        <MarcoCatalogTransfer key={product.productId+params.toString()} id={params.get('scheda') || product.productId}
+          productId={params.has('scheda') ? null : product.productId} destination={params.has('scheda') ? product.productId : undefined} revision={Number(params.get('revisione'))}
+          allowed={k=>allFields.some(f=>f.key===k && f.capabilities.canUpdate && f.version!==null && f.shopifySyncAllowed)}
+          current={k=> {const f=allFields.find(f=>f.key===k);return working[k] ?? prepared[product.productId+k]?.value ?? f?.value ?? f?.shopifyLiveValue;}}
+          prepare={(k,v)=>{const f=allFields.find(f=>f.key===k);if(f)prepareField(f,v);}}/>}
       <section aria-label="Percorso prodotto" className="rounded-lg border bg-card p-4">
         <h2 className="font-semibold">Stato e prossima azione</h2>
         <p>{shopifyLive.mapped && shopifyLive.publicationStatus !== 'DRAFT'

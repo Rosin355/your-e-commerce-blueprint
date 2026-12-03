@@ -119,6 +119,9 @@ export async function marcoWorkspace(
     if (name && typeof currentValueOf(name) === 'string') botanicalName = String(currentValueOf(name));
   }
   if (action === 'marco_open') {
+    const linkedOperation = p.catalogTransfer === true && !productId && row?.state === 'ready'
+      ? dataOf(await db.from('admin_product_operations').select('product_id')
+        .eq('actor', auth.userId).eq('request_key', id).maybeSingle()) : null;
     const history = row
       ? dataOf(
         await db.from('marco_editor_versions').select('revision,saved_at,state')
@@ -132,6 +135,7 @@ export async function marcoWorkspace(
     return {
       row: row ? { revision: row.revision, state: row.state, document: row.document } : null,
       original,
+      ...(p.catalogTransfer === true ? {catalogProductId: linkedOperation?.product_id ?? null} : {}),
       botanicalName,
       history,
       previous: previous?.document,

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { marcoHeadings, marcoVersion } from '../../supabase/functions/_shared/marco-sheet';
+import { emptyMarcoDocument, marcoHeadings, marcoVersion } from '../../supabase/functions/_shared/marco-sheet';
 const texts = JSON.parse(
   readFileSync(new URL('../tests/fixtures/marco-scheda-simulata.json', import.meta.url), 'utf8'),
 );
@@ -209,4 +209,50 @@ test('il collaudo C mostra la proposta separatamente e conserva bozza e SEO manu
   await expect(page.getByLabel('Titolo SEO')).toHaveValue('SEO manuale');
   expect(fixture.calls.filter(a => a === 'marco_generate')).toHaveLength(1);
   expect(fixture.calls.some(a => /marco_save|publish|shopify|sync_field/.test(a))).toBe(false);
+});
+
+test('trasferimento da revisione pronta, scelta SEO locale e recupero del prodotto associato', async ({page})=>{
+  const id='40000000-0000-4000-8000-000000000022';
+  const catalogId='40000000-0000-4000-8000-000000000033';
+  const fixture=await simulate(page);
+  let linked=false;
+  await page.route('**/functions/v1/**',async route=>{
+    const p=route.request().postDataJSON();
+    const reply=(value:object)=>route.fulfill({json:{ok:true,...value}});
+    if(p.action==='get_admin_context')return reply({roles:['editor'],ordinaryCatalog:true,canWrite:true,editableFieldKeys:['seo_title']});
+    if(p.action==='get_product_operations')return reply({operations:[]});
+    if(p.action==='get_product')return reply({
+      product:{productId:catalogId,sku:'TEST-1',entityType:'simple',isActive:true},
+      shopifyLive:{available:true,mapped:true,identityVerified:true,publicationStatus:'DRAFT'},history:[],
+      sections:[{key:'content',label:'Contenuti',fields:[{key:'seo_title',label:'Titolo SEO',value:'SEO del catalogo',
+        version:1,dataType:'text',editorType:'text',validationRules:{},syncState:'INTERNAL_ONLY',shopifySyncAllowed:true,
+        capabilities:{currentValueExists:true,canUpdate:true}}]}],
+    });
+    if(p.action==='get_field_definitions')return reply({definitions:[{key:'seo_title',label:'Titolo SEO',visible:true,editable:true}]});
+    if(p.action==='list_editorial_collections')return reply({collections:[]});
+    if(p.action==='marco_open'){
+      const document=emptyMarcoDocument('Yucca filamentosa');
+      document.seo.title='Titolo revisionato';
+      return reply({row:{document,revision:2,state:'ready'},catalogProductId:linked?catalogId:null,history:[],original:''});
+    }
+    await route.fallback();
+  });
+  await page.goto('/admin/products/new?gestione=1&bozza='+id+'&revisione=2');
+  const source=page.getByRole('region',{name:'Trasferimento scheda botanica'});
+  await source.getByText('Titolo SEO',{exact:true}).click();
+  await source.getByRole('button',{name:'Prepara questo campo',exact:true}).last().click();
+  await page.getByText('SEO facoltativa').click();
+  await expect(page.getByLabel('Titolo SEO',{exact:true})).toHaveValue('Titolo revisionato');
+  linked=true;
+  await page.reload();
+  await expect(source.getByRole('link')).toHaveAttribute('href','/admin/products/'+catalogId+'?gestione=1&scheda='+id+'&revisione=2');
+  await expect(page.getByRole('button',{name:'Editor avanzato'})).toHaveCount(0);
+  await source.getByRole('link').click();
+  await source.getByText('Titolo SEO',{exact:true}).click();
+  const field=source.locator('details[open]');
+  await expect(field).toContainText('SEO del catalogo');
+  await field.getByRole('button',{name:'Prepara questo campo'}).click();
+  await expect(page.locator('input[value="Titolo revisionato"]')).toHaveCount(1);
+  await expect(page.getByText('In modifica',{exact:true}).first()).toBeAttached();
+  expect(fixture.calls.some(a=>/save_new_product|create_shopify_draft|sync_field|marco_generate/.test(a))).toBe(false);
 });

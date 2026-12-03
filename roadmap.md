@@ -1,12 +1,11 @@
-# Mandato corrente — rilascio selettivo Editor botanico Marco, 30 novembre 2026
+# Rilascio Editor Marco + singolo collaudo Shopify — 3 dicembre 2026
 
-- [x] Baseline live 5cc0374/index-7EG2CTYO verificata; copie selettive byte-per-byte da 14944f2.
-- [x] Solo delta candidato e49f512 sulla baseline; storefront, archivio e API catalogo identici.
-- [x] Applicata 0026 autorizzata tramite coda esistente, con ricevuta 0027 senza SQL operativo; quattro tabelle private e quote 0/0 verificate.
-- [x] Test mirati Editor/Admin, manuale venti sezioni, salvataggio/riapertura/storico reali titolare e isolamento PASS; Marco simulato.
-- [x] Deploy della sola product-admin-ai; Publish afd71f4 osservato index-CfPBeTYW, moduli Editor live, catalogo/PDP e login archivio PASS.
-- [x] Ricevuta, guida e documenti con esiti effettivi e rollback selettivo.
-- [ ] Accesso personale Marco e riapertura sul dominio titolare — sessioni non disponibili; test reale preview/DB operativo titolare PASS.
-- [ ] UAT AI reale — non autorizzata, quote zero; resta FAIL/PENDING.
+- [x] Candidato 8e61b614 figlio diretto di 46e33bd; delta selettivo importato, nessuna migrazione/nuovo grant.
+- [ ] Riferimenti Edge/frontend ripristinabili e versioni registrate.
+- [ ] Test mirati e verifica frontend senza AI.
+- [ ] Deploy solo product-admin-api/product-admin-ai e Publish compatibile.
+- [ ] Un solo prodotto tecnico DRAFT, rilettura completa e aggiornamento dello stesso GID.
+- [ ] Controllo permessi effettivi Marco, senza elevazione.
+- [ ] Verbale, guida, matrice e stato aggiornati con esiti effettivi.
 
-PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+UAT AI reale resta separato e non autorizzato in questo mandato. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

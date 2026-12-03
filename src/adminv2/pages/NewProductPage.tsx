@@ -1,3 +1,5 @@
+import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
+import {catalogDraftKey, prepareMarcoDraftField} from '../lib/marcoCatalog';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { isManualDraftCuriosity } from '../../../supabase/functions/_shared/admin-v2-field-policy';
 import { useAuth } from '@/hooks/useAuth';
@@ -47,9 +49,10 @@ export default function NewProductPage() {
         owner={ctx.data.roles.includes('admin')} management={'/admin/products/new?gestione=1&bozza='+id}/>;
     }
   }
-  return <NewProductForm key={user?.id}/>;
+  return <NewProductForm key={user?.id + params.toString()} source={marcoEnabled && params.has('revisione') ? params.get('bozza') : null} revision={Number(params.get('revisione'))}/>;
 }
-function NewProductForm() {
+function NewProductForm({source,revision}:{source:string|null;revision:number}) {
+  const [transferReady,setTransferReady]=useState(false);
   const [draft, setDraft] = useState<ProductDraft>(initialDraft);
   const [descriptionRevision,setDescriptionRevision]=useState(0);
   const [uploading, setUploading] = useState(false);
@@ -103,13 +106,13 @@ function NewProductForm() {
       callCatalogCommand<{ result: { productId: string; operationId: string; state: string } }>({
         action: 'save_new_product',
         draft,
-        idempotencyKey: catalogue.data?.canaryRequestKey ?? key,
+        idempotencyKey: source ?? catalogue.data?.canaryRequestKey ?? key,
         confirm: reviewed || confirmed,
-      }, {reviewed}),
+      }, {reviewed, sourceDraftId:source ?? undefined}),
   });
   const send = useMutation({
     mutationFn: (request: string | {action:string;operationId:string}) =>
-      callCatalogCommand<{ result: { state: string }; metafieldVerification?: { fieldKey: string; namespace: string; key: string; type: string; value: string; state: 'VERIFIED' }[] }>({
+      callCatalogCommand<{ result: { state: string }; nativeVerification?: {fieldKey:string;state:string}[]; metafieldVerification?: { fieldKey: string; namespace: string; key: string; type: string; value: string; state: 'VERIFIED' }[] }>({
         action: typeof request==='string'?request:request.action,
         operationId: typeof request==='string'?save.data?.result.operationId:request.operationId,
         confirm: true,
@@ -196,6 +199,12 @@ function NewProductForm() {
         <h1 className='text-2xl font-semibold mt-2'>Nuovo prodotto</h1>
         <p>Compila la scheda e controlla l’anteprima prima di salvare la bozza interna.</p>
       </header>
+      {ordinary && source && revision > 0 && <MarcoCatalogTransfer id={source} productId={null} revision={revision} onAvailable={setTransferReady}
+        allowed={k=> !locked && catalogue.data?.canSaveDraft === true && adminContext.data?.editableFieldKeys?.includes(k) === true &&
+          definitions.data?.definitions.some(d=>d.key===k && d.visible && d.editable && (k==='curiosita' ? adminContext.data?.supportsManualDraftCuriosity && isManualDraftCuriosity(d) : !d.manual_only)) === true}
+        current={k=> {const field=catalogDraftKey(k);return field ? draft[field] : draft.botanical[k];}}
+        prepare={(k,v)=>{update(previous=>prepareMarcoDraftField(previous,k,v));setAdvanced(true);setStep(0);if(k==='description')setDescriptionRevision(n=>n+1);}}/>}
+      {(!source || transferReady) && <>
       <nav aria-label="Modalità editor" className="flex flex-wrap gap-2">
         <Button variant={!advanced?'default':'outline'} aria-pressed={!advanced} disabled={locked||uploading} onClick={()=>{setAdvanced(false);setStep(0);}}>Anteprima cliente</Button>
         <Button variant={advanced?'default':'outline'} aria-pressed={advanced} disabled={locked||uploading} onClick={()=>{setAdvanced(true);setStep(0);}}>Editor avanzato</Button>
@@ -409,6 +418,7 @@ function NewProductForm() {
             La bozza non è pubblicata. L’azione separata “Pubblica” nella scheda verifica dati, classe di spedizione e canale del sito.
           </p>
           <p>I valori del riepilogo sono salvati nell’Admin. La verifica della creazione riguarda la bozza Shopify. L’invio verifica separatamente ogni metafield richiesto; un errore richiede riconciliazione, non una nuova creazione.</p>
+          {send.data?.nativeVerification?.length ? <p>Campi prodotto verificati su Shopify · {send.data.nativeVerification.map(row=>row.fieldKey).join(', ')}</p> : null}
           {Boolean(send.data?.metafieldVerification?.length) && <section aria-label="Metafield verificati su Shopify" className="space-y-2">
             <h3 className="font-semibold">Metafield riletti e verificati su Shopify</h3>
             <dl className="space-y-2 break-words">{send.data?.metafieldVerification?.map(field => <div key={field.fieldKey}>
@@ -451,6 +461,7 @@ function NewProductForm() {
           </details>
         </section>
       )}
+      </>}
     </div>
   );
 }

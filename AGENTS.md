@@ -17,3 +17,5 @@
 - Botanical workspace documents and immutable revisions remain separate from synchronizable product values; the verified Edge gates and transactional budget protect editing without Shopify side effects.
 - Enable the authorized botanical frontend through one shared flag with an explicit false rollback override; keep the server workspace flag independent so UI rollback does not remove drafts or accounting.
 - Candidate migrations imported from GitHub are kept as unexecuted reference copies under docs/release until applied with the Lovable migration tool; drizzle/migrations is writable only by applying.
+
+- Transfer botanical revisions through a separate field-by-field projection with the source draft identity as the catalog request key; this preserves manual values and recovers the same Shopify operation without duplicate creation.

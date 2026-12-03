@@ -1,0 +1,31 @@
+{
+  "candidate": "8e61b6146d315666706ce53359253e9ef8f329df",
+  "base": "46e33bd1eb13501f55b7e5f85b8ea4dc4eca1fea",
+  "frontend": {
+    "asset": "index-BPno5nfS.js",
+    "sourceRef": "cf134f8 plus authorized delta 4c96b2c",
+    "bundleSha256": "d7ebf23b06141e57d29561c456b643d7b1862dbda8de8b615b9cb0afabaa81d9"
+  },
+  "edgeObserved": {
+    "product-admin-api": {
+      "status": 200,
+      "version": null,
+      "deployment_id": null
+    },
+    "product-admin-ai": {
+      "status": 200,
+      "version": "marco-botanical-e49f512-20261130-zero-budget",
+      "deployment_id": null
+    }
+  },
+  "apiAuthenticatedVersion": "admin-editor-v3-20261130",
+  "runtimeBinaryAttested": false,
+  "tests": {
+    "node": 46,
+    "deno": 45,
+    "pythonBrowserTransfer": "PASS",
+    "jsBrowserSuite": "blocked by installed browser version mismatch"
+  },
+  "schemaChanges": false,
+  "permissionChanges": false
+}

@@ -244,6 +244,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       setShowSheet(true);
     });
   }
+  const incomplete = allMarcoFields.filter(h => !(isSeoField(h) ? doc.seo[seoFields[h].key] : doc.texts[h])?.trim());
   function leave(e: React.MouseEvent) {
     if (busy || (dirty && !window.confirm('Uscire senza salvare le modifiche?'))) e.preventDefault();
   }
@@ -369,6 +370,9 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
                 </Button>
                 <a href='#marco-save' className='my-auto ml-auto underline'>Vai al salvataggio</a>
               </div>
+              <details><summary>Campi da completare ({incomplete.length})</summary>
+                <ul>{incomplete.map(h=><li key={h}>{isSeoField(h)?seoFields[h].label:h}</li>)}</ul>
+              </details>
               {doc.sourceWarnings.map((w) => <p key={w} className='text-sm text-amber-900'>{w}</p>)}
               {marcoHeadings.map((h) => (
                 <section key={h} aria-label={h} className='space-y-2 border-b py-3'>
@@ -456,6 +460,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
               >
                 Segna come revisionata
               </Button>
+              {!dirty && state === 'ready' && <Link className='underline' to={management+'&revisione='+version}>Prepara sincronizzazione Shopify</Link>}
               {!dirty && state === 'reviewed' && (
                 <Button variant='outline' onClick={() => save('ready')}>Pronta per sincronizzazione</Button>
               )}
