@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Preparazione collaudo Gemini C sulla bozza Yucca
+
+**PREPARATO, NON ATTIVATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza privata del titolare identificata, 28 fatti recuperati, appunti e SQL della quota nominativa predisposti ma non applicati. Impedimento: limite di una generazione per bozza già consumato il 30/11. Vedi `docs/release/editor-botanico-marco/VERBALE-PREPARAZIONE-COLLAUDO-GEMINI-C.md`.
+
 ## Quota botanica dedicata · Candidato al rilascio controllato
 
 **READY tecnico · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preparata la 0028 additiva, non applicata, e integrato l’Editor 675b7ff. I suggerimenti Admin restano sul budget ordinario. La quota botanica può aprirsi per una sola prenotazione nominativa e si richiude prima del provider. Produzione invariata. [Gestione quote e costo](release/editor-botanico-marco/GESTIONE-QUOTE-AI.md) · [Ordine operativo](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md)
