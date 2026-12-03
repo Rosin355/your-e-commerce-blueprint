@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Fattibilità prompt C direttamente da Lovable
+
+**NO-GO nel percorso Admin disponibile · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preview corrente su backend operativo condiviso; candidato C letto da GitHub, non caricato. Guardia C limitata allo stack locale preservata. Catalogo autenticato: Gemini 3 Flash Preview disponibile; tariffa input 0,000001/output 0,000006 crediti per token, nessun tetto complessivo verificato. Zero inferenze e zero scritture applicative. Proposto, non realizzato, banco effimero nel sandbox senza DB/Auth/Shopify: riuso di prompt C, contratto, parser e validatore, non collaudo end-to-end Admin. Preparazione e successivo invio unico richiedono autorizzazioni separate. [Riscontri e prossimo passaggio](release/editor-botanico-marco/FASE-6-COLLAUDO-REALE.md#verifica-diretta-da-lovable--3-dicembre-2026)
+
 ## 3 dicembre 2026 · Sblocco locale UAT
 
 **BLOCCATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sul Mac Apple silicon non è stato trovato un runtime Docker avviabile. Le porte alternative sono risultate disponibili al controllo. Stack e frontend fermi in attesa del primo avvio manuale di Docker Desktop. [Verifica e intervento richiesto](release/editor-botanico-marco/FASE-6-COLLAUDO-REALE.md#tentativo-di-sblocco-sul-mac-apple-silicon)
