@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Consegna Editor Marco e Shopify
+
+**IMPLEMENTATION READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Su base Lovable `46e33bd`, il candidato collega la revisione botanica pronta al DRAFT e al prodotto già associato. Verificati offline rilettura per campo, recupero idempotente, protezione SEO e consumo dei valori PDP. Rilascio, collaudo reale e quota ordinaria da autorizzare. [Matrice, guida Marco e checklist](release/editor-botanico-marco/CONSEGNA-MARCO-SHOPIFY.md)
+
 ## 3 dicembre 2026 · Candidato Editor con revisione SEO
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La generazione completa propone quattro campi SEO oltre alle venti sezioni botaniche. Accettazione per campo e salvataggio esplicito nella bozza. Compatibilità verificata offline; rilascio e collaudo SEO reale da autorizzare. [Contratto, mapping e procedura di rilascio](release/editor-botanico-marco/SEO-REVISIONE-UMANA.md)

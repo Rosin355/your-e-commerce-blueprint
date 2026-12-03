@@ -284,9 +284,9 @@ export async function callAdminApi<T = unknown>(
 
 /** An uncertain retry reuses the same server request, rather than issuing a new write. */
 const catalogRequests = new Map<string, string>();
-export async function callCatalogCommand<T = unknown>(body: Record<string, unknown>, options: {reviewed?:boolean} = {}): Promise<T> {
+export async function callCatalogCommand<T = unknown>(body: Record<string, unknown>, options: {reviewed?:boolean; sourceDraftId?:string} = {}): Promise<T> {
   const { idempotencyKey: supplied, ...identity } = body;
-  const fingerprint = JSON.stringify(identity);
+  const fingerprint = JSON.stringify(options.sourceDraftId ? [options.sourceDraftId, identity] : identity);
   let key = catalogRequests.get(fingerprint);
   if (!key) {
     key = typeof supplied === 'string' ? supplied : crypto.randomUUID();

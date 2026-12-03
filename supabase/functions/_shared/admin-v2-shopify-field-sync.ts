@@ -170,8 +170,8 @@ export async function readProductCoreSnapshot(
     PRODUCT_CORE_SNAPSHOT,
     { id },
   );
-  if (!data.product) {
-    throw new ShopifyFieldSyncError("BLOCK_SYNC", "Prodotto Shopify non trovato.");
+  if (!data.product || data.product.id !== id) {
+    throw new ShopifyFieldSyncError("BLOCK_SYNC", "Identità del prodotto Shopify non verificata.");
   }
   return data.product;
 }
@@ -298,10 +298,13 @@ export async function readExactMetafieldTarget(
     namespace: target.namespace,
     key: target.key,
   });
-  if (!data.product) {
-    throw new ShopifyFieldSyncError("BLOCK_SYNC", "Prodotto Shopify non trovato.");
+  const field = data.product?.metafield;
+  if (!data.product || data.product.id !== id || field === undefined ||
+      (field !== null && (field.namespace !== target.namespace || field.key !== target.key ||
+        (field.type !== target.valueType && !(isSeasonalField(target.key) && field.type === 'list.single_line_text_field')) || typeof field.value !== 'string'))) {
+    throw new ShopifyFieldSyncError("BLOCK_SYNC", "Identità o rilettura del metafield incompleta.");
   }
-  return data.product.metafield;
+  return field;
 }
 
 export function readProductCoreTargetValue(

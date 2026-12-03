@@ -187,7 +187,7 @@ function validatedFields(draft: ProductDraft, defs: FieldDefinition[]) {
   });
 }
 const PRODUCT_FIELDS =
-  `id handle status title shortIntro:metafield(namespace:"custom",key:"short_intro"){type value} descriptionHtml vendor productType tags seo { title description } metafield(namespace:"online_garden",key:"creation_id") { value } collections(first:250){nodes{id} pageInfo{hasNextPage}} media(first:20){nodes{id status alt ... on MediaImage{image{url}}} pageInfo{hasNextPage}} variants(first:100) { nodes { id sku price compareAtPrice selectedOptions { name value } } pageInfo { hasNextPage } }`;
+  `id handle status title shortIntro:metafield(namespace:"custom",key:"short_intro"){type value} descriptionHtml vendor productType tags seo { title description } metafield(namespace:"online_garden",key:"creation_id") { namespace key type value } collections(first:250){nodes{id} pageInfo{hasNextPage}} media(first:20){nodes{id status alt ... on MediaImage{image{url}}} pageInfo{hasNextPage}} variants(first:100) { nodes { id sku price compareAtPrice selectedOptions { name value } } pageInfo { hasNextPage } }`;
 interface ShopifyDraft {
   id: string;
   handle: string;
@@ -199,7 +199,7 @@ interface ShopifyDraft {
   productType: string;
   tags: string[];
   seo: { title: string | null; description: string | null };
-  metafield: { value: string } | null;
+  metafield: {namespace:string;key:string;type:string;value:string} | null;
   collections: { nodes: {id:string}[]; pageInfo: {hasNextPage:boolean} };
   media?: { nodes: {id:string;status:string;alt:string | null;image?:{url:string}|null}[];pageInfo:{hasNextPage:boolean} };
   variants: {
@@ -212,9 +212,27 @@ function draftDescriptionHtml(text: string) {
   return text.includes('<') ? text : text.replace(/\n/g, '<br>');
 }
 
+function verifyNativeDraftFields(draft: ProductDraft, product?: ShopifyDraft) {
+  const values = [
+    ['title', draft.title, product?.title],
+    ['description', draftDescriptionHtml(draft.description).trim(), product?.descriptionHtml?.trim()],
+    ['seo_title', draft.seoTitle, product?.seo?.title === null ? product?.title : product?.seo?.title],
+    ['seo_description', draft.seoDescription, product?.seo?.description],
+  ];
+  return values.filter(([,expected]) => Boolean(expected)).map(([fieldKey,expected,actual]) => ({
+    fieldKey, state: actual == null ? 'UNREAD' : expected === actual ? 'VERIFIED' : 'NOT_VERIFIED',
+  }));
+}
+
+function hasDraftIdentity(product: ShopifyDraft, operationId: string) {
+  const marker = product.metafield;
+  return product.handle === 'og-draft-' + operationId && marker?.namespace === 'online_garden' &&
+    marker.key === 'creation_id' && marker.type === 'single_line_text_field' && marker.value === operationId;
+}
+
 function verifiedLinks(draft: ProductDraft, opId: string, product: ShopifyDraft, collections: string[]) {
   demand(
-    product.metafield?.value === opId && product.handle === `og-draft-${opId}` &&
+    hasDraftIdentity(product, opId) &&
       !product.variants.pageInfo.hasNextPage,
     'Identità della bozza non verificata.',
   );
@@ -743,7 +761,7 @@ export async function handleOperational(
     ).catch(() => null);
     if (found?.products?.nodes?.length !== 1) throw new OperationalError('NEEDS_RECONCILIATION',
       'Bozza non individuata univocamente: attendere o verificare manualmente, senza reinviare.',
-      {metafieldVerification: [...unreadDraftMetafields(metafieldPlan), ...(comparison?.blocked ?? [])]});
+      {nativeVerification: verifyNativeDraftFields(draft), metafieldVerification: [...unreadDraftMetafields(metafieldPlan), ...(comparison?.blocked ?? [])]});
     product = found.products.nodes[0];
   } else {
     demand(
@@ -832,7 +850,7 @@ export async function handleOperational(
       const created = await shopify<
         { productSet: { product: ShopifyDraft | null; userErrors: { message: string; field?: string[] }[] } }
       >(
-        `mutation AdminCreateDraft($input:ProductSetInput!){productSet(input:$input,synchronous:true){product{${PRODUCT_FIELDS}} userErrors{message}}}`,
+        `mutation AdminCreateDraft($input:ProductSetInput!){productSet(input:$input,synchronous:true){product{${PRODUCT_FIELDS}} userErrors{field message}}}`,
         { input },
       );
       if (created.productSet.userErrors.length) {
@@ -843,7 +861,7 @@ export async function handleOperational(
         const rows = unreadDraftMetafields(metafieldPlan).map((row, index) => ({
           ...row, state: rejected.includes(index) ? 'REJECTED' : row.state,
         }));
-        throw new OperationalError('NEEDS_RECONCILIATION', 'Shopify ha rifiutato la creazione. Verifica lo stato della stessa operazione.', {metafieldVerification: rows});
+        throw new OperationalError('NEEDS_RECONCILIATION', 'Shopify ha rifiutato la creazione. Verifica lo stato della stessa operazione.', {nativeVerification: verifyNativeDraftFields(draft), metafieldVerification: rows});
       }
       demand(
         created.productSet.product,
@@ -853,7 +871,7 @@ export async function handleOperational(
         `query VerifyDraft($id:ID!){product(id:$id){${PRODUCT_FIELDS}}}`,
         { id: created.productSet.product.id },
       );
-      demand(read.product, 'Rilettura Shopify non disponibile.');
+      demand(read.product && read.product.id === created.productSet.product.id, 'Identità della rilettura Shopify non verificata.');
       product = read.product;
     } catch (cause) {
       await db.from('admin_product_operations').update({ state: 'NEEDS_RECONCILIATION' }).eq(
@@ -863,17 +881,20 @@ export async function handleOperational(
       if (cause instanceof OperationalError && cause.details) throw cause;
       throw new OperationalError('NEEDS_RECONCILIATION',
         'Esito Shopify incerto. Usare Recupera stato; non creare una nuova richiesta.',
-        {metafieldVerification: unreadDraftMetafields(metafieldPlan)});
+        {nativeVerification: verifyNativeDraftFields(draft), metafieldVerification: unreadDraftMetafields(metafieldPlan)});
     }
   }
   if (canary && scope?.shopifyProductId && product.id !== scope.shopifyProductId) {
     throw new OperationalError('FORBIDDEN', 'Product GID diverso da quello approvato per il canary.');
   }
+  let nativeVerification = verifyNativeDraftFields(draft);
   let links: ReturnType<typeof verifiedLinks>;
   let metafieldVerification: Awaited<ReturnType<typeof verifyDraftMetafields>> | undefined;
   try {
-    demand(product.handle === 'og-draft-' + op.id && product.metafield?.value === op.id, 'Identità Shopify da riconciliare.');
+    demand(hasDraftIdentity(product, op.id), 'Identità Shopify da riconciliare.');
+    nativeVerification = verifyNativeDraftFields(draft, product);
     metafieldVerification = await verifyDraftMetafields(product.id, metafieldPlan, shopify, Boolean(comparison), comparison?.blocked);
+    demand(nativeVerification.every(field=>field.state === 'VERIFIED'), 'Valori nativi Shopify diversi o incompleti.');
     links = verifiedLinks(draft, op.id, product, collections);
   } catch (error) {
     // IN_FLIGHT is a one-way claim. A completed operation must never be reopened.
@@ -881,7 +902,7 @@ export async function handleOperational(
       .eq('id', op.id).eq('state', 'IN_FLIGHT').eq('payload_hash', op.payload_hash);
     throw new OperationalError('NEEDS_RECONCILIATION',
       error instanceof OperationalError ? error.message : 'Campi Shopify non verificati: riconciliare senza ricreare.',
-      (error instanceof OperationalError && error.details) || {metafieldVerification: metafieldVerification ?? [...unreadDraftMetafields(metafieldPlan), ...(comparison?.blocked ?? [])]});
+      {nativeVerification, metafieldVerification: metafieldVerification ?? [...unreadDraftMetafields(metafieldPlan), ...(comparison?.blocked ?? [])], ...(error instanceof OperationalError ? error.details : {})});
   }
   await checkDraftVersion(db, op, ['IN_FLIGHT', 'NEEDS_RECONCILIATION', 'VERIFIED_DRAFT']);
   const { data: result, error: completeError } = await db.rpc('admin_complete_draft', {
@@ -894,8 +915,8 @@ export async function handleOperational(
     throw new OperationalError(
       'NEEDS_RECONCILIATION',
       'Bozza Shopify individuata; mapping interno da recuperare con la stessa operazione.',
-      {metafieldVerification},
+      {nativeVerification, metafieldVerification},
     );
   }
-  return { ok: true, result, metafieldVerification };
+  return { ok: true, result, nativeVerification, metafieldVerification };
 }

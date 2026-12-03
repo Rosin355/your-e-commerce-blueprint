@@ -12,7 +12,7 @@ const labels: Record<string, string> = {
 
 export default function DraftVerificationError({ error }: { error: Error }) {
   const details = error instanceof AdminApiError ? error.details : undefined;
-  const rows = details?.metafieldVerification ?? details?.adminFieldVerification;
+  const rows = [details?.nativeVerification, details?.metafieldVerification, details?.adminFieldVerification].flatMap(items => Array.isArray(items) ? items : []);
   const productId = details?.productId;
   return <div role="alert">
     <p>{error.message}</p>
