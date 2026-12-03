@@ -32,3 +32,9 @@ Una migrazione che sostituisce solo il vincolo `marco_editor_pilot_yucca_owner_o
 - Dopo: vincolo su titolare + bozza bce01e5a… + `sheet`, `NOT VALID`; prenotazione storica della vecchia bozza preservata (1); nuova bozza revisione 1, 0 prenotazioni; quote botaniche 0/0, generici 0/0; secret MARCO_EDITOR_PROMPT presente e non modificato; Gateway 0 richieste dalle 18:00.
 - Nessun altro vincolo/funzione/codice riferisce la vecchia bozza.
 - Rollback: `correzione-incidente-20261203/rollback.sql` (da applicare come nuova migrazione).
+
+## Aggiornamento 19:11 UTC — QUOTA_READY_NO_SEND
+- Preflight: 30 migrazioni registrate, vincolo 0029 attivo (NOT VALID) sulla bozza bce01e5a…; bozza del titolare, senza prodotto, revisione 1, 0 prenotazioni; limite 1 per bozza, output 2.000; quote 0/0.
+- Quota botanica 1/1 aperta per titolare 7c7cf913… e bozza bce01e5a…, scadenza 2026-12-03 20:11:25 UTC. Generici 0/0. Chiusura automatica alla prima prenotazione (marco_editor_reserve).
+- MARCO_EDITOR_PROMPT: presente, valore non leggibile dall'agente; non modificato.
+- Nessuna generazione inviata.

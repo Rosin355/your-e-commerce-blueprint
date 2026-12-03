@@ -996,3 +996,6 @@ Vincolo pilota legato alla vecchia bozza; correzione preparata non applicata; qu
 
 ## 2026-12-03 19:10 UTC — Vincolo Yucca aggiornato (0029)
 CONSTRAINT_UPDATED, quota ancora chiusa, nessuna generazione. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 19:11 UTC — Quota nominativa riaperta
+QUOTA_READY_NO_SEND, scadenza 20:11:25 UTC. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
