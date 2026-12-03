@@ -13,3 +13,9 @@
 
 ## Impedimento
 `product_generations = 1` e la bozza ha già una prenotazione `sheet` inviata il 30/11 (pool ordinario). `marco_editor_reserve` conta tutte le prenotazioni `sheet` sul target: la quota nominativa da sola verrebbe rifiutata (zero invii, nessun costo). Serve decisione: alzare temporaneamente `product_generations` a 2 (parametro globale, mitigato da quote 0/0 e trial vincolato) oppure usare una nuova bozza.
+
+## 3 dicembre 2026 · Nuova bozza «Yucca filamentosa — Collaudo AI C»
+
+**NON CREATA DALL'AGENTE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il titolare ha scelto una nuova bozza invece di modificare il limite per bozza. L'agente non ha una sessione reale del titolare: gli strumenti disponibili userebbero un token generato al posto suo, cioè un'impersonazione, e una scrittura SQL diretta salterebbe il percorso Admin. Creazione affidata al titolare: `/admin/products/new` → Scrivi a mano → nome «Yucca filamentosa — Collaudo AI C» → appunti `collaudo-gemini-c-bozza/APPUNTI-YUCCA-28-FATTI.txt` (SHA `4573a41b…e03c`) → Salva bozza. Vecchia bozza, limiti, quote 0/0, prompt B e permessi invariati.
+
+Nota: il ramo UAT locale accetta solo il nome esatto «Yucca filamentosa», ma non è attivo in produzione. La quota nominativa ordinaria non controlla il nome.

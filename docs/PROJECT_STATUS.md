@@ -1,3 +1,7 @@
+## 3 dicembre 2026 · Nuova bozza Collaudo AI C
+
+**IN ATTESA DEL TITOLARE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza non creata dall'agente, che non ha una sessione reale del titolare. Il testo dei 28 fatti da inserire a mano è pronto. Limiti, quote 0/0, prompt B e permessi invariati.
+
 ## 3 dicembre 2026 · Preparazione collaudo Gemini C sulla bozza Yucca
 
 **PREPARATO, NON ATTIVATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza privata del titolare identificata, 28 fatti recuperati, appunti e SQL della quota nominativa predisposti ma non applicati. Impedimento: limite di una generazione per bozza già consumato il 30/11. Vedi `docs/release/editor-botanico-marco/VERBALE-PREPARAZIONE-COLLAUDO-GEMINI-C.md`.
