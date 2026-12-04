@@ -257,8 +257,19 @@ test('trasferimento da revisione pronta, scelta SEO locale e recupero del prodot
   await source.getByText('Titolo SEO',{exact:true}).click();
   const field=source.locator('details[open]');
   await expect(field).toContainText('SEO del catalogo');
+  await field.getByRole('button',{name:'Rifiuta proposta'}).click();
+  await expect(field).toContainText('SEO del catalogo');
+  await field.getByRole('button',{name:'Rivedi proposta'}).click();
+  await field.getByRole('button',{name:'Modifica proposta'}).click();
+  await field.getByRole('textbox').fill('SEO revisionata per questa destinazione');
+  await field.getByRole('button',{name:'Chiudi modifica'}).click();
+  await expect(field).toContainText('SEO del catalogo');
+  page.once('dialog',dialog=>dialog.dismiss());
   await field.getByRole('button',{name:'Prepara questo campo'}).click();
-  await expect(page.locator('input[value="Titolo revisionato"]')).toHaveCount(1);
+  await expect(page.locator('input[value="SEO revisionata per questa destinazione"]')).toHaveCount(0);
+  page.once('dialog',dialog=>dialog.accept());
+  await field.getByRole('button',{name:'Prepara questo campo'}).click();
+  await expect(page.locator('input[value="SEO revisionata per questa destinazione"]')).toHaveCount(1);
   await expect(page.getByText('In modifica',{exact:true}).first()).toBeAttached();
   expect(fixture.calls.some(a=>/save_new_product|create_shopify_draft|sync_field|marco_generate/.test(a))).toBe(false);
 });
@@ -324,4 +335,37 @@ test('il titolare può consultare i limiti storici quando è selezionato il pilo
   await page.getByText('Dettagli avanzati · Limiti del pilota').click();
   await expect(page.getByText('Configura limiti')).toBeVisible();
   expect(fixture.calls).not.toContain('marco_limits');
+});
+
+test('Yucca trasferisce le sole specifiche revisionate con grant per destinazione',async({page})=>{
+  const id='40000000-0000-4000-8000-000000000022';
+  const fixture=await simulate(page);
+  await page.route('**/functions/v1/**',async route=>{
+    const {action}=route.request().postDataJSON();
+    const reply=(value:object)=>route.fulfill({json:{ok:true,...value}});
+    if(action==='get_admin_context')return reply({roles:['editor'],ordinaryCatalog:true,canWrite:true,
+      supportsMarcoPdpFields:true,editableFieldKeys:['attributi_prodotto']});
+    if(action==='get_field_definitions')return reply({definitions:[{key:'attributi_prodotto',label:'Specifiche rapide',
+      editor_type:'json',data_type:'json',visible:true,editable:true,validation_rules:{}}]});
+    if(action==='marco_open'){
+      const document=emptyMarcoDocument('Yucca gloriosa');
+      document.texts={Famiglia:'Famiglia dalla fonte','Origine e habitat':'Habitat dalla fonte'};
+      return reply({row:{document,revision:2,state:'ready'},catalogProductId:null,history:[],original:''});
+    }
+    await route.fallback();
+  });
+  await page.goto('/admin/products/new?gestione=1&bozza='+id+'&revisione=2');
+  const transfer=page.getByRole('region',{name:'Trasferimento scheda botanica'});
+  const habitat=transfer.locator('details').filter({has:page.locator('summary',{hasText:/^Origini e habitat$/})});
+  await habitat.locator('summary').first().click();
+  await expect(habitat.getByRole('button',{name:'Prepara questo campo'})).toBeDisabled();
+  const specs=transfer.locator('details').filter({has:page.locator('summary',{hasText:/^Specifiche rapide$/})});
+  await specs.locator('summary').first().click();
+  await specs.getByRole('button',{name:'Modifica proposta'}).click();
+  await specs.getByLabel('Valore 1',{exact:true}).fill('Valore rivisto');
+  await specs.getByRole('button',{name:'Prepara questo campo'}).click();
+  await page.locator('details > summary').filter({hasText:/^Botanica$/}).click();
+  await expect(page.locator('[id=attributi_prodotto]').getByLabel('Valore 1',{exact:true})).toHaveValue('Valore rivisto');
+  await expect(page.locator('[id=attributi_prodotto]').getByRole('checkbox')).not.toBeChecked();
+  expect(fixture.calls.some(a=>/save_new_product|create_shopify_draft|sync_field|marco_generate/.test(a))).toBe(false);
 });

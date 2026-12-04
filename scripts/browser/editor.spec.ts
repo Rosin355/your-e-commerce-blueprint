@@ -157,3 +157,15 @@ for (const type of ['json','list.single_line_text_field']) test('PDP: caratteris
     await expect(list).toHaveText([...items]);
   }
 });
+
+test('specifiche rapide manuali, modifica e rimozione senza scritture',async({page})=>{
+ await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ await page.goto('/scripts/browser/editor.html');
+ await page.getByRole('button',{name:'Aggiungi attributo'}).click();
+ await page.getByLabel('Attributo 1',{exact:true}).fill('Famiglia');
+ await page.getByLabel('Valore 1',{exact:true}).fill('Fonte revisionata');
+ await expect(page.getByTestId('attributes')).toHaveText('[{"key":"Famiglia","value":"Fonte revisionata"}]');
+ await page.getByRole('button',{name:'Rimuovi attributo 1'}).click();
+ await expect(page.getByTestId('attributes')).toHaveText('[]');
+ await expect(page.getByLabel('Sincronizzazioni',{exact:true})).toHaveText('0');
+});

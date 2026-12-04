@@ -147,3 +147,41 @@ test('curiosità manuale confermata richiede il mapping esatto e il tipo Shopify
   await assert.rejects(()=>planDraftMetafields(input,[field],gql([{key:'curiosita',type:'json'}])),/incompatibile/);
   await assert.rejects(()=>planDraftMetafields({...input,botanicalConfirmedKeys:[]},[field],definitions),/Conferma/);
 });
+
+test('Cosa lo rende speciale usa la definizione osservata ed esige conferma',async()=>{
+ const input=draft({special_bullets:['Primo punto','Secondo punto']});
+ const registry=[def('special_bullets','json','multiselect')];
+ const shopify=gql([{key:'special_bullets',type:'multi_line_text_field'}]);
+ const plan=await planDraftMetafields(input,registry,shopify);
+ assert.equal(plan[0].value,'Primo punto\nSecondo punto');
+ delete input.botanicalConfirmedKeys;
+ await assert.rejects(()=>planDraftMetafields(input,registry,shopify),/Conferma/);
+});
+
+test('sei destinazioni PDP, tipizzazione, conferme e rilettura per lo stesso GID',async()=>{
+ const {MARCO_PDP_FIELDS} = await import('../../supabase/functions/_shared/marco-pdp-fields.ts');
+ const registry=MARCO_PDP_FIELDS.map(key=>({...def(key,key==='attributi_prodotto'?'json':'text',key==='attributi_prodotto'?'json':'textarea'),
+   manual_only:key==='curiosita',applies_to:'product' as const,field_group:'botanical' as const}));
+ const rows=[{key:'Famiglia',value:'Fonte verificata'}];
+ const d=draft(Object.fromEntries(registry.map(f=>[f.key,f.key==='attributi_prodotto'?rows:'Testo revisionato'])));
+ const types=registry.map(f=>({key:f.key,type:f.key==='attributi_prodotto'?'json':'multi_line_text_field'}));
+ const plan=await planDraftMetafields(d,registry,gql(types));
+ assert.deepEqual(plan.map(p=>p.fieldKey),MARCO_PDP_FIELDS);
+ const id='gid://shopify/Product/16064564724052';
+ const verified=await verifyDraftMetafields(id,plan,async <T>(_q:string,v:Record<string,unknown>)=>{
+   assert.equal(v.id,id);
+   return {product:{id,metafields:{nodes:plan,pageInfo:{hasNextPage:false}}}} as T;
+ });
+ assert.equal(verified.length,6);
+ await assert.rejects(()=>planDraftMetafields(d,registry,gql(types.slice(1))),/assente/);
+ d.botanicalConfirmedKeys=d.botanicalConfirmedKeys!.slice(1);
+ await assert.rejects(()=>planDraftMetafields(d,registry,gql(types)),/Conferma/);
+});
+
+test('anteprima e riepilogo persistito mostrano le destinazioni PDP presenti e tutte le coppie',async()=>{
+ const {projectDraft}=await import('../../supabase/functions/_shared/admin-draft-view.ts');
+ const d=draft({attributi_prodotto:[{key:'Famiglia',value:'Verificata'}],care_info:'Testo revisionato'});
+ assert.deepEqual(projectDraft(d,new Map()).pdpFields,[
+   {key:'attributi_prodotto',value:'Famiglia: Verificata'},{key:'care_info',value:'Testo revisionato'}
+ ]);
+});

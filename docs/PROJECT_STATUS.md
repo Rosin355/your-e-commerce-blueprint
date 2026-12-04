@@ -1,3 +1,11 @@
+## 4 dicembre 2026 · Parità editoriale Dalia Glory
+
+Il candidato estende la revisione privata, il catalogo Admin e product-admin-api alle sei destinazioni PDP. Predisposti registro per le coppie attributo/valore, creazione controllata del primo valore e grant nominativo reversibile. La policy AI resta V1. Rilascio e UAT reale richiedono autorizzazione. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, prove e rollback](release/editor-botanico-marco/PARITA-DALIA.md)
+
+## Parità PDP Dalia Glory · precedente candidato 00f26de
+
+Verificati 20 metafield sulla Dalia e 13 sulla Yucca. Preparati trasferimento dei punti speciali, difficoltà esplicita e periodi confermabili per campo. Quattro componenti dedicati restano bloccati per Marco. La produzione resta sulla release V1. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, prove e rollback](release/editor-botanico-marco/PARITA-DALIA.md)
+
 
 ## Admin Marco ordinario · candidato del 4 dicembre 2026
 

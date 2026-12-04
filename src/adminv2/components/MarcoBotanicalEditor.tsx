@@ -68,13 +68,14 @@ function plainOriginal(html: string) {
 }
 const describeError = (e: unknown) =>
   e instanceof Error ? e.message : 'Operazione interrotta. I testi restano disponibili.';
-export default function MarcoBotanicalEditor({ id, productId, title, canAi, owner, management }: {
+export default function MarcoBotanicalEditor({ id, productId, title, canAi, owner, management, catalogSources = [] }: {
   id: string;
   productId: string | null;
   title: string;
   canAi: boolean;
   owner: boolean;
   management: string;
+  catalogSources?: {label:string; text:string}[];
 }) {
   const [doc, setDoc] = useState<MarcoDocument>(() => emptyMarcoDocument(title));
   const [version, setVersion] = useState(0), [state, setState] = useState<MarcoState>('incomplete');
@@ -344,6 +345,15 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
                   onChange={e => change({ ...doc, name: e.target.value || speciesName(doc),
                     botanicalName: e.target.value ? speciesName(doc) : undefined })} />
               </label>
+              {catalogSources.length > 0 && <details><summary>Testi esistenti del catalogo</summary>
+                {catalogSources.map(({label,text}) => <section key={label}>
+                  <h3>{label}</h3><p className="whitespace-pre-line">{text}</p>
+                  <Button type="button" disabled={[doc.notes,text].filter(Boolean).join('\n').length > 12000}
+                    onClick={() => change({...doc,notes:[doc.notes,text].filter(Boolean).join('\n')})}>
+                    Ho verificato il testo di {label}, aggiungi agli appunti
+                  </Button>
+                </section>)}
+              </details>}
               <label className='block'>
                 Descrizione originale o appunti<Textarea
                   className='min-h-32'

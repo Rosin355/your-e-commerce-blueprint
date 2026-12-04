@@ -681,3 +681,45 @@ test("SEO titolo nullo: il nome prodotto corrispondente non richiede una mutatio
   assert.equal(result.writePerformed, false);
   assert.equal(s.writes, 0);
 });
+
+test('sei destinazioni esistenti o mancanti usano il GID confermato, confronto atomico e rilettura',async()=>{
+ const {MARCO_PDP_FIELDS}=await import('../../supabase/functions/_shared/marco-pdp-fields.ts');
+ const productId='gid://shopify/Product/16064564724052';
+ for(const key of MARCO_PDP_FIELDS){
+   const json=key==='attributi_prodotto';
+   const def=definition({key,data_type:json?'json':'text',editor_type:json?'json':'textarea',
+     shopify_mapping:{type:'metafield',namespace:'custom',key}});
+   const target=resolveShopifyTarget(def)!;
+   const expected=serializeValueForShopify(def,json?[{key:'Famiglia',value:'Verificata'}]:'Testo revisionato');
+   const type=json?'json':'multi_line_text_field';
+   let value:string|null=json?null:'Valore originale', writes=0, reads=0;
+   const graphql:ShopifyGraphQL=async<T>(query:string,vars?:Record<string,unknown>)=>{
+     if(query.includes('metafieldDefinitions')){
+       reads++;
+       assert.equal(vars?.id,productId);assert.equal(vars?.key,key);
+       return {product:{id:productId,metafield:value===null?null:{key,namespace:'custom',type,value,compareDigest:'digest'}},
+         metafieldDefinitions:{nodes:[{key,namespace:'custom',type:{name:type},access:{storefront:'PUBLIC_READ'}}]}} as T;
+     }
+     assert.match(query,/metafieldsSet/);
+     assert.deepEqual(vars?.metafields,[{ownerId:productId,namespace:'custom',key,type,compareDigest:value===null?null:'digest',value:expected}]);
+     writes++;
+     value=json?'[{"value":"Verificata","key":"Famiglia"}]':String(expected);
+     return {metafieldsSet:{userErrors:[]}} as T;
+   };
+   await performVerifiedShopifyFieldWrite({productId,sku:'fixture',target,expected,expectedRemote:value,
+     hasExpectedRemote:true,previousVerifiedValue:null,previousVerifiedAt:null,graphql});
+   assert.equal(reads,2);assert.equal(writes,1);
+ }
+});
+
+test('specifiche rapide opache e definizioni private bloccano prima della mutation',async()=>{
+ const target={kind:'metafield',namespace:'custom',key:'attributi_prodotto',valueType:'json'} as const;
+ for(const [access,value] of [['PUBLIC_READ','[{"nome":"Altezza"}]'],['NONE','[]']]){
+   const graphql:ShopifyGraphQL=async<T>(query:string)=>{
+     assert.match(query,/metafieldDefinitions/);
+     return {product:{id:'gid://shopify/Product/1',metafield:{namespace:'custom',key:target.key,type:'json',value,compareDigest:'digest'}},
+       metafieldDefinitions:{nodes:[{namespace:'custom',key:target.key,type:{name:'json'},access:{storefront:access}}]}} as T;
+   };
+   await assert.rejects(()=>readExactMetafieldTarget('1',target,graphql),/verificabili/);
+ }
+});

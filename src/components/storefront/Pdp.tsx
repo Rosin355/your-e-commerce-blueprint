@@ -1,3 +1,4 @@
+import { readBotanicalPeriod } from '../../../supabase/functions/_shared/botanical-period';
 import { sanitizeProductDescription } from './productDescription';
 import './productDescription.css';
 import { formatMoney, formatProductPrice } from "@/lib/storefront-money";
@@ -48,26 +49,6 @@ interface PdpProps {
 }
 
 const MONTH_LABELS = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
-
-const MONTH_MAP: Record<string, number> = {
-  gennaio: 0, febbraio: 1, marzo: 2, aprile: 3, maggio: 4, giugno: 5,
-  luglio: 6, agosto: 7, settembre: 8, ottobre: 9, novembre: 10, dicembre: 11,
-  gen: 0, feb: 1, mar: 2, apr: 3, mag: 4, giu: 5,
-  lug: 6, ago: 7, set: 8, ott: 9, nov: 10, dic: 11,
-};
-
-function parseMonthsFromValue(value: string): number[] {
-  let months: string[];
-  try {
-    const parsed: unknown = JSON.parse(value);
-    months = Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : value.split(/[,\n]/);
-  } catch {
-    months = value.split(/[,\n]/);
-  }
-  return months
-    .map((m) => MONTH_MAP[m.trim().toLowerCase()])
-    .filter((m): m is number => typeof m === "number");
-}
 
 const SLOT_STYLES: Record<SeasonalCalendarSlot["id"], { bar: string; legend: string }> = {
   flowering: { bar: "bg-[#f4c2c2]", legend: "bg-[#f4c2c2]" },
@@ -469,12 +450,16 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
 
                     <div className="flex flex-col gap-2">
                       {seasonalCalendar.map((slot) => {
-                        const activeMonths = parseMonthsFromValue(slot.value);
+                        const period = readBotanicalPeriod(slot.value);
+                        const activeMonths = period.months;
+                        const note = period.state === 'missing' ? 'Periodo non compilato' :
+                          period.state === 'not_applicable' ? 'Non applicabile' : slot.value;
                         const style = SLOT_STYLES[slot.id];
                         return (
                           <div key={slot.id} className="flex items-center gap-3">
                             <span className="text-xs font-medium text-foreground w-[100px] shrink-0 text-right">
-                              {slot.label}<span className="sr-only">: {activeMonths.length ? activeMonths.map(month => MONTH_LABELS[month]).join(", ") : slot.value}</span>
+                              {slot.label}{activeMonths.length ? <span className="sr-only">: {activeMonths.map(month => MONTH_LABELS[month]).join(", ")}</span> :
+                                <small className="block font-normal">{note}</small>}
                             </span>
                             <div className="grid grid-cols-12 flex-1 gap-[2px]">
                               {Array.from({ length: 12 }, (_, i) => {
