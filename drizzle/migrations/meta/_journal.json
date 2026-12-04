@@ -225,6 +225,13 @@
       "when": 1796398505607,
       "tag": "0031_marco_ai_policy_v1",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796403773012,
+      "tag": "0032_marco_parita_dalia_attiva",
+      "breakpoints": true
     }
   ]
 }
