@@ -1,3 +1,4 @@
+import SourceWarningReview from './SourceWarningReview';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -51,7 +52,8 @@ function ReviewField({ heading, field, onEdit, onAccept, onReject, onRegenerate 
       {stylistic.map((issue, i) => <p key={i}>{issue.claim}</p>)}</details>}
     {field.assessment.issues.filter(issue => issue.reason !== paraphraseReason).map((issue, i) => <p key={i}><mark>{issue.claim}</mark> — {issue.reason}</p>)}
     {field.sources.map((source, i) => <p key={i}>Fonte {field.atoms[i]} · {source}</p>)}
-    {field.sourceWarnings.map(w => <p key={w}>{w}</p>)}
+    {field.sourceWarnings.length > 0 && <div><p>Avvisi sulle fonti della proposta originale</p>
+      {field.sourceWarnings.map(w => <p key={w}>{w}</p>)}</div>}
     {field.edited.length > max && <p>Riduci il testo a {max} caratteri prima di accettare.</p>}
     {heading === 'seo_slug' && field.edited && !validSlug(field.edited) && <p>Usa minuscole, numeri e trattini singoli.</p>}
     <Button disabled={!field.edited.trim() || field.edited.length > max || (heading === 'seo_slug' && !validSlug(field.edited))} onClick={onAccept}>Accetta campo</Button>
@@ -125,8 +127,14 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
-  function change(next: MarcoDocument) {
+  function change(next: MarcoDocument, restoring = false) {
     if (next.botanicalName !== doc.botanicalName || next.name !== doc.name || next.notes !== doc.notes) setPending({});
+    if (!restoring && next.sourceWarningResolutions?.length && (next.texts !== doc.texts ||
+      next.seo !== doc.seo || next.notes !== doc.notes || next.name !== doc.name ||
+      next.botanicalName !== doc.botanicalName || next.generated !== doc.generated)) {
+      next = {...next};
+      delete next.sourceWarningResolutions;
+    }
     setDoc(next);
     setDirty(true);
     setMessage('');
@@ -239,7 +247,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         throw new Error('La bozza è cambiata. Riaprila prima di recuperare una versione.');
       }
       setPending({});
-      change(res.previous);
+      change(res.previous, true);
       setPreview(false);
       setShowSheet(true);
     });
@@ -373,7 +381,11 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
               <details><summary>Campi da completare ({incomplete.length})</summary>
                 <ul>{incomplete.map(h=><li key={h}>{isSeoField(h)?seoFields[h].label:h}</li>)}</ul>
               </details>
-              {doc.sourceWarnings.map((w) => <p key={w} className='text-sm text-amber-900'>{w}</p>)}
+              <SourceWarningReview warnings={doc.sourceWarnings} resolutions={doc.sourceWarningResolutions ?? []}
+                onResolve={(warning, reason) => {
+                  change({...doc, sourceWarningResolutions:[...(doc.sourceWarningResolutions ?? []), {warning, reason}]});
+                  setMessage('Avviso risolto nella copia di lavoro. Salva la bozza per registrare la motivazione.');
+                }}/>
               {marcoHeadings.map((h) => (
                 <section key={h} aria-label={h} className='space-y-2 border-b py-3'>
                   <h3 className='text-lg font-semibold'>{h}</h3>

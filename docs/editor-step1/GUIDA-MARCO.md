@@ -1,5 +1,13 @@
 # Marco · Come preparare una scheda botanica
 
+## Avvisi sulle fonti della generazione
+
+In **Controlla e modifica**, **Avvisi da verificare** elenca le segnalazioni originali ancora aperte. Una correzione manuale del testo non riesegue il validatore. Confronta la frase corretta con le fonti, apri **Risolvi con motivazione** accanto all’avviso e indica cosa hai verificato. Scegli **Segna come risolto**, poi **Salva bozza** per registrare la decisione nella revisione.
+
+Dopo la riapertura, **Storico degli avvisi della generazione** mostra la segnalazione originale e la motivazione. Gli altri avvisi aperti restano visibili. Se modifichi nuovamente testi, SEO, nome o appunti, oppure accetti una nuova proposta, l’Editor richiede di verificare nuovamente le segnalazioni della scheda in lavorazione. Le motivazioni già salvate sono consultabili recuperando la relativa revisione. Salvare la sola risoluzione su una scheda **Pronta per sincronizzazione** conserva quello stato.
+
+
+
 ## Rilascio coordinato 3–4 dicembre 2026 · esito PARTIAL
 
 Il tuo accesso reale con il solo ruolo Editor è stato collaudato: creazione di una bozza privata manuale, salvataggio, riapertura, correzione, revisione e preparazione di un campo. Verificato anche il grant di sincronizzazione sul medesimo titolo SEO già approvato dell'unico prodotto tecnico. Nessun ruolo o grant aggiunto. Quote botaniche e generiche **0/0**; non usare i comandi AI.

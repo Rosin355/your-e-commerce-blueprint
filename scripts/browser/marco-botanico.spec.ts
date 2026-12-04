@@ -256,3 +256,43 @@ test('trasferimento da revisione pronta, scelta SEO locale e recupero del prodot
   await expect(page.getByText('In modifica',{exact:true}).first()).toBeAttached();
   expect(fixture.calls.some(a=>/save_new_product|create_shopify_draft|sync_field|marco_generate/.test(a))).toBe(false);
 });
+
+test('correzione, risoluzione motivata, storico e riapertura di avvisi indipendenti', async ({page})=>{
+  await simulate(page);
+  const original=emptyMarcoDocument('Yucca filamentosa');
+  original.sourceWarnings=['Verificare le misure.', 'Controllare le fonti.'];
+  original.texts.Irrigazione='Prima correzione manuale.';
+  original.generated.Irrigazione='Proposta originale.';
+  let document=structuredClone(original), revision=1;
+  await page.route('**/functions/v1/**',async route=>{
+    const p=route.request().postDataJSON();
+    if(p.action==='marco_open') return route.fulfill({json:{ok:true,row:{document,revision,state:'review'},history:[],original:''}});
+    if(p.action==='marco_save'){
+      document=p.document;revision++;
+      return route.fulfill({json:{ok:true,revision,state:'review'}});
+    }
+    return route.fallback();
+  });
+  await page.goto('/admin/products/new?bozza=40000000-0000-4000-8000-000000000022');
+  const current=page.getByRole('region',{name:'Avvisi da verificare'});
+  await page.getByRole('textbox',{name:'Irrigazione',exact:true}).fill('Testo verificato da Marco.');
+  const item=current.getByRole('listitem').filter({hasText:original.sourceWarnings[0]});
+  await item.getByText('Risolvi con motivazione').click();
+  await expect(item.getByRole('button')).toBeDisabled();
+  await item.getByLabel('Motivazione').fill('Misura corretta dopo confronto con la fonte.');
+  await item.getByRole('button').click();
+  await expect(current.getByRole('listitem')).toHaveCount(1);
+  await expect(current).toContainText(original.sourceWarnings[1]);
+  await page.getByRole('button',{name:'Salva bozza',exact:true}).click();
+  await expect(page.getByText('Bozza salvata nell’Admin.',{exact:false})).toBeVisible();
+  expect(document.sourceWarnings).toEqual(original.sourceWarnings);
+  expect(document.generated).toEqual(original.generated);
+  expect(document.texts.Irrigazione).toBe('Testo verificato da Marco.');
+  await page.reload();
+  await expect(current).not.toContainText(original.sourceWarnings[0]);
+  await expect(current).toContainText(original.sourceWarnings[1]);
+  await page.getByText('Storico degli avvisi della generazione').click();
+  await expect(page.getByText('Misura corretta dopo confronto con la fonte.',{exact:false})).toBeVisible();
+  await page.getByRole('textbox',{name:'Irrigazione',exact:true}).fill('Nuova revisione.');
+  await expect(current.getByRole('listitem')).toHaveCount(2);
+});

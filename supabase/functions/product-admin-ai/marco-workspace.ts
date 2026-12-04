@@ -163,6 +163,12 @@ export async function marcoWorkspace(
       if (!equalJson(doc.texts, doc.generated) || Object.values(doc.warnings).some(Boolean)) {
         state = state === 'incomplete' ? state : 'review';
       }
+      // A review annotation alone preserves the previously approved content and workflow state.
+      if (row && doc.sourceWarningResolutions?.length) {
+        const {sourceWarningResolutions: _incoming, ...content} = doc;
+        const {sourceWarningResolutions: _previous, ...savedContent} = row.document;
+        if (equalJson(content, savedContent)) state = row.state;
+      }
     } else return invalid();
     const revision = dataOf(
       await db.rpc('marco_editor_save', {
