@@ -100,3 +100,6 @@ Se trovi un avviso, un campo bloccato, una foto vuota o un valore inatteso, ferm
 
 ## Aggiornamento 30/11 · scheda incompleta
 Se compare il riquadro rosso **«Scheda incompleta – NON approvare»**, non approvare: usa «Recupera» sulle sezioni indicate o completale con Modifica. In «Misure della prima generazione» vedi separatamente i fatti mai citati dal modello e quelli scartati dal controllo. La curiosità resta **solo anteprima** finché non la confermi con Modifica. Ogni clic su «Genera» fa una sola richiesta AI.
+
+## Dal 4 dicembre 2026 · AI ordinaria
+L'AI è attiva per Marco senza limiti giornalieri o mensili. Le proposte restano separate: nulla viene salvato o sincronizzato con Shopify senza la tua conferma. Se il titolare sospende le generazioni, «Migliora con AI» smette di funzionare ma i testi e lo storico restano.
