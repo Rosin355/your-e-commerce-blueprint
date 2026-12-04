@@ -71,7 +71,8 @@ test('destinazioni distinte solo da testo revisionato e mesi riconoscibili',()=>
   assert.deepEqual(fields.periodo_di_fioritura,['Agosto','Settembre','Ottobre','Novembre']);
   assert.deepEqual(fields.periodo_ottimale_di_potatura,['Gennaio','Febbraio','Marzo']);
   assert.deepEqual(fields.special_bullets,['Misure massime: Altezza verificata.','Attira insetti: Visite osservate.']);
-  assert.ok(!('periodo_di_raccolta' in fields || 'periodo_di_messa_a_dimora' in fields || 'attributi_prodotto' in fields));
+  assert.ok(!('periodo_di_raccolta' in fields || 'periodo_di_messa_a_dimora' in fields));
+  assert.deepEqual(fields.attributi_prodotto,[{key:'Misure massime',value:'Altezza verificata.'}]);
   const draft=initialDraft();
   draft.botanical={periodo_di_fioritura:['Aprile'],nome_comune:'Manuale'};
   draft.botanicalConfirmedKeys=['periodo_di_fioritura','nome_comune'];
@@ -92,4 +93,25 @@ test('raccolta, impianto e difficoltà richiedono un valore esplicito nella sezi
   assert.deepEqual(fields.periodo_di_raccolta,['Agosto','Settembre']);
   doc.texts.Coltivazione+='\nMessa a dimora: Gennaio';
   assert.ok(!('periodo_di_messa_a_dimora' in Object.fromEntries(marcoCatalogFields(doc))));
+});
+
+test('parità PDP usa solo testi accettati e mantiene distinte le destinazioni',()=>{
+ const doc=emptyMarcoDocument('Yucca gloriosa');
+ doc.generated['Tipologia foglia']='Proposta in sospeso';
+ doc.texts={Famiglia:'Famiglia verificata',Irrigazione:'Irrigazione verificata','Origine e habitat':'Origine verificata',
+   'Cura e manutenzione':'Cura verificata',Curiosità:'Osservazione verificata'};
+ const fields=Object.fromEntries(marcoCatalogFields(doc));
+ assert.deepEqual(fields.attributi_prodotto,[{key:'Famiglia',value:doc.texts.Famiglia}]);
+ assert.equal(fields.origini_e_habitat,doc.texts['Origine e habitat']);
+ assert.equal(fields.care_info,doc.texts['Cura e manutenzione']);
+ assert.match(String(fields.come_prendersene_cura),/Irrigazione verificata/);
+ assert.equal(fields.curiosita,doc.texts.Curiosità);
+ assert.equal(fields.conosci_meglio_la_tua_pianta,'Famiglia: Famiglia verificata');
+ assert.ok(!JSON.stringify(fields).includes('in sospeso'));
+});
+
+test('un originale AI senza citazioni verificabili non genera specifiche rapide',()=>{
+ const doc=emptyMarcoDocument('Yucca gloriosa');
+ doc.generated.Temperature=doc.texts.Temperature='Temperatura da controllare';
+ assert.equal(Object.fromEntries(marcoCatalogFields(doc)).attributi_prodotto,undefined);
 });

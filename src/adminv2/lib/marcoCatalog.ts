@@ -1,7 +1,9 @@
+import { MARCO_PDP_FIELDS, type ProductAttribute } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import { DIFFICULTY_OPTIONS } from '../../../supabase/functions/_shared/admin-v2-field-policy';
 import { MONTHS, readBotanicalPeriod } from '../../../supabase/functions/_shared/botanical-period';
 import {
   type MarcoDocument,
+  type MarcoHeading,
   marcoHeadings,
   speciesName,
 } from '../../../supabase/functions/_shared/marco-sheet';
@@ -34,7 +36,7 @@ function labelledLine(text: string | undefined, label: string) {
   return values.length === 1 ? values[0] : undefined;
 }
 export function marcoCatalogFields(doc: MarcoDocument) {
-  const values: Record<string, string | string[] | { question: string; answer: string }[]> = {};
+  const values: Record<string, string | string[] | ProductAttribute[] | { question: string; answer: string }[]> = {};
   const long = [paragraphs(doc.texts['Descrizione lunga e dettagliata'] || '')];
   for (const h of marcoHeadings) {
     const text = doc.texts[h]?.trim();
@@ -45,7 +47,31 @@ export function marcoCatalogFields(doc: MarcoDocument) {
   values.description = long.join('');
   values.short_description = doc.texts['Descrizione breve'] || '';
   values.nome_botanico = speciesName(doc);
-  values.curiosita = doc.texts.Curiosità || '';
+  // Un originale AI privo di evidenza resta consultabile nella revisione privata.
+  function reviewedText(heading: MarcoHeading) {
+    const value = doc.texts[heading]?.trim();
+    if (!value) return '';
+    if (doc.generated[heading]?.trim() === value &&
+        (!doc.citations?.[heading]?.length || !doc.evidence?.[heading]?.some(source => source.trim()))) return '';
+    return value;
+  }
+  const attributes = (['Famiglia', 'Tipologia foglia', 'Dettagli del fiore', 'Misure massime', 'Temperature'] as const)
+    .flatMap(key => {
+      const value = reviewedText(key);
+      return value ? [{key, value}] : [];
+    });
+  if (attributes.length) {
+    values.attributi_prodotto = attributes;
+    values.conosci_meglio_la_tua_pianta = attributes.map(row => row.key + ': ' + row.value).join('\n');
+  }
+  values.curiosita = reviewedText('Curiosità');
+  values.origini_e_habitat = reviewedText('Origine e habitat');
+  values.care_info = reviewedText('Cura e manutenzione');
+  values.come_prendersene_cura = (['Coltivazione', 'Irrigazione', 'Cura e manutenzione'] as const)
+    .flatMap(key => {
+      const value = reviewedText(key);
+      return value ? [key + ': ' + value] : [];
+    }).join('\n');
   values.seo_title = doc.seo.title;
   values.seo_description = doc.seo.description;
   const features = (['Famiglia', 'Tipologia foglia', 'Dettagli del fiore'] as const)
@@ -99,7 +125,7 @@ export function prepareMarcoDraftField(
   if (
     ![
       'faq',
-      'curiosita',
+      ...MARCO_PDP_FIELDS,
       'nome_botanico',
       'key_features',
       'key_benefits',

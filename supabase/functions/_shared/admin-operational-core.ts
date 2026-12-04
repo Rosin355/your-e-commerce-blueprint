@@ -1,3 +1,4 @@
+import { MARCO_PDP_FIELDS } from './marco-pdp-fields.ts';
 import { isSeasonalField, normalizeMonths } from './admin-v2-field-policy.ts';
 import { sanitizeEditorialHtml } from './vendor/editorial-html.mjs';
 export const DRAFT_BOTANICAL_KEYS = [
@@ -9,7 +10,7 @@ export const DRAFT_BOTANICAL_KEYS = [
   'periodo_ottimale_di_potatura',
   'difficolta_di_coltivazione',
   'faq',
-  'curiosita',
+  ...MARCO_PDP_FIELDS,
   'special_bullets',
   'key_features',
   'key_benefits',

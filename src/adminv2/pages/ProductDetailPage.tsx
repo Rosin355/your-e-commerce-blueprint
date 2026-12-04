@@ -1,3 +1,4 @@
+import { MARCO_PDP_FIELDS, attributeRows, isMarcoPdpField } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { useState } from 'react';
@@ -103,11 +104,12 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
   const calendar = (f: AdminField) => f.editorType === 'month_multiselect' || f.key.startsWith('periodo_');
   const groups = simple ? [
     {name:'Testi', fields:allFields.filter(f=>['title','description','short_description','optimized_description'].includes(f.key))},
-    {name:'Botanica', fields:allFields.filter(f=>!calendar(f) && (f.group==='botanical' || ['faq','key_features','key_benefits','special_bullets','curiosita','nome_botanico','nome_comune'].includes(f.key)))},
+    {name:'Botanica', fields:allFields.filter(f=>!calendar(f) && (f.group==='botanical' || isMarcoPdpField(f.key) || ['faq','key_features','key_benefits','special_bullets','curiosita','nome_botanico','nome_comune'].includes(f.key)))},
     {name:'SEO', fields:allFields.filter(f=>f.key.startsWith('seo_') || ['tags','handle'].includes(f.key))},
     {name:'Calendario', fields:allFields.filter(calendar)},
   ] : [
     { name: 'Contenuti del prodotto', keys: ['title', 'description', 'short_description'] },
+    { name: 'Botanica', keys: [...MARCO_PDP_FIELDS] },
     { name: 'Ricerca e navigazione', keys: ['seo_title', 'seo_description', 'tags'] },
   ].map(group => ({ ...group, fields: allFields.filter(f => group.keys.includes(f.key) &&
     context?.canWrite && !ADMIN_READ_ONLY_RELEASE && f.capabilities.canUpdate && f.version !== null &&
@@ -121,7 +123,15 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
   }
   if ((!catalogValues || params.has('botanica')) && marcoEnabled && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog &&
     context.canWrite && context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation') {
-    return <MarcoBotanicalEditor key={product.productId} id={product.productId} productId={product.productId} title={title}
+    const catalogSources = allFields.flatMap(field => {
+      if (!isMarcoPdpField(field.key) || !field.capabilities.canUpdate || !context.editableFieldKeys?.includes(field.key)) return [];
+      const value = field.capabilities.currentValueExists ? field.value : field.shopifyLiveValue;
+      if (value == null || !isEditorValueSupported(field,value)) return [];
+      const text = field.key === 'attributi_prodotto'
+        ? attributeRows(value)?.map(row => row.key + ': ' + row.value).join('\n') : value;
+      return typeof text === 'string' && text.trim() ? [{label:field.label, text}] : [];
+    });
+    return <MarcoBotanicalEditor catalogSources={catalogSources} key={product.productId} id={product.productId} productId={product.productId} title={title}
       owner={context.roles.includes('admin')} canAi={context.canUseAi===true && long?.aiAllowed===true}
       management={'/admin/products/'+product.productId+'?gestione=1'}/>;
   }
@@ -183,7 +193,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         <MarcoCatalogTransfer key={product.productId+params.toString()} id={params.get('scheda') || product.productId}
           productId={params.has('scheda') ? null : product.productId} destination={params.has('scheda') ? product.productId : undefined} revision={Number(params.get('revisione'))}
           definitionFor={k=>allFields.find(f=>f.key===k)}
-          allowed={k=>allFields.some(f=>f.key===k && f.capabilities.canUpdate && f.version!==null && f.shopifySyncAllowed)}
+          allowed={k=>(!isMarcoPdpField(k) || context.supportsMarcoPdpFields===true) && allFields.some(f=>f.key===k && f.capabilities.canUpdate && f.version!==null && f.shopifySyncAllowed && isEditorValueSupported(f,f.value ?? f.shopifyLiveValue))}
           current={k=> {const f=allFields.find(f=>f.key===k);return working[k] ?? prepared[product.productId+k]?.value ?? f?.value ?? f?.shopifyLiveValue;}}
           prepare={(k,v)=>{const f=allFields.find(f=>f.key===k);if(f)prepareField(f,v);}}/>}
       <section aria-label="Percorso prodotto" className="rounded-lg border bg-card p-4">

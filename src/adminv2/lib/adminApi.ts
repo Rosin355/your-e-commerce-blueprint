@@ -18,6 +18,7 @@ export interface AdminContext {
   lifecycleActions?: string[];
   supportsDistinctDescriptions?: boolean;
   supportsSheetEvidence?: boolean;
+  supportsMarcoPdpFields?: boolean;
   supportsDraftSpecialBullets?: boolean;
   supportsManualDraftCuriosity?: boolean;
   supportsCatalogSourceAndProductType?: boolean;

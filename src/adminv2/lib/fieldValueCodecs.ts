@@ -1,3 +1,4 @@
+import { attributeRows } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import type { AdminField } from './adminApi';
 import {
   normalizeMonths,
@@ -94,12 +95,14 @@ export type EditorKind =
   | 'select'
   | 'string_list'
   | 'month_multiselect'
+  | 'attributes'
   | 'faq'
   | 'unsupported_json'
   | 'unsupported_select';
 
 export function editorKind(field: EditableField): EditorKind {
   if (field.editorType === 'richtext') return 'richtext';
+  if (field.key === 'attributi_prodotto' && field.dataType === 'json' && field.editorType === 'json') return 'attributes';
   if (field.key === 'faq') return 'faq';
   if (isSeasonalField(field.key)) return 'month_multiselect';
   if (field.dataType === 'number') return 'number';
@@ -117,6 +120,7 @@ export function editorKind(field: EditableField): EditorKind {
 export function isEditorValueSupported(field: EditableField, value: unknown): boolean {
   if (value === null || value === undefined) return editorKind(field) !== 'unsupported_json';
   switch (editorKind(field)) {
+    case 'attributes': return attributeRows(value) !== null;
     case 'faq':
       return parseFaqValue(value).kind === 'supported';
     case 'number':
@@ -142,6 +146,11 @@ export type NormalizationResult =
 /** Restituisce valori nativi: non converte mai number, boolean, array o JSON in stringa. */
 export function normalizeEditorValue(field: EditableField, value: unknown): NormalizationResult {
   switch (editorKind(field)) {
+    case 'attributes': {
+      const rows = attributeRows(value);
+      return rows?.length && rows.every(row => row.key.trim() && row.value.trim())
+        ? {ok:true,value:rows} : {ok:false,message:'Completa attributo e valore per ogni riga.'};
+    }
     case 'faq': {
       const parsed = parseFaqValue(value);
       if (parsed.kind === 'unsupported') return { ok: false, message: parsed.reason };

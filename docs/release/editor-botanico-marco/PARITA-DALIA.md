@@ -1,5 +1,76 @@
 # Matrice di parità Dalia Glory e Yucca gloriosa
 
+## Candidato completo per Marco · 4 dicembre 2026
+
+Il candidato estende `00f26de`. La lettura del registro Admin ha confermato cinque destinazioni esistenti di tipo testo e l’assenza del registro per le specifiche rapide. Tutte le sei definizioni Shopify esistono. Il grant dell’Editor associato alla policy V1 contiene le capability edit, sync, drafts e ai. Prima dell’attivazione nessuna delle sei chiavi figura in quel grant. Il controllo aggregato sugli altri grant attivi ha restituito zero account con queste chiavi.
+
+| Metafield PRODUCT in custom | Tipo Shopify | Origine della proposta nella revisione pronta | Editor e blocco pubblico |
+|---|---|---|---|
+| attributi_prodotto | json | Coppie da famiglia, foglia, fiore, misure e temperature presenti | Righe modificabili key/value, in ordine, in Specifiche rapide |
+| origini_e_habitat | multi_line_text_field | Origine e habitat | Testo, Origini e habitat |
+| conosci_meglio_la_tua_pianta | multi_line_text_field | Sezioni botaniche disponibili, con le rispettive etichette | Testo, Conosci meglio la tua pianta |
+| come_prendersene_cura | multi_line_text_field | Coltivazione, irrigazione e manutenzione disponibili | Testo, Come prendersene cura |
+| care_info | multi_line_text_field | Cura e manutenzione | Testo, accordion Cura e utilizzo |
+| curiosita | multi_line_text_field | Curiosità | Testo, Curiosità |
+
+Per ciascuna riga la chiave Admin coincide con la key Shopify. La nuova definizione Admin delle specifiche rapide usa JSON, le altre usano testo multilinea. L’operatore può compilare manualmente anche attributi con un’etichetta diversa da quelle della proiezione. Ogni coppia deve avere entrambi i valori. Il modulo consente di togliere righe e di omettere il campo da una bozza nuova. La cancellazione integrale di un metafield esistente rimane fuori dal trasferimento editoriale.
+
+### Matrice permessi e riscontri
+
+| Passaggio | Condizione verificata |
+|---|---|
+| Fonte per AI | Marco conferma gli appunti. Può consultare un valore di catalogo autorizzato e aggiungerlo espressamente agli appunti. Le venti sezioni coprono già i fatti utilizzati. |
+| Revisione | La proiezione legge i testi accettati di una revisione pronta. Le sei proposte sono distinte e modificabili. Un originale AI privo di fonti o citazioni resta nella scheda privata. La valutazione della pertinenza botanica resta umana. |
+| Modifica | Editor nominativo abilitato, edit e singola chiave. Il registro conserva manual_only su curiosita. I lock storici continuano a impedire la sostituzione. Per gli attributi, un JSON opaco blocca la modifica assistita. |
+| Primo valore | Versione locale zero, definizione compatibile e baseline Shopify esatta per un prodotto collegato. La RPC ricontrolla identità, chiave e forma del JSON. |
+| Nuova bozza | drafts, edit per destinazione e conferma della fonte per ciascun campo. La creazione DRAFT richiede approvazione separata e sync per ogni destinazione. |
+| Prodotto esistente | sync e singola chiave, collegamento prodotto verificato, confronto del valore e conferma. Definizione PRODUCT/custom esatta, tipo previsto e PUBLIC_READ. La scrittura condizionale e la rilettura usano lo stesso GID. |
+| Protezioni | I grant cambiano solo field_keys di un account. Lo script controlla UUID, email confermata, ruolo Editor, assenza di ruolo elevato e identità della policy V1. La generazione usa la revisione botanica esistente. |
+
+### Finestra Lovable, checklist UAT e rollback
+
+1. Registrare versioni ripristinabili del frontend e di product-admin-api. Confrontare il delta con la versione pubblicata. Ricontrollare che nessun altro grant attivo contenga le sei chiavi prima di distribuire la nuova allowlist. Fermarsi davanti a modifiche estranee o a una definizione Shopify diversa dalla matrice.
+2. Distribuire product-admin-api con i moduli condivisi del candidato e pubblicare il frontend dallo stesso commit. Controllare il flag di compatibilità supportsMarcoPdpFields. Mantenere chiusi i nuovi grant fino a verifica della coppia.
+3. Il titolare verifica UUID ed email di Marco. In una sessione psql autorizzata impostare le variabili marco_uuid e marco_email ed eseguire ATTIVA-PARITA.sql. Lo script tratta registro, versione RPC e grant come una transazione. Una firma RPC diversa, un grant parziale o un’identità errata annullano l’intervento. Conservare i valori iniziali e la ricevuta.
+4. UAT con Marco su una bozza autorizzata. Confrontare proposta e corrente per tutte le destinazioni, rifiutarne una, modificare una coppia e provare un campo senza fonte. Verificare che salvare si limiti all’Admin. Controllare nel riepilogo le sole destinazioni preparate.
+5. Con autorizzazione alla singola operazione, verificare GID e confronto prima dell’invio. Per un nuovo prodotto attendere DRAFT, ricevuta per ogni metafield e rilettura. Su prodotto esistente il GID deve restare identico. Un esito incerto richiede riconciliazione della stessa operazione. Evitare di modificare la Dalia di riferimento per eseguire il test.
+6. Sul sito controllare le due fixture e, dopo autorizzazione, la scheda oggetto del collaudo. Specifiche e blocchi di testo dipendono dai valori effettivi. Verificare FAQ, HTML, SEO, calendario e assenza di modifiche commerciali.
+7. Per il rollback sospendere gli invii pendenti e riconciliare le operazioni avviate. Con le medesime variabili eseguire ROLLBACK-PARITA.sql, ripristinare insieme Edge e frontend precedenti e verificare il grant. Il rollback ripristina il corpo RPC, ritira le sei chiavi e disabilita la definizione Admin degli attributi. Valori, ricevute, storico e definizioni Shopify restano disponibili. Un contenuto già inviato richiede un confronto e un intervento editoriale separato.
+
+[Attivazione nominativa](ATTIVA-PARITA.sql) · [Rollback](ROLLBACK-PARITA.sql) · [Fixture integrali](../../../scripts/tests/fixtures/pdp-parita-shopify.json)
+
+### Prerequisiti e comandi SQL
+
+In psql sulla connessione già autorizzata, dalla radice del repository, il responsabile imposta le variabili con i valori verificati nel registro operatori. Usare soltanto il file della direzione scelta nella finestra autorizzata.
+
+```psql
+\set marco_uuid 'UUID_VERIFICATO'
+\set marco_email 'EMAIL_VERIFICATA'
+\i docs/release/editor-botanico-marco/ATTIVA-PARITA.sql
+```
+
+Per il ripristino usare gli stessi parametri e il comando seguente.
+
+```psql
+\i docs/release/editor-botanico-marco/ROLLBACK-PARITA.sql
+```
+
+La Dalia è il riferimento visivo. La rilevazione di partenza non ha attestato un collegamento operativo della sua famiglia al GID. La nuova allowlist non crea collegamenti. Per il collaudo di aggiornamento usare un prodotto con identità verificata. Per i casi storici con lock esplicito, conservare il valore e segnalare la destinazione al titolare.
+
+### Verifiche del candidato completo
+
+| Prova | Risultato |
+|---|---|
+| TypeScript frontend, build Vite e compilazione Deno di product-admin-api | Superati. La build segnala anche bundle oltre 500 kB. |
+| Node/tsx con rete bloccata | 149 test superati. Fixture Dalia/Yucca, testi accettati, fonti mancanti, editing JSON, riepilogo, isolamento permessi, sync con digest e rilettura. |
+| Deno, servizio operativo con provider locali simulati | 33 test superati. DRAFT, approvazioni, identità, concorrenza, riconciliazione e grant parziali. |
+| Chromium, fixture locali | 66 casi distinti superati. Editor ordinario, PDP mobile e desktop, wizard storico con il relativo flag, prodotto collegato, inserimento/rimozione delle coppie, preparazione Yucca con grant parziale. |
+| PostgreSQL temporaneo su socket privato | Attivazione annullata per identità errata o grant concorrente. Verificate sei creazioni interne, rifiuto dell’altro Editor, JSON non valido, protezione dal reimport degli attributi, seconda revisione di Curiosità, ripristino del corpo RPC e riattivazione dopo rollback. |
+
+Il collaudo con i dati memorizzati delle due PDP esercita i consumer esistenti. Le ricevute nei test sono sintetiche. Restano da verificare la versione distribuita e una sincronizzazione nominativa nella futura finestra autorizzata.
+
+## Baseline e matrice storica del candidato 00f26de
+
 Rilevazione del 4 dicembre 2026. La baseline Lovable è `e018ec5`; le due pagine pubbliche servivano `index-CElgBUEj.js`. La query Admin Shopify ha restituito tutte le pagine per entrambi i prodotti (20 metafield Dalia, 13 Yucca). I tipi sono stati letti sui valori effettivi e sulle definizioni PRODUCT/custom. La fixture conserva i valori integrali e i GID; le celle sotto abbreviano i testi lunghi. [Snapshot dei due prodotti](../../../scripts/tests/fixtures/pdp-parita-shopify.json)
 
 Il grant nominativo V1 è stato letto lato database. Per salvare occorrono edit e la chiave ammessa, per inviare sync e la chiave, per il nuovo DRAFT anche drafts. Registry, definizione Shopify, conferma e rilettura vengono applicati per destinazione. La colonna grant indica l'inclusione della chiave editoriale nell'elenco di Marco, non l'autorizzazione sufficiente a scrivere.

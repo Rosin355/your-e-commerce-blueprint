@@ -1,3 +1,4 @@
+import { isMarcoPdpField } from './marco-pdp-fields.ts';
 import { isManualDraftCuriosity } from './admin-v2-field-policy.ts';
 import { readDraftSummary } from './admin-draft-summary.ts';
 import { comparisonDraftPlan, planDraftMetafields, requestedDraftFields, requireDraftBotanicalReview, unreadDraftMetafields, verifyAdminDraftFields, verifyDraftMetafields } from './admin-draft-metafields.ts';
@@ -588,7 +589,7 @@ export async function handleOperational(
     if (action === 'save_new_product' && canary) {
       requireCanaryDraft(requireCanaryScope(scope, auth.userId, auth.roles, action), draft, p.idempotencyKey);
     }
-    if (Object.hasOwn(draft.botanical, 'curiosita')) requireCatalog(auth, 'edit', 'curiosita');
+    for (const key of Object.keys(draft.botanical).filter(isMarcoPdpField)) requireCatalog(auth, 'edit', key);
     if (ordinary) for (const key of editorialKeys(draft)) requireCatalog(auth, 'edit', key);
     if (auth.catalogApproval?.recoverSavedDraft) {
       const { data: op, error } = await db.from('admin_product_operations')
@@ -714,7 +715,9 @@ export async function handleOperational(
   if (error || !op) throw new OperationalError('NOT_FOUND', 'Operazione non disponibile.');
   if (ordinary && op.actor !== auth.userId) throw new OperationalError('FORBIDDEN', 'Questa operazione appartiene a un altro operatore.');
   const draft = validateDraft(op.payload);
-  if (action === 'create_shopify_draft' && Object.hasOwn(draft.botanical, 'curiosita')) requireCatalog(auth, 'sync', 'curiosita');
+  if (action === 'create_shopify_draft') {
+    for (const key of Object.keys(draft.botanical).filter(isMarcoPdpField)) requireCatalog(auth, 'sync', key);
+  }
   if (draft.shortDescription && action === 'create_shopify_draft') requireCatalog(auth, 'sync', 'short_description');
   if (canary) {
     requireCanaryDraft(requireCanaryScope(scope, auth.userId, auth.roles, action), draft, op.request_key);

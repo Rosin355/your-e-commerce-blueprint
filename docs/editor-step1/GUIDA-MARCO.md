@@ -1,5 +1,12 @@
 # Marco · Come preparare una scheda botanica
 
+## Specifiche rapide, approfondimenti e cura
+
+1. Apri **Botanica** sul prodotto collegato oppure nella nuova bozza. In **Specifiche rapide** inserisci una coppia alla volta con **Aggiungi attributo**. Puoi cambiare entrambi i testi o rimuovere una riga.
+2. Per migliorare un testo esistente apri la scheda botanica privata e gli appunti. In **Testi esistenti del catalogo** rileggi il testo e aggiungilo agli appunti solo dopo averne verificato i fatti. La generazione o rigenerazione richiede il consueto comando AI esplicito.
+3. Dopo la revisione pronta apri **Prepara sincronizzazione Shopify**. Confronta i due valori per ciascuna destinazione. **Modifica proposta** modifica la copia in preparazione. Prepara soltanto le destinazioni volute. Un campo privo di informazioni può restare vuoto.
+4. Nella nuova bozza conferma la fonte per ogni campo compilato. Sul prodotto esistente controlla il GID e le voci selezionate nel riepilogo. Verifica le ricevute della sincronizzazione. Se la rilettura manca, conserva la stessa operazione per la riconciliazione.
+
 ## Preparare le destinazioni PDP
 
 Dalla revisione pronta, apri il singolo campo e confronta valore corrente e proposta. Prepara questo campo lo porta nella compilazione locale, dove puoi modificarlo. Rifiuta proposta lo esclude dalla preparazione. Per riscrivere il testo di origine riapri la scheda botanica, scegli la sezione e revisiona la nuova proposta. Per i mesi controlla fonte e valore in Calendario. Se la destinazione è bloccata conserva il testo revisionato nella scheda. [Matrice, prove e rollback](../release/editor-botanico-marco/PARITA-DALIA.md)

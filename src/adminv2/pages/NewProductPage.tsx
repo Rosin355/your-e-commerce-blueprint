@@ -1,3 +1,4 @@
+import { isMarcoPdpField } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import {catalogDraftKey, prepareMarcoDraftField} from '../lib/marcoCatalog';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
@@ -202,7 +203,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
       {ordinary && source && revision > 0 && <MarcoCatalogTransfer id={source} productId={null} revision={revision} onAvailable={setTransferReady}
         definitionFor={k=>{const d=definitions.data?.definitions.find(f=>f.key===k);
           return d && {key:k,label:d.label,editorType:d.editor_type,dataType:d.data_type,validationRules:d.validation_rules,required:d.required};}}
-        allowed={k=> (k!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && !locked && catalogue.data?.canSaveDraft === true && adminContext.data?.editableFieldKeys?.includes(k) === true &&
+        allowed={k=> (k==='curiosita' || !isMarcoPdpField(k) || adminContext.data?.supportsMarcoPdpFields===true) && (k!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && !locked && catalogue.data?.canSaveDraft === true && adminContext.data?.editableFieldKeys?.includes(k) === true &&
           definitions.data?.definitions.some(d=>d.key===k && d.visible && d.editable && (k==='curiosita' ? adminContext.data?.supportsManualDraftCuriosity && isManualDraftCuriosity(d) : !d.manual_only)) === true}
         current={k=> {const field=catalogDraftKey(k);return field ? draft[field] : draft.botanical[k];}}
         prepare={(k,v)=>{update(previous=>prepareMarcoDraftField(previous,k,v));setAdvanced(true);setStep(0);if(k==='description')setDescriptionRevision(n=>n+1);}}/>}
@@ -305,7 +306,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
             <p className='my-2 text-sm'>Inserisci soltanto i dati e i periodi che hai verificato.</p>
             {definitions.isError && <p role='alert'>Registro campi non disponibile.</p>}
             {definitions.data?.definitions.filter((d) =>
-              (d.key!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && (group==='Calendario')===d.key.startsWith('periodo_') && (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
+              (d.key==='curiosita' || !isMarcoPdpField(d.key) || (ordinary && adminContext.data?.supportsMarcoPdpFields===true)) && (d.key!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && (group==='Calendario')===d.key.startsWith('periodo_') && (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
               d.editable && (d.key === 'curiosita' ? adminContext.data?.supportsManualDraftCuriosity && adminContext.data.editableFieldKeys?.includes(d.key) && isManualDraftCuriosity(d) : !d.manual_only)
             ).map((d) => (
               <div key={d.key} id={d.key} tabIndex={-1} role="group" aria-label={d.label} aria-describedby={errors[d.key] ? d.key + "-error" : undefined}>
@@ -320,7 +321,11 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
                     required: d.required,
                   }}
                   value={draft.botanical[d.key]}
-                  onChange={value => update(previous => ({ botanical: { ...previous.botanical, [d.key]: value } }))}
+                  onChange={value => update(previous => {
+                    const botanical = { ...previous.botanical, [d.key]: value };
+                    if (isMarcoPdpField(d.key) && (value === '' || (Array.isArray(value) && !value.length))) delete botanical[d.key];
+                    return { botanical };
+                  })}
                   onMonthToggle={(month, checked) => update(previous => {
                     const botanical = { ...previous.botanical };
                     const months = toggleMonth(botanical[d.key], month, checked);

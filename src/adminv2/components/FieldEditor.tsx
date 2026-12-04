@@ -1,3 +1,4 @@
+import { attributeRows } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import RichTextEditor from './RichTextEditor';
 import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,18 @@ export default function FieldEditor({ field, value, onChange, onMonthToggle, dis
 
   if (kind === 'richtext') return <RichTextEditor value={typeof value === 'string' ? value : ''} onChange={onChange} disabled={disabled} label={field.label} />;
 
+  if (kind === 'attributes') {
+    const rows = attributeRows(value ?? []);
+    if (!rows) return <p role="status">Formato storico non modificabile.</p>;
+    return <fieldset disabled={disabled} className="space-y-2"><legend>{field.label}</legend>
+      {rows.map((row, i) => <div key={i} className="grid gap-2 sm:grid-cols-3">
+        {(['key','value'] as const).map(part => <Input key={part} aria-label={(part === 'key' ? 'Attributo ' : 'Valore ') + (i+1)}
+          value={row[part]} onChange={event => onChange(rows.map((item,j) => i === j ? {...item,[part]:event.target.value} : item))}/>)}
+        <Button type="button" variant="outline" onClick={() => onChange(rows.filter((_,j) => j !== i))}>Rimuovi attributo {i+1}</Button>
+      </div>)}
+      <Button type="button" variant="outline" onClick={() => onChange([...rows,{key:'',value:''}])}>Aggiungi attributo</Button>
+    </fieldset>;
+  }
   if (kind === 'faq') {
     const parsed = parseFaqValue(value);
     if (parsed.kind === 'unsupported') {

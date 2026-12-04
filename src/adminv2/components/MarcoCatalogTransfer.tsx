@@ -1,3 +1,4 @@
+import { PDP_LABELS } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import FieldEditor from './FieldEditor';
 import { normalizeEditorValue } from '../lib/fieldValueCodecs';
 import type { AdminField } from '../lib/adminApi';
@@ -13,7 +14,7 @@ const labels: Record<string, string> = {
   description: 'Descrizione estesa e sezioni botaniche',
   short_description: 'Descrizione breve',
   nome_botanico: 'Nome botanico',
-  curiosita: 'Curiosità',
+  ...PDP_LABELS,
   key_features: 'Caratteristiche',
   key_benefits: 'Benefici',
   difficolta_di_coltivazione: 'Difficoltà di coltivazione',
@@ -184,16 +185,6 @@ export default function MarcoCatalogTransfer(
             coppia successiva con una riga vuota e revisiona la scheda.
           </p>
         )}
-      {row && (
-        <details>
-          <summary>Destinazioni PDP non abilitate</summary>
-          <p>
-            Specifiche rapide, Origini e habitat, Conosci meglio la tua pianta e Come prendersene cura
-            richiedono campi dedicati non abilitati al trasferimento. Le sezioni revisionate restano
-            nella scheda botanica.
-          </p>
-        </details>
-      )}
       {row && (
         <Link
           className='underline'

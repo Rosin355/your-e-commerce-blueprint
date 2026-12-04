@@ -1,3 +1,4 @@
+import { MARCO_PDP_FIELDS } from './marco-pdp-fields.ts';
 import { OperationalError, UUID } from "./admin-operational-core.ts";
 import type { AuthContext } from "./admin-v2-types.ts";
 
@@ -27,7 +28,7 @@ export const CLIENT_FIELD_KEYS = [
   "periodo_ottimale_di_potatura",
   "difficolta_di_coltivazione",
   "faq",
-  "curiosita",
+  ...MARCO_PDP_FIELDS,
   "key_benefits", "key_features", "special_bullets",
 ];
 // Initial catalog AI scope, independent of the shared edit field grant.

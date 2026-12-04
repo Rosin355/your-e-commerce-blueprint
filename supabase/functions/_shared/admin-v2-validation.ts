@@ -1,3 +1,4 @@
+import { isManualDraftCuriosity } from "./admin-v2-field-policy.ts";
 import { sanitizeEditorialHtml } from './vendor/editorial-html.mjs';
 // F5 — Validazione campi e payload. Modulo puro e testabile.
 import type {
@@ -301,7 +302,7 @@ export function validateCommand(
     }
     const manualCreateAllowed = def.manual_only &&
       opts.allowLockedManual === true;
-    const clientCreateAllowed = !def.manual_only &&
+    const clientCreateAllowed = (!def.manual_only || isManualDraftCuriosity(def)) &&
       isClientCreatableMissingFieldKey(def.key);
     if (
       action !== "update_field" ||

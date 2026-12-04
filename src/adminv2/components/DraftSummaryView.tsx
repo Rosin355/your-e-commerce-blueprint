@@ -1,3 +1,4 @@
+import { PDP_LABELS } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import EditorialText from './EditorialText';
 import type { DraftSummary } from '../../../supabase/functions/_shared/admin-draft-view';
 
@@ -29,6 +30,11 @@ export default function DraftSummaryView({ draft, saved = false }: { draft: Draf
     </dl>
     {draft.shortDescription && <div><h4 className="font-medium">Descrizione breve</h4><p>{draft.shortDescription}</p></div>}
     <div><h4 className="font-medium">Descrizione estesa</h4>{draft.description ? <EditorialText value={draft.description} /> : missing}</div>
+    {Boolean(draft.pdpFields?.length) && <section><h4 className="font-medium">Destinazioni editoriali Shopify</h4>
+      <dl>{draft.pdpFields.map(({key,value}) => <div key={key}>
+        <dt>{PDP_LABELS[key]} · <code>custom.{key}</code></dt><dd className="whitespace-pre-line">{value}</dd>
+      </div>)}</dl>
+    </section>}
     {Boolean(draft.seasons?.length) && <section><h4 className="font-medium">Periodi botanici</h4>
       <dl>{draft.seasons.map(({ key, months }) => <div key={key}><dt className="capitalize">{key.replace(/_/g, ' ')}</dt><dd>{months.join(', ')}</dd></div>)}</dl>
     </section>}
