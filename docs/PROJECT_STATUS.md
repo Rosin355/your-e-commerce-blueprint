@@ -1026,3 +1026,6 @@ QUOTA_READY_NO_SEND, scadenza 20:11:25 UTC. PENDING_CLIENT_ACCEPTANCE · SAL 57,
 
 ## 2026-12-04 — Sblocco AI Editor solo titolare
 OWNER_AI_READY_NO_SEND: migrazione 0030, finestra titolare 2/6 fino al 31/12/2026, generici 0/0. Dettagli: docs/release/editor-botanico-marco/SBLOCCO-TITOLARE-20261204.md. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-04 — Fix avvisi editoriali
+Candidato `2a94838` importato (`4fdb977`); deploy solo `product-admin-ai` (source SHA `7c78a7a5…5db`) e Publish frontend. Test offline PASS; collaudo reale titolare sulla Yucca Gloriosa pendente. Zero AI/Shopify. Verbale: `docs/release/avvisi-editoriali/VERBALE-RILASCIO-20261204.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
