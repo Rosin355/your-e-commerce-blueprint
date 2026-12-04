@@ -1,5 +1,10 @@
 # Smart Product Sync — architettura corrente
 
+## Contratto del nuovo percorso Admin
+
+Sui prodotti collegati la pagina usa lo stesso identificativo e i comandi update_field e sync_field. Il riepilogo verifica versione, valore corrente e destinazione, quindi invia e rilegge ciascun campo. Le bozze nuove continuano a usare la creazione DRAFT con recupero della stessa operazione. [Procedura, matrice e rollback](release/admin-marco-ordinario/RILASCIO.md)
+
+
 ## Admin V2: sincronizzazione esplicita a campo singolo (6 ottobre 2026)
 
 Questa sezione descrive codice in PR, non un deploy. Non sono state eseguite

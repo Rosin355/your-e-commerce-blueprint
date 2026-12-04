@@ -1,5 +1,10 @@
 # Marco · Come preparare una scheda botanica
 
+## Lavorare nel nuovo Admin candidato
+
+Da Prodotti apri la scheda collegata. In Testi trovi il valore corrente già modificabile. Migliora con AI precompila le informazioni da confermare. Rivedi la proposta e accetta o rifiuta. Salva modifiche registra il campo nell’Admin. Con Aggiungi alla revisione prepari il confronto e puoi sincronizzare le destinazioni autorizzate. In una nuova scheda completa prima la revisione botanica e poi i dati commerciali e i mesi confermati. [Procedura, matrice e rollback](../release/admin-marco-ordinario/RILASCIO.md)
+
+
 ## Avvisi sulle fonti della generazione
 
 In **Controlla e modifica**, **Avvisi da verificare** elenca le segnalazioni originali ancora aperte. Una correzione manuale del testo non riesegue il validatore. Confronta la frase corretta con le fonti, apri **Risolvi con motivazione** accanto all’avviso e indica cosa hai verificato. Scegli **Segna come risolto**, poi **Salva bozza** per registrare la decisione nella revisione.

@@ -1,4 +1,6 @@
 // Fase 2B — Guscio Admin: lo stato operativo arriva dal server.
+import {marcoOwnerId} from '../../../supabase/functions/_shared/marco-owner';
+import {OwnerCostNotice} from './MarcoCosts';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BarChart3,
@@ -127,6 +129,7 @@ export default function AdminShell() {
       </div>}
 
       <main id="contenuto-admin" data-admin-release={ADMIN_READ_ONLY_VERSION} className="mx-auto max-w-7xl px-4 py-6">
+        {MARCO_EDITOR_ENABLED && user?.id===marcoOwnerId && roles.includes('admin') && <OwnerCostNotice/>}
         <Outlet />
       </main>
     </div>

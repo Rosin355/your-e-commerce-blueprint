@@ -185,7 +185,7 @@ Deno.test('prenotazione precede il provider, conserva I/O e ragionamento nulli i
     });
     return { model: 'modello-richiesto', value: 'fixture', provider: 'lovable', usageTokens: 76 };
   };
-  await assert.rejects(meter(3000, 'fixture', run), /Limite AI/);
+  await assert.rejects(meter(3000, 'fixture', run), {code:'MARCO_QUOTA'});
   assert.deepEqual(events, ['reserve']);
   ceiling = 1500;
   await meter(3000, 'fixture', run);
@@ -198,4 +198,16 @@ Deno.test('prenotazione precede il provider, conserva I/O e ragionamento nulli i
   }));
   assert.equal(updates.at(-1)?.outcome, 'error');
   assert.ok(!('input_tokens' in updates.at(-1)!));
+});
+
+Deno.test('consumi, sospensione e impostazioni pilota sono riservati al titolare autenticato', async()=>{
+  const {marcoOwnerId}=await import('../../supabase/functions/_shared/marco-owner.ts');
+  for(const action of ['marco_costs','marco_suspend','marco_budget','marco_limits']){
+    for(const identity of [auth,{...auth,roles:['admin','editor']},{...auth,userId:marcoOwnerId}]){
+      await assert.rejects(()=>marcoWorkspace(req,identity as AuthContext,{action},null!,null!),/non disponibile per questo account/i);
+    }
+  }
+  const db={rpc:async(method:string)=>{assert.equal(method,'marco_ai_cost_report');return {data:{rows:[]},error:null};}};
+  const response=await marcoWorkspace(req,{...auth,userId:marcoOwnerId,roles:['admin']},{action:'marco_costs'},db as unknown as Dependencies[3],null!);
+  assert.ok('report' in response);assert.deepEqual(response.report,{rows:[]});
 });

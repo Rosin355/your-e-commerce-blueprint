@@ -1,5 +1,10 @@
 # Admin Online Garden — guida cliente
 
+## Titolare · monitoraggio AI nella release candidata
+
+In Bozze salvate apri Consumi AI. Verifica gli invii e i token, leggi la copertura della stima e scarica il CSV mensile. Gli avvisi a 40 e 50 euro sono riservati al titolare. Sospendi generazioni interrompe le nuove prenotazioni dopo conferma. La fatturazione effettiva si verifica nel workspace Lovable. [Procedura, matrice e rollback](release/admin-marco-ordinario/RILASCIO.md)
+
+
 ## Consegna corrente · 28 novembre 2026
 
 Il sito pubblico mantiene l'editor precedente. Il **Product Editor V3** è nell'anteprima di **Admin V2**, percorso `/admin/products/new`: Anteprima cliente → modifica manuale/AI → revisione → approvazione prepara il modulo, non salva e non invia a Shopify. Il percorso completo è stato collaudato con la fixture Yucca, non con nuovi salvataggi reali. Non generare AI per questo smoke test. Curiosità autonoma non salvabile con i permessi attuali; tag dipendono dal proprio grant. La singola DRAFT tecnica futura non è stata creata e non può essere pubblicata.
