@@ -1,5 +1,10 @@
 # Marco · Come preparare una scheda botanica
 
+## Preparare le destinazioni PDP
+
+Dalla revisione pronta, apri il singolo campo e confronta valore corrente e proposta. Prepara questo campo lo porta nella compilazione locale, dove puoi modificarlo. Rifiuta proposta lo esclude dalla preparazione. Per riscrivere il testo di origine riapri la scheda botanica, scegli la sezione e revisiona la nuova proposta. Per i mesi controlla fonte e valore in Calendario. Se la destinazione è bloccata conserva il testo revisionato nella scheda. [Matrice, prove e rollback](../release/editor-botanico-marco/PARITA-DALIA.md)
+
+
 ## Lavorare nel nuovo Admin candidato
 
 Da Prodotti apri la scheda collegata. In Testi trovi il valore corrente già modificabile. Migliora con AI precompila le informazioni da confermare. Rivedi la proposta e accetta o rifiuta. Salva modifiche registra il campo nell’Admin. Con Aggiungi alla revisione prepari il confronto e puoi sincronizzare le destinazioni autorizzate. In una nuova scheda completa prima la revisione botanica e poi i dati commerciali e i mesi confermati. [Procedura, matrice e rollback](../release/admin-marco-ordinario/RILASCIO.md)

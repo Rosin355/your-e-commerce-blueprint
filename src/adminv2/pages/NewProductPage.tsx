@@ -200,7 +200,9 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
         <p>Compila la scheda e controlla l’anteprima prima di salvare la bozza interna.</p>
       </header>
       {ordinary && source && revision > 0 && <MarcoCatalogTransfer id={source} productId={null} revision={revision} onAvailable={setTransferReady}
-        allowed={k=> !locked && catalogue.data?.canSaveDraft === true && adminContext.data?.editableFieldKeys?.includes(k) === true &&
+        definitionFor={k=>{const d=definitions.data?.definitions.find(f=>f.key===k);
+          return d && {key:k,label:d.label,editorType:d.editor_type,dataType:d.data_type,validationRules:d.validation_rules,required:d.required};}}
+        allowed={k=> (k!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && !locked && catalogue.data?.canSaveDraft === true && adminContext.data?.editableFieldKeys?.includes(k) === true &&
           definitions.data?.definitions.some(d=>d.key===k && d.visible && d.editable && (k==='curiosita' ? adminContext.data?.supportsManualDraftCuriosity && isManualDraftCuriosity(d) : !d.manual_only)) === true}
         current={k=> {const field=catalogDraftKey(k);return field ? draft[field] : draft.botanical[k];}}
         prepare={(k,v)=>{update(previous=>prepareMarcoDraftField(previous,k,v));setAdvanced(true);setStep(0);if(k==='description')setDescriptionRevision(n=>n+1);}}/>}
@@ -303,7 +305,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
             <p className='my-2 text-sm'>Inserisci soltanto i dati e i periodi che hai verificato.</p>
             {definitions.isError && <p role='alert'>Registro campi non disponibile.</p>}
             {definitions.data?.definitions.filter((d) =>
-              (group==='Calendario')===d.key.startsWith('periodo_') && (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
+              (d.key!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && (group==='Calendario')===d.key.startsWith('periodo_') && (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
               d.editable && (d.key === 'curiosita' ? adminContext.data?.supportsManualDraftCuriosity && adminContext.data.editableFieldKeys?.includes(d.key) && isManualDraftCuriosity(d) : !d.manual_only)
             ).map((d) => (
               <div key={d.key} id={d.key} tabIndex={-1} role="group" aria-label={d.label} aria-describedby={errors[d.key] ? d.key + "-error" : undefined}>

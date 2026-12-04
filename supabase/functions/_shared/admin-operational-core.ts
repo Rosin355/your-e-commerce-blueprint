@@ -10,6 +10,7 @@ export const DRAFT_BOTANICAL_KEYS = [
   'difficolta_di_coltivazione',
   'faq',
   'curiosita',
+  'special_bullets',
   'key_features',
   'key_benefits',
 ] as const;

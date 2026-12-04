@@ -1,3 +1,7 @@
+import {emptyMarcoDocument, isMarcoHeading} from '../../supabase/functions/_shared/marco-sheet';
+import {marcoCatalogFields} from '../../src/adminv2/lib/marcoCatalog';
+import catalogSamples from '../tests/fixtures/pdp-parita-shopify.json';
+import detailSource from '../../src/hooks/useProduct.ts?raw';
 // Isolated browser fixture, no route in the application build.
 import React from 'react';
 import yucca from '../tests/fixtures/pdp-yucca-gloriosa.json';
@@ -16,6 +20,29 @@ if (mode === 'yucca') {
   Object.assign(product.node, yucca, {
     faqItems:{type:'json',value:JSON.stringify([{question:'Domanda di verifica?',answer:'Risposta di verifica.'}])},
     floweringPeriod:{type:'single_line_text_field',value:'Giugno'},
+  });
+}
+if(mode==='dalia-live-fixture' || mode==='yucca-live-fixture' || mode==='yucca-component-fixture'){
+  const sample=catalogSamples[mode==='dalia-live-fixture'?0:1];
+  Object.assign(product.node,{id:sample.id,title:sample.title,descriptionHtml:sample.descriptionHtml});
+  for(const [,alias,key] of detailSource.matchAll(/(\w+): metafield\(namespace: "custom", key: "(\w+)"\)/g)){
+    Object.assign(product.node,{[alias]:sample.metafields.find(m=>m.namespace==='custom' && m.key===key)??null});
+  }
+}
+// Component-only fixture. Populate optional PDP inputs from this Yucca's own published sections.
+if(mode==='yucca-component-fixture'){
+  const doc=emptyMarcoDocument(product.node.title);
+  const blocks=new DOMParser().parseFromString(product.node.descriptionHtml!,'text/html');
+  for(const heading of blocks.querySelectorAll('p > strong:only-child')){
+    const name=heading.textContent?.trim();
+    if(isMarcoHeading(name)) doc.texts[name]=heading.parentElement?.nextElementSibling?.textContent?.trim() ?? '';
+  }
+  const texts=doc.texts;
+  const mf=(value:string)=>({type:'multi_line_text_field',value});
+  Object.assign(product.node,{
+    productAttributes:{type:'json',value:JSON.stringify([{key:'Famiglia',value:texts.Famiglia}])},
+    plantKnowledge:mf(texts['Tipologia foglia']!), originsHabitat:mf(texts['Origine e habitat']!),
+    careGuide:mf(texts.Irrigazione!),specialBullets:mf((Object.fromEntries(marcoCatalogFields(doc)).special_bullets as string[]).join('\n')),
   });
 }
 if (mode === 'markup') {

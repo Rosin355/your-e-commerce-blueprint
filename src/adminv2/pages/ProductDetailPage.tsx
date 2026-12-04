@@ -182,6 +182,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
       {marcoEnabled && context?.ordinaryCatalog && context.canWrite && !ADMIN_READ_ONLY_RELEASE && Number(params.get('revisione'))>0 &&
         <MarcoCatalogTransfer key={product.productId+params.toString()} id={params.get('scheda') || product.productId}
           productId={params.has('scheda') ? null : product.productId} destination={params.has('scheda') ? product.productId : undefined} revision={Number(params.get('revisione'))}
+          definitionFor={k=>allFields.find(f=>f.key===k)}
           allowed={k=>allFields.some(f=>f.key===k && f.capabilities.canUpdate && f.version!==null && f.shopifySyncAllowed)}
           current={k=> {const f=allFields.find(f=>f.key===k);return working[k] ?? prepared[product.productId+k]?.value ?? f?.value ?? f?.shopifyLiveValue;}}
           prepare={(k,v)=>{const f=allFields.find(f=>f.key===k);if(f)prepareField(f,v);}}/>}

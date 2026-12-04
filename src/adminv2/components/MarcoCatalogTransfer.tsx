@@ -1,3 +1,6 @@
+import FieldEditor from './FieldEditor';
+import { normalizeEditorValue } from '../lib/fieldValueCodecs';
+import type { AdminField } from '../lib/adminApi';
 import ValueDisplay from './ValueDisplay';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -13,18 +16,117 @@ const labels: Record<string, string> = {
   curiosita: 'Curiosità',
   key_features: 'Caratteristiche',
   key_benefits: 'Benefici',
+  difficolta_di_coltivazione: 'Difficoltà di coltivazione',
+  periodo_di_raccolta: 'Calendario · Raccolta',
+  periodo_di_messa_a_dimora: 'Calendario · Messa a dimora',
+  special_bullets: 'Cosa lo rende speciale',
+  periodo_di_fioritura: 'Calendario · Fioritura',
+  periodo_ottimale_di_potatura: 'Calendario · Potatura',
   faq: 'Domande frequenti',
   seo_title: 'Titolo SEO',
   seo_description: 'Meta description',
 };
+type TransferDefinition = Pick<
+  AdminField,
+  'key' | 'label' | 'editorType' | 'dataType' | 'required' | 'validationRules'
+>;
+
+function TransferProposal({ name, original, current, definition, allowed, prepare }: {
+  name: string;
+  original: unknown;
+  current: unknown;
+  definition?: TransferDefinition;
+  allowed: boolean;
+  prepare: (value: unknown) => void;
+}) {
+  const [proposal, setProposal] = useState(original);
+  const [editing, setEditing] = useState(false);
+  const [rejected, setRejected] = useState(false);
+  const [error, setError] = useState('');
+  function accept() {
+    const normalized = definition && proposal !== original
+      ? normalizeEditorValue(definition, proposal)
+      : { ok: true as const, value: proposal };
+    if (normalized.ok === false) {
+      setError(normalized.message);
+      return;
+    }
+    if (
+      current != null && current !== '' &&
+      JSON.stringify(current) !== JSON.stringify(normalized.value) &&
+      !window.confirm('Sostituire il valore corrente di ' + labels[name] + ' nella preparazione locale?')
+    ) return;
+    prepare(normalized.value);
+    setEditing(false);
+    setError('');
+  }
+  return (
+    <details>
+      <summary>{labels[name]}</summary>
+      <p>Valore corrente</p>
+      <ValueDisplay value={current} richText={name === 'description'} />
+      {rejected
+        ? (
+          <p>
+            Proposta esclusa da questa preparazione.{' '}
+            <button className='underline' onClick={() => setRejected(false)}>Rivedi proposta</button>
+          </p>
+        )
+        : (
+          <>
+            <p>Valore proposto</p>
+            {editing && definition
+              ? (
+                <FieldEditor
+                  disabled={!allowed}
+                  field={definition}
+                  value={proposal}
+                  onChange={(v) => {
+                    setProposal(v);
+                    setError('');
+                  }}
+                />
+              )
+              : <ValueDisplay value={proposal} richText={name === 'description'} />}
+            {error && <p role='alert'>{error}</p>}
+            <details>
+              <summary>Dettagli avanzati</summary>
+              <pre className='whitespace-pre-wrap break-all'>{JSON.stringify({attuale:current,revisione:original,proposto:proposal},null,2)}</pre>
+            </details>
+            {!allowed && <p>Destinazione non disponibile per questa bozza o per il tuo account.</p>}
+            <Button disabled={!allowed} onClick={accept}>Prepara questo campo</Button>
+            {allowed && definition && (
+              <Button variant='outline' onClick={() => setEditing((v) => !v)}>
+                {editing ? 'Chiudi modifica' : 'Modifica proposta'}
+              </Button>
+            )}
+            {JSON.stringify(current) !== JSON.stringify(proposal) && (
+              <Button
+                variant='outline'
+                onClick={() => {
+                  setProposal(original);
+                  setEditing(false);
+                  setRejected(true);
+                  setError('');
+                }}
+              >
+                Rifiuta proposta
+              </Button>
+            )}
+          </>
+        )}
+    </details>
+  );
+}
 export default function MarcoCatalogTransfer(
-  { id, productId, destination, revision, onAvailable, allowed, current, prepare }: {
+  { id, productId, destination, revision, onAvailable, allowed, current, definitionFor, prepare }: {
     id: string;
     productId: string | null;
     destination?: string;
     revision: number;
     onAvailable?: (ready: boolean) => void;
     allowed: (key: string) => boolean;
+    definitionFor: (key: string) => TransferDefinition | undefined;
     current: (key: string) => unknown;
     prepare: (key: string, value: unknown) => void;
   },
@@ -66,7 +168,10 @@ export default function MarcoCatalogTransfer(
     <section className='space-y-2 rounded-lg border p-4' aria-label='Trasferimento scheda botanica'>
       <h2 className='font-semibold'>Campi della revisione botanica {revision}</h2>
       {linked && (
-        <Link className='underline' to={'/admin/products/' + linked + '?gestione=1&scheda=' + id + '&revisione=' + revision}>
+        <Link
+          className='underline'
+          to={'/admin/products/' + linked + '?gestione=1&scheda=' + id + '&revisione=' + revision}
+        >
           Apri il prodotto già associato e verifica l’operazione
         </Link>
       )}
@@ -75,20 +180,40 @@ export default function MarcoCatalogTransfer(
         !fields.some(([key]) => key === 'faq') &&
         (
           <p role='status'>
-            Le FAQ restano nella scheda privata. Per trasferirle, separa ogni domanda e risposta dalla coppia
-            successiva con una riga vuota e revisiona la scheda.
+            Le FAQ restano nella scheda privata. Per trasferirle, separa ogni domanda e risposta dalla
+            coppia successiva con una riga vuota e revisiona la scheda.
           </p>
         )}
-      {fields.map(([key, value]) => (
-        <details key={key}>
-          <summary>{labels[key]}</summary>
-          <p>Valore corrente</p>
-          <ValueDisplay value={current(key)} richText={key==='description'} />
-          <p>Valore dalla scheda</p>
-          <ValueDisplay value={value} richText={key==='description'} />
-          <details><summary>Dettagli avanzati</summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify({attuale:current(key),proposto:value},null,2)}</pre></details>
-          <Button disabled={!allowed(key)} onClick={() => prepare(key, value)}>Prepara questo campo</Button>
+      {row && (
+        <details>
+          <summary>Destinazioni PDP non abilitate</summary>
+          <p>
+            Specifiche rapide, Origini e habitat, Conosci meglio la tua pianta e Come prendersene cura
+            richiedono campi dedicati non abilitati al trasferimento. Le sezioni revisionate restano
+            nella scheda botanica.
+          </p>
         </details>
+      )}
+      {row && (
+        <Link
+          className='underline'
+          to={productId
+            ? '/admin/products/' + productId + '?botanica=1'
+            : '/admin/products/new?bozza=' + id}
+        >
+          Modifica o rigenera nella scheda botanica
+        </Link>
+      )}
+      {fields.map(([key, value]) => (
+        <TransferProposal
+          key={id + ':' + revision + ':' + key}
+          name={key}
+          definition={definitionFor(key)}
+          original={value}
+          current={current(key)}
+          allowed={allowed(key)}
+          prepare={(v) => prepare(key, v)}
+        />
       ))}
     </section>
   );

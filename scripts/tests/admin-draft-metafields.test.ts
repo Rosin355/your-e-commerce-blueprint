@@ -147,3 +147,13 @@ test('curiosità manuale confermata richiede il mapping esatto e il tipo Shopify
   await assert.rejects(()=>planDraftMetafields(input,[field],gql([{key:'curiosita',type:'json'}])),/incompatibile/);
   await assert.rejects(()=>planDraftMetafields({...input,botanicalConfirmedKeys:[]},[field],definitions),/Conferma/);
 });
+
+test('Cosa lo rende speciale usa la definizione osservata ed esige conferma',async()=>{
+ const input=draft({special_bullets:['Primo punto','Secondo punto']});
+ const registry=[def('special_bullets','json','multiselect')];
+ const shopify=gql([{key:'special_bullets',type:'multi_line_text_field'}]);
+ const plan=await planDraftMetafields(input,registry,shopify);
+ assert.equal(plan[0].value,'Primo punto\nSecondo punto');
+ delete input.botanicalConfirmedKeys;
+ await assert.rejects(()=>planDraftMetafields(input,registry,shopify),/Conferma/);
+});

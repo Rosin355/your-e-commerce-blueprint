@@ -3,20 +3,8 @@ import { sanitizeEditorialHtml } from './vendor/editorial-html.mjs';
 // Nessuna dipendenza da Deno, database o Shopify.
 import type { FieldDefinition } from "./admin-v2-types.ts";
 
-export const MONTHS = Object.freeze([
-  "Gennaio",
-  "Febbraio",
-  "Marzo",
-  "Aprile",
-  "Maggio",
-  "Giugno",
-  "Luglio",
-  "Agosto",
-  "Settembre",
-  "Ottobre",
-  "Novembre",
-  "Dicembre",
-] as const);
+import { MONTHS } from './botanical-period.ts';
+export { MONTHS };
 
 export const DIFFICULTY_OPTIONS = Object.freeze([
   "Facile",

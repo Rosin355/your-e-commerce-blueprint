@@ -1,3 +1,8 @@
+
+## Parità visiva delle schede prodotto
+
+I blocchi dipendono da metafield distinti. Verifica le due fixture con gli stessi componenti pubblici. Per la Dalia attese barre giugno–ottobre e marzo–maggio; per la Yucca restano le liste dei mesi esistenti. Istruzioni qualitative di potatura sono leggibili accanto alla riga. I blocchi privi di dati restano assenti. [Matrice, prove e rollback](../release/editor-botanico-marco/PARITA-DALIA.md)
+
 ## Editor botanico di Marco · candidato del 30 novembre
 
 Il flusso usa una colonna e tre azioni riconoscibili. Dopo la generazione la prima lettura riguarda la pianta. Nome e appunti si riaprono a richiesta. Nel testo ogni titolo ha la propria modifica; il collegamento **Vai al salvataggio** evita di attraversare tutte le sezioni. Verificare con Marco sul suo dispositivo lettura, navigazione da tastiera, correzione di una frase, comprensione dell’avviso e riapertura. Le immagini provengono da Chromium con dati sintetici. [Desktop](../release/editor-botanico-marco/anteprima-desktop.png) · [Telefono](../release/editor-botanico-marco/anteprima-mobile.png) · [Guida di Marco](GUIDA-MARCO.md)

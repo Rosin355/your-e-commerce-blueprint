@@ -1,4 +1,9 @@
 
+## Parità PDP Dalia Glory · candidato per revisione
+
+Verificati 20 metafield sulla Dalia e 13 sulla Yucca. Preparati trasferimento dei punti speciali, difficoltà esplicita e periodi confermabili per campo. Quattro componenti dedicati restano bloccati per Marco. La produzione resta sulla release V1. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, prove e rollback](release/editor-botanico-marco/PARITA-DALIA.md)
+
+
 ## Admin Marco ordinario · candidato del 4 dicembre 2026
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preparati l’editor dei prodotti collegati, la policy AI nominativa V1 e il registro economico riservato al titolare. Test su dati sintetici e database temporaneo. Attivazione, collaudo cliente e rilascio restano da autorizzare. [Procedura, matrice e rollback](release/admin-marco-ordinario/RILASCIO.md)

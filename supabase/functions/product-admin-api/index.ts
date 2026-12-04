@@ -164,6 +164,7 @@ Deno.serve(async (req) => {
         backendVersion: "admin-editor-v3-20261130",
         supportsDistinctDescriptions: true,
         supportsSheetEvidence: true,
+        supportsDraftSpecialBullets: true,
         supportsManualDraftCuriosity: true,
         supportsCatalogSourceAndProductType: true,
         ordinaryCatalog: ordinary,
