@@ -19,3 +19,4 @@
 - Candidate migrations imported from GitHub are kept as unexecuted reference copies under docs/release until applied with the Lovable migration tool; drizzle/migrations is writable only by applying.
 
 - Transfer botanical revisions through a separate field-by-field projection with the source draft identity as the catalog request key; this preserves manual values and recovers the same Shopify operation without duplicate creation.
+- Lifecycle preview omits shipping profiles from its preliminary snapshot, while mutations retain them; a read-only channel check must not require unrelated shipping access.

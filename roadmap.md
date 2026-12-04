@@ -7,6 +7,8 @@
 - [x] Un solo DRAFT tecnico gid://shopify/Product/16061305782612; campi/variante riletti e solo seo_title aggiornato sullo stesso GID.
 - [x] Marco reale: solo Editor, bozza propria e quattro revisioni, preparazione e grant sync verificati.
 - [x] Verbale, guida, matrice e stato aggiornati con esiti effettivi.
-- [ ] Assenza da tutti i canali da attestare: lettura canali HTTP 500, nessuna modifica automatica consentita; consegna PARTIAL.
+- [x] Diagnosi 500: accesso deliveryProfile negato nello snapshot preliminare; resourcePublicationsV2 originale verificata, zero pubblicazioni APP e paginazione completa.
+- [x] Correzione locale della sola anteprima, 11 test offline PASS e lettura reale locale PASS; verbale e stato aggiornati.
+- [ ] Deploy minimo product-admin-api: bloccato in attesa di nuovo GO; nessun Publish frontend necessario. Endpoint pubblicato non ancora corretto.
 
 UAT AI reale resta separato e non autorizzato in questo mandato. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

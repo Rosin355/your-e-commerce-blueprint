@@ -2,6 +2,8 @@
 
 **PARTIAL · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Operazioni avviate il 3 dicembre 2026 UTC; verifiche finali il 4 dicembre. La consegna complessiva non è dichiarata conclusa: manca l'attestazione della completa assenza dai canali.
 
+**Aggiornamento 4 dicembre, 09:56 UTC:** la lettura diretta originale dei canali e il percorso locale corretto restituiscono zero pubblicazioni APP, anche programmate, con paginazione completa sul medesimo GID. Individuato il 500 nello snapshot preliminare: `deliveryProfile` negato. Correzione pronta ma non distribuita; endpoint live ancora da correggere dopo GO separato. Stato/SAL invariati. [Verbale dell'incidente e limiti dell'attestazione](INCIDENTE-CANALI-20261204.md).
+
 ## 1. Base, commit e perimetro
 
 - Base Lovable pulita: `46e33bd1eb13501f55b7e5f85b8ea4dc4eca1fea`.

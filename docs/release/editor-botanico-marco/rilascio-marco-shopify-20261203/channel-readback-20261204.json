@@ -1,0 +1,32 @@
+{
+  "dateUtc": "2026-12-04T09:56:52Z",
+  "productId": "gid://shopify/Product/16061305782612",
+  "snapshotOriginal": {
+    "httpStatus": 200,
+    "apiVersion": "2026-10",
+    "graphqlErrorCode": "ACCESS_DENIED",
+    "graphqlErrorMessage": "Access denied for deliveryProfile field.",
+    "path": ["product", "variants", "nodes", 0, "deliveryProfile"]
+  },
+  "originalChannelsQuery": {
+    "httpStatus": 200,
+    "apiVersion": "2026-10",
+    "graphqlErrors": [],
+    "nodes": [],
+    "hasNextPage": false,
+    "onlyPublished": false,
+    "catalogScope": "APP (default)"
+  },
+  "patchedLocalFlow": {
+    "snapshotProductIdMatches": true,
+    "status": "DRAFT",
+    "variants": 1,
+    "collectionsComplete": true,
+    "channelsNodes": [],
+    "channelsHasNextPage": false,
+    "exactApiVersionVerified": "2026-10"
+  },
+  "shopifyMutations": 0,
+  "deploys": 0,
+  "frontendPublish": 0
+}
