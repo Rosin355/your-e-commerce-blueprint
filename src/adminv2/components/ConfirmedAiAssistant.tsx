@@ -5,17 +5,18 @@ import AiErrorNotice from './AiErrorNotice';
 import FieldEditor from './FieldEditor';
 import { suggestConfirmedField, type AdminField } from '../lib/adminApi';
 import { explainAiRequestError } from '../lib/explainAiError';
-import { confirmedFacts } from '../../../supabase/functions/_shared/admin-ai-facts';
+import { confirmedFacts, factsFromText } from '../../../supabase/functions/_shared/admin-ai-facts';
 
 interface Props {
   field: Pick<AdminField, 'key' | 'label' | 'editorType' | 'dataType' | 'validationRules' | 'required'>;
+  initialText?: string;
   onApply: (value: unknown) => void;
   onShortApply?: (value: string) => void;
   generate?: typeof suggestConfirmedField;
 }
 
-export default function ConfirmedAiAssistant({field, onApply, onShortApply, generate = suggestConfirmedField}: Props) {
-  const [text, setText] = useState('');
+export default function ConfirmedAiAssistant({field, initialText, onApply, onShortApply, generate = suggestConfirmedField}: Props) {
+  const [text, setText] = useState(initialText ?? '');
   const [short, setShort] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [proposal, setProposal] = useState<Awaited<ReturnType<typeof suggestConfirmedField>>>();
@@ -37,7 +38,7 @@ export default function ConfirmedAiAssistant({field, onApply, onShortApply, gene
     if (inFlight.current) return;
     let facts: string[];
     try {
-      facts = confirmedFacts(text.split('\n').map(line => line.trim()).filter(Boolean), confirmed);
+      facts = initialText !== undefined ? factsFromText(text,confirmed) : confirmedFacts(text.split('\n').map(line => line.trim()).filter(Boolean), confirmed);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Controlla le righe inserite e confermale.');
       return;
@@ -75,8 +76,8 @@ export default function ConfirmedAiAssistant({field, onApply, onShortApply, gene
       <input type="checkbox" checked={confirmed} onChange={e => { invalidate(); setConfirmed(e.target.checked); }} />
       Confermo che queste informazioni sono verificate e utilizzabili per il prodotto
     </label>
-    <Button type="button" disabled={busy || !confirmed || (proposal !== undefined && !proposal.descriptionIssues?.length)} onClick={requestProposal}>
-      {busy ? 'Preparazione proposta…' : proposal?.descriptionIssues?.length ? 'Riprova la descrizione' : 'Organizza le informazioni con AI'}
+    <Button type="button" disabled={busy || !confirmed || (initialText === undefined && proposal !== undefined && !proposal.descriptionIssues?.length)} onClick={requestProposal}>
+      {busy ? 'Preparazione proposta…' : initialText !== undefined && proposal ? 'Rigenera' : proposal?.descriptionIssues?.length ? 'Riprova la descrizione' : 'Organizza le informazioni con AI'}
     </Button>
     {error && <AiErrorNotice>{error}</AiErrorNotice>}
     {proposal !== undefined && <div className="space-y-3">
@@ -92,16 +93,17 @@ export default function ConfirmedAiAssistant({field, onApply, onShortApply, gene
       </section>}
       <h4>{onShortApply ? 'Descrizione estesa da revisionare' : 'Proposta da revisionare'}</h4>
       {proposal.descriptionIssues?.map((issue, index) => <AiErrorNotice key={index}>{issue.section} · {issue.message}</AiErrorNotice>)}
+      {proposal.source === 'model' && <p role="status">Proposta editoriale generata con AI. Verifica il testo prima di accettarlo.</p>}
       {proposal.source === 'confirmed_facts' && <p role="status" className="text-sm">Il modello ha modificato o omesso alcune parole. L’anteprima iniziale è stata composta con le tue righe originali, nello stesso ordine.</p>}
       <FieldEditor key={generation} field={field} value={proposal.value} onChange={value => setProposal({ ...proposal, value })} />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" onClick={invalidate}>Scarta proposta</Button>
+        <Button type="button" variant="outline" onClick={invalidate}>{initialText===undefined?'Scarta proposta':'Rifiuta proposta'}</Button>
         <Button variant="editorial" type="button" onClick={() => {
           if (window.confirm(onShortApply ? 'Sostituire il testo della descrizione estesa in modifica? Potrai verificarlo prima di salvarlo.' : 'Applicare la proposta alla compilazione locale? Il salvataggio richiede una conferma separata.')) {
             onApply(proposal.value);
             if (!onShortApply) invalidate();
           }
-        }}>Applica alla compilazione</Button>
+        }}>{initialText===undefined?'Applica alla compilazione':'Accetta proposta'}</Button>
       </div>
     </div>}
   </section>;

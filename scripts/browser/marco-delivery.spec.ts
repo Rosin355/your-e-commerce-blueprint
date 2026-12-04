@@ -138,7 +138,7 @@ async function simulate(page: Page, options: {manualCuriosity?:boolean; historic
           }
           return reply({...validateEditorialDescription({key:'description',editor_type:'richtext',data_type:'text',validation_rules:{}} as FieldDefinition,input.facts,data,{article:true,review:true,section:input.section,productName:input.draftTitle}),editorial:{seoTitle:{value:'Yucca filamentosa – arbusto sempreverde',source:'model'},seoDescription:{value:'Yucca filamentosa – arbusto sempreverde. Predilige un terreno fertile e ben drenato.',source:'deterministic'},tags:{value:['Yucca filamentosa','arbusto sempreverde'],source:'deterministic'}}});
         }
-        expect(Object.keys(input).sort()).toEqual(['action','confirmed',...('draftTitle' in input ? ['draftTitle'] : []),'facts','fieldKey',...('productName' in input ? ['productName'] : []),'requestKey']);
+        expect(Object.keys(input).sort()).toEqual(['action','confirmed',...('draftTitle' in input ? ['draftTitle'] : []),'facts','fieldKey',...('productName' in input ? ['productName'] : []),'requestKey',...(process.env.VITE_MARCO_EDITOR_ENABLED==='true'?['workspaceId']:[])]);
         if ('draftTitle' in input) expect(input.draftTitle).toBeTruthy();
         expect(input.fieldKey).toBe('description');
         expect(input.confirmed).toBe(true);
@@ -443,7 +443,7 @@ test('Scheda AI Editor: approvazione parziale e cumulativa, due formati e riaper
   const advanced = page.getByText('Opzioni avanzate · Dati tecnici e permessi',{exact:true});
   await advanced.click();
   const sku = await page.locator('#sku').inputValue();
-  await page.getByText('Informazioni botaniche e FAQ facoltative').click();
+  await page.getByText('Calendario').click();
   for (const month of ['Novembre','Febbraio','Maggio']) await page.getByRole('checkbox',{name:'Periodo di fioritura: '+month,exact:true}).check();
   await page.getByRole('checkbox',{name:'Confermo la fonte e il valore di periodo di fioritura.'}).check();
   await page.locator('#vendor').fill('Fornitore manuale');
@@ -766,7 +766,7 @@ for(const conflict of [false,true])test('revisione Shopify: '+(conflict?'il conf
   const review=page.getByRole('region',{name:'Revisione modifiche'});
   await review.getByRole('button',{name:/Rivedi modifiche/}).click();
   await expect(review).toContainText('Admin e Shopify');
-  await review.getByRole('button',{name:'Salva e aggiorna Shopify'}).click();
+  await review.getByRole('button',{name:'Sincronizza con Shopify'}).click();
   if(conflict)await expect(review.getByRole('alert')).toContainText('Shopify è cambiato');
   else await expect(review.getByRole('status')).toContainText('aggiornamento verificato');
   expect(model.calls.filter(a=>a==='update_field')).toHaveLength(1);
@@ -966,7 +966,7 @@ test('mesi manuali, revoca della conferma, salvataggio e riapertura della stessa
  await page.getByRole('textbox',{name:'Descrizione verificata'}).fill('Test descrizione.');
  await page.getByRole('textbox',{name:'Prezzo di vendita 1'}).fill('10');
  await page.getByText('Opzioni avanzate · Dati tecnici e permessi',{exact:true}).click();
- await page.getByText('Informazioni botaniche e FAQ facoltative',{exact:true}).click();
+ await page.getByText('Calendario',{exact:true}).click();
  const month=(name:string)=>page.getByRole('checkbox',{name:'Periodo di fioritura: '+name,exact:true});
  await month('Novembre').check(); await month('Febbraio').check();
  const source=page.getByRole('checkbox',{name:/Confermo la fonte e il valore di periodo di fioritura/i});
@@ -984,4 +984,19 @@ test('mesi manuali, revoca della conferma, salvataggio e riapertura della stessa
  await expect(summary.getByText('Febbraio, Maggio, Novembre',{exact:true})).toBeVisible();
  expect(model.saved()?.botanicalConfirmedKeys).toEqual(['periodo_di_fioritura']);
  expect(model.calls).not.toContain('create_shopify_draft');
+});
+
+test('catalogo collegato apre i testi correnti direttamente nel campo modificabile',async({page})=>{
+  test.skip(process.env.VITE_MARCO_EDITOR_ENABLED!=='true');
+  const testo='La specie conserva il fogliame durante tutto l’anno.';
+  const model=await simulate(page,{assets:true,existingAi:true,currentText:'<p>'+testo+'</p>'});
+  await page.goto('/admin/products/'+productId);
+  const card=page.locator('article').filter({has:page.getByRole('heading',{name:'Descrizione estesa'})});
+  await expect(card.getByRole('textbox').first()).toHaveText(testo);
+  await card.getByRole('button',{name:'Migliora con AI'}).click();
+  await expect(card.getByLabel('Informazioni fattuali Descrizione')).toHaveValue(testo);
+  await card.getByRole('checkbox').check();
+  await card.getByRole('button',{name:'Organizza le informazioni con AI'}).click();
+  await expect(card.getByRole('button',{name:'Accetta proposta'})).toBeVisible();
+  expect(model.calls.filter(k=>/update_field|save_new|create_shopify|sync_field|marco_open/.test(k))).toEqual([]);
 });

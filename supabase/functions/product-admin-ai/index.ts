@@ -187,7 +187,7 @@ export async function handleProductAdminAi(
       return fail("VALIDATION_ERROR", "Payload non valido");
     }
     const action = payload.action as AiAction;
-    const workspace = ['marco_open','marco_list','marco_save','marco_generate','marco_budget','marco_limits'].includes(action);
+    const workspace = ['marco_open','marco_list','marco_save','marco_generate','marco_budget','marco_limits','marco_costs','marco_suspend'].includes(action);
     if (!workspace && !ACTIONS.includes(action)) {
       return fail("VALIDATION_ERROR", "Azione non riconosciuta");
     }
@@ -217,7 +217,7 @@ export async function handleProductAdminAi(
         if (draft.data && (draft.data.product_id !== null || draft.data.created_by !== auth.userId)) return fail('FORBIDDEN','Bozza non disponibile.');
       }
       const meter=workspaceMeter(serviceClient(),auth.userId,target,verifiedSession(req,auth.userId),
-        action==='generate_ai_suggestion'||payload.section||payload.revision?'rewrite':'sheet',isUuid(payload.requestKey)?payload.requestKey:crypto.randomUUID());
+        action==='generate_ai_suggestion'||payload.section||payload.revision?'rewrite':existing?'catalog_field':'sheet',isUuid(payload.requestKey)?payload.requestKey:crypto.randomUUID());
       generate=(strategy,context,options)=>deps.generate(strategy,context,{...options,meter});
       generateSheet=(facts,candidates,options,revision)=>callDraftSheetProvider(facts,candidates,{...options,meter},revision);
     }

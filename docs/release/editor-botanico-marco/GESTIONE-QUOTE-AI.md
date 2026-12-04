@@ -1,5 +1,10 @@
 # Quote AI del catalogo
 
+## Policy nominativa V1 candidata
+
+La prenotazione distingue il pilota dalla policy ordinaria. In V1 l’uso nominativo mantiene la protezione dai duplicati e dalla concorrenza. I totali economici usano soltanto token e tariffe disponibili, conservando il registro originale. [Procedura, matrice e rollback](../admin-marco-ordinario/RILASCIO.md)
+
+
 ## Cosa cambia
 
 La release precedente usa una sola riga di budget e un solo ledger. Il candidato mantiene entrambi, la firma e le ACL della RPC, l’autenticazione, i grant e la prenotazione prima del provider. La migrazione Drizzle 0028 aggiunge alla riga di budget due limiti botanici e tre attributi per il collaudo; una colonna booleana nel ledger identifica le nuove prenotazioni botaniche. La configurazione iniziale dei limiti botanici è 0/0. I limiti dei suggerimenti restano ai valori preesistenti (baseline di produzione documentata 0/0). Le vecchie prenotazioni continuano a pesare sul contatore storico dei suggerimenti e sui limiti complessivi.

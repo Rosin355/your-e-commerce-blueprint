@@ -1,3 +1,8 @@
+
+## Admin Marco ordinario · candidato del 4 dicembre 2026
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preparati l’editor dei prodotti collegati, la policy AI nominativa V1 e il registro economico riservato al titolare. Test su dati sintetici e database temporaneo. Attivazione, collaudo cliente e rilascio restano da autorizzare. [Procedura, matrice e rollback](release/admin-marco-ordinario/RILASCIO.md)
+
 - 2026-12-04: fix formattazione descrizione PDP pubblicato (import `022dc43`, bundle `index-BNDr6_0B.js`, rollback `index-hCLlImvo.js`); zero Shopify/AI. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
 
 ## 4 dicembre 2026 · Formattazione della descrizione estesa PDP

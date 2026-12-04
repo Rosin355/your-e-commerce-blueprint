@@ -8,10 +8,10 @@ test.skip(
   process.env.VITE_MARCO_EDITOR_ENABLED !== 'true',
   'Eseguire la build candidata con editor botanico abilitato.',
 );
-async function simulate(page: Page, trialPreviewOnly = false) {
+async function simulate(page: Page, trialPreviewOnly = false, owner=false, policyVersion=1) {
   const calls: string[] = [];
   let row = null, limited = false;
-  await page.addInitScript(() =>
+  await page.addInitScript((userId) =>
     localStorage.setItem(
       'sb-127-auth-token',
       JSON.stringify({
@@ -19,9 +19,9 @@ async function simulate(page: Page, trialPreviewOnly = false) {
         refresh_token: 'synthetic',
         token_type: 'bearer',
         expires_at: Date.now() / 1000 + 3600,
-        user: { id: 'synthetic-editor', aud: 'authenticated' },
+        user: { id: userId, aud: 'authenticated' },
       }),
-    )
+    ), owner?'7c7cf913-b565-4931-9bc9-7f9b82e2be92':'synthetic-editor'
   );
   await page.route('**/*', async (route) => {
     const u = new URL(route.request().url());
@@ -34,12 +34,18 @@ async function simulate(page: Page, trialPreviewOnly = false) {
     switch (p.action) {
       case 'get_admin_context':
         return reply({
-          roles: ['editor'],
+          roles: owner?['admin','editor']:['editor'],
           ordinaryCatalog: true,
           canWrite: true,
           canUseAi: true,
           editableFieldKeys: ['description'],
         });
+      case 'marco_costs':
+        expect(owner).toBe(true);
+        return reply({cutoff:new Date().toISOString(),report:{version:policyVersion,suspended:false,rows:[],
+          month:{reservations:2,calls:2,known_eur:51,unknown:0},day:{calls:1,known_eur:20,unknown:0}}});
+      case 'marco_budget': return reply({summary:{limits:{},usage:{},completed:0}});
+      case 'marco_list': return reply({items:[]});
       case 'catalog_categories':
         return reply({ categories: [], canAuthorDraft: true, canSaveDraft: true });
       case 'get_product':
@@ -295,4 +301,27 @@ test('correzione, risoluzione motivata, storico e riapertura di avvisi indipende
   await expect(page.getByText('Misura corretta dopo confronto con la fonte.',{exact:false})).toBeVisible();
   await page.getByRole('textbox',{name:'Irrigazione',exact:true}).fill('Nuova revisione.');
   await expect(current.getByRole('listitem')).toHaveCount(2);
+});
+
+for (const owner of [false,true]) test('Consumi visibili soltanto al titolare · '+(owner?'titolare':'Marco'),async({page})=>{
+  const fixture=await simulate(page,false,owner);
+  await page.goto('/admin/bozze-editoriali?consumi=1');
+  await expect(page.getByRole('link',{name:'Nuova scheda botanica'})).toBeVisible();
+  const panel=page.getByRole('region',{name:'Consumi AI'});
+  if(owner){
+    await expect(panel.getByText(/Soglia di 50 €/)).toBeVisible();
+    await expect(panel.getByRole('button',{name:'Sospendi generazioni'})).toBeVisible();
+    await expect(panel.getByRole('button',{name:'Esporta mese in CSV'})).toBeVisible();
+  }else{
+    await expect(panel).toHaveCount(0);
+    expect(fixture.calls).not.toContain('marco_costs');
+  }
+});
+
+test('il titolare può consultare i limiti storici quando è selezionato il pilota',async({page})=>{
+  const fixture=await simulate(page,false,true,0);
+  await page.goto('/admin/bozze-editoriali?consumi=1');
+  await page.getByText('Dettagli avanzati · Limiti del pilota').click();
+  await expect(page.getByText('Configura limiti')).toBeVisible();
+  expect(fixture.calls).not.toContain('marco_limits');
 });

@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import {useAuth} from '@/hooks/useAuth';
+import {marcoOwnerId} from '../../../supabase/functions/_shared/marco-owner';
+import MarcoCosts from '../components/MarcoCosts';
 import { useAdminContext } from '../hooks/useAdminData';
 import { callAdminAiApi } from '../lib/adminApi';
 import { type MarcoState, stateLabels } from '../../../supabase/functions/_shared/marco-sheet';
@@ -107,12 +110,13 @@ function Budget() {
   );
 }
 export default function MarcoDraftsPage() {
+  const {user}=useAuth();
   const { data: ctx } = useAdminContext();
   const [items, setItems] = useState<Item[]>([]),
     [offset, setOffset] = useState(0),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(true);
-  const [budget, setBudget] = useState(false);
+  const [budget, setBudget] = useState(()=>new URLSearchParams(location.search).has('consumi'));
   useEffect(() => {
     let active = true;
     setBusy(true);
@@ -144,7 +148,7 @@ export default function MarcoDraftsPage() {
               <li key={i.id} className='py-3'>
                 <Link
                   className='font-medium underline'
-                  to={i.product_id ? '/admin/products/' + i.product_id : '/admin/products/new?bozza=' + i.id}
+                  to={i.product_id ? '/admin/products/' + i.product_id + '?botanica=1' : '/admin/products/new?bozza=' + i.id}
                 >
                   {i.name}
                 </Link>
@@ -166,12 +170,12 @@ export default function MarcoDraftsPage() {
           Successive
         </Button>
       </div>
-      {ctx?.roles.includes('admin') && (
+      {user?.id===marcoOwnerId && ctx?.roles.includes('admin') && (
         <>
           <Button variant='outline' aria-expanded={budget} onClick={() => setBudget(!budget)}>
-            Consumi e limiti AI
+            Consumi AI
           </Button>
-          {budget && <Budget />}
+          {budget && <MarcoCosts pilot={<Budget/>} />}
         </>
       )}
     </div>

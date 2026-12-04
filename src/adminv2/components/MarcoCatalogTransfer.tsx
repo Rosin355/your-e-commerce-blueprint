@@ -1,3 +1,4 @@
+import ValueDisplay from './ValueDisplay';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -82,9 +83,10 @@ export default function MarcoCatalogTransfer(
         <details key={key}>
           <summary>{labels[key]}</summary>
           <p>Valore corrente</p>
-          <pre className='whitespace-pre-wrap'>{JSON.stringify(current(key) ?? '',null,2)}</pre>
+          <ValueDisplay value={current(key)} richText={key==='description'} />
           <p>Valore dalla scheda</p>
-          <pre className='whitespace-pre-wrap'>{typeof value==='string'?value:JSON.stringify(value,null,2)}</pre>
+          <ValueDisplay value={value} richText={key==='description'} />
+          <details><summary>Dettagli avanzati</summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify({attuale:current(key),proposto:value},null,2)}</pre></details>
           <Button disabled={!allowed(key)} onClick={() => prepare(key, value)}>Prepara questo campo</Button>
         </details>
       ))}

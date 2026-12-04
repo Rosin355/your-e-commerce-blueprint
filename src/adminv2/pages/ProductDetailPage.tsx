@@ -98,7 +98,15 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
 
 
   const allFields = sections.flatMap(section => section.fields);
-  const groups = [
+  const catalogValues = shopifyLive.mapped || allFields.some(f=>f.key==='description' && f.capabilities.currentValueExists && f.value!=null);
+  const simple = marcoEnabled && context?.ordinaryCatalog && catalogValues && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE;
+  const calendar = (f: AdminField) => f.editorType === 'month_multiselect' || f.key.startsWith('periodo_');
+  const groups = simple ? [
+    {name:'Testi', fields:allFields.filter(f=>['title','description','short_description','optimized_description'].includes(f.key))},
+    {name:'Botanica', fields:allFields.filter(f=>!calendar(f) && (f.group==='botanical' || ['faq','key_features','key_benefits','special_bullets','curiosita','nome_botanico','nome_comune'].includes(f.key)))},
+    {name:'SEO', fields:allFields.filter(f=>f.key.startsWith('seo_') || ['tags','handle'].includes(f.key))},
+    {name:'Calendario', fields:allFields.filter(calendar)},
+  ] : [
     { name: 'Contenuti del prodotto', keys: ['title', 'description', 'short_description'] },
     { name: 'Ricerca e navigazione', keys: ['seo_title', 'seo_description', 'tags'] },
   ].map(group => ({ ...group, fields: allFields.filter(f => group.keys.includes(f.key) &&
@@ -111,15 +119,26 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
     const id = product.productId + field.key;
     setPrepared(previous => ({ ...previous, [id]: {value, version, hash, revision:(previous[id]?.revision ?? 0) + 1} }));
   }
-  if (marcoEnabled && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog &&
+  if ((!catalogValues || params.has('botanica')) && marcoEnabled && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog &&
     context.canWrite && context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation') {
     return <MarcoBotanicalEditor key={product.productId} id={product.productId} productId={product.productId} title={title}
       owner={context.roles.includes('admin')} canAi={context.canUseAi===true && long?.aiAllowed===true}
       management={'/admin/products/'+product.productId+'?gestione=1'}/>;
   }
+  const operations = <>
+      {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId} productId={product.productId} live={shopifyLive} />}
+      {!ADMIN_READ_ONLY_RELEASE && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' && <CatalogActions key={product.productId} productId={product.productId} technical={technical} showPublication={shopifyLive.publicationStatus==='DRAFT' || (shopifyLive.publicationStatus==='ACTIVE' && shopifyLive.siteVisible===false)} context={context} />}
+      {!ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog && context.canSync && context.lifecycleActions && <ProductLifecycle key={product.productId} productId={product.productId} allowed={canManageAssets?context.lifecycleActions:[]} status={shopifyLive.publicationStatus} visible={shopifyLive.siteVisible} />}
+      {canManageAssets && <>
+        {context?.canManageGallery && <ProductAssetEditor key={product.productId+'-gallery'} productId={product.productId} kind="gallery"/>}
+        {context?.canRenameFormats && <ProductAssetEditor key={product.productId+'-formats'} productId={product.productId} kind="formats"/>}
+      </>}
+
+  </>;
   const renderField = (field: AdminField) => (
     <FieldCard
       key={product.productId + field.key + (prepared[product.productId + field.key]?.revision ?? 0)}
+      simple={Boolean(simple && mainFields.has(field))}
       prepared={prepared[product.productId + field.key]}
       onStage={context?.ordinaryCatalog && mainFields.has(field) ? (value,version,hash)=>prepareField(field,value,version,hash):undefined}
       onWorkingValue={mainFields.has(field)?(value,editing)=>workingValue(field.key,value,editing):undefined}
@@ -174,26 +193,28 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         {context?.ordinaryCatalog && shopifyLive.mapped && !shopifyLive.identityVerified && <p role="status" className="text-amber-900">Prima dell’invio verifica il collegamento fra SKU, varianti e ID Shopify.</p>}
         {technical && <p className="mt-2 rounded bg-amber-100 p-2 text-amber-950">Prodotto tecnico. La pubblicazione è bloccata.</p>}
       </section>
-      {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId} productId={product.productId} live={shopifyLive} />}
-      {!ADMIN_READ_ONLY_RELEASE && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' && <CatalogActions key={product.productId} productId={product.productId} technical={technical} showPublication={shopifyLive.publicationStatus==='DRAFT' || (shopifyLive.publicationStatus==='ACTIVE' && shopifyLive.siteVisible===false)} context={context} />}
-      {!ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog && context.canSync && context.lifecycleActions && <ProductLifecycle key={product.productId} productId={product.productId} allowed={canManageAssets?context.lifecycleActions:[]} status={shopifyLive.publicationStatus} visible={shopifyLive.siteVisible} />}
-      {canManageAssets && <>
-        {context?.canManageGallery && <ProductAssetEditor key={product.productId+'-gallery'} productId={product.productId} kind="gallery"/>}
-        {context?.canRenameFormats && <ProductAssetEditor key={product.productId+'-formats'} productId={product.productId} kind="formats"/>}
-      </>}
-
+      {!simple && operations}
+      {simple && <details className="rounded-lg border p-4"><summary>Dati commerciali</summary>
+        <p>SKU {product.sku} · Prezzo {shopifyLive.price ?? 'non disponibile'}</p><p>{siteState(shopifyLive)}</p></details>}
+      {simple && context?.canWrite && context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation' &&
+        <Link className="underline" to={'?botanica=1'}>Apri scheda botanica privata</Link>}
+      {simple && <p role="status">{Object.keys(working).length ? 'Bozza non salvata · '+allFields.filter(f=>Object.prototype.hasOwnProperty.call(working,f.key)).map(f=>f.label).join(', ') :
+        allFields.some(f=>f.syncState==='SYNC_ERROR') ? 'Errore da risolvere' :
+        allFields.some(f=>f.syncState==='PENDING_SYNC') ? 'Modifiche da sincronizzare' :
+        shopifyLive.syncStatus==='synced' && shopifyLive.identityVerified ? 'Sincronizzato e verificato' :
+        shopifyLive.syncStatus==='error' ? 'Errore da risolvere' : 'Modifiche salvate nell’Admin'}</p>}
       {!ADMIN_READ_ONLY_RELEASE && context?.canUseAi && aiSuggestions.isLoading && <p role="status">Recupero delle proposte salvate…</p>}
       {context?.canUseAi && aiSuggestions.isError && <AiErrorNotice>Lettura delle proposte non riuscita. Puoi modificare la bozza manualmente.{' '}
         <button className="underline" onClick={() => void aiSuggestions.refetch()}>Rileggi le proposte salvate</button>
       </AiErrorNotice>}
 
-      {context?.canUseAi && long && mainFields.has(long) && long.aiAllowed && !long.manualOnly &&
+      {!simple && context?.canUseAi && long && mainFields.has(long) && long.aiAllowed && !long.manualOnly &&
         <ExistingSheetAssistant key={product.productId} fields={allFields} title={title} liveVerified={shopifyLive.identityVerified===true}
           activeValues={{...Object.fromEntries(allFields.flatMap(f=>{const p=prepared[product.productId+f.key];return p?[[f.key,p.value]]:[];})),...working}}
           stage={prepareField}/>}
-      {groups.filter(group => group.fields.length).map((group, index) => <details key={group.name} open={index === 0} className="rounded-lg border p-4">
+      {groups.filter(group => simple || group.fields.length).map((group, index) => <details key={group.name} open={index === 0} className="rounded-lg border p-4">
         <summary className="cursor-pointer font-semibold">{group.name}</summary>
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">{group.fields.map(renderField)}</div>
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">{group.fields.length ? group.fields.map(renderField) : <p>Nessun campo disponibile su questo prodotto.</p>}</div>
       </details>)}
       {context?.ordinaryCatalog && context.canWrite && <ProductReview key={product.productId} productId={product.productId}
         items={allFields.flatMap(field=>{const change=prepared[product.productId+field.key];
@@ -201,7 +222,8 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         onDone={key=>setPrepared(prev=>{const next={...prev};delete next[product.productId+key];return next;})}
         onRefresh={refetch}/>}
       <details className="space-y-3 rounded-lg border p-4">
-        <summary className="cursor-pointer font-semibold">Opzioni avanzate · Dati tecnici e permessi</summary>
+        <summary className="cursor-pointer font-semibold">{simple?'Dettagli avanzati':'Opzioni avanzate · Dati tecnici e permessi'}</summary>
+        {simple && operations}
         {product.parentProductId && <Link className="underline" to={`/admin/products/${product.parentProductId}`}>Torna al prodotto padre {product.parentSku}</Link>}
         <div className="space-x-2 text-sm">{product.sku} · {ENTITY_LABEL[product.entityType] ?? product.entityType}</div>
       <details className="rounded-lg border bg-card p-4"><summary className="cursor-pointer">Avanzato · lettura Shopify</summary>

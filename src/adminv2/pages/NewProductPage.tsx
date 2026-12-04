@@ -58,7 +58,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
   const [uploading, setUploading] = useState(false);
   const [categorySearch, setCategorySearch] = useState('');
   const savingArticle=useRef(false);
-  const [advanced,setAdvanced]=useState(false);
+  const [advanced,setAdvanced]=useState(Boolean(source));
   const [step, setStep] = useState(0);
   const [showErrors, setShowErrors] = useState(false);
   const [skuError, setSkuError] = useState('');
@@ -205,7 +205,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
         current={k=> {const field=catalogDraftKey(k);return field ? draft[field] : draft.botanical[k];}}
         prepare={(k,v)=>{update(previous=>prepareMarcoDraftField(previous,k,v));setAdvanced(true);setStep(0);if(k==='description')setDescriptionRevision(n=>n+1);}}/>}
       {(!source || transferReady) && <>
-      <nav aria-label="Modalità editor" className="flex flex-wrap gap-2">
+      {!source && <><nav aria-label="Modalità editor" className="flex flex-wrap gap-2">
         <Button variant={!advanced?'default':'outline'} aria-pressed={!advanced} disabled={locked||uploading} onClick={()=>{setAdvanced(false);setStep(0);}}>Anteprima cliente</Button>
         <Button variant={advanced?'default':'outline'} aria-pressed={advanced} disabled={locked||uploading} onClick={()=>{setAdvanced(true);setStep(0);}}>Editor avanzato</Button>
       </nav>
@@ -218,7 +218,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
             ...confirmedKeys.filter(k=>changes.botanical && Object.prototype.hasOwnProperty.call(changes.botanical,k) && JSON.stringify(previous.botanical[k])===JSON.stringify(changes.botanical[k]))])]}));
           if(changes.tags)setTagsInput(changes.tags.join(', '));
           setDescriptionRevision(n=>n+1);
-        }} onSave={saveApprovedArticle}/>
+        }} onSave={saveApprovedArticle}/></>}
       {!advanced && step===0 && preview.isError && <p role="alert">{preview.error.message}</p>}
       {(advanced || step===1) && <>
       {advanced && <nav aria-label='Passaggi creazione' className='flex flex-wrap gap-2'>
@@ -240,7 +240,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
         <legend className='px-2 font-semibold'>{steps[step]}</legend>
         <div hidden={step !== 0} className="space-y-5">
           {field('Nome prodotto (obbligatorio)', 'title')}
-          {adminContext.data?.canUseAi && catalogue.data?.canAuthorDraft && definitions.data &&
+          {!source && adminContext.data?.canUseAi && catalogue.data?.canAuthorDraft && definitions.data &&
             <DraftSheetAssistant draft={draft} context={sheetContext} onApply={(change,extra) => {
               update(previous=>({...change, botanical:{...previous.botanical,...extra}}));
               if (change.description !== undefined) setDescriptionRevision(n => n + 1);
@@ -259,6 +259,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
             {errors.description && <p id="description-error" className="text-sm text-destructive">{errors.description}</p>}
             {definitions.isError && <AiErrorNotice>Impossibile leggere i campi disponibili per AI e botanica. Puoi compilare la descrizione a mano.</AiErrorNotice>}
           </section>
+          <h2 className="font-semibold">Dati commerciali</h2>
           <VariantEditor currency={draft.currency} sku={draft.sku} variants={draft.variants} errors={errors} onChange={variants => {
             setSkuError(''); update({ variants });
           }} />
@@ -297,11 +298,12 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
             {field('Valuta (codice ISO)', 'currency')}
             {field('Fornitore', 'vendor')}
             {adminContext.data?.supportsCatalogSourceAndProductType && field('Tipo prodotto', 'productType')}
-            <details><summary className='cursor-pointer font-medium'>Informazioni botaniche e FAQ facoltative</summary>
+          </details>
+          {['Botanica','Calendario'].map(group=><details key={group}><summary className='cursor-pointer font-medium'>{group}</summary>
             <p className='my-2 text-sm'>Inserisci soltanto i dati e i periodi che hai verificato.</p>
             {definitions.isError && <p role='alert'>Registro campi non disponibile.</p>}
             {definitions.data?.definitions.filter((d) =>
-              (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
+              (group==='Calendario')===d.key.startsWith('periodo_') && (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
               d.editable && (d.key === 'curiosita' ? adminContext.data?.supportsManualDraftCuriosity && adminContext.data.editableFieldKeys?.includes(d.key) && isManualDraftCuriosity(d) : !d.manual_only)
             ).map((d) => (
               <div key={d.key} id={d.key} tabIndex={-1} role="group" aria-label={d.label} aria-describedby={errors[d.key] ? d.key + "-error" : undefined}>
@@ -335,8 +337,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
                 {errors[d.key] && <p id={d.key + "-error"} className="text-sm text-destructive">{errors[d.key]}</p>}
               </div>
             ))}
-            </details>
-          </details>
+            </details>)}
         </div>
         {step === 1 && (
           <>

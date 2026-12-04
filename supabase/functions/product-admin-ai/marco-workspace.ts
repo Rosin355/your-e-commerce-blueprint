@@ -1,3 +1,4 @@
+import { marcoOwnerId } from '../_shared/marco-owner.ts';
 import type { serviceClient } from '../_shared/admin-v2-auth.ts';
 import { currentValueOf } from '../_shared/admin-v2-validation.ts';
 import type { AuthContext } from '../_shared/admin-v2-types.ts';
@@ -58,6 +59,24 @@ export async function marcoWorkspace(
   repo: AiRepository,
 ) {
   const action = p.action;
+  if (['marco_costs','marco_suspend','marco_budget','marco_limits'].includes(String(action))) {
+    if (auth.userId !== marcoOwnerId || !auth.roles.includes('admin')) return deny();
+    if (action === 'marco_costs') {
+      const now = new Date();
+      const cutoff = p.cutoff === undefined ? now : new Date(String(p.cutoff));
+      const day = p.day ?? now.toISOString().slice(0,10);
+      const offset = p.offset ?? 0;
+      if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day)) ||
+        !Number.isFinite(cutoff.getTime()) || cutoff > now || !Number.isSafeInteger(offset) || Number(offset)<0) return invalid();
+      const report = dataOf(await db.rpc('marco_ai_cost_report',{p_day:day,p_cutoff:cutoff.toISOString(),p_offset:offset}));
+      return {report,cutoff:cutoff.toISOString()};
+    }
+    if (action === 'marco_suspend') {
+      if (!writesEnabled() || p.confirm !== true || typeof p.suspended !== 'boolean') return invalid();
+      return {policy:dataOf(await db.from('marco_editor_budget').update({ai_suspended:p.suspended})
+        .eq('id',true).select('ai_suspended').single())};
+    }
+  }
   if (!writesEnabled() || !catalogAllowed(auth, 'edit', 'description')) deny();
   if (action === 'marco_budget' || action === 'marco_limits') {
     if (!auth.roles.includes('admin')) deny();
@@ -282,7 +301,7 @@ export function workspaceMeter(
   actor: string,
   id: string,
   session: string,
-  operation: 'sheet' | 'rewrite' | 'botanical_sheet' | 'botanical_rewrite',
+  operation: 'sheet' | 'rewrite' | 'catalog_field' | 'botanical_sheet' | 'botanical_rewrite',
   firstKey: string,
   contextHash: string | null = null,
 ): ProviderMeter {
@@ -305,7 +324,7 @@ export function workspaceMeter(
     if (!Number.isSafeInteger(limit) || limit <= 0) {
       throw new WorkspaceError(
         'MARCO_QUOTA',
-        'Limite AI raggiunto. Puoi continuare a modificare e salvare la bozza.',
+        'Generazione non disponibile per questa richiesta. Puoi continuare a modificare e salvare la bozza.',
         429,
       );
     }

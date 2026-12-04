@@ -148,7 +148,7 @@ export default function ProductReview(
                 )}
               onClick={() => void submit()}
             >
-              {review.some((i) => i.send) ? 'Salva e aggiorna Shopify' : 'Conferma salvataggio interno'}
+              {busy ? 'Operazione in corso…' : review.some((i) => i.send) ? 'Sincronizza con Shopify' : 'Conferma salvataggio interno'}
             </Button>
           </div>
         </>
