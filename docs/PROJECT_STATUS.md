@@ -1040,3 +1040,6 @@ OWNER_AI_READY_NO_SEND: migrazione 0030, finestra titolare 2/6 fino al 31/12/202
 
 ## 2026-12-04 — Fix avvisi editoriali
 Candidato `2a94838` importato (`4fdb977`); deploy solo `product-admin-ai` (source SHA `7c78a7a5…5db`) e Publish frontend. Test offline PASS; collaudo reale titolare sulla Yucca Gloriosa pendente. Zero AI/Shopify. Verbale: `docs/release/avvisi-editoriali/VERBALE-RILASCIO-20261204.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-04 · Admin Marco ordinario (PARTIAL)
+Policy V1 installata non attiva (0031), deploy solo product-admin-ai `7ac48d39…`, Publish richiesto. Sessioni reali non collaudate; attivazione AI in attesa di tariffa EUR. Vedi docs/release/admin-marco-ordinario/REGISTRO-RILASCIO-20261204.md. PENDING_CLIENT_ACCEPTANCE, SAL 57,75
