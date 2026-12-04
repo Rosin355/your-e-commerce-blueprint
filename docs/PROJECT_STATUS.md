@@ -1,3 +1,5 @@
+- 2026-12-04: fix formattazione descrizione PDP pubblicato (import `022dc43`, bundle `index-BNDr6_0B.js`, rollback `index-hCLlImvo.js`); zero Shopify/AI. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
 ## 4 dicembre 2026 · Formattazione della descrizione estesa PDP
 
 **Candidato frontend verificato · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sulla Yucca gloriosa la descrizione testuale Storefront arriva già concatenata su una riga. Il candidato usa l’HTML originale filtrato e mantiene il fallback testuale per le schede legacy. Verificati 32 blocchi e 15 titoli su desktop e mobile, typecheck, build e regressioni PDP. Rilascio da autorizzare. [Nota di regressione e controlli dopo il rilascio](release/PDP-DESCRIZIONE-SHOPIFY.md)

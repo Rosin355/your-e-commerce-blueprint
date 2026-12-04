@@ -19,3 +19,12 @@ La sola query di dettaglio richiede anche `descriptionHtml`. DOMPurify filtra ta
 - Per il rilascio autorizzato pubblicare il solo frontend. Verificare sulla Yucca reale i primi due paragrafi, Irrigazione, Coltivazione e una FAQ da telefono e desktop. Controllare anche una scheda con testo semplice. La query di dettaglio trasferisce un campo aggiuntivo; markup personalizzato fuori allowlist può perdere la sua presentazione. Il rollback consiste nel ripristinare il bundle frontend precedente. Nessuna riscrittura dei prodotti.
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+## Verbale rilascio 2026-12-04
+
+- Candidato `04a860aa81e75922e87cf624b6096479da5b0889`, figlio diretto della base distribuita `437738d`; 10 file importati byte-identici, commit di import `022dc43`. DOMPurify 3.4.18 già presente. Build PASS.
+- Solo Publish frontend. Nessuna Edge Function, migrazione, scrittura Shopify/DB/metafield, chiamata AI.
+- Bundle precedente (rollback): `index-hCLlImvo.js`. Bundle servito da `onlinegarden.it` dopo il Publish: `index-BNDr6_0B.js`.
+- Collaudo reale (browser headless, 1280 e 390 px) su `/products/og-draft-3b789753-cc7f-4ac9-8080-ad3f2b4567e8` (Yucca gloriosa): due paragrafi introduttivi separati; «Irrigazione», «Coltivazione» e altre 14 sezioni come titoli distinti, ordine conservato; 511 parole, nessuna concatenazione rilevata; nessun overflow orizzontale (358/358 px mobile); FAQ, Punti di forza, Caratteristiche, Calendario presenti.
+- Scheda storica `yucca-la-pianta-esotica-resistente-e-purifica-aria`: leggibile, ma contiene già HTML; il ramo testo semplice è coperto solo dai test offline. Catalogo `/products` carica i prodotti.
+- Rollback: ripristinare il commit `437738d` e ripubblicare.
