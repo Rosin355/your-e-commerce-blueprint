@@ -4,6 +4,8 @@
 
 **Aggiornamento 4 dicembre, 09:56 UTC:** la lettura diretta originale dei canali e il percorso locale corretto restituiscono zero pubblicazioni APP, anche programmate, con paginazione completa sul medesimo GID. Individuato il 500 nello snapshot preliminare: `deliveryProfile` negato. Correzione pronta ma non distribuita; endpoint live ancora da correggere dopo GO separato. Stato/SAL invariati. [Verbale dell'incidente e limiti dell'attestazione](INCIDENTE-CANALI-20261204.md).
 
+**Aggiornamento 4 dicembre, 10:37 UTC:** GO selettivo eseguito, distribuita solo `product-admin-api` da `ee88114`, checksum inviato `4c6f5c1b8b76844def1bc942263349ddc9c0d1db781efc17f4d78cc4b4f48217`. Verifica finale **BLOCKED**: sessione valida del titolare, `lifecycleActions:[]`, anteprima 400 «Azione non autorizzata» prima delle letture Shopify. DRAFT e mapping confermati tramite `get_product`; zero pubblicazioni APP non nuovamente attestato dall'endpoint. Nessuna scrittura Shopify, Publish, altra Edge o modifica grant/quote. [Verbale finale del deploy e rollback](DEPLOY-CANALI-20261204.md).
+
 ## 1. Base, commit e perimetro
 
 - Base Lovable pulita: `46e33bd1eb13501f55b7e5f85b8ea4dc4eca1fea`.

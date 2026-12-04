@@ -9,6 +9,7 @@
 - [x] Verbale, guida, matrice e stato aggiornati con esiti effettivi.
 - [x] Diagnosi 500: accesso deliveryProfile negato nello snapshot preliminare; resourcePublicationsV2 originale verificata, zero pubblicazioni APP e paginazione completa.
 - [x] Correzione locale della sola anteprima, 11 test offline PASS e lettura reale locale PASS; verbale e stato aggiornati.
-- [ ] Deploy minimo product-admin-api: bloccato in attesa di nuovo GO; nessun Publish frontend necessario. Endpoint pubblicato non ancora corretto.
+- [x] GO eseguito: deploy della sola product-admin-api da ee88114; checksum e versione precedente registrati, 11 test offline PASS; verbale finale aggiornato. Nessun Publish o scrittura Shopify.
+- [ ] Anteprima 200 sul GID tecnico: BLOCKED dai grant esistenti del titolare (lifecycleActions vuoto, 400 prima di Shopify); serve sessione con grant specifico già autorizzato, nessuna modifica permessi consentita in questo mandato.
 
 UAT AI reale resta separato e non autorizzato in questo mandato. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
