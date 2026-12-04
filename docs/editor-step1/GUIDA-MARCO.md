@@ -1,5 +1,13 @@
 # Marco · Come preparare una scheda botanica
 
+## Rilascio coordinato 3–4 dicembre 2026 · esito PARTIAL
+
+Il tuo accesso reale con il solo ruolo Editor è stato collaudato: creazione di una bozza privata manuale, salvataggio, riapertura, correzione, revisione e preparazione di un campo. Verificato anche il grant di sincronizzazione sul medesimo titolo SEO già approvato dell'unico prodotto tecnico. Nessun ruolo o grant aggiunto. Quote botaniche e generiche **0/0**; non usare i comandi AI.
+
+Dopo **Pronta per sincronizzazione**, apri **Prepara sincronizzazione Shopify**. Con **Prepara questo campo** trasferisci soltanto il valore scelto nel modulo catalogo; non viene inviato automaticamente. Sul prodotto collegato salva e approva il campo, apri il confronto Shopify e conferma l'invio. La creazione di un nuovo DRAFT resta un'operazione separata. In caso di esito incerto recupera la stessa operazione, senza creare un altro prodotto.
+
+Il prodotto tecnico `OG-TEST-MARCO-20261203-ONE` resta DRAFT. La lettura completa dei canali ha restituito un errore e non è attestata: la consegna complessiva resta **PARTIAL**, non accettata. [Verbale, matrici e rollback](../release/editor-botanico-marco/rilascio-marco-shopify-20261203/VERBALE.md). I paragrafi seguenti conservano la cronologia precedente.
+
 L’Editor botanico è attivato per il tuo account Editor attuale, senza ruolo Admin aggiuntivo. Apri **https://onlinegarden.it/admin/products/new**; le bozze sono in **https://onlinegarden.it/admin/bozze-editoriali**. Quote AI **ZERO al giorno e al mese**: per questo rilascio usa **Scrivi a mano**, non Genera o Riscrivi. I comandi AI vengono rifiutati prima del provider e non aumentano automaticamente i limiti. Il collaudo AI reale resta **FAIL/PENDING** fino a una futura autorizzazione specifica.
 
 Il titolare ha verificato modifica manuale di tutte le 20 sezioni, salvataggio, riapertura e recupero dello storico su una bozza tecnica privata. La tua interfaccia con ruolo Editor è stata verificata con risposte simulate; il tuo accesso personale deve ancora essere collaudato. Tutte le venti sezioni, inclusa Curiosità, sono conservate nel documento editoriale privato, **non** trasferite automaticamente nei campi catalogo o Shopify. **Pronta per sincronizzazione** è soltanto uno stato interno. [Versione e prove effettive](../release/editor-botanico-marco/rilascio-2026-11-30/README.md). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**

@@ -1,5 +1,9 @@
 # Consegna Editor Marco e sincronizzazione Shopify
 
+## Esito operativo 3–4 dicembre 2026
+
+**PARTIAL · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Rilascio coordinato verificato; singolo DRAFT tecnico e aggiornamento dello stesso GID riusciti. Account reale Marco collaudato senza elevazione: bozze, revisione, preparazione per campo e grant sync. Nessuna AI o apertura quote. La lettura completa dei canali restituisce HTTP 500: non attestata l'assenza da tutti i canali, quindi consegna complessiva non dichiarata conclusa. La matrice sotto rimane il contratto funzionale; [ricevute e limiti effettivi](rilascio-marco-shopify-20261203/VERBALE.md) prevalgono sui criteri storici del candidato.
+
 **IMPLEMENTATION READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Candidato preparato sulla testa Lovable e GitHub `46e33bd1eb13501f55b7e5f85b8ea4dc4eca1fea`, che include la revisione SEO di `e612aca`. Stato verificato offline. La revisione realmente distribuita delle Edge, i grant effettivi di Marco e un round-trip sul negozio richiedono la finestra autorizzata.
 
 ## Guida per Marco e per chi verifica l’interfaccia

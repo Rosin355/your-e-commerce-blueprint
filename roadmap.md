@@ -1,11 +1,12 @@
 # Rilascio Editor Marco + singolo collaudo Shopify — 3 dicembre 2026
 
 - [x] Candidato 8e61b614 figlio diretto di 46e33bd; delta selettivo importato, nessuna migrazione/nuovo grant.
-- [ ] Riferimenti Edge/frontend ripristinabili e versioni registrate.
-- [ ] Test mirati e verifica frontend senza AI.
-- [ ] Deploy solo product-admin-api/product-admin-ai e Publish compatibile.
-- [ ] Un solo prodotto tecnico DRAFT, rilettura completa e aggiornamento dello stesso GID.
-- [ ] Controllo permessi effettivi Marco, senza elevazione.
-- [ ] Verbale, guida, matrice e stato aggiornati con esiti effettivi.
+- [x] Riferimenti sorgente Edge/frontend ripristinabili e marker registrati; binario runtime non esportabile.
+- [x] 46 test Node, 45 Deno, controlli Edge e browser Python mirati; build automatica OK. Suite browser JS non eseguibile per browser installato incompatibile.
+- [x] Deploy solo product-admin-api/product-admin-ai e Publish compatibile; release 4ebc55c/index-BXGkLwF4.
+- [x] Un solo DRAFT tecnico gid://shopify/Product/16061305782612; campi/variante riletti e solo seo_title aggiornato sullo stesso GID.
+- [x] Marco reale: solo Editor, bozza propria e quattro revisioni, preparazione e grant sync verificati.
+- [x] Verbale, guida, matrice e stato aggiornati con esiti effettivi.
+- [ ] Assenza da tutti i canali da attestare: lettura canali HTTP 500, nessuna modifica automatica consentita; consegna PARTIAL.
 
 UAT AI reale resta separato e non autorizzato in questo mandato. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

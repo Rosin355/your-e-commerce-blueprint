@@ -1,3 +1,7 @@
+## 4 dicembre 2026 · Rilascio Editor Marco e Shopify — PARTIAL
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Candidato `8e61b614` importato selettivamente sulla sua base diretta `46e33bd`; release `4ebc55c`. Distribuite soltanto `product-admin-api` e `product-admin-ai`; frontend pubblico `index-BXGkLwF4.js` verificato. Un solo DRAFT tecnico Shopify `gid://shopify/Product/16061305782612`, breve/estesa/botanica/lista/FAQ/SEO e variante riletti; aggiornato soltanto `seo_title` sullo stesso GID. Valore manuale fornitore preservato. Marco reale, solo Editor: bozza privata propria, quattro revisioni, preparazione per campo e grant sync verificati. Quote botaniche/generiche 0/0, nessuna AI. **Residuo: lettura completa dei canali HTTP 500; assenza da tutti i canali non attestata. Non dichiarata consegna completa.** Nessuna migrazione, modifica permessi o scrittura commerciale. [Verbale dettagliato e rollback](release/editor-botanico-marco/rilascio-marco-shopify-20261203/VERBALE.md).
+
 ## 3 dicembre 2026 · Consegna Editor Marco e Shopify
 
 **IMPLEMENTATION READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Su base Lovable `46e33bd`, il candidato collega la revisione botanica pronta al DRAFT e al prodotto già associato. Verificati offline rilettura per campo, recupero idempotente, protezione SEO e consumo dei valori PDP. Rilascio, collaudo reale e quota ordinaria da autorizzare. [Matrice, guida Marco e checklist](release/editor-botanico-marco/CONSEGNA-MARCO-SHOPIFY.md)
