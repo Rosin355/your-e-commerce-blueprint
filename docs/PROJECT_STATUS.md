@@ -1043,3 +1043,5 @@ Candidato `2a94838` importato (`4fdb977`); deploy solo `product-admin-ai` (sourc
 
 ## 2026-12-04 · Admin Marco ordinario (PARTIAL)
 Policy V1 installata non attiva (0031), deploy solo product-admin-ai `7ac48d39…`, Publish richiesto. Sessioni reali non collaudate; attivazione AI in attesa di tariffa EUR. Vedi docs/release/admin-marco-ordinario/REGISTRO-RILASCIO-20261204.md. PENDING_CLIENT_ACCEPTANCE, SAL 57,75
+## 2026-12-04 · Admin Marco ordinario (PARTIAL)
+Policy V1 installata ma non attiva (0031), deploy solo product-admin-ai `7ac48d39…`, Publish richiesto. Sessioni reali non collaudate; attivazione AI in attesa della tariffa EUR. Vedi docs/release/admin-marco-ordinario/REGISTRO-RILASCIO-20261204.md. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
