@@ -1,3 +1,5 @@
+import { sanitizeProductDescription } from './productDescription';
+import './productDescription.css';
 import { formatMoney, formatProductPrice } from "@/lib/storefront-money";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -273,9 +275,11 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
     }
   };
 
+  const descriptionHtml = useMemo(() => sanitizeProductDescription(node.descriptionHtml), [node.descriptionHtml]);
   const descriptionParagraphs = node.description
     ? node.description.split(/\n+/).map((item) => item.trim()).filter(Boolean)
     : [];
+  const hasDescription = Boolean(descriptionHtml || descriptionParagraphs.length);
   const intro = node.shortIntro?.value.trim();
   const distinctIntro = intro && intro.replace(/\s+/g, ' ') !== descriptionParagraphs.join(' ').replace(/\s+/g, ' ');
 
@@ -595,7 +599,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
             <hr className="mt-4 border-border/70" />
 
             {distinctIntro && <p aria-label="Descrizione breve" className="mt-4 whitespace-pre-line text-[15px] leading-7">{intro}</p>}
-            {descriptionParagraphs.length > 0 && <a className="mt-2 inline-block text-sm underline" href="#descrizione-estesa">Leggi la descrizione estesa</a>}
+            {hasDescription && <a className="mt-2 inline-block text-sm underline" href="#descrizione-estesa">Leggi la descrizione estesa</a>}
 
             {optionGroups.map((group) => {
               // Nascondi l'opzione "Title / Default Title" di Shopify per prodotti senza varianti reali
@@ -781,9 +785,11 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
             </div>
           </aside>
         </div>
-            {descriptionParagraphs.length > 0 && <section id="descrizione-estesa" aria-labelledby="titolo-descrizione" className="mt-8 scroll-mt-28 space-y-3">
+            {hasDescription && <section id="descrizione-estesa" aria-labelledby="titolo-descrizione" className="mt-8 scroll-mt-28 space-y-3">
               <h2 id="titolo-descrizione" className="font-heading text-xl font-semibold">Descrizione estesa</h2>
-              {descriptionParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+              {descriptionHtml
+                ? <div className="pdp-description" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+                : <div className="pdp-description">{descriptionParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>}
             </section>}
       </section>
 

@@ -1,3 +1,7 @@
+## 4 dicembre 2026 · Formattazione della descrizione estesa PDP
+
+**Candidato frontend verificato · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sulla Yucca gloriosa la descrizione testuale Storefront arriva già concatenata su una riga. Il candidato usa l’HTML originale filtrato e mantiene il fallback testuale per le schede legacy. Verificati 32 blocchi e 15 titoli su desktop e mobile, typecheck, build e regressioni PDP. Rilascio da autorizzare. [Nota di regressione e controlli dopo il rilascio](release/PDP-DESCRIZIONE-SHOPIFY.md)
+
 ## 4 dicembre 2026 · Avvisi editoriali della scheda botanica
 
 **Fix verificato offline · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Le segnalazioni sulle fonti della generazione distinguono ora le verifiche aperte dalle risoluzioni motivate salvate nella revisione privata. Il salvataggio della sola annotazione conserva lo stato READY. Le bozze storiche senza annotazioni mostrano gli avvisi come aperti. Superati 12 test backend, 5 test browser con API simulate, controlli TypeScript frontend/Edge e build. Nessuna migrazione o distribuzione. [Guida di Marco](editor-step1/GUIDA-MARCO.md#avvisi-sulle-fonti-della-generazione)
