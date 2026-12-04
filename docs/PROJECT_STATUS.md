@@ -1,3 +1,7 @@
+## 4 dicembre 2026 · Avvisi editoriali della scheda botanica
+
+**Fix verificato offline · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Le segnalazioni sulle fonti della generazione distinguono ora le verifiche aperte dalle risoluzioni motivate salvate nella revisione privata. Il salvataggio della sola annotazione conserva lo stato READY. Le bozze storiche senza annotazioni mostrano gli avvisi come aperti. Superati 12 test backend, 5 test browser con API simulate, controlli TypeScript frontend/Edge e build. Nessuna migrazione o distribuzione. [Guida di Marco](editor-step1/GUIDA-MARCO.md#avvisi-sulle-fonti-della-generazione)
+
 ## 4 dicembre 2026 · Deploy fix canali — SUCCESS; verifica finale BLOCKED
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Distribuita esclusivamente `product-admin-api` dal fix approvato `ee88114`; checksum source/files/settings inviati `4c6f5c1b8b76844def1bc942263349ddc9c0d1db781efc17f4d78cc4b4f48217`. 11 test offline e controllo Deno PASS. Dopo il 401 della sessione preview, la sessione valida del titolare riceve **400 VALIDATION_ERROR — Azione non autorizzata** sull'anteprima: `canSync:true` ma `lifecycleActions:[]`, controllo invariato prima delle letture Shopify. `get_product` conferma mapping esatto e **DRAFT**; HTTP 200 dell'anteprima e zero pubblicazioni APP **non attestati nuovamente**. Nessun aggiramento dei grant, altro deploy, Publish, migrazione, AI o scrittura Shopify. [Verbale finale, checksum, evidenze e rollback selettivo](release/editor-botanico-marco/rilascio-marco-shopify-20261203/DEPLOY-CANALI-20261204.md).

@@ -87,6 +87,7 @@ export interface MarcoDocument {
   evidence?: Partial<Record<MarcoField, string[]>>;
   citations?: Partial<Record<MarcoField, number[]>>;
   sourceWarnings: string[];
+  sourceWarningResolutions?: { warning: string; reason: string }[];
   seo: { keyword: string; title: string; description: string; slug?: string };
   promptVersion: string | null;
 }
@@ -127,6 +128,20 @@ function bounded(value: unknown, max: number): value is string {
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
+export function validResolutionReason(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= 500 && !/[<>\u0000]/u.test(value);
+}
+function validResolutions(value: unknown, warnings: string[]) {
+  if (value === undefined) return true;
+  if (!Array.isArray(value) || value.length > warnings.length) return false;
+  const seen = new Set<string>();
+  for (const entry of value) {
+    if (!record(entry) || Object.keys(entry).length !== 2 || typeof entry.warning !== 'string' ||
+      !warnings.includes(entry.warning) || seen.has(entry.warning) || !validResolutionReason(entry.reason)) return false;
+    seen.add(entry.warning);
+  }
+  return true;
+}
 export function isMarcoDocument(d: unknown): d is MarcoDocument {
   if (
     !record(d) || !bounded(d.name, 255) || !d.name.trim() || !bounded(d.notes, 12000) ||
@@ -134,7 +149,7 @@ export function isMarcoDocument(d: unknown): d is MarcoDocument {
     !record(d.seo) || !bounded(d.seo.title, 60) || !bounded(d.seo.description, 160) ||
     (d.seo.slug !== undefined && (!bounded(d.seo.slug, 255) || (d.seo.slug !== '' && !validSlug(d.seo.slug)))) ||
     !bounded(d.seo.keyword, 255) || !Array.isArray(d.sourceWarnings) || d.sourceWarnings.length > 32 ||
-    !d.sourceWarnings.every((w) => bounded(w, 300)) ||
+    !d.sourceWarnings.every((w) => bounded(w, 300)) || !validResolutions(d.sourceWarningResolutions, d.sourceWarnings) ||
     (d.promptVersion !== null && d.promptVersion !== marcoVersion)
   ) return false;
   return Object.keys(d).every((k) =>
@@ -146,6 +161,7 @@ export function isMarcoDocument(d: unknown): d is MarcoDocument {
       'generated',
       'warnings',
       'sourceWarnings',
+      'sourceWarningResolutions',
       'seo',
       'promptVersion',
       'citations',

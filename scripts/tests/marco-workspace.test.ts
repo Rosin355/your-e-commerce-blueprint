@@ -95,6 +95,9 @@ Deno.test('il servizio salva e rilegge il documento sul prodotto; revisione sepa
     const doc = emptyMarcoDocument('Yucca filamentosa');
     doc.texts.Irrigazione = 'Testo manuale.';
     doc.warnings.Temperature = 'Da verificare';
+    doc.sourceWarnings = ['Confrontare le fonti.', 'Verificare le misure.'];
+    doc.generated.Irrigazione = 'Proposta iniziale.';
+    doc.evidence = {Irrigazione:['Fonte originale.']};
     const saved = await call({ action: 'marco_save', version: 0, document: doc, intent: 'edit' });
     assert.equal('revision' in saved && saved.revision, 1);
     const reopened = await call({ action: 'marco_open' });
@@ -121,6 +124,20 @@ Deno.test('il servizio salva e rilegge il documento sul prodotto; revisione sepa
     await assert.rejects(
       call({ action: 'marco_save', version: 2, document: { ...doc, price: 8 }, intent: 'edit' }),
     );
+    const ready = await call({action:'marco_save', version:2, document:doc, intent:'ready', confirm:true});
+    assert.equal('state' in ready && ready.state, 'ready');
+    const resolution = {warning:doc.sourceWarnings[0], reason:'Ho controllato la fonte originale.'};
+    for (const invalid of [[{...resolution, reason:'   '}], [resolution, resolution], [{...resolution, warning:'Inesistente'}]]) {
+      await assert.rejects(call({action:'marco_save', version:3, document:{...doc, sourceWarningResolutions:invalid}, intent:'edit'}));
+    }
+    const annotated = {...doc, sourceWarningResolutions:[resolution]};
+    const receipt = await call({action:'marco_save', version:3, document:annotated, intent:'edit'});
+    assert.equal('state' in receipt && receipt.state,'ready');
+    const after = await call({action:'marco_open'});
+    assert.deepEqual('row' in after && after.row?.document, annotated);
+    assert.deepEqual((versions[2] as {document:unknown}).document,doc);
+    const edited = await call({action:'marco_save', version:4, document:{...annotated, texts:{Irrigazione:'Altro testo.'}}, intent:'edit'});
+    assert.notEqual('state' in edited && edited.state,'ready');
     await assert.rejects(call({ action: 'marco_open', productId: null })); // cannot turn an existing identity into a new draft
   } finally {
     if (old === undefined) Deno.env.delete('PRODUCT_ADMIN_WRITES_ENABLED');
