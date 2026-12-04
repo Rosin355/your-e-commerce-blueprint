@@ -141,3 +141,7 @@ La nuova proiezione usa solo le sezioni della revisione pronta. Le proposte AI i
 | Chromium · aggiornamento della scheda esistente, conflitto e calendario manuale | 4 superati |
 
 La prova componente con dati Yucca usa solo le sezioni della Yucca per alimentare gli ingressi opzionali del renderer. Non costituisce una ricevuta di scrittura Shopify e non assegna grant a Marco. La definizione Shopify dei periodi contiene testo, mentre in Admin una nuova bozza accetta un elenco di mesi confermati. Una dichiarazione storica «non applicabile» si può leggere sulla PDP; il candidato non la trasforma in un mese da salvare.
+
+
+## Rilascio 4/12/2026
+Rilasciato (PARTIAL): vedi VERBALE-RILASCIO-PARITA-20261204.md.

@@ -1,3 +1,7 @@
+## 4 dicembre 2026 · Rilascio parità Dalia (PARTIAL)
+
+Import `a91ea42` da `5ccec7a`, deploy solo product-admin-api, Publish frontend, ATTIVA-PARITA applicato (0032): Marco può modificare a mano le sei sezioni PDP. Collaudo con account reali da eseguire. [Verbale](release/editor-botanico-marco/VERBALE-RILASCIO-PARITA-20261204.md) **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
 ## 4 dicembre 2026 · Parità editoriale Dalia Glory
 
 Il candidato estende la revisione privata, il catalogo Admin e product-admin-api alle sei destinazioni PDP. Predisposti registro per le coppie attributo/valore, creazione controllata del primo valore e grant nominativo reversibile. La policy AI resta V1. Rilascio e UAT reale richiedono autorizzazione. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, prove e rollback](release/editor-botanico-marco/PARITA-DALIA.md)

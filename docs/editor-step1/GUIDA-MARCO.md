@@ -115,3 +115,7 @@ Se compare il riquadro rosso **«Scheda incompleta – NON approvare»**, non ap
 
 ## Dal 4 dicembre 2026 · AI ordinaria
 L'AI è attiva per Marco senza limiti giornalieri o mensili. Le proposte restano separate: nulla viene salvato o sincronizzato con Shopify senza la tua conferma. Se il titolare sospende le generazioni, «Migliora con AI» smette di funzionare ma i testi e lo storico restano.
+
+
+## Aggiornamento 4/12/2026
+Ora puoi modificare a mano Specifiche rapide, Origini e habitat, Conosci meglio la tua pianta, Come prendersene cura, Informazioni di cura e Curiosità. Nulla viene inviato a Shopify finché non premi tu il pulsante di sincronizzazione.
