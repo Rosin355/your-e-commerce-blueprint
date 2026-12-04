@@ -1,0 +1,21 @@
+.pdp-description {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.pdp-description :where(p, div, blockquote, ul, ol) + :where(p, div, blockquote, ul, ol) {
+  margin-block-start: 0.875rem;
+}
+
+.pdp-description :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.5rem 0.375rem;
+  font-size: 1.125em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pdp-description > :first-child { margin-block-start: 0; }
+.pdp-description ul { list-style: disc; }
+.pdp-description ol { list-style: decimal; }
+.pdp-description :is(ul, ol) { padding-inline-start: 1.5em; }
+.pdp-description a[href] { text-decoration: underline; text-underline-offset: 0.15em; }

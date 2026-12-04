@@ -11,6 +11,7 @@ const PRODUCT_BY_HANDLE_QUERY = `
       collections(first: 50) { edges { node { handle title } } }
       title
       description
+      descriptionHtml
       handle
       priceRange {
         maxVariantPrice { amount currencyCode }
