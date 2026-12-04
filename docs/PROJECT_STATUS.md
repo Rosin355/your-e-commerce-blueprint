@@ -1019,3 +1019,6 @@ CONSTRAINT_UPDATED, quota ancora chiusa, nessuna generazione. PENDING_CLIENT_ACC
 
 ## 2026-12-03 19:11 UTC — Quota nominativa riaperta
 QUOTA_READY_NO_SEND, scadenza 20:11:25 UTC. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-04 — Sblocco AI Editor solo titolare
+OWNER_AI_READY_NO_SEND: migrazione 0030, finestra titolare 2/6 fino al 31/12/2026, generici 0/0. Dettagli: docs/release/editor-botanico-marco/SBLOCCO-TITOLARE-20261204.md. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
