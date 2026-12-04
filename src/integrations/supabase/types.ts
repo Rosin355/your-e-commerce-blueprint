@@ -497,6 +497,9 @@ export type Database = {
       }
       marco_editor_budget: {
         Row: {
+          ai_editor_id: string | null
+          ai_policy_version: number
+          ai_suspended: boolean
           botanical_day_calls: number
           botanical_month_calls: number
           botanical_trial_actor: string | null
@@ -505,14 +508,20 @@ export type Database = {
           day_calls: number
           day_tokens: number
           id: boolean
+          input_eur_million: number | null
           month_calls: number
           month_tokens: number
+          output_eur_million: number | null
           output_tokens: number
           product_generations: number
+          rate_model: string | null
           session_rewrites: number
         }
         ComputedFields: never
         Insert: {
+          ai_editor_id?: string | null
+          ai_policy_version?: number
+          ai_suspended?: boolean
           botanical_day_calls?: number
           botanical_month_calls?: number
           botanical_trial_actor?: string | null
@@ -521,13 +530,19 @@ export type Database = {
           day_calls: number
           day_tokens: number
           id: boolean
+          input_eur_million?: number | null
           month_calls: number
           month_tokens: number
+          output_eur_million?: number | null
           output_tokens: number
           product_generations: number
+          rate_model?: string | null
           session_rewrites: number
         }
         Update: {
+          ai_editor_id?: string | null
+          ai_policy_version?: number
+          ai_suspended?: boolean
           botanical_day_calls?: number
           botanical_month_calls?: number
           botanical_trial_actor?: string | null
@@ -536,10 +551,13 @@ export type Database = {
           day_calls?: number
           day_tokens?: number
           id?: boolean
+          input_eur_million?: number | null
           month_calls?: number
           month_tokens?: number
+          output_eur_million?: number | null
           output_tokens?: number
           product_generations?: number
+          rate_model?: string | null
           session_rewrites?: number
         }
         Relationships: []
@@ -593,11 +611,14 @@ export type Database = {
         Row: {
           actor: string
           botanical: boolean
+          input_eur_million: number | null
           input_tokens: number | null
           max_output: number
           operation: string
           outcome: string
+          output_eur_million: number | null
           output_tokens: number | null
+          policy_version: number
           reasoning_tokens: number | null
           reported_model: string | null
           request_id: string
@@ -613,11 +634,14 @@ export type Database = {
         Insert: {
           actor: string
           botanical?: boolean
+          input_eur_million?: number | null
           input_tokens?: number | null
           max_output: number
           operation: string
           outcome?: string
+          output_eur_million?: number | null
           output_tokens?: number | null
+          policy_version?: number
           reasoning_tokens?: number | null
           reported_model?: string | null
           request_id: string
@@ -632,11 +656,14 @@ export type Database = {
         Update: {
           actor?: string
           botanical?: boolean
+          input_eur_million?: number | null
           input_tokens?: number | null
           max_output?: number
           operation?: string
           outcome?: string
+          output_eur_million?: number | null
           output_tokens?: number | null
+          policy_version?: number
           reasoning_tokens?: number | null
           reported_model?: string | null
           request_id?: string
@@ -2384,6 +2411,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      marco_ai_cost_report: {
+        Args: { p_cutoff: string; p_day: string; p_offset: number }
+        Returns: Json
       }
       marco_editor_reserve: {
         Args: {

@@ -218,6 +218,13 @@
       "when": 1796381869613,
       "tag": "0030_marco_owner_botanical_window",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796398505607,
+      "tag": "0031_marco_ai_policy_v1",
+      "breakpoints": true
     }
   ]
 }
