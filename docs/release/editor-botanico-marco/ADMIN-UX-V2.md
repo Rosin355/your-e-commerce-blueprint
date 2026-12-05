@@ -78,3 +78,47 @@ Non eseguiti: import e verifica SSNTL, collaudi UX V2, Toast/Island, token prima
 Zero chiamate AI, zero scritture Shopify, zero scritture DB/SQL, zero deploy/Publish; quote, budget, policy V1, grant, Yucca gloriosa, cronologia, collegamento Shopify, design, catalogo e checkout non modificati.
 
 Fonti: https://supabase.com/docs/reference/api/v1-get-a-function-body ; https://docs.lovable.dev/features/edge-functions ; https://docs.lovable.dev/integrations/git-sync-overview .
+
+## GO Lovable Cloud — rilascio tecnico 5 dicembre 2026
+
+**PARTIAL · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Rilascio tecnico eseguito; collaudo personale ancora PENDING. Il GO successivo del titolare supera il precedente gate: accettato esplicitamente che il rollback selettivo non garantisca il runtime precedente esatto. Nessun nuovo tentativo di gestione/download 401/403.
+
+### Import e perimetro
+
+Candidato `193a14018b274ca360b9a7a0cf273d30688127a3`, parent parità `5ccec7aa18b84e9f64ab6d04da03227de0b87462`, verificati con Romesh's GitHub API HTTP 200. Archivio del commit recuperato in staging temporaneo, senza importare metadata repository. Import funzionale selettivo **`53c25d3`**, base `809dd21` e precedente import `a91ea42` conservati.
+
+Importati 26 file funzionali/test/configurazione del delta; esclusi i verbali candidati, la guida e DESIGNER da sostituzione cieca e il test prompt C fuori perimetro. Aggiornamenti locali circoscritti: ombra feedback come token globale senza cambiare gli altri valori; superficie Island con token semantici; narrowing del valore generato e dei bounds nel test invece di nuove non-null assertion. Nessuna migrazione, grant o policy modificati. Nessun file storefront, catalogo pubblico, account o checkout modificato. Conservati file esclusivi Lovable e configurazione esistente. product-admin-ai e `_shared` invariati.
+
+SSNTL Toast/Island importati come sorgente candidato, namespace in components.json, Sonner **2.0.8**, Hugeicons React **1.1.10**, core-free-icons **4.4.0**, installati con bun e lockfile npm candidato preservato. Un solo Toaster nel root, notifiche delle operazioni aggregate; salvataggio, confronto e invio restano separati, nessun invio automatico.
+
+### Registro deploy e frontend
+
+| Voce | Prima | Dopo |
+| --- | --- | --- |
+| Import | `a91ea42`, documentazione `809dd21` | `53c25d3` |
+| Frontend pubblico | `index-zrzhSjSU.js` | **`index-DPXfc3X1.js`**, GET e browser pubblico verificati |
+| Dettaglio Admin | `ProductDetailPage-CN0ciNPo.js` documentato | **`ProductDetailPage-BT2RrywJ.js`**, riferimento nel bundle servito |
+| product-admin-api | Sorgente parità in `a91ea42`, digest abbreviato `99beb8e9…e2b2d5`; ID runtime non acquisito | Deploy tool SUCCESS; SHA sorgente/settings **`8aec3fb57be1f2ae523ce09446b38fd3cf60f24faea9aac33df1b6f2e64172fe`**; ID/versione runtime non restituiti |
+| product-admin-ai | Versione già operativa | **Non distribuita**, sorgenti invariati |
+
+Il checksum restituito dal deploy è dei file/settings inviati, non un hash binario remoto. Publish richiesto dopo controlli Edge; prima lettura ancora sulla baseline durante propagazione, poi nuovo bundle verificato effettivamente su onlinegarden.it.
+
+### Prove effettuate
+
+- Node offline **51/51 PASS**: missing-field/token 0, token mancante negato, concorrenza, grant nominativi, motivazione role_forbidden, destinazione custom.care_info, trasferimenti, permessi preesistenti. Nessun accesso a provider nei test.
+- Deno **7/7 PASS** lifecycle con provider sintetici chiusi; `deno check product-admin-api/index.ts` PASS. Inizialmente invocato quel test col runner Node incompatibile (Deno undefined), poi eseguito correttamente con Deno. Nessun test live di mutazione.
+- Compilazione automatica frontend **build OK**; build/typecheck del progetto non avviati manualmente. Il gate automatico non ha segnalato errori. Nessun typecheck manuale separato attestato.
+- Suite browser JS: **non eseguibile** (Chromium headless shell richiesto dal runner non installato). Fallback Python Playwright sul browser disponibile: **PASS a 390 e 1280 px**. Campo assente/token 0 salvato solo in fixture, zero sync; sei destinazioni, apertura campo vuoto e Annulla; riepilogo unico Shopify, destinazione e conferma disabilitata senza selezione; successo singolo, Island con due operazioni e rimozione al termine, errore persistente oltre sei secondi, Alt+T, chiusura 48px, assenza overflow ed errori JS. Le operazioni sintetiche AI non contattano alcun provider.
+- Edge live: token invalido **401 Token non valido o scaduto**; senza token **401 Token mancante**. Disponibilità e gate verificati, non capability nominative live. Sessione `--self` non disponibile (nessun account Auth corrispondente nella sessione); nessuna creazione utente, impersonazione o variazione permessi eseguita.
+- Storefront live: catalogo con prodotti, **Dalia Glory** titolo/foto/specifiche/calendario e nessun overflow a 390/1280; Yucca generica pubblica distinta, descrizione HTML presente desktop/mobile. Accesso clienti raggiunge la pagina di login Online Garden; login personale non eseguito. Carrello locale con Dalia, quantità e subtotale verificati. Checkout navigato con **cartCreate intercettato e risposta sintetica**, per rispettare zero scritture Shopify; checkout remoto/ordine non eseguiti.
+- **Yucca gloriosa**: HTML congelato verificato integralmente offline a 390/1280, **32 blocchi, 15 titoli**, paragrafi e formattazione preservati. Il percorso `/products/yucca-gloriosa` non è il suo indirizzo live e restituisce prodotto non trovato; non dichiarato regressione. Indirizzo esatto non presente nei riferimenti disponibili/sitemap. Lettura del GID via connettore Shopify negata (token online scaduto o mancante); nessun retry o riconnessione. Continuità live esatta quindi **PENDING**, non sostituita dalla prova Yucca generica.
+
+### Ripristino migliore disponibile, non garantito
+
+Sorgenti precedenti conservati nei commit `a91ea42` / `809dd21`; nessun rollback eseguito. Per ritirare UX V2 ripristinare selettivamente i soli file frontend/configurazione/dependency cambiati in `53c25d3` da `809dd21` e rimuovere i nuovi file UX, mantenendo verbali e file non coinvolti; ripubblicare. Per Edge ripristinare solo capabilities.ts e serializers.ts da `809dd21` (gli altri file della funzione e `_shared` non sono cambiati), quindi deploy **solo product-admin-api**. Non toccare DB, AI, grant, quote o cronologia. Rileggere autenticazione, capability e prodotto senza mutazioni. Configurazioni/segreti Cloud mantenuti, nessuna credenziale esportata. Questo ripristina il riferimento sorgente precedente, **non certifica il runtime precedente esatto**, rischio accettato nel GO.
+
+### Controlli mancanti e limiti
+
+Marco/titolare personali: capability live, token iniziale con grant reale, diniego reale senza grant e visualizzazione Admin autenticata restano PENDING per sessioni non disponibili; non bloccano il rilascio tecnico secondo il GO. Yucca gloriosa live resta PENDING per indirizzo non acquisito e connessione Shopify scaduta. Nessun test di salvataggio reale prodotto effettuato. VoiceOver/iPhone fisico e checkout remoto non verificati.
+
+**Zero chiamate AI, zero scritture Shopify, zero ordini, zero SQL/migrazioni, zero cambi grant/policy AI V1/quote/budget.** Nessuna pubblicazione commerciale, nessuna modifica SKU/prezzi/inventario/varianti, nessun rollback generale. Guida Marco aggiornata sul solo percorso effettivamente rilasciato.

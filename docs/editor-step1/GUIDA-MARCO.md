@@ -1,8 +1,12 @@
 # Marco · Come preparare una scheda botanica
 
-## 5 dicembre 2026 · Nuova interfaccia UX V2 non rilasciata
+## 5 dicembre 2026 · Interfaccia UX V2 rilasciata tecnicamente
 
-Il rilascio è fermo al controllo obbligatorio del ripristino della funzione attiva. L'interfaccia attuale resta invariata: Toast, Island e prima compilazione del candidato non sono stati collaudati con il tuo account. Non eseguire salvataggi, sincronizzazioni o richieste AI per verificare questo rilascio. [Esito e controlli rimasti](../release/editor-botanico-marco/ADMIN-UX-V2.md).
+Apri **Prodotti**, scegli la scheda e il campo in **Testi**, **Botanica**, **SEO** o **Calendario**. **Modifica** apre la compilazione; **Salva modifiche** conserva il valore nell’Admin, **Annulla** lascia il valore precedente. Il motivo di un’autorizzazione mancante compare accanto al campo. I campi vuoti autorizzati possono essere inizializzati senza cambiare i grant.
+
+**Sincronizza con Shopify**, nel riepilogo della scheda, mostra valore attuale, valore salvato e destinazione. Seleziona i campi e conferma soltanto quando l’invio è autorizzato: il salvataggio interno non invia nulla automaticamente. La creazione di un DRAFT resta separata. L’Island indica le operazioni in corso; le notifiche mostrano ricevute ed errori, raggiungibili con **Alt+T** e chiudibili con **Chiudi notifica**. Gli errori restano fino alla chiusura.
+
+Il percorso è verificato con dati sintetici, non con il tuo account personale. Nessuna AI o scrittura Shopify eseguita nel collaudo del rilascio. La policy AI V1 resta invariata; i comandi AI richiedono sempre una scelta esplicita. [Esito e controlli rimasti](../release/editor-botanico-marco/ADMIN-UX-V2.md#go-lovable-cloud--rilascio-tecnico-5-dicembre-2026).
 
 ## Specifiche rapide, approfondimenti e cura
 
