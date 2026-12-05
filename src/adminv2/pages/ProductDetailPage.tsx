@@ -5,6 +5,7 @@ import { useState } from 'react';
 import ExistingSheetAssistant from '../components/ExistingSheetAssistant';
 import AiErrorNotice from '../components/AiErrorNotice';
 import { isTechnicalProduct } from '../../../supabase/functions/_shared/admin-operational-core';
+import { fieldWriteVersion } from '../lib/fieldWriteVersion';
 import ProductReview from '../components/ProductReview';
 import ProductLifecycle from '../components/ProductLifecycle';
 import ProductAssetEditor from '../components/ProductAssetEditor';
@@ -112,11 +113,11 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
     { name: 'Botanica', keys: [...MARCO_PDP_FIELDS] },
     { name: 'Ricerca e navigazione', keys: ['seo_title', 'seo_description', 'tags'] },
   ].map(group => ({ ...group, fields: allFields.filter(f => group.keys.includes(f.key) &&
-    context?.canWrite && !ADMIN_READ_ONLY_RELEASE && f.capabilities.canUpdate && f.version !== null &&
+    context?.canWrite && !ADMIN_READ_ONLY_RELEASE && f.capabilities.canUpdate && fieldWriteVersion(f) !== null &&
     isEditorValueSupported(f, f.capabilities.currentValueExists ? f.value : f.shopifyLiveValue ?? f.value)) }));
   const mainFields = new Set(groups.flatMap(group => group.fields));
   const long = allFields.find(f => f.key === 'description');
-  function prepareField(field: AdminField, value: unknown, version=field.version, hash=field.shopifyBaselineHash) {
+  function prepareField(field: AdminField, value: unknown, version=fieldWriteVersion(field), hash=field.shopifyBaselineHash) {
     workingValue(field.key,undefined,false);
     const id = product.productId + field.key;
     setPrepared(previous => ({ ...previous, [id]: {value, version, hash, revision:(previous[id]?.revision ?? 0) + 1} }));
@@ -154,9 +155,12 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
       onWorkingValue={mainFields.has(field)?(value,editing)=>workingValue(field.key,value,editing):undefined}
       advanced={!mainFields.has(field)}
       field={ADMIN_READ_ONLY_RELEASE ? readOnlyField(field) : field}
+      onSaved={() => setPrepared(prev => {
+        const next = {...prev}; delete next[product.productId + field.key]; return next;
+      })}
       onCommand={command.mutateAsync}
       onSync={fieldSync.mutateAsync}
-      syncEnabled={!ADMIN_READ_ONLY_RELEASE && context?.canSync === true && (!context.ordinaryCatalog || shopifyLive.identityVerified === true) && field.shopifySyncAllowed === true}
+      syncEnabled={!(simple && mainFields.has(field)) && !ADMIN_READ_ONLY_RELEASE && context?.canSync === true && (!context.ordinaryCatalog || shopifyLive.identityVerified === true) && field.shopifySyncAllowed === true}
       onConflict={async () => { await refetch(); if (context?.canUseAi && !ADMIN_READ_ONLY_RELEASE) await aiSuggestions.refetch(); }}
       aiSuggestion={aiSuggestions.data?.find((item) => item.fieldKey === field.key)}
       onGenerateAi={context?.canUseAi && aiSuggestions.isSuccess ? async input => { await generateAi.mutateAsync(input); } : undefined}
@@ -193,7 +197,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         <MarcoCatalogTransfer key={product.productId+params.toString()} id={params.get('scheda') || product.productId}
           productId={params.has('scheda') ? null : product.productId} destination={params.has('scheda') ? product.productId : undefined} revision={Number(params.get('revisione'))}
           definitionFor={k=>allFields.find(f=>f.key===k)}
-          allowed={k=>(!isMarcoPdpField(k) || context.supportsMarcoPdpFields===true) && allFields.some(f=>f.key===k && f.capabilities.canUpdate && f.version!==null && f.shopifySyncAllowed && isEditorValueSupported(f,f.value ?? f.shopifyLiveValue))}
+          allowed={k=>(!isMarcoPdpField(k) || context.supportsMarcoPdpFields===true) && allFields.some(f=>f.key===k && f.capabilities.canUpdate && fieldWriteVersion(f)!==null && f.shopifySyncAllowed && isEditorValueSupported(f,f.value ?? f.shopifyLiveValue))}
           current={k=> {const f=allFields.find(f=>f.key===k);return working[k] ?? prepared[product.productId+k]?.value ?? f?.value ?? f?.shopifyLiveValue;}}
           prepare={(k,v)=>{const f=allFields.find(f=>f.key===k);if(f)prepareField(f,v);}}/>}
       <section aria-label="Percorso prodotto" className="rounded-lg border bg-card p-4">
@@ -223,6 +227,17 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         <ExistingSheetAssistant key={product.productId} fields={allFields} title={title} liveVerified={shopifyLive.identityVerified===true}
           activeValues={{...Object.fromEntries(allFields.flatMap(f=>{const p=prepared[product.productId+f.key];return p?[[f.key,p.value]]:[];})),...working}}
           stage={prepareField}/>}
+      {simple && context?.canSync && shopifyLive.identityVerified && <ProductReview savedOnly key={product.productId+'-saved'}
+        productId={product.productId} onRefresh={refetch} onDone={() => {}}
+        items={[...mainFields].flatMap(field => {
+          if (!field.capabilities.canUpdate || !field.capabilities.currentValueExists || !field.version ||
+              !field.shopifySyncAllowed || !field.shopifyDestination || !field.shopifyBaselineHash ||
+              field.publishBlocked || field.reviewStatus !== 'approved' || !(field.syncState === 'PENDING_SYNC' ||
+                (field.syncState === 'INTERNAL_ONLY' && field.origin === 'manual' &&
+                 JSON.stringify(field.value) !== JSON.stringify(field.shopifyLiveValue))) ||
+              Object.prototype.hasOwnProperty.call(working,field.key) || prepared[product.productId+field.key]) return [];
+          return [{field, send:true, change:{value:field.value,version:field.version,hash:field.shopifyBaselineHash,revision:field.version}}];
+        })}/>}
       {groups.filter(group => simple || group.fields.length).map((group, index) => <details key={group.name} open={index === 0} className="rounded-lg border p-4">
         <summary className="cursor-pointer font-semibold">{group.name}</summary>
         <div className="mt-3 grid gap-3 lg:grid-cols-2">{group.fields.length ? group.fields.map(renderField) : <p>Nessun campo disponibile su questo prodotto.</p>}</div>

@@ -6,7 +6,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { toast } from '@/hooks/useToast';
+import { toast } from '@/components/ssntl/toast';
+import { fieldWriteVersion } from '../lib/fieldWriteVersion';
 import ValueDisplay from './ValueDisplay';
 import FieldEditor from './FieldEditor';
 import AiSuggestionCard from './AiSuggestionCard';
@@ -28,7 +29,7 @@ const SOURCE_LABEL: Record<AdminField['sourceState'], string> = {
 const BLOCK_REASON: Record<AdminField['capabilities']['updateBlockReason'], string> = {
   allowed: '',
   writes_disabled: 'Le modifiche sono disabilitate in questo ambiente.',
-  role_forbidden: 'Il ruolo corrente non può modificare questo campo.',
+  role_forbidden: 'Il tuo account non è abilitato a modificare questo campo.',
   not_applicable: 'Il campo non si applica a questo tipo di prodotto.',
   definition_readonly: 'Il registro definisce questo campo come non modificabile.',
   canary_field_not_allowed: 'Il campo non è abilitato nella fase di collaudo.',
@@ -55,6 +56,7 @@ export interface FieldCardProps {
   prepared?: { value: unknown; version: number | null; hash?: string };
   advanced?: boolean;
   simple?: boolean;
+  onSaved?: () => void;
   onWorkingValue?: (value:unknown, editing:boolean)=>void;
   onStage?: (value:unknown,version:number|null,hash?:string)=>void;
   onGenerateConfirmed?: typeof suggestConfirmedField;
@@ -68,18 +70,19 @@ export interface FieldCardProps {
   onAcceptAi?: (input: { suggestionId: string; value: unknown; expectedVersion: number; idempotencyKey: string }) => Promise<unknown>;
 }
 
-export default function FieldCard({ field, prepared, advanced, simple, onStage, onWorkingValue, onGenerateConfirmed, onCommand, onSync, syncEnabled = false, onConflict, aiSuggestion, onGenerateAi, onRejectAi, onAcceptAi }: FieldCardProps) {
+export default function FieldCard({ field, prepared, advanced, simple, onStage, onSaved, onWorkingValue, onGenerateConfirmed, onCommand, onSync, syncEnabled = false, onConflict, aiSuggestion, onGenerateAi, onRejectAi, onAcceptAi }: FieldCardProps) {
   const [comparison, setComparison] = useState<{ version: number; hash: string; previous: unknown; next: unknown } | null>(null);
   const name = ({ short_description: 'Descrizione breve', description: 'Descrizione estesa' } as Record<string,string>)[field.key] ?? field.label;
   const legacyAi = isLegacyAi(field);
   const manual = isManualField(field);
   const initialValue = !field.capabilities.currentValueExists && field.shopifyLiveValue != null ? field.shopifyLiveValue : field.value;
   const editorSupported = isEditorValueSupported(field, initialValue);
-  const canImprove = field.capabilities.canSuggestAi && field.value != null && field.value !== '' &&
+  const canImprove = field.capabilities.canSuggestAi && !simple && field.value != null && field.value !== '' &&
     !(Array.isArray(field.value) && !field.value.length) && field.version !== null && field.version > 0;
-  const canUpdate = field.capabilities.canUpdate && editorSupported && !!onCommand && field.version !== null;
-  const [editing, setEditing] = useState(Boolean(canUpdate && (prepared || (simple && field.key!=='faq'))));
-  const [editVersion, setEditVersion] = useState<number | null>(prepared?.version ?? field.version);
+  const writeVersion = fieldWriteVersion(field);
+  const canUpdate = editorSupported && !!onCommand && writeVersion !== null;
+  const [editing, setEditing] = useState(Boolean(canUpdate && prepared));
+  const [editVersion, setEditVersion] = useState<number | null>(prepared ? prepared.version : writeVersion);
   const [editHash, setEditHash] = useState(prepared?.hash ?? field.shopifyBaselineHash);
   const [editMissing, setEditMissing] = useState(!field.capabilities.currentValueExists);
   const [draft, setDraft] = useState<unknown>(() => cloneValue(prepared?.value ?? initialValue));
@@ -92,7 +95,8 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
   const editableAi = simple && onGenerateAi && canUpdate && field.capabilities.canSuggestAi && !field.manualOnly && !field.locked;
   function openAssistant() {
     const current = editing ? draft : initialValue;
-    const text = Array.isArray(current) ? current.join('\n') : String(current ?? '');
+    const text = field.key === 'attributi_prodotto' && Array.isArray(current)
+      ? current.map(row => row.key + ': ' + row.value).join('\n') : Array.isArray(current) ? current.join('\n') : String(current ?? '');
     const template = document.createElement('template');
     template.innerHTML = text.replace(/<br\s*\/?\s*>|<\/(?:p|div|li|h[1-6])>/gi,'\n');
     template.content.querySelectorAll('script,style').forEach(element=>element.remove());
@@ -100,7 +104,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
   }
 
   const startEdit = () => {
-    setEditVersion(field.version);
+    setEditVersion(writeVersion);
     setEditHash(field.shopifyBaselineHash);
     setEditMissing(!field.capabilities.currentValueExists);
     const faq = field.key === 'faq' ? parseFaqValue(initialValue) : null;
@@ -116,21 +120,17 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
     setValidationError(null);
     setConflictVersion(null);
     try {
-      const res = await onCommand({ action, fieldKey: field.key, value, expectedVersion: field.version });
-      toast(res?.code === 'NO_CHANGE'
-        ? { title: 'Nessuna modifica', description: 'Il valore era già questo.' }
-        : { title: 'Modifica salvata', description: `${field.label} aggiornato.` });
+      await onCommand({ action, fieldKey: field.key, value, expectedVersion: field.version });
       onWorkingValue?.(undefined,false);
+      onSaved?.();
       setAiSource(undefined);setEditing(false);
     } catch (err) {
       const message = err instanceof AdminApiError ? err.message : 'Non è stato possibile salvare. Riprova.';
       if (err instanceof AdminApiError && err.code === 'VERSION_CONFLICT') {
         const currentVersion = err.details?.currentVersion;
         setConflictVersion(typeof currentVersion === 'number' ? currentVersion : -1);
-      } else if (err instanceof AdminApiError && err.code === 'VALIDATION_ERROR') {
-        setValidationError(message);
       } else {
-        toast({ title: 'Modifica non riuscita', description: message, variant: 'destructive' });
+        setValidationError(message);
       }
     } finally {
       setBusy(null);
@@ -153,27 +153,23 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
     setBusy('update_field');
     setValidationError(null);
     try {
-      const saved = await onCommand({
+      await onCommand({
         action: 'update_field',
         fieldKey: field.key,
         value: normalized.value,
         expectedVersion: editVersion,
         expectedShopifyHash: editMissing ? editHash : undefined,
       });
-      toast(saved.code === 'NO_CHANGE'
-        ? { title: 'Nessuna modifica', description: 'Il valore era già questo.' }
-        : { title: 'Salvato nell’Admin', description: `${field.label} aggiornato nella bozza interna.` });
       onWorkingValue?.(undefined,false);
+      onSaved?.();
       setAiSource(undefined);setEditing(false);
     } catch (err) {
       const message = err instanceof AdminApiError ? err.message : 'Operazione non completata. Riprova.';
       if (err instanceof AdminApiError && err.code === 'VERSION_CONFLICT') {
         const currentVersion = err.details?.currentVersion;
         setConflictVersion(typeof currentVersion === 'number' ? currentVersion : -1);
-      } else if (err instanceof AdminApiError && err.code === 'VALIDATION_ERROR') {
-        setValidationError(message);
       } else {
-        toast({ title: 'Modifica non riuscita', description: message, variant: 'destructive' });
+        setValidationError(message);
       }
     } finally {
       setBusy(null);
@@ -187,10 +183,9 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
     try {
       await onSync({ fieldKey: field.key, expectedVersion: field.version, expectedShopifyHash: field.shopifyBaselineHash });
       setComparison(null);
-      toast({ title: 'Aggiornato su Shopify', description: `${field.label} verificato su Shopify.` });
     } catch (err) {
       const message = err instanceof AdminApiError ? err.message : 'Sincronizzazione non completata.';
-      toast({ title: 'Sincronizzazione non riuscita', description: message, variant: 'destructive' });
+      setValidationError(message);
     } finally {
       setBusy(null);
     }
@@ -203,13 +198,9 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
       onWorkingValue?.(undefined,false);
       setAiSource(undefined);setEditing(false);
       setConflictVersion(null);
-      toast({ title: 'Valore ricaricato', description: 'Confronta la nuova versione prima di modificare.' });
+      toast.info('Valore ricaricato', {id:'reload:'+field.key});
     } catch {
-      toast({
-        title: 'Ricaricamento non riuscito',
-        description: 'La bozza non è stata sovrascritta. Riprova prima di salvare.',
-        variant: 'destructive',
-      });
+      toast.error('Ricaricamento non riuscito', {id:'reload:'+field.key});
     } finally {
       setBusy(null);
     }
@@ -219,7 +210,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
     <article className="og-field-card-container min-w-0 rounded-lg border bg-card p-4">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div><h3 className="text-sm font-semibold">{name}</h3>{canUpdate && <p className="text-xs">{editing ? 'In modifica' : 'Puoi modificare qui'}</p>}</div>
-        {!editing && canUpdate && <Button size="sm" variant="editorial" onClick={startEdit}>{!field.capabilities.currentValueExists && field.shopifyLiveValue != null ? `Modifica ${name} dal sito` : `Modifica ${name}`}</Button>}
+        {!editing && !aiSource && !aiSuggestion && canUpdate && <Button size="sm" variant="editorial" onClick={startEdit}>{!field.capabilities.currentValueExists && field.shopifyLiveValue != null ? `Modifica ${name} dal sito` : `Modifica ${name}`}</Button>}
         <div className="flex flex-wrap gap-1.5">
           {legacyAi && <Badge variant="destructive">Da verificare</Badge>}
           {manual && <Badge variant="secondary" className="gap-1"><Lock className="h-3 w-3" /> Manuale</Badge>}
@@ -240,7 +231,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
             <p className="text-sm text-muted-foreground">Dato assente nei campi editoriali. Per le nuove bozze consulta il riepilogo della creazione.</p>
           ) : <ValueDisplay richText={editorKind(field) === 'richtext'} value={initialValue} label={field.label} />}
         </section>
-        <details className="space-y-3"><summary className="cursor-pointer text-sm underline">Avanzato · Dettagli e confronto</summary>
+        <details className="space-y-3"><summary className="cursor-pointer text-sm underline">Dettagli avanzati · confronto</summary>
           <section className="min-w-0 rounded-md border bg-muted/30 p-3">
             <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Originale WordPress</h4>
             <p className="mb-2 text-xs text-muted-foreground">{SOURCE_LABEL[field.sourceState]}</p>
@@ -284,7 +275,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
       {legacyAi && <p className="mb-3 rounded-md bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">{LEGACY_AI_NOTICE} La pubblicazione di questo contenuto è bloccata.</p>}
       {field.syncState === 'SYNC_ERROR' && (
         <Alert variant="destructive" className="mb-3">
-          <AlertTitle>Ultima sincronizzazione non riuscita</AlertTitle>
+          <AlertTitle>{field.syncErrorCode === 'SYNC_VERIFY_FAILED' ? 'Verifica necessaria su Shopify' : 'Ultima sincronizzazione non riuscita'}</AlertTitle>
           <AlertDescription>{field.syncErrorMessage ?? 'Ricarica i valori Shopify e riprova.'}</AlertDescription>
         </Alert>
       )}
@@ -296,7 +287,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
       <div className="flex flex-wrap gap-2 pt-3">
         {editing ? (
           <>
-            {onStage && <Button size="sm" variant="editorial" disabled={busy!==null || !dirty || seasonalDraftEmpty}
+            {!simple && onStage && <Button size="sm" variant="editorial" disabled={busy!==null || !dirty || seasonalDraftEmpty}
               onClick={()=>{const value=normalizeEditorValue(field,draft);if(value.ok===false){setValidationError(value.message);return;}onStage(value.value,editVersion,editHash);}}>Aggiungi alla revisione</Button>}
             <Button size="sm" variant="editorial" onClick={() => void save()} disabled={busy !== null || conflictVersion !== null || !dirty || seasonalDraftEmpty} title={!dirty ? 'Nessuna modifica da salvare' : undefined}>{busy === 'update_field' && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Salva modifiche</Button>
             <Button size="sm" variant="outline" onClick={() => {onWorkingValue?.(undefined,false);setAiSource(undefined);setEditing(false);}} disabled={busy !== null}>Annulla</Button>
@@ -326,17 +317,18 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
             </section>}
           </div>
         )}
-        {advanced && !canUpdate && <p className="text-sm text-muted-foreground">Non disponibile per il tuo ruolo o per lo stato di questo campo.</p>}
+        {!canUpdate && <p className="text-sm text-muted-foreground">{!editorSupported ? "Formato del valore non modificabile in sicurezza." : !field.capabilities.canUpdate ? BLOCK_REASON[field.capabilities.updateBlockReason] : "Ricarica la scheda per verificare la versione autorizzata."}</p>}
         {field.shopifySyncBlockReason && (advanced || !/ruolo|permess|autorizzat/i.test(field.shopifySyncBlockReason)) && <p role="status" className="text-sm text-muted-foreground">{field.shopifySyncBlockReason}</p>}
         {legacyAi && field.capabilities.canConfirmLegacy && <Button size="sm" variant="outline" onClick={() => void run('confirm_legacy_value')} disabled={busy !== null}>{busy === 'confirm_legacy_value' ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Check className="mr-1 h-3.5 w-3.5" />}Mantieni valore</Button>}
         {legacyAi && field.capabilities.canRejectLegacy && <Button size="sm" variant="outline" onClick={() => void run('reject_legacy_value')} disabled={busy !== null}>{busy === 'reject_legacy_value' ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <X className="mr-1 h-3.5 w-3.5" />}Rifiuta valore</Button>}
       </div>
-      {editableAi && !aiSuggestion && <Button variant="outline" onClick={openAssistant}>Migliora con AI</Button>}
+      {editableAi && !editing && !aiSource && !aiSuggestion && <Button variant="outline" onClick={openAssistant}>Migliora con AI</Button>}
        {staleSource && <p role="alert">Il valore è cambiato. Rileggi il campo prima di richiedere una proposta.</p>}
+      {aiSource && <Button variant="outline" onClick={()=>setAiSource(undefined)}>Chiudi assistenza AI</Button>}
       {editableAi && aiSource && !staleSource && <ConfirmedAiAssistant key={aiSource.text} field={field} initialText={aiSource.text} generate={onGenerateConfirmed}
         onApply={value=>{if(!editing)startEdit();setDraft(value);onWorkingValue?.(value,true);setAiSource(undefined);}}/>}
       {!simple && !editing && !aiSuggestion && canUpdate && field.capabilities.canSuggestAi && (field.value == null || field.value === '' || (Array.isArray(field.value) && field.value.length === 0)) && <ConfirmedAiAssistant field={field} generate={onGenerateConfirmed} onApply={value=>{startEdit();setDraft(value);}} />}
-      {(!editing || (simple && !dirty)) && ((!simple && canImprove) || aiSuggestion) && onGenerateAi && onRejectAi && onAcceptAi && onConflict && (
+      {(!editing || (simple && !dirty)) && (canImprove || aiSuggestion) && onGenerateAi && onRejectAi && onAcceptAi && onConflict && (
         <AiSuggestionCard
           field={field}
           canImprove={canImprove}

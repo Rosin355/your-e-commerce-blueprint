@@ -1,0 +1,24 @@
+/* Local equivalents of the SSNTL Tailwind 4 elevation and sizing tokens. */
+.og-feedback[data-sonner-toaster] {
+  --container-sm: min(384px, calc(100vw - 32px));
+  z-index: 2147483647;
+}
+.og-feedback [data-sonner-toast] {
+  width: var(--container-sm);
+  max-width: calc(100vw - 32px);
+  padding-block: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.og-feedback .elevation-4 {
+  box-shadow: 0 1px 3px #142b221a, 0 6px 16px #142b2226, 0 16px 40px #142b222e;
+}
+.og-feedback [data-close-button] {
+  inset: 8px 8px auto auto;
+  transform: none;
+  width: 48px;
+  height: 48px;
+}
+.og-feedback [data-icon] { width:48px; height:48px; }
+.og-feedback [data-sonner-toast]:has([data-slot=island]) { pointer-events:none; padding:0; background:transparent; box-shadow:none; }
+.og-feedback [data-slot=island] { container-type:inline-size; width:var(--container-sm); }
+.og-feedback [data-slot=island-compact] { padding-inline:24px; }

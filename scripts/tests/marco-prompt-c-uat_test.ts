@@ -124,7 +124,8 @@ Deno.test('marco_generate: B originale, autorizzazione server C, prenotazione si
     const proposal = await run();
     assert.ok('trialPreview' in proposal && proposal.trialPreview);
     assert.deepEqual(Object.keys(proposal), ['trialPreview']);
-    await assert.rejects(() => run({ requestKey: crypto.randomUUID() }), /Limite AI/);
+    // La policy V1 usa un messaggio neutro per una seconda richiesta.
+    await assert.rejects(() => run({ requestKey: crypto.randomUUID() }), /Generazione non disponibile per questa richiesta/);
     assert.deepEqual([...reserved], [params.requestKey, ticket.requestKey]);
     assert.equal(bodies.length, 2);
     for (

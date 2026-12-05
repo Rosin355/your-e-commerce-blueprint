@@ -1,3 +1,9 @@
+## Admin Marco UX/UI V2 · candidato
+
+I campi si aprono in lettura. La modifica espone Salva e Annulla, la proposta AI espone il testo e le azioni di revisione. Il riepilogo della scheda raccoglie i campi salvati da inviare e mostra la destinazione verificata. Il diniego rimane leggibile accanto al controllo.
+
+Un solo Toaster SSNTL, centrato in alto, ospita le ricevute e l’Island per le attività in corso. L’errore che richiede correzione rimane anche presso il campo. Nel collaudo verificare la leggibilità a 390 e 1280 px, il focus con Alt+T, l’espansione dello stack al passaggio del puntatore e l’accesso a Chiudi notifica. La composizione della PDP segue la release Dalia esistente. [Registro componenti, prove e matrice dei messaggi](../release/editor-botanico-marco/ADMIN-UX-V2.md)
+
 
 ## Verifica delle sei destinazioni editoriali
 

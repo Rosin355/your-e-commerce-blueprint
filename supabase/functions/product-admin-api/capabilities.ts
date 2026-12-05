@@ -80,7 +80,9 @@ function writeGate(
   context: CapabilityContext,
 ): FieldCapabilityReason {
   if (!context.writesEnabled) return "writes_disabled";
-  if (context.scopedFieldKeys && !context.scopedFieldKeys.includes(def.key)) return "canary_field_not_allowed";
+  if (context.scopedFieldKeys && !context.scopedFieldKeys.includes(def.key)) {
+    return context.writeMode === "canary" ? "canary_field_not_allowed" : "role_forbidden";
+  }
 
   const roleAllowed = context.writeMode === "canary"
     ? canWriteCanary(context.roles)

@@ -1,3 +1,7 @@
+## 5 dicembre 2026 · Candidato Admin Marco UX/UI V2
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sulla Yucca pubblicata è stato verificato in lettura il blocco del titolare su Informazioni di cura. Il grant editoriale di Marco comprende le sei destinazioni. Il candidato esplicita il token di prima scrittura, rende comprensibile il diniego e riunisce in scheda confronto e invio dei campi salvati. Toast e Island condividono un solo sistema di notifica. Il rilascio resta da autorizzare. [Verbale, evidenze, dipendenze e rollback](release/editor-botanico-marco/ADMIN-UX-V2.md)
+
 ## 4 dicembre 2026 · Parità editoriale Dalia Glory
 
 Il candidato estende la revisione privata, il catalogo Admin e product-admin-api alle sei destinazioni PDP. Predisposti registro per le coppie attributo/valore, creazione controllata del primo valore e grant nominativo reversibile. La policy AI resta V1. Rilascio e UAT reale richiedono autorizzazione. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, prove e rollback](release/editor-botanico-marco/PARITA-DALIA.md)

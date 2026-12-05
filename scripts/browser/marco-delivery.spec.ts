@@ -19,7 +19,7 @@ const initial: ProductDraft = {
   seoTitle: 'Titolo SEO sintetico', seoDescription: 'Descrizione SEO sintetica',
 };
 
-async function simulate(page: Page, options: {manualCuriosity?:boolean; historicalBotany?:boolean; interruptedSave?:boolean; article?: 'complete'|'partial'|'legacy'|'semantic'; assets?:boolean; lifecycle?:boolean; existingAi?:boolean; syncReview?:boolean; conflictAfterSave?:boolean; readError?: boolean; legacy?: boolean; media?: boolean; allowDraftSend?: boolean; currentText?: string; aiFailures?: string[]; allowAi?: boolean; sheet?: boolean; noTypeDomain?: boolean; modelSeo?: boolean; denyDescription?: boolean } = {}) {
+async function simulate(page: Page, options: {savedReview?:boolean;manualCuriosity?:boolean; historicalBotany?:boolean; interruptedSave?:boolean; article?: 'complete'|'partial'|'legacy'|'semantic'; assets?:boolean; lifecycle?:boolean; existingAi?:boolean; syncReview?:boolean; conflictAfterSave?:boolean; readError?: boolean; legacy?: boolean; media?: boolean; allowDraftSend?: boolean; currentText?: string; aiFailures?: string[]; allowAi?: boolean; sheet?: boolean; noTypeDomain?: boolean; modelSeo?: boolean; denyDescription?: boolean } = {}) {
   let changedFormat='Unico';
   let botanicalConfirmed=false;
   let originalSaveKey:string|undefined;
@@ -29,7 +29,7 @@ async function simulate(page: Page, options: {manualCuriosity?:boolean; historic
   if (options.legacy) saved.description = '<p onclick="">Testo <strong>verificato</strong>.</p><ul><li>Voce</li></ul><script type="application/json">contenuto escluso</script>';
   let value = options.currentText ?? saved.description;
   let version = 1;
-  let liveContent = value;
+  let liveContent = options.savedReview ? '<p>Versione Shopify precedente.</p>' : value;
   let receipt: {action:string;state:string;created_at:string}|null=null;
   let sent = false;
   let pending: AdminAiSuggestion | undefined;
@@ -61,7 +61,7 @@ async function simulate(page: Page, options: {manualCuriosity?:boolean; historic
         shopifyLive: options.assets ? {available:true,mapped:true,identityVerified:true,publicationStatus:'DRAFT'} : sent ? { available: true, mapped: true, publicationStatus: 'DRAFT' } : { available: false, mapped: false }, history: [],
         sections: [{ key: 'content', label: 'Contenuti', fields: [{
           key: 'description', label: 'Descrizione', aiAllowed:options.existingAi===true, value, version,
-          ...(options.syncReview?{shopifyBaselineHash:version>1 && options.conflictAfterSave?'changed':'initial-hash',shopifySyncAllowed:true,shopifyLiveValue:liveContent}:{}), dataType: 'text', editorType: 'richtext',
+          ...(options.syncReview?{shopifyBaselineHash:version>1 && options.conflictAfterSave?'changed':'initial-hash',shopifySyncAllowed:true,shopifyDestination:'product.descriptionHtml',reviewStatus:'approved',origin:'manual',shopifyLiveValue:liveContent}:{}), dataType: 'text', editorType: 'richtext',
           sourceState: 'original_absent', validationRules: {}, syncState: 'INTERNAL_ONLY',
           capabilities: { currentValueExists: true, canUpdate: true, canSuggestAi: true },
         }, {key:'gtin',label:'EAN tecnico',value:'EAN-SINTETICO',version:1,dataType:'text',editorType:'text',sourceState:'original_absent',
@@ -75,7 +75,7 @@ async function simulate(page: Page, options: {manualCuriosity?:boolean; historic
       case 'get_catalog_lifecycle_receipt': return reply({receipt});
       case 'preview_catalog_lifecycle': return reply({hash:'fixture-hash',plan:{title:'Scheda tecnica',status:'DRAFT',variants:[],channels:[]}});
       case 'archive_catalog_product': expect(input.planHash).toBe('fixture-hash');receipt={action,state:'COMPLETE',created_at:'2026-11-25T12:00:00Z'};return reply({result:{state:'ARCHIVED'}});
-      case 'sync_field': expect(input.expectedVersion).toBe(version);expect(input.expectedShopifyHash).toBe('initial-hash');liveContent=value;return reply({result:{state:'SYNCED'}});
+      case 'sync_field': expect(input.expectedVersion).toBe(version);expect(input.expectedShopifyHash).toBe('initial-hash');liveContent=value;return reply({result:{ok:true,code:'SYNCED',syncState:'SYNCED'}});
       case 'update_field': expect(input.expectedVersion).toBe(version); value=input.value;version++;return reply({result:{version}});
       case 'get_product_formats': return reply({updatedAt:changedFormat,formats:[{id:'option-value',name:changedFormat}],variants:[{sku:'QA',format:changedFormat,price:'10.00'}]});
       case 'get_product_gallery': return reply({updatedAt:'v'+gallery.length,images:gallery});
@@ -648,7 +648,7 @@ for (const width of [390,1280]) test('permessi e dati tecnici dietro un controll
   await advanced.focus(); await page.keyboard.press('Enter');
   await advanced.locator('..').getByText('Contenuti · 1 campo').click();
   await expect(page.getByText('EAN tecnico',{exact:true})).toBeVisible();
-  await expect(page.getByText(/Non disponibile per il tuo ruolo o per lo stato/)).toBeVisible();
+  await expect(page.getByText(/Il tuo account non è abilitato a modificare questo campo/)).toBeVisible();
 });
 
 test('breve ed estesa approvate separatamente restano distinte nella bozza riaperta',async({page})=>{
@@ -992,11 +992,29 @@ test('catalogo collegato apre i testi correnti direttamente nel campo modificabi
   const model=await simulate(page,{assets:true,existingAi:true,currentText:'<p>'+testo+'</p>'});
   await page.goto('/admin/products/'+productId);
   const card=page.locator('article').filter({has:page.getByRole('heading',{name:'Descrizione estesa'})});
+  await card.getByRole('button',{name:/Modifica Descrizione estesa/}).click();
   await expect(card.getByRole('textbox').first()).toHaveText(testo);
+  await card.getByRole('button',{name:'Annulla',exact:true}).click();
   await card.getByRole('button',{name:'Migliora con AI'}).click();
   await expect(card.getByLabel('Informazioni fattuali Descrizione')).toHaveValue(testo);
   await card.getByRole('checkbox').check();
   await card.getByRole('button',{name:'Organizza le informazioni con AI'}).click();
   await expect(card.getByRole('button',{name:'Accetta proposta'})).toBeVisible();
   expect(model.calls.filter(k=>/update_field|save_new|create_shopify|sync_field|marco_open/.test(k))).toEqual([]);
+});
+
+test('Marco conferma destinazione e valore già salvato senza riscrivere la bozza',async({page})=>{
+  test.skip(process.env.VITE_MARCO_EDITOR_ENABLED !== 'true');
+  const model=await simulate(page,{savedReview:true,assets:true,syncReview:true,currentText:'<p>Testo nuovo salvato.</p>'});
+  await page.goto('/admin/products/'+productId);
+  const review=page.getByRole('region',{name:'Sincronizzazione prodotto'});
+  await review.getByRole('button',{name:/Sincronizza con Shopify/}).click();
+  await expect(review.getByText('Shopify · product.descriptionHtml')).toBeVisible();
+  const confirm=review.getByRole('button',{name:'Conferma invio dei campi selezionati'});
+  await expect(confirm).toBeDisabled();
+  await review.getByRole('checkbox').check();
+  await confirm.click();
+  await expect(review.getByText(/aggiornamento verificato/)).toBeVisible();
+  expect(model.calls.filter(k=>k==='sync_field')).toHaveLength(1);
+  expect(model.calls).not.toContain('update_field');
 });

@@ -267,3 +267,27 @@ test("salvataggio interno resta separato dalla rete Shopify e dalla sync esplici
   assert.match(migration, /'PENDING_SYNC'/);
   assert.equal(validateValue(definition(), ["Marzo", "Aprile"]).ok, true);
 });
+
+test('la UI utilizza esclusivamente il token concorrente autorizzato dal server', async () => {
+  const { fieldWriteVersion } = await import('../../src/adminv2/lib/fieldWriteVersion');
+  const field = (version: number|null, token: number|null|undefined, exists: boolean, allowed=true) =>
+    ({version,expectedUpdateVersion:token,capabilities:{currentValueExists:exists,canUpdate:allowed}} as import('../../src/adminv2/lib/adminApi').AdminField);
+  assert.equal(fieldWriteVersion(field(null,0,false)),0);
+  assert.equal(fieldWriteVersion(field(null,undefined,false)),null);
+  assert.equal(fieldWriteVersion(field(null,0,false,false)),null);
+  assert.equal(fieldWriteVersion(field(3,2,true)),null);
+  assert.equal(fieldWriteVersion(field(3,3,true)),3);
+  assert.equal(fieldWriteVersion(field(0,undefined,false)),0);
+});
+
+test('cura Yucca, grant nominativo e destinazione verificata per il primo valore', () => {
+  const def = definition({key:'care_info',editor_type:'textarea',data_type:'text',
+    shopify_mapping:{type:'metafield',namespace:'custom',key:'care_info'}});
+  const context = {roles:['editor' as const],writesEnabled:true,writeMode:'full' as const,scopedActions:['update_field']};
+  const marco = serializeField(def,undefined,'simple',{...context,scopedFieldKeys:['care_info']});
+  assert.equal(marco.expectedUpdateVersion,0);
+  assert.equal(marco.shopifyDestination,'custom.care_info');
+  const owner = serializeField(def,undefined,'simple',{...context,roles:['admin','editor'],scopedFieldKeys:['description']});
+  assert.equal(owner.expectedUpdateVersion,null);
+  assert.equal(owner.capabilities.updateBlockReason,'role_forbidden');
+});

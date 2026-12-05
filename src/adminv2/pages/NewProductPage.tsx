@@ -377,7 +377,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
             >
               Salva bozza nell’Admin
             </Button>
-            {advanced && ordinary && catalogue.data?.canSaveDraft && catalogue.data.canSendDraft && <Button type="button" variant="shopify"
+            {!marcoEnabled && advanced && ordinary && catalogue.data?.canSaveDraft && catalogue.data.canSendDraft && <Button type="button" variant="shopify"
               disabled={!confirmed || preview.data?.shopifySkuVerified!==true || save.isPending || send.isPending || locked}
               onClick={async()=>{
                 if (!window.confirm('Salvare la scheda visualizzata e creare un solo prodotto Shopify in stato DRAFT, fuori vendita?')) return;

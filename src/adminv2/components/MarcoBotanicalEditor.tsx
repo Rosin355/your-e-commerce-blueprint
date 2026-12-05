@@ -1,3 +1,5 @@
+import { notifyOperation } from '../lib/operationFeedback';
+import { toast } from '@/components/ssntl/toast';
 import SourceWarningReview from './SourceWarningReview';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -162,38 +164,42 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     if (!target && Object.keys(pending).length && !window.confirm('Sostituire le proposte ancora da valutare?')) return;
     const generationScope = scope.current;
     void perform(target ?? 'generation', async () => {
-      const current = target && pending[target];
-      const response = await callAdminAiApi<{ proposal: Generated } | { trialPreview: Generated }>({
-        action: 'marco_generate', id, productId, version, includeSeo: !target, requestKey: crypto.randomUUID(), target,
-        document: target && current ? { ...doc, texts: { ...doc.texts, [target]: current.edited } } : doc,
+      await notifyOperation({action:'marco_generate',id,productId,target},async () => {
+        const current = target && pending[target];
+        const response = await callAdminAiApi<{ proposal: Generated } | { trialPreview: Generated }>({
+          action: 'marco_generate', id, productId, version, includeSeo: !target, requestKey: crypto.randomUUID(), target,
+          document: target && current ? { ...doc, texts: { ...doc.texts, [target]: current.edited } } : doc,
+        });
+        if (generationScope !== scope.current) throw Object.assign(new Error('Scheda cambiata.'),{code:'CANCELLED'});
+        const result = 'trialPreview' in response ? response.trialPreview : response.proposal;
+        if (
+          !result || result.promptVersion !== marcoVersion || !result.texts || !result.generated || !result.warnings ||
+          !(target ? [target] : allMarcoFields).every((h) =>
+            typeof result.texts[h] === 'string' && typeof result.generated[h] === 'string'
+          )
+        ) throw new Error('Risposta incompleta. I testi precedenti sono conservati.');
+        if ('trialPreview' in response) {
+          setTrial(result);
+          return response;
+        }
+        const next = target ? { ...pending } : {};
+        for (const h of target ? [target] : allMarcoFields) {
+          const assessment = result.assessments?.[h];
+          if (!assessment) throw new Error('Manca la valutazione della proposta.');
+          next[h] = { original: result.generated[h]!, edited: result.generated[h]!, assessment,
+            atoms: result.citations?.[h] ?? [], sources: result.evidence?.[h] ?? [],
+            warnings: result.warnings[h] ?? '', sourceWarnings: result.sourceWarnings };
+        }
+        setPending(next);
+        setShowSheet(true);
+        setInputsOpen(false);
+        setMessage('Proposte disponibili per la revisione.');
+        return response;
       });
-      if (generationScope !== scope.current) return;
-      const result = 'trialPreview' in response ? response.trialPreview : response.proposal;
-      if (
-        !result || result.promptVersion !== marcoVersion || !result.texts || !result.generated || !result.warnings ||
-        !(target ? [target] : allMarcoFields).every((h) =>
-          typeof result.texts[h] === 'string' && typeof result.generated[h] === 'string'
-        )
-      ) throw new Error('Risposta incompleta. I testi precedenti sono conservati.');
-      if ('trialPreview' in response) {
-        setTrial(result);
-        return;
-      }
-      const next = target ? { ...pending } : {};
-      for (const h of target ? [target] : allMarcoFields) {
-        const assessment = result.assessments?.[h];
-        if (!assessment) throw new Error('Manca la valutazione della proposta.');
-        next[h] = { original: result.generated[h]!, edited: result.generated[h]!, assessment,
-          atoms: result.citations?.[h] ?? [], sources: result.evidence?.[h] ?? [],
-          warnings: result.warnings[h] ?? '', sourceWarnings: result.sourceWarnings };
-      }
-      setPending(next);
-      setShowSheet(true);
-      setInputsOpen(false);
-      setMessage('Proposte disponibili per la revisione.');
     });
   }
-  function dismiss(h: MarcoField) {
+  function dismiss(h: MarcoField, accepted = false) {
+    toast.info(accepted ? "Proposta accettata nella compilazione" : "Proposta rifiutata", {id:"marco-proposta:"+h});
     setPending(previous => { const next = { ...previous }; delete next[h]; return next; });
   }
   function accept(h: MarcoField, field: FieldProposal) {
@@ -205,7 +211,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       generated: { ...doc.generated, [h]: field.original }, warnings: { ...doc.warnings, [h]: field.warnings },
       citations: { ...doc.citations, [h]: field.atoms }, evidence: { ...doc.evidence, [h]: field.sources },
       sourceWarnings: field.sourceWarnings, promptVersion: marcoVersion });
-    dismiss(h);
+    dismiss(h,true);
     setMessage('Campo accettato nella bozza in lavorazione.');
   }
   function save(intent: 'edit' | 'review' | 'ready') {

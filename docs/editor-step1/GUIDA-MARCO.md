@@ -1,5 +1,16 @@
 # Marco · Come preparare una scheda botanica
 
+## Percorso del candidato UX/UI V2
+
+1. Apri il prodotto. In **Testi**, **Botanica**, **SEO** o **Calendario** scegli il campo. Se manca un’autorizzazione, la motivazione compare accanto a **Modifica**.
+2. Scegli **Modifica** oppure **Migliora con AI** quando disponibile. Con l’AI conferma i fatti, leggi la proposta e scegli se modificarla, accettarla, rifiutarla o rigenerarla.
+3. Usa **Salva modifiche** per registrare il valore nell’Admin. Se un collega lo ha modificato, rileggi la versione corrente prima di procedere.
+4. Quando sei pronto scegli **Sincronizza con Shopify** a livello di scheda. Leggi il valore precedente e la destinazione, spunta soltanto i campi desiderati e conferma l’invio. Se compare **Verifica necessaria**, apri i dettagli della stessa operazione.
+5. Per un prodotto nuovo compila e revisiona la scheda, completa dati commerciali e calendario, poi salva la bozza nell’Admin. **Crea bozza Shopify** richiede una seconda conferma. La ricevuta DRAFT identifica il prodotto creato.
+6. Durante un’operazione lunga l’Island indica cosa sta accadendo. Con **Alt+T** puoi raggiungere le notifiche. **Chiudi notifica** chiude il messaggio. Versioni, ricevute e confronti restano consultabili nei dettagli avanzati.
+
+[Versione, disponibilità e prove](../release/editor-botanico-marco/ADMIN-UX-V2.md)
+
 ## Specifiche rapide, approfondimenti e cura
 
 1. Apri **Botanica** sul prodotto collegato oppure nella nuova bozza. In **Specifiche rapide** inserisci una coppia alla volta con **Aggiungi attributo**. Puoi cambiare entrambi i testi o rimuovere una riga.

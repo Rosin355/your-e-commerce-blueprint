@@ -1,8 +1,8 @@
 import { ADMIN_READ_ONLY_RELEASE } from './adminv2/lib/readOnlyRelease';
 import { MARCO_EDITOR_ENABLED } from './adminv2/lib/flags';
 import ReadOnlyFeaturePage from './adminv2/pages/ReadOnlyFeaturePage';
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ssntl/toast";
+import "@/components/ssntl/feedback.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
@@ -73,7 +73,6 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Sonner />
         <BrowserRouter>
           <ScrollToTop />
           <Routes>
