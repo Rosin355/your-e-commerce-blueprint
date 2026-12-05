@@ -1,7 +1,9 @@
+import { toast } from '@/components/ssntl/toast';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import AiErrorNotice from './AiErrorNotice';
+import ValueDisplay from './ValueDisplay';
 import FieldEditor from './FieldEditor';
 import { suggestConfirmedField, type AdminField } from '../lib/adminApi';
 import { explainAiRequestError } from '../lib/explainAiError';
@@ -20,6 +22,7 @@ export default function ConfirmedAiAssistant({field, initialText, onApply, onSho
   const [short, setShort] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [proposal, setProposal] = useState<Awaited<ReturnType<typeof suggestConfirmedField>>>();
+  const [editingProposal,setEditingProposal] = useState(false);
   const [generation, setGeneration] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -51,6 +54,7 @@ export default function ConfirmedAiAssistant({field, initialText, onApply, onSho
       const result = await generate({ fieldKey:field.key, facts, confirmed:true, requestKey:crypto.randomUUID() });
       if (revision.current === current) {
         setProposal(result);
+        setEditingProposal(false);
         setGeneration(value => value + 1);
         if (onShortApply && facts.length > 1) setShort(facts.find(line => line.length <= 320 &&
           line !== String(result.value).replace(/<[^>]*>/g, '').trim()) ?? '');
@@ -95,12 +99,16 @@ export default function ConfirmedAiAssistant({field, initialText, onApply, onSho
       {proposal.descriptionIssues?.map((issue, index) => <AiErrorNotice key={index}>{issue.section} · {issue.message}</AiErrorNotice>)}
       {proposal.source === 'model' && <p role="status">Proposta editoriale generata con AI. Verifica il testo prima di accettarlo.</p>}
       {proposal.source === 'confirmed_facts' && <p role="status" className="text-sm">Il modello ha modificato o omesso alcune parole. L’anteprima iniziale è stata composta con le tue righe originali, nello stesso ordine.</p>}
-      <FieldEditor key={generation} field={field} value={proposal.value} onChange={value => setProposal({ ...proposal, value })} />
+      {initialText !== undefined && !editingProposal ? <>
+        <ValueDisplay label={field.label} value={proposal.value} richText={field.editorType === 'richtext'}/>
+        <Button type="button" variant="outline" onClick={()=>setEditingProposal(true)}>Modifica proposta</Button>
+      </> : <FieldEditor key={generation} field={field} value={proposal.value} onChange={value => setProposal({ ...proposal, value })} />}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" onClick={invalidate}>{initialText===undefined?'Scarta proposta':'Rifiuta proposta'}</Button>
+        <Button type="button" variant="outline" onClick={() => {invalidate();toast.info('Proposta rifiutata',{id:'proposta:'+field.key});}}>{initialText===undefined?'Scarta proposta':'Rifiuta proposta'}</Button>
         <Button variant="editorial" type="button" onClick={() => {
           if (window.confirm(onShortApply ? 'Sostituire il testo della descrizione estesa in modifica? Potrai verificarlo prima di salvarlo.' : 'Applicare la proposta alla compilazione locale? Il salvataggio richiede una conferma separata.')) {
             onApply(proposal.value);
+            toast.info('Proposta accettata nella compilazione',{id:'proposta:'+field.key});
             if (!onShortApply) invalidate();
           }
         }}>{initialText===undefined?'Applica alla compilazione':'Accetta proposta'}</Button>

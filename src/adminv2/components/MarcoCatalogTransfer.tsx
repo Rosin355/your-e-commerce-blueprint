@@ -1,3 +1,4 @@
+import { toast } from '@/components/ssntl/toast';
 import { PDP_LABELS } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import FieldEditor from './FieldEditor';
 import { normalizeEditorValue } from '../lib/fieldValueCodecs';
@@ -58,6 +59,7 @@ function TransferProposal({ name, original, current, definition, allowed, prepar
       !window.confirm('Sostituire il valore corrente di ' + labels[name] + ' nella preparazione locale?')
     ) return;
     prepare(normalized.value);
+    toast.info('Campo preparato nella compilazione',{id:'marco-trasferimento:'+name});
     setEditing(false);
     setError('');
   }

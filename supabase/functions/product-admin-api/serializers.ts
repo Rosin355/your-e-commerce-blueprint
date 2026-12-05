@@ -183,6 +183,8 @@ export function serializeField(
     validationRules: def.validation_rules ?? {},
     publishable: def.publishable,
     shopifySyncSupported: shopifyTarget !== null,
+    shopifyDestination: !shopifyTarget ? null : shopifyTarget.kind === "metafield"
+      ? shopifyTarget.namespace + "." + shopifyTarget.key : shopifyTarget.kind + "." + shopifyTarget.field,
     syncState: syncStateFromPublishState(row?.publish_state, shopifyTarget !== null),
     syncErrorCode: row?.shopify_sync_error_code ?? null,
     syncErrorMessage: row?.shopify_sync_error_message ?? null,
@@ -194,6 +196,7 @@ export function serializeField(
     locked: row?.is_locked ?? false,
     // La versione 0 è il token esplicito per creare atomicamente un valore mancante.
     version: row?.version ?? 0,
+    expectedUpdateVersion: capabilities.canUpdate ? (row ? row.version : 0) : null,
     helpText: def.help_text ?? `${def.label}: campo gestito nel catalogo Admin.`,
     sortOrder: def.sort_order,
     capabilities,

@@ -65,6 +65,7 @@ All colors MUST be HSL.
     --shadow-md: 0 20px 45px -22px hsl(var(--forest) / 0.2);
     --shadow-lg: 0 28px 70px -30px hsl(var(--forest) / 0.28);
     --shadow-hero: 0 38px 90px -42px hsl(var(--forest) / 0.7);
+    --shadow-feedback: 0 1px 3px hsl(var(--foreground) / 0.10), 0 6px 16px hsl(var(--foreground) / 0.15), 0 16px 40px hsl(var(--foreground) / 0.18);
 
     --gradient-card: linear-gradient(180deg, hsl(var(--card) / 0.98), hsl(var(--secondary) / 0.72));
     --gradient-showcase: linear-gradient(rgb(72, 122, 74), rgb(72, 122, 74));

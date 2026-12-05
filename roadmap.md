@@ -1,5 +1,6 @@
 # Admin Marco UX V2 — 5 dicembre 2026
 
+- [ ] GO Cloud: import selettivo UX V2; test offline e preview; deploy solo product-admin-api; Publish e continuità storefront; verbale e guida. Accettato ripristino Edge non esatto, senza nuovi controlli di gestione.
 - [x] Mandato di sblocco: verificato metodo ufficiale GET body, HTTP 401 senza accesso di gestione; sorgenti invariati rispetto ad a91ea42, ma equivalenza runtime non provata. Verbale aggiornato, nessun rilascio.
 - [x] Mandato letto; sito pubblico HTTP 200, bundle `index-zrzhSjSU.js`; base locale `50cf869` con import `a91ea42`.
 - [x] Preflight arrestato senza import o distribuzione: versione Edge recuperabile e ripristino isolato non attestabili con gli strumenti accessibili.

@@ -5,7 +5,9 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/scripts/browser/editor.html?missing&simple');
     const card = page.locator('article').first();
+    await card.getByRole('button',{name:/Modifica Descrizione estesa/}).click();
     await expect(card.locator('[contenteditable=true]').first()).toContainText('Descrizione verificata');
+    await card.getByRole('button',{name:'Annulla',exact:true}).click();
     await card.getByRole('button', { name: 'Migliora con AI' }).click();
     const facts = card.getByRole('textbox', { name: 'Informazioni fattuali Descrizione' });
     await expect(facts).toHaveValue(/Descrizione verificata\.\s+Informazione fornita/);

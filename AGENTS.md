@@ -2,6 +2,7 @@
 
 - Integrate Product Editor releases as an explicit Admin-only delta on the current published baseline; preserve unrelated archive and storefront files to avoid stale snapshot regressions.
 - Initial V3 sheet generation makes one provider call and derives SEO/tag candidates locally; targeted revisions alone invoke additional AI so operator consent matches consumption.
+- Mount one SSNTL Toaster at the application root and route Admin operation feedback through operationFeedback, so progress and receipts cannot duplicate notification surfaces.
 
 - Legacy privileged export, enrichment, image, collection and connection tools must await `denyUnlessAdmin` before reading input or contacting providers; it delegates to the existing verified-token/database-admin-role check to preserve staff access without trusting client claims.
 - Security endpoint regression tests execute actual handlers with closed synthetic providers; production mutations and paid AI must never be used to validate an authorization fix.

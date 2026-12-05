@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { type AdminField, callAdminApi, callCatalogCommand, type ProductDetail } from '../lib/adminApi';
 import { normalizeEditorValue } from '../lib/fieldValueCodecs';
+import { fieldWriteVersion } from '../lib/fieldWriteVersion';
 import ValueDisplay from './ValueDisplay';
 import AiErrorNotice from './AiErrorNotice';
 
@@ -15,8 +16,9 @@ function equal(a: unknown, b: unknown) {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 export default function ProductReview(
-  { productId, items, onDone, onRefresh }: {
+  { productId, items, onDone, onRefresh, savedOnly = false }: {
     productId: string;
+    savedOnly?: boolean;
     items: Item[];
     onDone: (fieldKey: string) => void;
     onRefresh: () => Promise<unknown>;
@@ -26,8 +28,11 @@ export default function ProductReview(
     [error, setError] = useState(''),
     [done, setDone] = useState<string[]>([]);
   const [review, setReview] = useState<Item[]>();
+  const submitting = useRef(false);
+  const [selected, setSelected] = useState<string[]>([]);
   async function submit() {
-    if (!review || busy || error) return;
+    if (!review || submitting.current || error) return;
+    submitting.current = true;
     setBusy(true);
     setDone([]);
     async function getField(key: string) {
@@ -39,31 +44,40 @@ export default function ProductReview(
       };
     }
     try {
-      for (const { field, change, send } of review) {
+      for (const { field, change, send } of review.filter(item => !savedOnly || selected.includes(item.field.key))) {
         const { field: before, live } = await getField(field.key);
         if (
-          !before?.capabilities.canUpdate || before.version !== change.version ||
+          !before?.capabilities.canUpdate || fieldWriteVersion(before) !== change.version ||
           before.shopifyBaselineHash !== change.hash ||
           (send && (!live.identityVerified || !before.shopifySyncAllowed || !change.hash))
         ) throw new Error('Il confronto è cambiato. Rileggi ' + field.label + '.');
-        const normalized = normalizeEditorValue(before, change.value);
-        if (normalized.ok === false) throw new Error(normalized.message);
-        await callCatalogCommand({
-          action: 'update_field',
-          productId,
-          fieldKey: field.key,
-          value: normalized.value,
-          expectedVersion: change.version,
-          expectedShopifyHash: change.hash,
-        }, { reviewed: true });
-        const { field: saved, live: after } = await getField(field.key);
-        if (!saved || !equal(saved.value, normalized.value)) {
-          throw new Error('Controllare il salvataggio locale di ' + field.label + '.');
+        let saved = before;
+        let after = live;
+        if (savedOnly) {
+          if (!equal(saved.value,change.value)) throw new Error('Il valore approvato è cambiato. Rileggi ' + field.label + '.');
+        } else {
+          const normalized = normalizeEditorValue(before, change.value);
+          if (normalized.ok === false) throw new Error(normalized.message);
+          await callCatalogCommand({
+            action: 'update_field',
+            productId,
+            fieldKey: field.key,
+            value: normalized.value,
+            expectedVersion: change.version,
+            expectedShopifyHash: change.hash,
+          }, { reviewed: true });
+          const refreshed = await getField(field.key);
+          if (!refreshed.field || !equal(refreshed.field.value, normalized.value)) {
+            throw new Error('Controllare il salvataggio locale di ' + field.label + '.');
+          }
+          saved = refreshed.field;
+          after = refreshed.live;
         }
         if (send) {
           if (
             !after.identityVerified || !saved.shopifySyncAllowed || saved.version === null ||
-            saved.shopifyBaselineHash !== change.hash
+            saved.shopifyBaselineHash !== change.hash ||
+            (savedOnly && (saved.version !== change.version || saved.publishBlocked || saved.reviewStatus !== "approved" || saved.shopifyDestination !== field.shopifyDestination))
           ) throw new Error('Shopify è cambiato dopo il salvataggio di ' + field.label + '.');
           await callCatalogCommand({
             action: 'sync_field',
@@ -88,23 +102,25 @@ export default function ProductReview(
       try {
         await onRefresh();
       } finally {
+        submitting.current = false;
         setBusy(false);
       }
     }
   }
   if (!items.length && !review && !done.length) return null;
   return (
-    <section className='space-y-3 rounded-lg border p-4' aria-label='Revisione modifiche'>
-      <h2 className='font-semibold'>Modifiche preparate</h2>
+    <section className='space-y-3 rounded-lg border p-4' aria-label={savedOnly ? 'Sincronizzazione prodotto' : 'Revisione modifiche'}>
+      <h2 className='font-semibold'>{savedOnly ? 'Modifiche salvate da sincronizzare' : 'Modifiche preparate'}</h2>
       {!review && !!items.length && (
         <Button
           variant='editorial'
           onClick={() => {
             setReview(items);
+            setSelected([]);
             setDone([]);
           }}
         >
-          Rivedi modifiche ({items.length})
+          {savedOnly ? 'Sincronizza con Shopify' : 'Rivedi modifiche'} ({items.length})
         </Button>
       )}
       {review && (
@@ -112,8 +128,10 @@ export default function ProductReview(
           <ul className='space-y-3'>
             {review.map(({ field, change, send }) => (
               <li key={field.key} className='rounded border p-3'>
-                <strong>{field.label}</strong>
-                <p>{send ? 'Admin e Shopify' : 'Solo Admin'}</p>
+                {savedOnly && <label><input type="checkbox" disabled={busy} checked={selected.includes(field.key)}
+                  onChange={event => setSelected(keys => event.target.checked ? [...keys,field.key] : keys.filter(key => key !== field.key))}/> Invia {field.label}</label>}
+                <strong className="block">{field.label}</strong>
+                <p>{savedOnly ? 'Shopify · '+field.shopifyDestination : send ? 'Admin e Shopify' : 'Solo Admin'}</p>
                 <p>Valore attuale</p>
                 <ValueDisplay
                   richText={field.editorType === 'richtext'}
@@ -142,13 +160,13 @@ export default function ProductReview(
             </Button>
             <Button
               variant='shopify'
-              disabled={busy || !!error ||
+              disabled={busy || !!error || (savedOnly && !selected.length) ||
                 !review.every((i) =>
                   items.some((v) => v.field.key === i.field.key && v.change.revision === i.change.revision)
                 )}
               onClick={() => void submit()}
             >
-              {busy ? 'Operazione in corso…' : review.some((i) => i.send) ? 'Sincronizza con Shopify' : 'Conferma salvataggio interno'}
+              {busy ? 'Operazione in corso…' : savedOnly ? 'Conferma invio dei campi selezionati' : review.some((i) => i.send) ? 'Sincronizza con Shopify' : 'Conferma salvataggio interno'}
             </Button>
           </div>
         </>
