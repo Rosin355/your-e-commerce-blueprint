@@ -1,3 +1,9 @@
+# Workflow guidato Marco + PDP — 5 dicembre 2026
+
+- [ ] Preflight candidato 1b614445 sulla baseline 9e38c1b/index-Bz0gXnwG.js; import esclusivamente frontend, preservando modifiche successive.
+- [ ] Test percorso guidato sintetico, Toast/Island e PDP Yucca/Dalia a 390 e 1280 px, senza AI o sincronizzazioni reali.
+- [ ] Publish solo dopo PASS; verifica bundle pubblico e continuità Admin/catalogo/PDP/carrello; documentazione e rollback frontend.
+
 # Admin Marco UX V2 — 5 dicembre 2026
 
 - [x] Fix notifiche/HUD: letture consumi silenziose, Aggiorna esplicito, Island su richieste catalogo, test desktop/mobile.
