@@ -62,6 +62,45 @@ export interface CatalogProduct {
   };
   publishedOnPublication: boolean;
 }
+// Lifecycle preview does not inspect shipping profiles. Keep the stricter
+// snapshot unchanged for every mutation and the other commerce operations.
+export async function readCatalogSnapshot(
+  id: string,
+  action: string,
+  query = gql,
+): Promise<CatalogProduct> {
+  const preview = action === "preview_catalog_lifecycle";
+  let data: { product: CatalogProduct | null };
+  try {
+    data = await query<{ product: CatalogProduct | null }>(
+      `query DeliveryProduct($id:ID!,$publication:ID!){product(id:$id){id title handle status updatedAt description seo{title description} tags
+    publishedOnPublication(publicationId:$publication)
+    media(first:20){nodes{status ... on MediaImage{image{url}}}}
+    variants(first:50){nodes{id sku title price compareAtPrice inventoryQuantity inventoryItem{tracked requiresShipping} ${preview ? "" : "deliveryProfile{id}"}} pageInfo{hasNextPage}}
+    collections(first:50){nodes{id handle title} pageInfo{hasNextPage}}
+  }}`,
+      { id, publication: HEADLESS_PUBLICATION_ID },
+    );
+  } catch (error) {
+    if (!preview) throw error;
+    const message = error instanceof Error ? error.message : "";
+    const kind = /Access denied|HTTP (401|403)|Connessione Shopify Admin non valida/i.test(message)
+      ? "ACCESS_DENIED"
+      : message.startsWith("Shopify GraphQL errors:") ? "GRAPHQL_ERROR"
+      : message.startsWith("Versione Shopify") ? "API_VERSION"
+      : "PROVIDER_UNAVAILABLE";
+    throw new OperationalError("CATALOG_UNAVAILABLE", "Lettura preliminare Shopify non disponibile. Nessuna modifica eseguita.", { kind });
+  }
+  demand(
+    data?.product?.id === id && (preview
+      ? data.product.variants?.pageInfo?.hasNextPage === false &&
+        data.product.collections?.pageInfo?.hasNextPage === false
+      : !data.product.variants.pageInfo.hasNextPage &&
+        !data.product.collections.pageInfo.hasNextPage),
+    "Stato Shopify incompleto o prodotto oltre il limite del gestionale.",
+  );
+  return data.product;
+}
 export async function mappedCatalogProduct(
   db: SupabaseClient,
   p: Record<string, unknown>,
@@ -84,27 +123,14 @@ export async function mappedCatalogProduct(
   const id = String(mapping.shopify_product_id).startsWith("gid:")
     ? mapping.shopify_product_id
     : `gid://shopify/Product/${mapping.shopify_product_id}`;
-  const data = await gql<{ product: CatalogProduct | null }>(
-    `query DeliveryProduct($id:ID!,$publication:ID!){product(id:$id){id title handle status updatedAt description seo{title description} tags
-    publishedOnPublication(publicationId:$publication)
-    media(first:20){nodes{status ... on MediaImage{image{url}}}}
-    variants(first:50){nodes{id sku title price compareAtPrice inventoryQuantity inventoryItem{tracked requiresShipping} deliveryProfile{id}} pageInfo{hasNextPage}}
-    collections(first:50){nodes{id handle title} pageInfo{hasNextPage}}
-  }}`,
-    { id, publication: HEADLESS_PUBLICATION_ID },
-  );
-  demand(
-    data.product?.id === id && !data.product.variants.pageInfo.hasNextPage &&
-      !data.product.collections.pageInfo.hasNextPage,
-    "Stato Shopify incompleto o prodotto oltre il limite del gestionale.",
-  );
+  const remote = await readCatalogSnapshot(id, String(p.action));
   if ([...assetActions,...lifecycleWrites,'preview_catalog_lifecycle','set_catalog_prices','set_catalog_collections','publish_catalog_product','preview_catalog_publication'].includes(String(p.action))) {
     demand(product.entity_type !== 'variation', 'Apri il prodotto padre per gestire questa operazione.');
     const skus = await verifyCatalogIdentity(db, product, id);
-    demand(skus.length === data.product.variants.nodes.length && data.product.variants.nodes.every(v => skus.includes(v.sku)),
+    demand(skus.length === remote.variants.nodes.length && remote.variants.nodes.every(v => skus.includes(v.sku)),
       'I formati interni e le varianti Shopify non coincidono. Verifica il collegamento prima di procedere.');
   }
-  return data.product;
+  return remote;
 }
 export async function editorialCollections() {
   const items: {

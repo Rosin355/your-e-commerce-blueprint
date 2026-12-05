@@ -1,3 +1,4 @@
+import { parseMultilineMetafield } from '@/components/storefront/pdpMetafields';
 import { productNoindex } from "@/lib/storefront-indexing";
 import { useProductStructuredData } from "@/hooks/useProductStructuredData";
 import { useStorefrontSeo } from "@/hooks/useStorefrontSeo";
@@ -99,10 +100,7 @@ const ProductDetail = () => {
             config={
               product.node.careInfo?.value
                 ? {
-                    paragraphs: product.node.careInfo.value
-                      .split("\n")
-                      .map((item) => item.trim())
-                      .filter(Boolean),
+                    paragraphs: parseMultilineMetafield(product.node.careInfo),
                   }
                 : undefined
             }

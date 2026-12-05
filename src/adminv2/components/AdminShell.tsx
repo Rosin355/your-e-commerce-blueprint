@@ -1,5 +1,7 @@
 // Fase 2B — Guscio Admin: lo stato operativo arriva dal server.
-import { NavLink, Outlet } from 'react-router-dom';
+import {marcoOwnerId} from '../../../supabase/functions/_shared/marco-owner';
+import {OwnerCostNotice} from './MarcoCosts';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BarChart3,
   Boxes,
@@ -9,13 +11,14 @@ import {
   Send,
   Settings,
   Upload,
+  Users,
   Wrench,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
-import { useAdminContext } from '../hooks/useAdminData';
-import { LEGACY_TOOLS_ENABLED } from '../lib/flags';
+import { useAdminContext, useArchiveAccess } from '../hooks/useAdminData';
+import { LEGACY_TOOLS_ENABLED, MARCO_EDITOR_ENABLED } from '../lib/flags';
 import { ADMIN_READ_ONLY_RELEASE, ADMIN_READ_ONLY_VERSION, READ_ONLY_RELEASE_NOTICE } from '../lib/readOnlyRelease';
 
 const NAV = [
@@ -30,6 +33,11 @@ const NAV = [
 export default function AdminShell() {
   const { user, signOut } = useAuth();
   const { data: context } = useAdminContext();
+  const archiveAccess = useArchiveAccess();
+  const location=useLocation();
+  const simpleEditor=MARCO_EDITOR_ENABLED && context?.canWrite &&
+    (/^\/admin\/products\/[^/]+$/.test(location.pathname) || location.pathname==='/admin/bozze-editoriali') &&
+    !new URLSearchParams(location.search).has('gestione');
   const roles = context?.roles ?? [];
   const isTechAdmin = roles.includes('tech_admin');
 
@@ -60,7 +68,7 @@ export default function AdminShell() {
           </div>
         </div>
 
-        <nav aria-label="Menu principale" className="mx-auto max-w-7xl px-2 pb-2">
+        {!simpleEditor && <nav aria-label="Menu principale" className="mx-auto max-w-7xl px-2 pb-2">
           <ul className="flex flex-wrap gap-1">
             {NAV.map(({ to, label, icon: Icon, end }) => (
               <li key={to}>
@@ -82,6 +90,14 @@ export default function AdminShell() {
                 </NavLink>
               </li>
             ))}
+            {archiveAccess.data === true && <li>
+              <NavLink to="/admin/clienti-storici" className={({ isActive }) => cn(
+                'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}>
+                <Users className="h-4 w-4" aria-hidden="true" />Clienti storici
+              </NavLink>
+            </li>}
             {isTechAdmin && LEGACY_TOOLS_ENABLED && (
               <li>
                 <NavLink
@@ -101,18 +117,19 @@ export default function AdminShell() {
               </li>
             )}
           </ul>
-        </nav>
+        </nav>}
       </header>
 
-      <div className="border-b bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+      {!simpleEditor && <div className="border-b bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
         <p className="mx-auto max-w-7xl px-4 py-2 text-sm">
           {ADMIN_READ_ONLY_RELEASE ? READ_ONLY_RELEASE_NOTICE : context?.canWrite
             ? 'Modifiche field-by-field controllate dal server; nessuna pubblicazione automatica.'
             : (context?.readOnlyReason ?? 'Stato delle autorizzazioni NON VERIFICATO.')}
         </p>
-      </div>
+      </div>}
 
       <main id="contenuto-admin" data-admin-release={ADMIN_READ_ONLY_VERSION} className="mx-auto max-w-7xl px-4 py-6">
+        {MARCO_EDITOR_ENABLED && user?.id===marcoOwnerId && roles.includes('admin') && <OwnerCostNotice/>}
         <Outlet />
       </main>
     </div>

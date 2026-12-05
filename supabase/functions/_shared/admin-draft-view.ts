@@ -1,3 +1,4 @@
+import { attributeRows, MARCO_PDP_FIELDS } from './marco-pdp-fields.ts';
 import { SEASONAL_FIELD_KEYS } from './admin-v2-field-policy.ts';
 export const draftRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -9,7 +10,13 @@ export function projectDraft(raw: unknown, names: ReadonlyMap<string, string>) {
   const p = draftRecord(raw);
   const ids = draftStrings(p.categoryIds);
   const collections = p.collectionIds === undefined ? [] : draftStrings(p.collectionIds);
+  const botanical = draftRecord(p.botanical);
   return {
+    pdpFields: MARCO_PDP_FIELDS.filter(key => Object.prototype.hasOwnProperty.call(botanical,key)).map(key => {
+      const value = key === 'attributi_prodotto'
+        ? attributeRows(botanical[key])?.map(row => row.key + ': ' + row.value).join('\n') : text(botanical[key]);
+      return { key, value: value || 'Valore da verificare' };
+    }),
     seasons: SEASONAL_FIELD_KEYS.flatMap(key => {
       const months = draftStrings(draftRecord(p.botanical)[key]);
       return months?.length ? [{ key, months }] : [];

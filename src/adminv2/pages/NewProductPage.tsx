@@ -1,11 +1,21 @@
+import { isMarcoPdpField } from '../../../supabase/functions/_shared/marco-pdp-fields';
+import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
+import {catalogDraftKey, prepareMarcoDraftField} from '../lib/marcoCatalog';
+import WorkflowGuide from '../components/WorkflowGuide';
+import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
+import { isManualDraftCuriosity } from '../../../supabase/functions/_shared/admin-v2-field-policy';
+import { useAuth } from '@/hooks/useAuth';
+import CustomerDraftEditor from '../components/CustomerDraftEditor';
+import type { SheetContext } from '../lib/draftSheet';
 import AiErrorNotice from '../components/AiErrorNotice';
+import DraftVerificationError from '../components/DraftVerificationError';
 import DraftSummaryView from '../components/DraftSummaryView';
 import { projectDraft } from '../../../supabase/functions/_shared/admin-draft-view';
 import DraftSheetAssistant from '../components/DraftSheetAssistant';
 import VariantEditor from '../components/VariantEditor';
 import RichTextEditor from '../components/RichTextEditor';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,10 +37,30 @@ import {
 import type { FieldDefinition } from '../../../supabase/functions/_shared/admin-v2-types';
 const steps = ['Dati prodotto', 'Anteprima e salvataggio'];
 export default function NewProductPage() {
+  const {user}=useAuth();
+  const [params]=useSearchParams();
+  const [newId]=useState(()=>crypto.randomUUID());
+  const ctx=useAdminContext();
+  const catalogue=useCategoryCatalogue();
+  if (marcoEnabled && !params.has('gestione')) {
+    if (ctx.isLoading || catalogue.isLoading) return <p role="status">Apertura editor…</p>;
+    if (ctx.data?.ordinaryCatalog && ctx.data.canWrite && catalogue.data?.canAuthorDraft) {
+      const id=params.get('bozza');
+      if (!id) return <Navigate replace to={'/admin/products/new?bozza='+newId}/>;
+      return <MarcoBotanicalEditor key={user?.id+id} id={id} productId={null} title="" canAi={ctx.data.canUseAi===true}
+        owner={ctx.data.roles.includes('admin')} management={'/admin/products/new?gestione=1&bozza='+id}/>;
+    }
+  }
+  return <NewProductForm key={user?.id + params.toString()} source={marcoEnabled && params.has('revisione') ? params.get('bozza') : null} revision={Number(params.get('revisione'))}/>;
+}
+function NewProductForm({source,revision}:{source:string|null;revision:number}) {
+  const [transferReady,setTransferReady]=useState(false);
   const [draft, setDraft] = useState<ProductDraft>(initialDraft);
   const [descriptionRevision,setDescriptionRevision]=useState(0);
   const [uploading, setUploading] = useState(false);
   const [categorySearch, setCategorySearch] = useState('');
+  const savingArticle=useRef(false);
+  const [advanced,setAdvanced]=useState(Boolean(source));
   const [step, setStep] = useState(0);
   const [showErrors, setShowErrors] = useState(false);
   const [skuError, setSkuError] = useState('');
@@ -61,7 +91,7 @@ export default function NewProductPage() {
     setLocked(false);
     setConfirmed(false);
     setSkuError('Un codice è già in uso. Premi “Genera altri codici” e verifica di nuovo l’anteprima.');
-    setStep(0);
+    setAdvanced(true); setStep(0);
     focusField('sku');
   }
   const preview = useMutation({
@@ -78,13 +108,13 @@ export default function NewProductPage() {
       callCatalogCommand<{ result: { productId: string; operationId: string; state: string } }>({
         action: 'save_new_product',
         draft,
-        idempotencyKey: catalogue.data?.canaryRequestKey ?? key,
-        confirm: confirmed,
-      }, {reviewed}),
+        idempotencyKey: source ?? catalogue.data?.canaryRequestKey ?? key,
+        confirm: reviewed || confirmed,
+      }, {reviewed, sourceDraftId:source ?? undefined}),
   });
   const send = useMutation({
     mutationFn: (request: string | {action:string;operationId:string}) =>
-      callCatalogCommand<{ result: { state: string }; metafieldVerification?: { fieldKey: string; namespace: string; key: string; type: string; value: string; state: 'VERIFIED' }[] }>({
+      callCatalogCommand<{ result: { state: string }; nativeVerification?: {fieldKey:string;state:string}[]; metafieldVerification?: { fieldKey: string; namespace: string; key: string; type: string; value: string; state: 'VERIFIED' }[] }>({
         action: typeof request==='string'?request:request.action,
         operationId: typeof request==='string'?save.data?.result.operationId:request.operationId,
         confirm: true,
@@ -115,9 +145,27 @@ export default function NewProductPage() {
     if (to === 1 && !locked) {
       setShowErrors(true);
       const invalid = Object.keys(draftErrors(draft, definitions.data?.definitions))[0];
-      if (invalid || skuError) { setStep(0); focusField(invalid || 'sku'); return; }
+      if (invalid || skuError) { setAdvanced(true); setStep(0); focusField(invalid || 'sku'); return; }
     }
     setStep(to);
+  }
+  async function saveApprovedArticle() {
+    if (locked || savingArticle.current || !catalogue.data?.canSaveDraft) return;
+    if (Object.keys(draftErrors(draft,definitions.data?.definitions)).length || skuError) { navigate(1); return; }
+    savingArticle.current=true;
+    let sending=false;
+    setLocked(true);
+    try {
+      const result=await preview.mutateAsync();
+      if (!result.shopifySkuVerified || result.warnings.length) {
+        setLocked(false);setStep(1);return;
+      }
+      setConfirmed(true);
+      sending=true;
+      await save.mutateAsync(true);
+    } catch {
+      if (!sending) setLocked(false);
+    } finally {savingArticle.current=false;}
   }
   function rename(value: string, replaceAll = false) {
     setSkuError('');
@@ -135,15 +183,55 @@ export default function NewProductPage() {
       {error && <span id={k + '-error'} className="text-sm text-destructive">{error}</span>}
     </label>;
   };
+  const sheetContext:SheetContext = {
+    title: draft.title,
+    categories: [...draft.categoryIds, ...(draft.collectionIds ?? [])].flatMap(id => categoryNames.has(id) ? [categoryNames.get(id) ?? id] : []),
+    definitions: (definitions.data?.definitions ?? []).filter(d => (d.key !== 'curiosita' || adminContext.data?.supportsManualDraftCuriosity) && (!['key_features','key_benefits','faq'].includes(d.key) || adminContext.data?.supportsSheetEvidence) && (d.key !== 'short_description' || adminContext.data?.supportsDistinctDescriptions) && (
+      ['description', 'short_description', 'seo_title', 'seo_description', 'tags','key_features','key_benefits','faq','curiosita'].includes(d.key) ||
+      ['productType', 'product_type'].includes(String(d.shopify_mapping?.field)))),
+    canFillDraft: ordinary && catalogue.data?.canSaveDraft === true,
+    editableKeys: adminContext.data?.editableFieldKeys ?? [],
+    supportsType: adminContext.data?.supportsCatalogSourceAndProductType === true,
+  };
   if (catalogue.data && !catalogue.data.canAuthorDraft) return <p role='status'>Il tuo ruolo consente la consultazione, senza creazione di prodotti.</p>;
   return (
     <div className='max-w-4xl space-y-5'>
       <header>
         <Link to='/admin/products' className='text-sm underline'>Torna ai prodotti</Link>
         <h1 className='text-2xl font-semibold mt-2'>Nuovo prodotto</h1>
-        <p>Compila la scheda e controlla l’anteprima prima di salvare la bozza interna.</p>
+        {catalogue.data?.canSaveDraft && <WorkflowGuide action={save.data ?
+          <a className="underline" href="#esito-bozza">Controlla la bozza salvata</a> :
+          (!source || transferReady) && <a className="underline" href={step===1?'#anteprima-bozza':'#title'}>{step===1?'Controlla l’anteprima':'Vai ai dati prodotto'}</a>}>
+          {send.isError ? 'Verifica necessaria. Controlla la ricevuta della bozza salvata.' : send.data?.result.state === 'VERIFIED_DRAFT' ? 'Bozza Shopify verificata. Apri la scheda salvata per controllarla.' :
+            save.data ? (catalogue.data.canSendDraft ? 'Bozza salvata nell’Admin. Controlla il riepilogo prima di confermare la creazione DRAFT.' : 'Bozza salvata nell’Admin.') :
+            'Compila la nuova scheda e controlla l’anteprima prima di salvare la bozza interna.'}
+        </WorkflowGuide>}
       </header>
-      <nav aria-label='Passaggi creazione' className='flex flex-wrap gap-2'>
+      {ordinary && source && revision > 0 && <MarcoCatalogTransfer id={source} productId={null} revision={revision} onAvailable={setTransferReady}
+        definitionFor={k=>{const d=definitions.data?.definitions.find(f=>f.key===k);
+          return d && {key:k,label:d.label,editorType:d.editor_type,dataType:d.data_type,validationRules:d.validation_rules,required:d.required};}}
+        allowed={k=> (k==='curiosita' || !isMarcoPdpField(k) || adminContext.data?.supportsMarcoPdpFields===true) && (k!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && !locked && catalogue.data?.canSaveDraft === true && adminContext.data?.editableFieldKeys?.includes(k) === true &&
+          definitions.data?.definitions.some(d=>d.key===k && d.visible && d.editable && (k==='curiosita' ? adminContext.data?.supportsManualDraftCuriosity && isManualDraftCuriosity(d) : !d.manual_only)) === true}
+        current={k=> {const field=catalogDraftKey(k);return field ? draft[field] : draft.botanical[k];}}
+        prepare={(k,v)=>{update(previous=>prepareMarcoDraftField(previous,k,v));setAdvanced(true);setStep(0);if(k==='description')setDescriptionRevision(n=>n+1);}}/>}
+      {(!source || transferReady) && <>
+      {!source && <><nav aria-label="Modalità editor" className="flex flex-wrap gap-2">
+        <Button variant={!advanced?'default':'outline'} aria-pressed={!advanced} disabled={locked||uploading} onClick={()=>{setAdvanced(false);setStep(0);}}>Anteprima cliente</Button>
+        <Button variant={advanced?'default':'outline'} aria-pressed={advanced} disabled={locked||uploading} onClick={()=>{setAdvanced(true);setStep(0);}}>Editor avanzato</Button>
+      </nav>
+      <CustomerDraftEditor draft={draft} active={!advanced && step===0} locked={locked} ctx={sheetContext}
+        canAi={adminContext.data?.canUseAi===true && catalogue.data?.canAuthorDraft===true} options={editorial.data?.collections??[]}
+        onTitle={title=>update({title})} onAdvanced={()=>{setAdvanced(true);setStep(0);}}
+        onApply={(changes,confirmedKeys)=>{
+          update(changes);
+          setDraft(previous=>({...previous,botanicalConfirmedKeys:[...new Set([...(previous.botanicalConfirmedKeys??[]),
+            ...confirmedKeys.filter(k=>changes.botanical && Object.prototype.hasOwnProperty.call(changes.botanical,k) && JSON.stringify(previous.botanical[k])===JSON.stringify(changes.botanical[k]))])]}));
+          if(changes.tags)setTagsInput(changes.tags.join(', '));
+          setDescriptionRevision(n=>n+1);
+        }} onSave={saveApprovedArticle}/></>}
+      {!advanced && step===0 && preview.isError && <p role="alert">{preview.error.message}</p>}
+      {(advanced || step===1) && <>
+      {advanced && <nav aria-label='Passaggi creazione' className='flex flex-wrap gap-2'>
         {steps.map((label, i) => (
           <Button
             key={label}
@@ -157,22 +245,13 @@ export default function NewProductPage() {
             {i + 1}. {label}
           </Button>
         ))}
-      </nav>
+      </nav>}
       <fieldset disabled={locked} className='space-y-4 rounded-xl border bg-card p-4 sm:p-6'>
         <legend className='px-2 font-semibold'>{steps[step]}</legend>
         <div hidden={step !== 0} className="space-y-5">
           {field('Nome prodotto (obbligatorio)', 'title')}
-          {adminContext.data?.canUseAi && catalogue.data?.canAuthorDraft && definitions.data &&
-            <DraftSheetAssistant draft={draft} context={{
-              title: draft.title,
-              categories: [...draft.categoryIds, ...(draft.collectionIds ?? [])].flatMap(id => categoryNames.has(id) ? [categoryNames.get(id)!] : []),
-              definitions: definitions.data.definitions.filter(d => (!['key_features','key_benefits','faq'].includes(d.key) || adminContext.data.supportsSheetEvidence) && (d.key !== 'short_description' || adminContext.data.supportsDistinctDescriptions) && (
-                ['description', 'short_description', 'seo_title', 'seo_description', 'tags','key_features','key_benefits','faq'].includes(d.key) ||
-                ['productType', 'product_type'].includes(String(d.shopify_mapping?.field)))),
-              canFillDraft: ordinary && catalogue.data.canSaveDraft,
-              editableKeys: adminContext.data.editableFieldKeys ?? [],
-              supportsType: adminContext.data.supportsCatalogSourceAndProductType === true,
-            }} onApply={(change,extra) => {
+          {!source && adminContext.data?.canUseAi && catalogue.data?.canAuthorDraft && definitions.data &&
+            <DraftSheetAssistant draft={draft} context={sheetContext} onApply={(change,extra) => {
               update(previous=>({...change, botanical:{...previous.botanical,...extra}}));
               if (change.description !== undefined) setDescriptionRevision(n => n + 1);
               if (change.tags) setTagsInput(change.tags.join(', '));
@@ -190,6 +269,7 @@ export default function NewProductPage() {
             {errors.description && <p id="description-error" className="text-sm text-destructive">{errors.description}</p>}
             {definitions.isError && <AiErrorNotice>Impossibile leggere i campi disponibili per AI e botanica. Puoi compilare la descrizione a mano.</AiErrorNotice>}
           </section>
+          <h2 className="font-semibold">Dati commerciali</h2>
           <VariantEditor currency={draft.currency} sku={draft.sku} variants={draft.variants} errors={errors} onChange={variants => {
             setSkuError(''); update({ variants });
           }} />
@@ -228,12 +308,13 @@ export default function NewProductPage() {
             {field('Valuta (codice ISO)', 'currency')}
             {field('Fornitore', 'vendor')}
             {adminContext.data?.supportsCatalogSourceAndProductType && field('Tipo prodotto', 'productType')}
-            <details><summary className='cursor-pointer font-medium'>Informazioni botaniche e FAQ facoltative</summary>
+          </details>
+          {['Botanica','Calendario'].map(group=><details key={group}><summary className='cursor-pointer font-medium'>{group}</summary>
             <p className='my-2 text-sm'>Inserisci soltanto i dati e i periodi che hai verificato.</p>
             {definitions.isError && <p role='alert'>Registro campi non disponibile.</p>}
             {definitions.data?.definitions.filter((d) =>
-              (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
-              d.editable && !d.manual_only
+              (d.key==='curiosita' || !isMarcoPdpField(d.key) || (ordinary && adminContext.data?.supportsMarcoPdpFields===true)) && (d.key!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && (group==='Calendario')===d.key.startsWith('periodo_') && (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
+              d.editable && (d.key === 'curiosita' ? adminContext.data?.supportsManualDraftCuriosity && adminContext.data.editableFieldKeys?.includes(d.key) && isManualDraftCuriosity(d) : !d.manual_only)
             ).map((d) => (
               <div key={d.key} id={d.key} tabIndex={-1} role="group" aria-label={d.label} aria-describedby={errors[d.key] ? d.key + "-error" : undefined}>
                 <h3>{d.label}</h3>
@@ -247,7 +328,11 @@ export default function NewProductPage() {
                     required: d.required,
                   }}
                   value={draft.botanical[d.key]}
-                  onChange={value => update(previous => ({ botanical: { ...previous.botanical, [d.key]: value } }))}
+                  onChange={value => update(previous => {
+                    const botanical = { ...previous.botanical, [d.key]: value };
+                    if (isMarcoPdpField(d.key) && (value === '' || (Array.isArray(value) && !value.length))) delete botanical[d.key];
+                    return { botanical };
+                  })}
                   onMonthToggle={(month, checked) => update(previous => {
                     const botanical = { ...previous.botanical };
                     const months = toggleMonth(botanical[d.key], month, checked);
@@ -266,12 +351,11 @@ export default function NewProductPage() {
                 {errors[d.key] && <p id={d.key + "-error"} className="text-sm text-destructive">{errors[d.key]}</p>}
               </div>
             ))}
-            </details>
-          </details>
+            </details>)}
         </div>
         {step === 1 && (
           <>
-            <h2 className='font-semibold'>Anteprima della bozza interna</h2>
+            <h2 id='anteprima-bozza' tabIndex={-1} className='font-semibold'>Anteprima della bozza interna</h2>
             <p>Compilazione locale · fuori vendita</p>
             <DraftSummaryView draft={summary} />
             <Button type='button' disabled={preview.isPending} onClick={() => preview.mutate()}>
@@ -300,7 +384,7 @@ export default function NewProductPage() {
             >
               Salva bozza nell’Admin
             </Button>
-            {ordinary && catalogue.data?.canSaveDraft && catalogue.data.canSendDraft && <Button type="button" variant="shopify"
+            {!marcoEnabled && advanced && ordinary && catalogue.data?.canSaveDraft && catalogue.data.canSendDraft && <Button type="button" variant="shopify"
               disabled={!confirmed || preview.data?.shopifySkuVerified!==true || save.isPending || send.isPending || locked}
               onClick={async()=>{
                 if (!window.confirm('Salvare la scheda visualizzata e creare un solo prodotto Shopify in stato DRAFT, fuori vendita?')) return;
@@ -325,9 +409,10 @@ export default function NewProductPage() {
         </Button>
         <Button disabled={uploading || step === 1} onClick={() => navigate(1)}>Vai all’anteprima</Button>
       </div>
+      </>}
       {save.isError && (
-        <div role='alert'>
-          <p>{save.error.message}</p>
+        <div>
+          <DraftVerificationError error={save.error} />
           {locked && <p>I dati restano bloccati per evitare una seconda richiesta diversa dopo un timeout.</p>}
           {locked && catalogue.data?.canSaveDraft && (
             <Button disabled={save.isPending} onClick={() => save.mutate(false)}>
@@ -337,7 +422,7 @@ export default function NewProductPage() {
         </div>
       )}
       {save.data && (
-        <section className='rounded-lg border p-4 space-y-3' aria-live='polite'>
+        <section id='esito-bozza' tabIndex={-1} className='rounded-lg border p-4 space-y-3' aria-live='polite'>
           <h2 className='font-semibold'>
             {OPERATION_LABELS[send.data?.result.state ?? save.data.result.state]}
           </h2>
@@ -347,7 +432,8 @@ export default function NewProductPage() {
           <p>
             La bozza non è pubblicata. L’azione separata “Pubblica” nella scheda verifica dati, classe di spedizione e canale del sito.
           </p>
-          <p>I valori del riepilogo sono salvati nell’Admin. L’invio verifica separatamente ogni metafield richiesto; un errore richiede riconciliazione, non una nuova creazione.</p>
+          <p>I valori del riepilogo sono salvati nell’Admin. La verifica della creazione riguarda la bozza Shopify. L’invio verifica separatamente ogni metafield richiesto; un errore richiede riconciliazione, non una nuova creazione.</p>
+          {send.data?.nativeVerification?.length ? <p>Campi prodotto verificati su Shopify · {send.data.nativeVerification.map(row=>row.fieldKey).join(', ')}</p> : null}
           {Boolean(send.data?.metafieldVerification?.length) && <section aria-label="Metafield verificati su Shopify" className="space-y-2">
             <h3 className="font-semibold">Metafield riletti e verificati su Shopify</h3>
             <dl className="space-y-2 break-words">{send.data?.metafieldVerification?.map(field => <div key={field.fieldKey}>
@@ -372,7 +458,7 @@ export default function NewProductPage() {
             )}
             {send.isError && (
               <>
-                <p role='alert'>{send.error.message}</p>
+                <DraftVerificationError error={send.error} />
                 {catalogue.data?.canRecoverDraft && (ordinary || catalogue.data.approvedOperationId === save.data.result.operationId) && canRecoverDraftAfterError(
                   adminContext.data,
                   Boolean(save.data?.result.operationId),
@@ -390,6 +476,7 @@ export default function NewProductPage() {
           </details>
         </section>
       )}
+      </>}
     </div>
   );
 }

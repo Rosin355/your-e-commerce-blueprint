@@ -184,7 +184,7 @@ export default function DraftSheetAssistant({ draft, context, onApply, sources, 
       const sections = replaceSection(preview.sections,heading,replacement);
       const next = withSections(preview,sections);
       const value = next.rows.description.value;
-      if (sections === preview.sections || typeof value!=='string' || value.length > strategyForField('description')!.maxOutputChars || sheetValueError('description',value,context)) {
+      if (sections === preview.sections || typeof value!=='string' || value.length > (strategyForField('description')?.maxOutputChars ?? 8000) || sheetValueError('description',value,context)) {
         setRegenError({key:'description',message: response.descriptionIssues?.[0]?.message ?? 'Sezione o lunghezza non valida. Il testo precedente è conservato.'}); return;
       }
       setResult({...next,descriptionError:undefined,descriptionIssues:preview.descriptionIssues?.filter(i=>i.section!==heading)});
@@ -267,7 +267,7 @@ export default function DraftSheetAssistant({ draft, context, onApply, sources, 
     for (const key of eligible) accepted = setReview(accepted, key, 'accepted');
     setReviewMap(accepted);
     if (extras.length) setAcceptedExtras({...acceptedExtras,...Object.fromEntries(extras.map(k=>[k,true]))});
-    onApply(change,Object.fromEntries(extras.map(k=>[k,extra[k]!.value])));
+    onApply(change,Object.fromEntries(extras.map(k=>[k,extra[k]?.value])));
   }
 
   return <section aria-label={sources?"Assistenza AI prodotto esistente":"Assistenza AI nuova scheda"} className="space-y-3 rounded-lg border bg-card p-4">
@@ -334,7 +334,7 @@ export default function DraftSheetAssistant({ draft, context, onApply, sources, 
           {key === 'productType' && Boolean(row.options?.length) &&
             <label className="block">Tipo verificato<select disabled={busy} className="block w-full rounded border p-2" value={value ?? ''}
               onChange={e => edit(key, e.target.value)}><option value="">Scegli un tipo</option>
-              {row.options!.map(v => <option key={v} value={v}>{v}</option>)}</select></label>}
+              {row.options?.map(v => <option key={v} value={v}>{v}</option>)}</select></label>}
           {validation && <p role="alert" className="text-destructive">{validation}</p>}
           {Boolean(draft[key]?.length) && <div className="text-sm"><strong>Valore attuale</strong>
             {key === 'description' ? <EditorialText value={draft.description} /> : <p>{key === 'tags' ? draft.tags.join(', ') : draft[key]}</p>}</div>}

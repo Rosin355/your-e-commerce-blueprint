@@ -1,0 +1,209 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790259571973,
+      "tag": "0000_add_lossless_lineage_and_ai_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790326178024,
+      "tag": "0001_restrict_legacy_enrichment_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790605926688,
+      "tag": "0002_allow_admin_manual_locked_field_edits",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790788924595,
+      "tag": "0003_harden_product_admin_ai_concurrency",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790928742292,
+      "tag": "0004_restrict_product_admin_ai_reservation_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790928758278,
+      "tag": "0005_restrict_product_ai_suggestion_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791059497775,
+      "tag": "0006_create_shopify_creation_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791060035434,
+      "tag": "0007_harden_shopify_creation_ledger_acl",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791065906193,
+      "tag": "0008_deny_client_shopify_create_manifests",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791202041987,
+      "tag": "0009_extend_shopify_ledger_publication",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791302955223,
+      "tag": "0010_admin_client_safe_field_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1791302992650,
+      "tag": "0011_admin_client_safe_field_sync_defs_and_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1791304779000,
+      "tag": "0012_admin_missing_field_creation",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1791307209222,
+      "tag": "0013_admin_missing_field_creation",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1791475203660,
+      "tag": "0014_one_time_shopify_id_safe_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1794322722595,
+      "tag": "0015_admin_catalog_atomic_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794847200016,
+      "tag": "0016_marco_editorial_missing_values",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794847200017,
+      "tag": "0017_admin_ai_confirmed_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795026931856,
+      "tag": "0018_step_m_path_a_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795260559047,
+      "tag": "0019_restrict_role_checks_to_self_or_trusted_service",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795539011604,
+      "tag": "0020_admin_new_draft_editorial",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795706896276,
+      "tag": "0021_marco_editor_registry",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795706917695,
+      "tag": "0022_marco_editor_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795706953290,
+      "tag": "0023_marco_product_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795971345436,
+      "tag": "0024_woo_archive_cloud_additive",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796037595023,
+      "tag": "0025_woo_archive_owner_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796053387869,
+      "tag": "0026_marco_editor_workspace_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796055518073,
+      "tag": "0027_receipt_marco_editor_0026",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796313600000,
+      "tag": "0028_marco_botanical_quota",
+      "breakpoints": true
+    }
+  ]
+}

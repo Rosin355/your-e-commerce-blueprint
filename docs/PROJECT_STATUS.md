@@ -1,3 +1,185 @@
+## 5 dicembre 2026 · GO Cloud Admin UX V2 — PARTIAL
+
+Il titolare accetta il rischio residuo del ripristino Edge non esatto: nessun nuovo controllo di gestione. Import selettivo `53c25d3` dal candidato `193a14018b274ca360b9a7a0cf273d30688127a3`, preservata release parità, archivi e AI. Deploy solo `product-admin-api`, SHA sorgente/settings `8aec3fb57be1f2ae523ce09446b38fd3cf60f24faea9aac33df1b6f2e64172fe`; accessi senza token e con token invalido respinti 401. Publish verificato su onlinegarden.it: `index-zrzhSjSU.js` → `index-DPXfc3X1.js`, dettaglio `ProductDetailPage-BT2RrywJ.js`. Test Node 51/51, Deno 7/7, deno check PASS e compilazione automatica OK; fallback browser Python PASS a 390/1280 per primo token, sei sezioni, riepilogo separato, Toast e Island. Suite browser JS non avviabile per browser mancante. Dalia live, catalogo, accesso clienti e carrello verificati; checkout soltanto simulato per evitare cartCreate reale. Yucca gloriosa HTML congelato 32 blocchi/15 titoli PASS, pagina live esatta non acquisita (connessione Shopify scaduta); Yucca generica pubblica distinta e verificata. Account personali/capability live PENDING: nessuna sessione disponibile. Zero AI, zero Shopify/SQL/grant/budget, nessun deploy product-admin-ai. [Verbale e rollback disponibile](release/editor-botanico-marco/ADMIN-UX-V2.md#go-lovable-cloud--rilascio-tecnico-5-dicembre-2026). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+## 5 dicembre 2026 · Sblocco Admin UX V2 — BLOCKED
+
+Verificato il metodo ufficiale di recupero del sorgente distribuito: GET Management API `/v1/projects/{ref}/functions/{function_slug}/body`, autorizzazione `edge_functions:read` / `edge_functions_read`. Richiesta senza credenziali di gestione: HTTP 401, `No access token provided`; token di gestione non disponibile nella sessione. Il deploy selettivo è supportato, ma non fornisce il download. Sorgenti locali di product-admin-api, moduli condivisi e configurazione invariati rispetto a `a91ea42`; il verbale precedente riporta soltanto un digest sorgente abbreviato e non una prova di identità runtime. Pacchetto precedente verificato non acquisibile: gate non superato, candidato non importato. Bundle pubblico ancora `index-zrzhSjSU.js`. Zero deploy/Publish/SQL/AI/scritture Shopify; nessun cambiamento di grant, policy o budget. [Registro e impedimento](release/editor-botanico-marco/ADMIN-UX-V2.md#sblocco-rilascio--verifica-del-5-dicembre-2026). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+## 5 dicembre 2026 · Admin Marco UX V2 — BLOCKED al preflight
+
+Mandato candidato `193a14018b274ca360b9a7a0cf273d30688127a3`. Il sito risponde HTTP 200 e serve ancora `index-zrzhSjSU.js`; checkout locale pulito su `50cf869`, import parità `a91ea42` presente. Gli strumenti accessibili e la documentazione ufficiale non consentono di attestare la versione Edge distribuita recuperabile e il suo ripristino isolato: il prerequisito obbligatorio non è superato. Nessun import candidato, deploy, Publish, SQL, modifica policy/grant/budget, chiamata AI o scrittura Shopify. Test UX/capability e account reali non eseguiti. [Verbale e registro versioni](release/editor-botanico-marco/ADMIN-UX-V2.md). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+## 4 dicembre 2026 · Rilascio parità Dalia (PARTIAL)
+
+Import `a91ea42` da `5ccec7a`, deploy solo product-admin-api, Publish frontend, ATTIVA-PARITA applicato (0032): Marco può modificare a mano le sei sezioni PDP. Collaudo con account reali da eseguire. [Verbale](release/editor-botanico-marco/VERBALE-RILASCIO-PARITA-20261204.md) **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+## 4 dicembre 2026 · Parità editoriale Dalia Glory
+
+Il candidato estende la revisione privata, il catalogo Admin e product-admin-api alle sei destinazioni PDP. Predisposti registro per le coppie attributo/valore, creazione controllata del primo valore e grant nominativo reversibile. La policy AI resta V1. Rilascio e UAT reale richiedono autorizzazione. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, prove e rollback](release/editor-botanico-marco/PARITA-DALIA.md)
+
+## Parità PDP Dalia Glory · precedente candidato 00f26de
+
+Verificati 20 metafield sulla Dalia e 13 sulla Yucca. Preparati trasferimento dei punti speciali, difficoltà esplicita e periodi confermabili per campo. Quattro componenti dedicati restano bloccati per Marco. La produzione resta sulla release V1. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, prove e rollback](release/editor-botanico-marco/PARITA-DALIA.md)
+
+
+## Admin Marco ordinario · candidato del 4 dicembre 2026
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preparati l’editor dei prodotti collegati, la policy AI nominativa V1 e il registro economico riservato al titolare. Test su dati sintetici e database temporaneo. Attivazione, collaudo cliente e rilascio restano da autorizzare. [Procedura, matrice e rollback](release/admin-marco-ordinario/RILASCIO.md)
+
+- 2026-12-04: fix formattazione descrizione PDP pubblicato (import `022dc43`, bundle `index-BNDr6_0B.js`, rollback `index-hCLlImvo.js`); zero Shopify/AI. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 4 dicembre 2026 · Formattazione della descrizione estesa PDP
+
+**Candidato frontend verificato · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sulla Yucca gloriosa la descrizione testuale Storefront arriva già concatenata su una riga. Il candidato usa l’HTML originale filtrato e mantiene il fallback testuale per le schede legacy. Verificati 32 blocchi e 15 titoli su desktop e mobile, typecheck, build e regressioni PDP. Rilascio da autorizzare. [Nota di regressione e controlli dopo il rilascio](release/PDP-DESCRIZIONE-SHOPIFY.md)
+
+## 4 dicembre 2026 · Avvisi editoriali della scheda botanica
+
+**Fix verificato offline · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Le segnalazioni sulle fonti della generazione distinguono ora le verifiche aperte dalle risoluzioni motivate salvate nella revisione privata. Il salvataggio della sola annotazione conserva lo stato READY. Le bozze storiche senza annotazioni mostrano gli avvisi come aperti. Superati 12 test backend, 5 test browser con API simulate, controlli TypeScript frontend/Edge e build. Nessuna migrazione o distribuzione. [Guida di Marco](editor-step1/GUIDA-MARCO.md#avvisi-sulle-fonti-della-generazione)
+
+## 4 dicembre 2026 · Deploy fix canali — SUCCESS; verifica finale BLOCKED
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Distribuita esclusivamente `product-admin-api` dal fix approvato `ee88114`; checksum source/files/settings inviati `4c6f5c1b8b76844def1bc942263349ddc9c0d1db781efc17f4d78cc4b4f48217`. 11 test offline e controllo Deno PASS. Dopo il 401 della sessione preview, la sessione valida del titolare riceve **400 VALIDATION_ERROR — Azione non autorizzata** sull'anteprima: `canSync:true` ma `lifecycleActions:[]`, controllo invariato prima delle letture Shopify. `get_product` conferma mapping esatto e **DRAFT**; HTTP 200 dell'anteprima e zero pubblicazioni APP **non attestati nuovamente**. Nessun aggiramento dei grant, altro deploy, Publish, migrazione, AI o scrittura Shopify. [Verbale finale, checksum, evidenze e rollback selettivo](release/editor-botanico-marco/rilascio-marco-shopify-20261203/DEPLOY-CANALI-20261204.md).
+
+## 4 dicembre 2026 · Errore lettura canali — FIX READY, non distribuito (stato storico precedente al GO)
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Causa riprodotta: lo snapshot preliminare `DeliveryProduct` richiede `deliveryProfile`, negato da Shopify con HTTP 200 e GraphQL `ACCESS_DENIED`; il client solleva un errore e l'API lo converte in 500. La query originale `resourcePublicationsV2` funziona in versione effettiva `2026-10`: zero pubblicazioni APP attive/programmate e `hasNextPage:false` sul solo GID tecnico `16061305782612`. Patch esclusivamente dell'anteprima, snapshot delle mutazioni preservato; 11 test offline PASS, controllo Deno PASS e percorso locale corretto verificato in sola lettura. **Nessun deploy: l'endpoint live resta da correggere previo nuovo GO per la sola product-admin-api.** Nessun Publish, migrazione, modifica grant/quote o scrittura Shopify. [Diagnosi, delta, evidenze e rollback](release/editor-botanico-marco/rilascio-marco-shopify-20261203/INCIDENTE-CANALI-20261204.md).
+
+## 4 dicembre 2026 · Rilascio Editor Marco e Shopify — PARTIAL
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Candidato `8e61b614` importato selettivamente sulla sua base diretta `46e33bd`; release `4ebc55c`. Distribuite soltanto `product-admin-api` e `product-admin-ai`; frontend pubblico `index-BXGkLwF4.js` verificato. Un solo DRAFT tecnico Shopify `gid://shopify/Product/16061305782612`, breve/estesa/botanica/lista/FAQ/SEO e variante riletti; aggiornato soltanto `seo_title` sullo stesso GID. Valore manuale fornitore preservato. Marco reale, solo Editor: bozza privata propria, quattro revisioni, preparazione per campo e grant sync verificati. Quote botaniche/generiche 0/0, nessuna AI. **Residuo: lettura completa dei canali HTTP 500; assenza da tutti i canali non attestata. Non dichiarata consegna completa.** Nessuna migrazione, modifica permessi o scrittura commerciale. [Verbale dettagliato e rollback](release/editor-botanico-marco/rilascio-marco-shopify-20261203/VERBALE.md).
+
+## 3 dicembre 2026 · Consegna Editor Marco e Shopify
+
+**IMPLEMENTATION READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Su base Lovable `46e33bd`, il candidato collega la revisione botanica pronta al DRAFT e al prodotto già associato. Verificati offline rilettura per campo, recupero idempotente, protezione SEO e consumo dei valori PDP. Rilascio, collaudo reale e quota ordinaria da autorizzare. [Matrice, guida Marco e checklist](release/editor-botanico-marco/CONSEGNA-MARCO-SHOPIFY.md)
+
+## 3 dicembre 2026 · Candidato Editor con revisione SEO
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La generazione completa propone quattro campi SEO oltre alle venti sezioni botaniche. Accettazione per campo e salvataggio esplicito nella bozza. Compatibilità verificata offline; rilascio e collaudo SEO reale da autorizzare. [Contratto, mapping e procedura di rilascio](release/editor-botanico-marco/SEO-REVISIONE-UMANA.md)
+
+## 3 dicembre 2026 · Quota nominativa C aperta
+
+**QUOTA_READY_NO_SEND · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Una generazione botanica per il titolare sulla bozza `bce01e5a…`, scadenza 20:00:29 UTC; generici 0/0; nessun invio.
+
+## 3 dicembre 2026 · Prompt C attivato lato server
+
+**PROMPT_C_ACTIVE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** `MARCO_EDITOR_PROMPT=C` impostato; quote 0/0, nessuna quota nominativa, nessuna generazione, bozza `bce01e5a…` invariata.
+
+## 3 dicembre 2026 · Bozza Collaudo AI C verificata
+
+**READY_FOR_SINGLE_GENERATION · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza `bce01e5a…` del titolare, privata, 28 fatti originali, 0 generazioni. Quote 0/0 e prompt B invariati; C e quota nominativa non attivati.
+
+## 3 dicembre 2026 · Nuova bozza Collaudo AI C
+
+**IN ATTESA DEL TITOLARE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza non creata dall'agente, che non ha una sessione reale del titolare. Il testo dei 28 fatti da inserire a mano è pronto. Limiti, quote 0/0, prompt B e permessi invariati.
+
+## 3 dicembre 2026 · Preparazione collaudo Gemini C sulla bozza Yucca
+
+**PREPARATO, NON ATTIVATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Bozza privata del titolare identificata, 28 fatti recuperati, appunti e SQL della quota nominativa predisposti ma non applicati. Impedimento: limite di una generazione per bozza già consumato il 30/11. Vedi `docs/release/editor-botanico-marco/VERBALE-PREPARAZIONE-COLLAUDO-GEMINI-C.md`.
+
+## Quota botanica dedicata · Candidato al rilascio controllato
+
+**READY tecnico · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preparata la 0028 additiva, non applicata, e integrato l’Editor 675b7ff. I suggerimenti Admin restano sul budget ordinario. La quota botanica può aprirsi per una sola prenotazione nominativa e si richiude prima del provider. Produzione invariata. [Gestione quote e costo](release/editor-botanico-marco/GESTIONE-QUOTE-AI.md) · [Ordine operativo](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md)
+
+## 3 dicembre 2026 · Ordine unico di rilascio e collaudo personale
+
+**BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il candidato 675b7ff resta tecnicamente pronto. Il budget 0/giorno e 0/mese verificato in produzione è condiviso da generazione botanica, proposte e riscritture Admin. Una quota 1/1 non riserva la chiamata al titolare. Finestra sospesa prima di qualsiasi modifica; baseline B, 0/0 e 2.000 token di output. [Ordine operativo e condizioni di arresto](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md#ordine-operativo-unico--decisione-sulla-quota)
+
+## 3 dicembre 2026 · Preparazione rilascio controllato Editor
+
+**READY tecnico · collaudo con generazione BLOCKED dalle quote 0/giorno e 0/mese · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Confrontati bundle pubblico e marker Edge con la ricevuta della release. Preparati cambio coordinato e rollback verso d31c881 per il candidato 675b7ff. Nessuna attivazione. [Guida developer e rollback](release/editor-botanico-marco/RILASCIO-REVISIONE-UMANA.md) · [Checklist titolare e riscontro UI](release/editor-botanico-marco/COLLAUDO-TITOLARE-REVISIONE-UMANA.md)
+
+## Editor botanico · Revisione umana per campo
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il candidato conserva testo originale e FAQ, evidenzia le affermazioni da verificare e trasferisce nella bozza soltanto i campi accettati. Rilascio coordinato frontend/Edge e attivazione di C in attesa di autorizzazione. [Flusso, limiti e rollback](release/editor-botanico-marco/EDITOR-REVISIONE-UMANA.md)
+
+## 3 dicembre 2026 · Sblocco locale UAT
+
+**BLOCCATO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sul Mac Apple silicon non è stato trovato un runtime Docker avviabile. Le porte alternative sono risultate disponibili al controllo. Stack e frontend fermi in attesa del primo avvio manuale di Docker Desktop. [Verifica e intervento richiesto](release/editor-botanico-marco/FASE-6-COLLAUDO-REALE.md#tentativo-di-sblocco-sul-mac-apple-silicon)
+
+## 3 dicembre 2026 · Collaudo reale Yucca, Fase 6
+
+**NO-GO · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La CLI locale non raggiunge Docker. Admin UAT, autorizzazione, quota residua e massimale economico della singola chiamata restano da attestare. Verificati il dataset di 28 fatti e il solo collegamento TLS della postazione al gateway. Zero generazioni. [Riscontri e checklist operativa](release/editor-botanico-marco/FASE-6-COLLAUDO-REALE.md)
+
+## 3 dicembre 2026 · Prompt C nel percorso Admin di collaudo
+
+B resta il default. Il candidato integra C per una sola bozza Yucca autorizzata e mostra il risultato in anteprima separata. Verificati offline contratto, autorizzazioni e conservazione della SEO. Il collaudo gateway e il giudizio di Marco restano aperti. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Rapporto e rollback della Fase 5](release/editor-botanico-marco/FASE-5-ADMIN-PROMPT-C.md)
+
+## 2 dicembre 2026 · Editor AI botanico
+
+Completata la fase di test offline sulla Yucca filamentosa. Superati 26 test con provider simulato e regressioni locali. Il collaudo con Gemini e la valutazione di Marco restano aperti. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Risultati dei quattro scenari](release/editor-botanico-marco/TEST-QUALITA-AI-EDITOR-2026-12-01.md)
+
+
+## 30 novembre 2026 · Editor botanico Marco, rilascio tecnico selettivo autorizzato
+
+Base pubblica verificata `5cc0374` / `index-7EG2CTYO.js`, delta `e49f512` integrato senza merge globale. Release applicativa `d31c881`. Applicata la sola SQL operativa 0026 (hash identico al candidato); 0027 è una ricevuta commentata senza statements operativi. Distribuita esclusivamente `product-admin-ai`, marker `marco-botanical-e49f512-20261130-zero-budget`, ricevuta source/settings `2f3e2fe8…5d84c64`. Quote **0/giorno e 0/mese**, ledger AI vuoto. **Verifica reale con titolare in preview collegata al DB operativo:** 20 sezioni modificate manualmente, una bozza tecnica privata, tre revisioni, riapertura da elenco e recupero versione 1 come nuova revisione; nessuna AI o scrittura commerciale. Marco: gate del ruolo Editor e grant esistenti verificati; UI Editor e quota testate in simulazione, non nella sua sessione reale. Publish e asset finali in verifica nella [ricevuta corrente](release/editor-botanico-marco/rilascio-2026-11-30/README.md). Archivio 5.450/857/4.593/952 e due grant invariati; API catalogo, archivio, Shopify e Cloudflare non distribuiti/modificati. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%. UAT AI reale FAIL/PENDING**, non concluso da test sintetici.
+
+**PUBBLICATO VERIFICATO:** `index-CfPBeTYW.js`, `NewProductPage-ClKJLdmU.js`, `MarcoDraftsPage-CB835zZS.js`, da release `d31c881` / Publish `afd71f4`. Home/catalogo/PDP 200 e renderizzati, login archivio funzionante, zero errori pagina. Riapertura titolare sul dominio dopo Publish non testata: sessione terminata e rinnovo self non disponibile; prova reale in preview/DB operativo già PASS. Marco personale e Gemini reale restano pendenti. Quote finali 0/0, usage 0, archivio/grant invariati.
+
+### Candidato precedente al mandato di rilascio
+
+## 30 novembre 2026 · Editor botanico per Marco, candidato della PR #83
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%. Il punto 5 resta aperto.** La V3 pubblicata ha prodotto 155 e 198 parole nei due UAT Yucca, coprendo 2/15 e 4/15 fatti. Il candidato integra il prompt originale a venti sezioni, il salvataggio privato con storico e quote AI preventive. Il collaudo usa risposte simulate e un database PostgreSQL locale. Chiamate AI reali della sessione: zero. Il titolare deve autorizzare il rilascio selettivo. La spesa nel pilota di 12 prodotti richiede consenso specifico. [Consegna, collaudo e rollback](release/editor-botanico-marco/README.md) · [Guida per Marco](editor-step1/GUIDA-MARCO.md)
+
+### Verbali delle versioni precedenti
+
+## 30 novembre 2026 · Fix motore AI V3 dopo UAT reale FAIL
+
+UAT reale Yucca (2/15 fatti, 155 parole) **FAIL**; correzione offline senza chiamate Gemini: citazioni per atomo, validazione per frase, audit grezzo non gonfiato, introduzione/SEO/tag da fonti, banner «Scheda incompleta – NON approvare». Deploy solo `product-admin-ai` (`452405ed…e2d2e2`), Publish solo delta Admin. Test OFFLINE: degradata bloccata, atomica 8/8 (non prova live). **UAT: FAIL/PENDING** fino al prossimo test manuale del titolare. API, archivio 5.450, grant Marco, Shopify, Cloudflare invariati. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Dettagli](release/editor-v3-marco-2026-11-30/README.md#fix-motore-v3--30112026-pomeriggio-dopo-uat-reale-fail)
+
+## 30 novembre 2026 · Product Editor V3 per Marco, rilascio isolato
+
+Backend API/AI distribuiti selettivamente, anteprima V3 integrata sulla base pubblica `365fd39`; **Publish verificato LIVE** dal commit applicativo `d7ed284`, asset `index-DlsnAUKj.js`, chunk `NewProductPage-JO4sPuby.js`: comando V3 e Anteprima cliente presenti. Homepage/catalogo/PDP/carrello/checkout ospite senza ordine e login archivio PASS; sessioni staff reali non disponibili. 102 Node + 36 Deno + 8 browser simulati PASS, preview build OK. Una sola chiamata V3 iniziale, SEO/tag derivati; grant Editor invariati. Curiosità solo anteprima senza grant. Shopify reale non toccato, certificazione metafield remota pendente. Sessioni reali Marco/titolare e UAT Gemini non testate. Archivio 5.450/857/4.593/952 preservato. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Ricevuta e rollback selettivo](release/editor-v3-marco-2026-11-30/README.md).
+
+## 29 novembre 2026 · Archivio clienti, esecuzione additiva autorizzata
+
+**Verifica post-Publish:** `/admin/clienti-storici` HTTP 200 con login staff, non più 404; asset pubblico `index-B2ZGww0w.js`, sorgente Publish `134f66b1d4ea4361c97128bab2f90c5c493fd65a`. Catalogo caricato e PDP con pulsanti acquisto; nessun ordine o checkout creato. **0 clienti e 0 grant: archivio non ancora consultabile**, accessi reali titolare/Marco non testati. Il passo esterno resta il trasferimento privato previsto dal runbook su perimetro privacy documentato, senza CSV in chat.
+
+**INFRASTRUTTURA DISTRIBUITA · 0 CLIENTI · 0 GRANT · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Applicata la sola migrazione `0024_woo_archive_cloud_additive`; distribuita esclusivamente `woo-customer-archive`, source/settings SHA-256 `cb7d0861218ceb5e0d417933441ddbff0ad663c791e754849430ddb009763b4a`. RLS/ACL dirette negate, anonimo/token invalido 401 e import chiuso 403. Quattro test Edge e tre test minimizzazione PASS. Base V2 pubblica verificata per asset; delta UI archivio isolato, V3 non pubblicato conservato. Preview login staff senza 404 e senza errori desktop/mobile. Accesso reale titolare/Marco non testato, fonte reale non disponibile all’agente e trasferimento ancora chiuso. Backup presente/restore non verificato accettato dal titolare per questa sola aggiunta; nessun Restore o cambio Shopify/Cloudflare/newsletter. Publish richiesto dal commit `134f66b1d4ea4361c97128bab2f90c5c493fd65a`, completamento non ancora attestato dallo strumento. [Ricevuta verificabile](migration/admin-clienti-operativo/ESECUZIONE-LOVABLE-2026-11-29.md).
+
+## 28 novembre 2026 · Consegna finale operativa, filoni indipendenti
+
+**NO-GO alla consegna produttiva completa · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Nessun nuovo sviluppo, deploy, Publish, merge, migrazione, chiamata Gemini o dato reale modificato. Candidato #83 `14cd12a` invariato, HEAD iniziale documentale `3c4deda`; frontend pubblicato il 26/11, asset baseline ancora identici. Ultime baseline Edge documentate API `f32989d` / AI `874f2d3`, non revisioni runtime attestate. Checksum dei cinque archivi intatti; rollback operativo ancora da attestare, Revert generale può distribuire anche altre Edge e non va usato come rollback solo-frontend.
+
+Preview Admin autenticata: controlli V3 visibili, quattro letture 200, zero AI e scritture. 924 test simulati precedenti conservati, non ripetuti. Home/catalogo/PDP pubblici 200; 60 GET redirect e 16 PDP renderizzate con canonical atteso PASS, **0 redirect legacy→PDP osservati**. Nessuna sessione Cloudflare autenticata: consegnati CSV e pacchetti già implementati, non attivati; CSV da solo perde UTM sulle query. Archivio #84 assente, **0 clienti importati**: backup/trattamento/fonte e compatibilità DDL/canale import Cloud restano prerequisiti. Grant Marco invariati (8 capability, 17/22 campi, 0/3 opt-in); vecchia proposta che revoca extra esclusa, preparata soltanto elevazione additiva nominativa. **Gemini 3 Flash Preview mantenuto; nessun A/B.** [Tabella unica, azioni esatte, versioni e checklist](release/CONSEGNA-FINALE-2026-11-28.md).
+
+## 28 novembre 2026 · Consegna controllata Admin V2
+
+**NO-GO al rilascio attuale · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Candidato esatto `14cd12a82192e54156815100ce7e5689e03a8654`, branch Lovable `codex/ai-product-editor-v3-20261127`. Verificati 737 Node, 141 Deno e 46 browser con servizi simulati; preview autenticata in sola lettura. Archivi frontend pubblico e due baseline Edge/candidati conservati in Git, estrazione byte-per-byte e controllo tipi dei quattro pacchetti PASS. Versioni runtime attive e rollback operativo non attestabili dagli strumenti: acquisire la corrispondenza gestionale fra revisioni attive e artefatti ripristinabili prima del rilascio. Curiosità manuale implementata, ma zero grant reali: nessun cambio permessi. Predisposto soltanto il piano della singola DRAFT tecnica. **Gemini 3 Flash Preview mantenuto; ulteriori A/B esclusi dalla consegna corrente**; note A/B sotto sono cronologia superata dalla decisione del titolare. Nessun Publish, deploy, merge, migration, AI o dato reale modificato. [Verbale unico, artefatti e checklist](release/admin-v2-consegna-2026-11-28/README.md).
+
+## 28 novembre 2026 · Chiusura tecnica dei tre filoni
+
+**PENDING_CLIENT_ACCEPTANCE · SAL ufficiale 57,75%.** Il candidato applicativo riunisce la genealogia di #79, #80, #83 e la correzione #78. Curiosità dispone di un percorso manuale con doppia rilettura collaudata in isolamento. Il registro live espone zero grant nominativi per il campo. A/B bloccato prima di ogni chiamata, costo incrementale 0 crediti. Nessuna distribuzione dell’editor integrato. [Matrice campi, UAT, guida e rollback](release/ai-editor-v3/README.md#candidato-integrato-e-uat-del-28-novembre-2026)
+
+- **Redirect, PR #82.** 16 identità e 16 PDP verificate, 272 risposte HTTP. Zero redirect legacy diretti attivati. Configurazioni pilota e completa verificate in isolamento. [Ricevute e change Cloudflare](https://github.com/Rosin355/your-e-commerce-blueprint/blob/6257b67/docs/seo/recupero-2026-11-27/README.md)
+- **Archivio e Marco, PR #84.** Originale riconciliato a 5.450 clienti, 857 acquirenti e 952 acquisti. Zero clienti importati, zero promozioni. Prova locale di restore, parità completa e autorizzazioni. Backup ripristinabile in produzione, conservazione e identità nominativa attendono attestazione. [Ricevuta, autorizzazioni e rollback](https://github.com/Rosin355/your-e-commerce-blueprint/blob/ce9514f/docs/migration/admin-clienti-operativo/GATE-FINALE.md)
+- **Sito attivo.** Homepage, catalogo, dashboard staff, login anonimo e checkout Shopify con riepilogo verificati. Zero ordini. Il nuovo editor integrato e la pagina clienti storici attendono il rilascio.
+
+## 28/11/2026 — Pilota A/B Yucca bloccato prima della prima chiamata
+
+**BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il controllo offline sul candidato `d64abfb` è passato. La credenziale gateway dedicata è assente nell’ambiente del banco. Nessuno dei due modelli è stato invocato: 0 chiamate e 0 crediti Lovable consumati per il pilota. La scelta del modello resta aperta. [Verbale del pilota](release/ai-editor-v3/README.md#pilota-ab-del-28-novembre-2026)
+
+## 27/11/2026 — Validatore V3 e confronto modelli predisposto
+
+**READY_FOR_CONTROLLED_TEST · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sulla fixture mirata il candidato passa da 3/14 a 4/14 fatti distinti (da 4/15 a 5/15 nel conteggio storico). La fonte supporta il portamento verticale. La cura inventata e il giudizio estetico sui fiori sono scartati. Il retest storico resta a 165 parole e 9/15. Preparata una coppia Gemini/GPT-5.4 Mini con identificativi verificati nel gateway. Eseguite solo prove sintetiche. [Verbale e gate](release/ai-editor-v3/README.md#candidato-semantico-e-pilota-da-una-coppia)
+
+## 27/11/2026 — Retest reale AI Product Editor V3 su Yucca filamentosa
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il retest successivo al deploy ha prodotto 165 parole, con 9/15 fatti coperti e quattro problemi di sezione. Il registro Lovable conferma Gemini 3 Flash Preview nella finestra della prova. I motivi dei singoli scarti e la lunghezza grezza richiedono evidenze assenti nel registro. La decisione sul modello resta aperta. [Diagnosi e verbale UAT](release/ai-editor-v3/README.md#diagnosi-del-retest-da-165-parole)
+
+## 27/11/2026 — Deploy correttivo isolato product-admin-ai V3
+
+**DEPLOY SUCCESS · READY_FOR_REAL_GEMINI_TEST · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Distribuita esclusivamente `product-admin-ai` dal sorgente autorizzato `874f2d398bdb4c635955243ac2a3e1fc5546a254`; 31 file verificati byte per byte, manifest `d6c02bbc…e9ccf41`. Ricevuta sorgenti/settings `14af6f9a…7fc332`, non SHA runtime. OPTIONS 200, senza token/token invalido 401; controlli autenticati non generativi 422 attesi prima di prenotazione/provider, log post-deploy coerenti senza errore tecnico, 43 regressioni offline PASS. Anteprima Admin autenticata visibile e sito pubblico HTTP 200. Zero chiamate Gemini: il titolare eseguirà una sola generazione. Nessun’altra funzione, Publish, merge, migration, permesso, secret, configurazione o dato commerciale modificato. Rollback a `fa2a079` conservato e autorizzato solo per regressione tecnica confermata, non eseguito. Runtime crittografico non attestabile; `sectionAudit` da verificare nella futura risposta valida, qualità reale ancora da accettare. [Ricevuta, controlli e rollback](release/DEPLOY-CORRETTIVO-PRODUCT-ADMIN-AI-V3-874f2d3-2026-11-27.md).
+
+## 27/11/2026 — Correzione Product Editor V3 dopo il collaudo Yucca
+
+**READY_FOR_RETEST · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La regressione ricostruisce il 5/15 su 137 parole. Sul medesimo testo la copertura corretta è 8/15; con tre sezioni derivate localmente arriva a 10/15 e 163 parole. I cinque fatti residui bloccano l’approvazione. Nel browser la revisione manuale raggiunge 15/15 e 292 parole senza ulteriori richieste AI. Verificati SEO deterministica e salvataggio simulato degli otto campi supportati. Curiosità autonome in sola anteprima. [Verbale, matrice e guida al retest](release/ai-editor-v3/README.md#correzione-post-uat--candidata-al-retest)
+
+## 27/11/2026 — Product Editor V3 pronto per UAT isolato
+
+Il candidato V3 deriva dalla head della Draft #80, `bcb431e`, che registra anche la prova reale e il deploy selettivo di `product-admin-ai` con prompt @2 dal commit `da55301`. La V3 introduce anteprima cliente, revisione contestuale, copertura dei fatti e approvazione della bozza interna. Il collaudo simulato su Yucca copre 15 fatti utilizzabili su 15 e tiene separati quattro conflitti e una formulazione ambigua. L’AI reale V3, la distribuzione e l’accettazione cliente sono aperte. **READY_FOR_UAT isolato · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Verbale V3, mapping e anteprima](release/ai-editor-v3/README.md)
+
 ## 27/11/2026 — AI Product Editor V2 in collaudo
 
 Candidato sviluppato sul branch `codex/ai-product-editor-v2-20261127` da `1da7ee1` della Draft #79. Il contratto `online-garden-editoriale-it@2` introduce rendiconto dei fatti, gestione di negazioni e conflitti, avvisi editoriali e revisione per sezione. I test usano il testo originale della Yucca filamentosa e un provider simulato. **READY_FOR_UAT** in ambiente isolato. Prova con AI reale, collaudo personale di Marco e rilascio restano da autorizzare o completare. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Verbale, matrice dei campi e checklist](release/ADMIN-V2-AI-PRODUCT-EDITOR-2026-11-27.md)
@@ -850,3 +1032,48 @@ Applicati gli script approvati (registro, journal, ciclo di vita, 5 abilitazioni
 
 ## Aggiornamento 26/11/2026
 - `product-admin-api` distribuita da `f32989d`; marker `admin-editor-20261125`. Stato: GO_FOR_MARCO_UAT. Dettagli `docs/release/ADMIN-V2-RILASCIO-PRODUCT-ADMIN-API-2026-11-26.md`.
+
+## 2026-11-30 — Archivio clienti: import CSV dal portale (solo titolare)
+Blocco «Importa da CSV» in `/admin/clienti-storici` riservato al titolare Admin; Marco/anonimi negati. Clienti importati: 0. Dettagli, diff e rollback: `docs/migration/admin-clienti-operativo/IMPORT-TITOLARE-UI-2026-11-30.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-11-30 — Fix scheda cliente in modale
+«Apri» ora mostra la scheda in un modale visibile. Solo frontend. Nota: `docs/migration/admin-clienti-operativo/FIX-SCHEDA-MODALE-2026-11-30.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-03 — Sblocco 0028
+SHA 0028 MATCH con GitHub 4c96b2c; prenotazione AI unica = test Yucca 30/11, fuori dai contatori di dicembre; ripristino backup non verificato. Migrazione 0028 BLOCKED (vedi docs/release/editor-botanico-marco/VERBALE-MIGRAZIONE-0028.md). PENDING_CLIENT_ACCEPTANCE · SAL 57,75
+## 2026-12-03 — Sblocco 0028
+SHA 0028 MATCH con GitHub 4c96b2c; prenotazione AI unica = test Yucca 30/11, fuori dai contatori di dicembre; ripristino backup non verificato. Migrazione 0028 BLOCKED (vedi docs/release/editor-botanico-marco/VERBALE-MIGRAZIONE-0028.md). PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 — 0028 applicata
+MIGRATION SUCCESS: 0028 applicata una volta (SHA = 4c96b2c), quote 0/0, bozze/versioni/prenotazioni intatte. Nessun deploy/Publish/Gemini/Shopify. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 — Rilascio tecnico Editor 4c96b2c
+DEPLOY SUCCESS con AI disabilitata: Edge `product-admin-ai` sha `3a30f478…e334b`, Publish asset `index-BPno5nfS.js`. Prompt B, quote 0/0. Sessioni Admin reali non verificate. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 19:08 UTC — Incidente servizio bozze
+Vincolo pilota legato alla vecchia bozza; correzione preparata non applicata; quota nominativa chiusa senza invii. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 19:10 UTC — Vincolo Yucca aggiornato (0029)
+CONSTRAINT_UPDATED, quota ancora chiusa, nessuna generazione. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-03 19:11 UTC — Quota nominativa riaperta
+QUOTA_READY_NO_SEND, scadenza 20:11:25 UTC. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## 2026-12-04 — Sblocco AI Editor solo titolare
+OWNER_AI_READY_NO_SEND: migrazione 0030, finestra titolare 2/6 fino al 31/12/2026, generici 0/0. Dettagli: docs/release/editor-botanico-marco/SBLOCCO-TITOLARE-20261204.md. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-04 — Fix avvisi editoriali
+Candidato `2a94838` importato (`4fdb977`); deploy solo `product-admin-ai` (source SHA `7c78a7a5…5db`) e Publish frontend. Test offline PASS; collaudo reale titolare sulla Yucca Gloriosa pendente. Zero AI/Shopify. Verbale: `docs/release/avvisi-editoriali/VERBALE-RILASCIO-20261204.md`. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-04 · Admin Marco ordinario (PARTIAL)
+Policy V1 installata non attiva (0031), deploy solo product-admin-ai `7ac48d39…`, Publish richiesto. Sessioni reali non collaudate; attivazione AI in attesa di tariffa EUR. Vedi docs/release/admin-marco-ordinario/REGISTRO-RILASCIO-20261204.md. PENDING_CLIENT_ACCEPTANCE, SAL 57,75
+## 2026-12-04 · Admin Marco ordinario (PARTIAL)
+Policy V1 installata ma non attiva (0031), deploy solo product-admin-ai `7ac48d39…`, Publish richiesto. Sessioni reali non collaudate; attivazione AI in attesa della tariffa EUR. Vedi docs/release/admin-marco-ordinario/REGISTRO-RILASCIO-20261204.md. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-04 · AI ordinaria V1 attiva (AI_V1_ACTIVE)
+Policy V1 attiva per titolare e Marco, costo EUR N/D accettato dal titolare, sospensione disponibile. Collaudo browser con sessioni reali ancora da eseguire. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-05 · Fix notifiche/HUD e sei campi titolare
+Fix frontend consumi automatici silenziosi e ricerca Island verificato a 390/1280 px. Migrazione nominativa `0033_owner_botanical_six_fields` applicata: sei chiavi del titolare e predicato RPC per prima scrittura; Marco Editor invariato, budget hash invariato, registro/bozze/versioni 4/6/17. Test Node 34/34 e PostgreSQL isolato PASS, compilazione automatica OK. Nessun deploy Edge, AI o scrittura Shopify. Publish frontend autorizzato da eseguire dopo test; browser personale non completato perché la sessione inizialmente disponibile non è più acquisibile. Esito PARTIAL fino a collaudo personale. [Verbale](release/editor-botanico-marco/fix-notifiche-hud/VERBALE.md). PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+Publish richiesto dopo commit `6ab944e`; nuovo bundle non ancora attestato, dodici letture in propagazione mostrano ancora `index-DPXfc3X1.js`. Nessun ulteriore deploy richiesto.
+Rilettura finale: Publish verificato **`index-Bz0gXnwG.js`**, chunk Admin disponibili e nuovo HUD/explicit presenti nel file servito; PARTIAL soltanto per collaudo personale non eseguito. Documentazione intermedia `faf5d1d`.

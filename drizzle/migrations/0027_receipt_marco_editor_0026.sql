@@ -1,0 +1,2 @@
+-- Receipt only: apply the already queued, authorized 0026_marco_editor_workspace_budget.sql.
+-- No additional schema or data statements. Preserve all existing drafts, accounting, grants and services.

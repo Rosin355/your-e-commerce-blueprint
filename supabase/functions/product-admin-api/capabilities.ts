@@ -1,4 +1,5 @@
 // Fase 2B — Capability field-by-field calcolate esclusivamente sul server.
+import { isManualDraftCuriosity } from "./field-policy.ts";
 import {
   canManageLockedManualValues,
   canWrite,
@@ -79,7 +80,9 @@ function writeGate(
   context: CapabilityContext,
 ): FieldCapabilityReason {
   if (!context.writesEnabled) return "writes_disabled";
-  if (context.scopedFieldKeys && !context.scopedFieldKeys.includes(def.key)) return "canary_field_not_allowed";
+  if (context.scopedFieldKeys && !context.scopedFieldKeys.includes(def.key)) {
+    return context.writeMode === "canary" ? "canary_field_not_allowed" : "role_forbidden";
+  }
 
   const roleAllowed = context.writeMode === "canary"
     ? canWriteCanary(context.roles)
@@ -106,7 +109,7 @@ export function calculateFieldCapabilities(
   const legacyReview = row?.review_status === "legacy_unverified";
   const manualAdmin = def.manual_only &&
     canManageLockedManualValues(context.roles);
-  const clientMissingCreate = !def.manual_only &&
+  const clientMissingCreate = (!def.manual_only || isManualDraftCuriosity(def)) &&
     isClientCreatableMissingFieldKey(def.key);
 
   const updateReason = context.scopedActions && !context.scopedActions.includes("update_field") ? "role_forbidden" : baseReason !== "allowed"

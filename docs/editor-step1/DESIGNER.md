@@ -1,4 +1,27 @@
+
+## Verifica delle sei destinazioni editoriali
+
+Confrontare Dalia e Yucca a 390 e 1280 px. Una, tre o più coppie verificate devono mantenere ordine e testo nelle Specifiche rapide. Origini, approfondimento botanico e cura hanno destinazioni indipendenti. Il testo sintetico di cura alimenta l’accordion e Curiosità usa il blocco dedicato. Una scheda può omettere uno qualsiasi di questi contenuti. Controllare separatamente i mesi della Dalia e quelli della Yucca, il grassetto e i paragrafi della descrizione, le FAQ e i benefici. [Dati e criteri UAT](../release/editor-botanico-marco/PARITA-DALIA.md)
+
+## Parità visiva delle schede prodotto
+
+I blocchi dipendono da metafield distinti. Verifica le due fixture con gli stessi componenti pubblici. Per la Dalia attese barre giugno–ottobre e marzo–maggio; per la Yucca restano le liste dei mesi esistenti. Istruzioni qualitative di potatura sono leggibili accanto alla riga. I blocchi privi di dati restano assenti. [Matrice, prove e rollback](../release/editor-botanico-marco/PARITA-DALIA.md)
+
+## Editor botanico di Marco · candidato del 30 novembre
+
+Il flusso usa una colonna e tre azioni riconoscibili. Dopo la generazione la prima lettura riguarda la pianta. Nome e appunti si riaprono a richiesta. Nel testo ogni titolo ha la propria modifica; il collegamento **Vai al salvataggio** evita di attraversare tutte le sezioni. Verificare con Marco sul suo dispositivo lettura, navigazione da tastiera, correzione di una frase, comprensione dell’avviso e riapertura. Le immagini provengono da Chromium con dati sintetici. [Desktop](../release/editor-botanico-marco/anteprima-desktop.png) · [Telefono](../release/editor-botanico-marco/anteprima-mobile.png) · [Guida di Marco](GUIDA-MARCO.md)
+
+### Verbali precedenti
+
 # Step 1 — UX di verifica
+
+## Stato operativo · 28 novembre 2026
+
+La V3 iniziale è visibile nell'anteprima autenticata, non sul frontend pubblico. Conservare l'interfaccia esistente: nessun nuovo sviluppo esplorativo. Le 254 parole, il confronto e la riapertura completa sono evidenze della fixture già collaudata, non una generazione reale corrente. Approvazione, bozza interna e DRAFT Shopify rimangono stati distinti. Curiosità autonoma non persistibile con i grant live attuali. Archivio clienti e Admin globale Marco non ancora rilasciati; non presentarli come disponibili. [Rapporto unico e UAT successiva](../release/CONSEGNA-FINALE-2026-11-28.md), PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## V3 · Anteprima cliente
+
+Il primo schermo contiene nome, fonte e generazione. Nel risultato si leggono insieme la quota di fatti coperti e i problemi aperti. Le azioni di sezione sono **Modifica** e **Modifica con AI**. Il confronto prima/dopo richiede una scelta esplicita. Su tablet i controlli vanno a capo e il testo resta in una colonna. Conservare i componenti pubblici di titolo, breve, descrizione, punti elenco, curiosità e FAQ. Le differenze della galleria e dei contenuti commerciali sono indicate accanto all’anteprima. [Catture su tablet](../release/ai-editor-v3/README.md)
 
 ## Candidato per Marco · 25 novembre 2026
 

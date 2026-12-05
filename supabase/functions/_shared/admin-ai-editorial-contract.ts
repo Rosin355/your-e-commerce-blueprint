@@ -43,6 +43,25 @@ export const descriptionSchema = {
   required: ['sections', 'missingInformation'],
   additionalProperties: false,
 };
+/** V3 article schema: atom-level citations are mandatory so coverage never relies on whole rows. */
+export const articleDescriptionSchema = {
+  ...descriptionSchema,
+  properties: {
+    ...descriptionSchema.properties,
+    sections: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          ...descriptionSchema.properties.sections.items.properties,
+          atomIndices: { type: 'array', items: { type: 'integer' } },
+        },
+        required: ['heading', 'text', 'factIndices', 'atomIndices'],
+        additionalProperties: false,
+      },
+    },
+  },
+};
 export function editorialInstruction(target?: Heading) {
   const headings = target ? [target] : descriptionHeadings;
   return [

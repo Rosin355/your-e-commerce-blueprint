@@ -1,4 +1,30 @@
+## Editor botanico · rilascio selettivo del 30 novembre 2026
+
+Release applicativa `d31c881`, candidato `e49f512`, base pubblicata `5cc0374` / baseline recuperabile `14944f2`. Solo delta Admin e `product-admin-ai`; marker live `marco-botanical-e49f512-20261130-zero-budget`, source/settings SHA `2f3e2fe8ebeae8a66b87536442b0c622508a6d90735ad2e0c3df570375d84c64`. `MARCO_EDITOR_ENABLED=true` lato server; flag frontend condiviso default-on con override esplicito false. SQL 0026 identica applicata una volta; la ricevuta 0027 non introduce modifiche operative. RLS attiva e ACL/RPC solo service-role, revisioni append-only senza DELETE. Quote call zero/zero, provider non invocato. Salvataggio manuale operativo titolare: una bozza tecnica, 20 testi, tre revisioni e riapertura/storico verificati. Marco resta Editor: grant effettivi invariati, prove UI/denial simulate; sua sessione non attestata. [Ricevuta, limiti e rollback selettivo](release/editor-botanico-marco/rilascio-2026-11-30/README.md). Il rollback mantiene tutte le tabelle/bozze/contabilità: non usare Restore o revert globale e non riportare l'AI storica priva di budget senza preservare il blocco della spesa.
+
+**Post-Publish verificato:** asset `index-CfPBeTYW.js` (SHA `2c6a761ba02007c739b5fb8d9105aa799dec94ef91e158267013aa157038aac9`), NewProductPage-ClKJLdmU, MarcoDraftsPage-CB835zZS, modulo condiviso editor admin-operational-core-ZCEX3Yr7; HTTP/render Home/catalogo/PDP e login archivio PASS. Zero errori pagina. Sessione titolare terminata dopo Publish, rinnovo self non disponibile: non attestare riapertura sul dominio o sessione Marco. Persistenza reale pre-Publish contro DB operativo PASS; AI sempre FAIL/PENDING, quota zero e usage zero.
+
+### Specifica prima del rilascio
+
+## Editor botanico · candidato del 30 novembre 2026
+
+La nuova generazione usa il contratto `online-garden-marco@1` nella sola Edge `product-admin-ai`. Il portale riutilizza sessione e grant del catalogo. Nome, appunti, venti sezioni, SEO e storico sono privati alla bozza. La selezione del prodotto usa il suo UUID. La dashboard delle quote richiede il ruolo amministrativo e il grant catalogo. Un rifiuto di budget lascia disponibile l’editing manuale.
+
+Per il rilascio confrontare la base con il Publish più recente, verificare il ledger e registrare il rollback recuperabile della singola Edge e del frontend. Applicare nell’ordine migrazione 0026, Edge e frontend Admin, inizialmente con zero chiamate. Per il collaudo usare i test nativi Node, Deno, PostgreSQL locale e Chromium con fixture. Gli errori riprodotti sulla baseline sono riportati nel verbale. [Specifica, prove, pilota e procedura unica](release/editor-botanico-marco/README.md) · [Prompt sotto controllo versione](editor-step1/PROMPT-MARCO-ORIGINALE-2026-11-30.md)
+
+### Consegne precedenti
+
+## 30 novembre 2026 · Delta Editor V3 e metafield
+
+Backend API/AI distribuiti selettivamente, anteprima V3 integrata sulla base pubblica `365fd39`; **Publish verificato LIVE** dal commit applicativo `d7ed284`, asset `index-DlsnAUKj.js`, chunk `NewProductPage-JO4sPuby.js`: comando V3 e Anteprima cliente presenti. Homepage/catalogo/PDP/carrello/checkout ospite senza ordine e login archivio PASS; sessioni staff reali non disponibili. 102 Node + 36 Deno + 8 browser simulati PASS, preview build OK. Una sola chiamata V3 iniziale, SEO/tag derivati; grant Editor invariati. Curiosità solo anteprima senza grant. Shopify reale non toccato, certificazione metafield remota pendente. Sessioni reali Marco/titolare e UAT Gemini non testate. Archivio 5.450/857/4.593/952 preservato. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Ricevuta e rollback selettivo](release/editor-v3-marco-2026-11-30/README.md).
+
 # Online Garden — developer handoff
+
+## Consegna finale controllata · 28 novembre 2026
+
+Prevale il [rapporto unico](release/CONSEGNA-FINALE-2026-11-28.md): #83 applicativo `14cd12a`, #82 `6257b67`, #84 `ce9514f`, indipendenti e non merged. Pubblico ancora frontend del 26/11; baseline Edge documentate API `f32989d`, AI `874f2d3`, non runtime attested. Revert di progetto può ridistribuire Edge: non usarlo per un rollback solo-frontend. Conservare grafi shared storici, secret/config separati; nessuna migrazione richiesta dall'editor.
+
+La #84 non è applicabile invariata sotto i vincoli Cloud correnti (oggetti applicativi fuori `public`, FK nuova verso `auth.users`); il writer richiede un canale libpq non attestato disponibile. Nessuna correzione o migrazione implicita. La proposta `parita-admin.proposta.sql` revoca campi/opt-in: **non eseguirla** per il mandato corrente; elevazione Marco soltanto additiva dopo identità/autorizzazione. CSV 301 da solo perde UTM, usare i pacchetti Worker già implementati con pilota e rollback di zona. Zero AI reale/deploy/Publish/dati in questa consegna; 924 prove precedenti non ripetute. Gemini 3 Flash Preview invariato, PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
 
 ## Consegna consolidata sul ramo Lovable isolato
 
@@ -451,3 +477,9 @@ Frontend AI pubblicato; una generazione su OG_264361 `seo_title` → suggestion 
 
 ## 2D.9 — Controlled accept (2026-10-02)
 Accept live su OG_264361/seo_title v1→v2, history/command +1, replay idempotente e conflict 409 verificati, Shopify non toccato, provider 0, canary attivo, restore non eseguito. Dettagli: `docs/fase2d/ai-controlled-accept-2D9.md`.
+
+## V3 · citazioni atomiche (30/11/2026)
+- `analyzeFacts` assegna `atom` stabile; il provider V3 riceve `{index: atom, row, text}` e deve restituire `atomIndices` (schema `articleDescriptionSchema`). `factIndices` delle sezioni restano righe derivate dagli atomi.
+- `citedFacts()` è l'unico modo per ottenere i fatti citati da una sezione (atomi se presenti, altrimenti righe). Le modifiche manuali azzerano `atomIndices`.
+- `supportedSentences()` valida frase per frase; audit grezzo con `factCoverage(..., {validate:false})`; `uncitedFacts` = omissioni del provider.
+- Test: `scripts/tests/admin-ai-v3-atom-coverage.test.ts` (fixture `yucca-filamentosa-uat-20261130.txt`, `-v3-atomi-`, `-v3-degradata-`). Sono OFFLINE.

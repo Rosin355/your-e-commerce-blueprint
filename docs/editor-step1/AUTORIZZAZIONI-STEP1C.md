@@ -1,3 +1,8 @@
+
+## Matrice della policy ordinaria candidata
+
+Le generazioni V1 richiedono identità nominativa e grant preesistenti. Marco mantiene il ruolo Editor. La lettura economica e la sospensione richiedono l’identità del titolare e il ruolo Admin verificati sul server. L’installazione lascia selezionata la versione pilota. [Procedura, matrice e rollback](../release/admin-marco-ordinario/RILASCIO.md)
+
 ## Chiusura AI della nuova bozza · 24 novembre 2026
 
 Il 24 novembre, dopo il collaudo PostgreSQL, sono stati attivati e verificati tre opt-in per le sole nuove bozze di Marco: seo_title, seo_description e tags. Il registro globale tags.ai_allowed resta falso. Il collaudo reale con il distinto operatore tecnico ha registrato una richiesta con elenco dei campi editoriali aggiuntivi vuoto. I suoi tre metadati hanno usato il fallback. La verifica personale dei tre campi con il grant di Marco resta aperta. [Stato di rilascio e rollback](../release/PR73-CHIUSURA-AI.md)

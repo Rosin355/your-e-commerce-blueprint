@@ -1,0 +1,25 @@
+{
+  "baseline": "365fd39",
+  "restoreFrontendOnly": [
+    "src/adminv2/components/DraftSheetAssistant.tsx",
+    "src/adminv2/components/DraftSummaryView.tsx",
+    "src/adminv2/components/ProductOperations.tsx",
+    "src/adminv2/lib/adminApi.ts",
+    "src/adminv2/lib/newDraft.ts",
+    "src/adminv2/pages/NewProductPage.tsx"
+  ],
+  "removeNewFrontendOnly": [
+    "src/adminv2/components/ArticleRevisionPanel.tsx",
+    "src/adminv2/components/CustomerDraftEditor.tsx",
+    "src/adminv2/components/DescriptionSections.tsx",
+    "src/adminv2/components/DraftVerificationError.tsx",
+    "src/adminv2/components/EditorialDiagnostics.tsx",
+    "src/adminv2/lib/customerArticle.ts",
+    "src/adminv2/lib/descriptionReview.ts",
+    "src/adminv2/lib/sheetReview.ts",
+    "src/components/storefront/ProductEditorial.tsx"
+  ],
+  "restoreDatabase": false,
+  "restoreArchive": false,
+  "restoreSecretsOrRoles": false
+}

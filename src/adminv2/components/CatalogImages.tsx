@@ -1,3 +1,4 @@
+import { notifyOperation } from '../lib/operationFeedback';
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
@@ -30,7 +31,7 @@ export default function CatalogImages({ images, onChange, ordinary, enabled, sku
   const library = useQuery({ queryKey: ['admin', 'own-media', user?.id], enabled: ordinary && enabled, retry: false,
     queryFn: () => callAdminApi<{ media: Media[] }>({ action: 'list_catalog_media' }) });
   const add = (image: Image) => { if (!images.some(i => i.url === image.url)) onChange([...images, image]); };
-  const upload = useMutation({ onMutate: () => onUploadingChange(true), onSettled: () => onUploadingChange(false), mutationFn: async () => {
+  const upload = useMutation({ onMutate: () => onUploadingChange(true), onSettled: () => onUploadingChange(false), mutationFn: () => notifyOperation({action:"upload_catalog_image",requestKey}, async () => {
     if (!file || !['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024 || !alt.trim()) {
       throw new Error('Scegli un’immagine JPEG o PNG fino a 5 MB e inserisci il testo alternativo.');
     }
@@ -46,7 +47,7 @@ export default function CatalogImages({ images, onChange, ordinary, enabled, sku
     }
     if (result.media.state !== 'READY' || !result.media.url) throw new Error('Immagine in verifica: riprova con lo stesso file, senza creare un nuovo caricamento.');
     return { url: result.media.url, alt: result.media.alt };
-  }, onSuccess: image => { add(image); if (ordinary && enabled) void library.refetch(); } });
+  }), onSuccess: image => { add(image); if (ordinary && enabled) void library.refetch(); } });
   return <section className='space-y-3'>
     <h2 className='font-semibold'>Fotografie (facoltative)</h2>
     <p className='text-sm'>Carica dal computer un file JPEG o PNG, massimo 5 MB. L’immagine viene aggiunta soltanto quando Shopify la rende disponibile.</p>

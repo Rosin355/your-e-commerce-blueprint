@@ -1,7 +1,12 @@
+import { MARCO_PDP_FIELDS, attributeRows, isMarcoPdpField } from '../../../supabase/functions/_shared/marco-pdp-fields';
+import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
+import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { useState } from 'react';
 import ExistingSheetAssistant from '../components/ExistingSheetAssistant';
 import AiErrorNotice from '../components/AiErrorNotice';
 import { isTechnicalProduct } from '../../../supabase/functions/_shared/admin-operational-core';
+import { fieldWriteVersion } from '../lib/fieldWriteVersion';
+import WorkflowGuide from '../components/WorkflowGuide';
 import ProductReview from '../components/ProductReview';
 import ProductLifecycle from '../components/ProductLifecycle';
 import ProductAssetEditor from '../components/ProductAssetEditor';
@@ -9,7 +14,7 @@ import CatalogActions from '../components/CatalogActions';
 import ProductOperations from '../components/ProductOperations';
 import { ADMIN_READ_ONLY_RELEASE, readOnlyField, READ_ONLY_RELEASE_NOTICE } from '../lib/readOnlyRelease';
 // F6 — Scheda prodotto in sola lettura, organizzata per sezioni.
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -50,6 +55,7 @@ export default function ProductDetailPage() {
 function ProductEditor({ productId }: {productId: string | undefined}) {
   const { data, isLoading, isError, error, refetch } = useProductDetail(productId);
   const { data: context } = useAdminContext();
+  const [params]=useSearchParams();
   const [working,setWorking]=useState<Record<string,unknown>>({});
   function workingValue(key:string,value:unknown,editing:boolean) {
     setWorking(previous=>{const next={...previous}; if(editing)next[key]=value;else delete next[key];return next;});
@@ -95,30 +101,78 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
 
 
   const allFields = sections.flatMap(section => section.fields);
-  const groups = [
+  const catalogValues = shopifyLive.mapped || allFields.some(f=>f.key==='description' && f.capabilities.currentValueExists && f.value!=null);
+  const simple = marcoEnabled && context?.ordinaryCatalog && catalogValues && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE;
+  const calendar = (f: AdminField) => f.editorType === 'month_multiselect' || f.key.startsWith('periodo_');
+  const groups = simple ? [
+    {name:'Testi', fields:allFields.filter(f=>['title','description','short_description','optimized_description'].includes(f.key))},
+    {name:'Botanica', fields:allFields.filter(f=>!calendar(f) && (f.group==='botanical' || isMarcoPdpField(f.key) || ['faq','key_features','key_benefits','special_bullets','curiosita','nome_botanico','nome_comune'].includes(f.key)))},
+    {name:'SEO', fields:allFields.filter(f=>f.key.startsWith('seo_') || ['tags','handle'].includes(f.key))},
+    {name:'Calendario', fields:allFields.filter(calendar)},
+  ] : [
     { name: 'Contenuti del prodotto', keys: ['title', 'description', 'short_description'] },
+    { name: 'Botanica', keys: [...MARCO_PDP_FIELDS] },
     { name: 'Ricerca e navigazione', keys: ['seo_title', 'seo_description', 'tags'] },
   ].map(group => ({ ...group, fields: allFields.filter(f => group.keys.includes(f.key) &&
-    context?.canWrite && !ADMIN_READ_ONLY_RELEASE && f.capabilities.canUpdate && f.version !== null &&
+    context?.canWrite && !ADMIN_READ_ONLY_RELEASE && f.capabilities.canUpdate && fieldWriteVersion(f) !== null &&
     isEditorValueSupported(f, f.capabilities.currentValueExists ? f.value : f.shopifyLiveValue ?? f.value)) }));
   const mainFields = new Set(groups.flatMap(group => group.fields));
+  const verifiedSync = context?.canSync === true && shopifyLive.identityVerified === true && Boolean(shopifyLive.productId);
+  const savedFields = [...mainFields].flatMap(field => {
+    if (field.value == null || (typeof field.value === "string" && !field.value.trim()) ||
+        (Array.isArray(field.value) && !field.value.length) || !field.capabilities.canUpdate || !field.capabilities.currentValueExists || !field.version ||
+        !field.shopifySyncAllowed || !field.shopifyDestination || !field.shopifyBaselineHash ||
+        field.publishBlocked || field.reviewStatus !== 'approved' || !(field.syncState === 'PENDING_SYNC' ||
+          (field.syncState === 'INTERNAL_ONLY' && field.origin === 'manual' &&
+           JSON.stringify(field.value) !== JSON.stringify(field.shopifyLiveValue))) ||
+        Object.prototype.hasOwnProperty.call(working,field.key) || prepared[product.productId+field.key]) return [];
+    return [{field, send:true, change:{value:field.value,version:field.version,hash:field.shopifyBaselineHash,revision:field.version}}];
+  });
   const long = allFields.find(f => f.key === 'description');
-  function prepareField(field: AdminField, value: unknown, version=field.version, hash=field.shopifyBaselineHash) {
+  function prepareField(field: AdminField, value: unknown, version=fieldWriteVersion(field), hash=field.shopifyBaselineHash) {
     workingValue(field.key,undefined,false);
     const id = product.productId + field.key;
     setPrepared(previous => ({ ...previous, [id]: {value, version, hash, revision:(previous[id]?.revision ?? 0) + 1} }));
   }
+  if (((!catalogValues && !params.has('catalogo')) || params.has('botanica')) && marcoEnabled && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog &&
+    context.canWrite && context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation') {
+    const catalogSources = allFields.flatMap(field => {
+      if (!isMarcoPdpField(field.key) || !field.capabilities.canUpdate || !context.editableFieldKeys?.includes(field.key)) return [];
+      const value = field.capabilities.currentValueExists ? field.value : field.shopifyLiveValue;
+      if (value == null || !isEditorValueSupported(field,value)) return [];
+      const text = field.key === 'attributi_prodotto'
+        ? attributeRows(value)?.map(row => row.key + ': ' + row.value).join('\n') : value;
+      return typeof text === 'string' && text.trim() ? [{label:field.label, text}] : [];
+    });
+    return <MarcoBotanicalEditor catalogSources={catalogSources} key={product.productId} id={product.productId} productId={product.productId} title={title}
+      owner={context.roles.includes('admin')} canAi={context.canUseAi===true && long?.aiAllowed===true}
+      management={'/admin/products/'+product.productId+'?gestione=1'}/>;
+  }
+  const operations = <>
+      {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId} productId={product.productId} live={shopifyLive} />}
+      {!ADMIN_READ_ONLY_RELEASE && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' && <CatalogActions key={product.productId} productId={product.productId} technical={technical} showPublication={shopifyLive.publicationStatus==='DRAFT' || (shopifyLive.publicationStatus==='ACTIVE' && shopifyLive.siteVisible===false)} context={context} />}
+      {!ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog && context.canSync && context.lifecycleActions && <ProductLifecycle key={product.productId} productId={product.productId} allowed={canManageAssets?context.lifecycleActions:[]} status={shopifyLive.publicationStatus} visible={shopifyLive.siteVisible} />}
+      {canManageAssets && <>
+        {context?.canManageGallery && <ProductAssetEditor key={product.productId+'-gallery'} productId={product.productId} kind="gallery"/>}
+        {context?.canRenameFormats && <ProductAssetEditor key={product.productId+'-formats'} productId={product.productId} kind="formats"/>}
+      </>}
+
+  </>;
   const renderField = (field: AdminField) => (
     <FieldCard
       key={product.productId + field.key + (prepared[product.productId + field.key]?.revision ?? 0)}
+      simple={Boolean(simple && mainFields.has(field))}
       prepared={prepared[product.productId + field.key]}
       onStage={context?.ordinaryCatalog && mainFields.has(field) ? (value,version,hash)=>prepareField(field,value,version,hash):undefined}
       onWorkingValue={mainFields.has(field)?(value,editing)=>workingValue(field.key,value,editing):undefined}
       advanced={!mainFields.has(field)}
       field={ADMIN_READ_ONLY_RELEASE ? readOnlyField(field) : field}
+      onSaved={() => setPrepared(prev => {
+        const next = {...prev}; delete next[product.productId + field.key]; return next;
+      })}
       onCommand={command.mutateAsync}
       onSync={fieldSync.mutateAsync}
-      syncEnabled={!ADMIN_READ_ONLY_RELEASE && context?.canSync === true && (!context.ordinaryCatalog || shopifyLive.identityVerified === true) && field.shopifySyncAllowed === true}
+      syncEnabled={!(simple && mainFields.has(field)) && !ADMIN_READ_ONLY_RELEASE && context?.canSync === true && (!context.ordinaryCatalog || shopifyLive.identityVerified === true) && field.shopifySyncAllowed === true}
       onConflict={async () => { await refetch(); if (context?.canUseAi && !ADMIN_READ_ONLY_RELEASE) await aiSuggestions.refetch(); }}
       aiSuggestion={aiSuggestions.data?.find((item) => item.fieldKey === field.key)}
       onGenerateAi={context?.canUseAi && aiSuggestions.isSuccess ? async input => { await generateAi.mutateAsync(input); } : undefined}
@@ -151,42 +205,68 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         </p>
       </header>
 
-      <section aria-label="Percorso prodotto" className="rounded-lg border bg-card p-4">
+      {marcoEnabled && context?.ordinaryCatalog && context.canWrite && !ADMIN_READ_ONLY_RELEASE && Number(params.get('revisione'))>0 &&
+        <MarcoCatalogTransfer key={product.productId+params.toString()} id={params.get('scheda') || product.productId}
+          productId={params.has('scheda') ? null : product.productId} destination={params.has('scheda') ? product.productId : undefined} revision={Number(params.get('revisione'))}
+          definitionFor={k=>allFields.find(f=>f.key===k)}
+          allowed={k=>(!isMarcoPdpField(k) || context.supportsMarcoPdpFields===true) && allFields.some(f=>f.key===k && f.capabilities.canUpdate && fieldWriteVersion(f)!==null && f.shopifySyncAllowed && isEditorValueSupported(f,f.value ?? f.shopifyLiveValue))}
+          current={k=> {const f=allFields.find(f=>f.key===k);return working[k] ?? prepared[product.productId+k]?.value ?? f?.value ?? f?.shopifyLiveValue;}}
+          prepare={(k,v)=>{const f=allFields.find(f=>f.key===k);if(f)prepareField(f,v);}}/>}
+      {!simple && <section aria-label="Percorso prodotto" className="rounded-lg border bg-card p-4">
         <h2 className="font-semibold">Stato e prossima azione</h2>
         <p>{shopifyLive.mapped && shopifyLive.publicationStatus !== 'DRAFT'
           ? 'Modifica interna → Confronto Shopify → Aggiornamento verificato'
           : 'Bozza interna → Bozza Shopify → Verifica commerciale → Pubblicazione sul sito'}</p>
         {context?.ordinaryCatalog && shopifyLive.mapped && !shopifyLive.identityVerified && <p role="status" className="text-amber-900">Prima dell’invio verifica il collegamento fra SKU, varianti e ID Shopify.</p>}
         {technical && <p className="mt-2 rounded bg-amber-100 p-2 text-amber-950">Prodotto tecnico. La pubblicazione è bloccata.</p>}
-      </section>
-      {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId} productId={product.productId} live={shopifyLive} />}
-      {!ADMIN_READ_ONLY_RELEASE && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' && <CatalogActions key={product.productId} productId={product.productId} technical={technical} showPublication={shopifyLive.publicationStatus==='DRAFT' || (shopifyLive.publicationStatus==='ACTIVE' && shopifyLive.siteVisible===false)} context={context} />}
-      {!ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog && context.canSync && context.lifecycleActions && <ProductLifecycle key={product.productId} productId={product.productId} allowed={canManageAssets?context.lifecycleActions:[]} status={shopifyLive.publicationStatus} visible={shopifyLive.siteVisible} />}
-      {canManageAssets && <>
-        {context?.canManageGallery && <ProductAssetEditor key={product.productId+'-gallery'} productId={product.productId} kind="gallery"/>}
-        {context?.canRenameFormats && <ProductAssetEditor key={product.productId+'-formats'} productId={product.productId} kind="formats"/>}
-      </>}
-
+      </section>}
+      {!simple && operations}
+      {simple && <details className="rounded-lg border p-4"><summary>Dati commerciali</summary>
+        <p>SKU {product.sku} · Prezzo {shopifyLive.price ?? 'non disponibile'}</p><p>{siteState(shopifyLive)}</p></details>}
+      {simple && context?.canWrite && <WorkflowGuide action={
+        Object.keys(working).length ? <a href={'#campo-'+Object.keys(working)[0]} className="underline">Torna al campo in modifica</a> :
+        Object.keys(prepared).length ? <a href="#revisione-catalogo" className="underline">Controlla i valori preparati</a> :
+        verifiedSync && savedFields.length ? <a href="#invio-shopify" className="underline">Vai al riepilogo Shopify</a> :
+        params.has('revisione') ? <a href="#trasferimento-botanico" className="underline">Vai ai campi della revisione</a> :
+        context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation' &&
+        <Link className="font-semibold underline" to="?botanica=1">Apri scheda botanica privata</Link>}>
+        {Object.keys(working).length ? 'Controlla il testo in modifica e salvalo nel catalogo Admin.' :
+         Object.keys(prepared).length ? 'Controlla e salva nel catalogo i valori preparati dalla revisione.' :
+         verifiedSync && savedFields.length ? 'Le modifiche salvate sono disponibili nel riepilogo Shopify. Seleziona i campi da inviare.' :
+         params.has('revisione') ? 'Controlla nel trasferimento quali valori sono disponibili per questa revisione e per il tuo account.' :
+         'Questa è la scheda del prodotto esistente. I campi modificabili riportano il comando Modifica.'}
+      </WorkflowGuide>}
+      {simple && <p role="status">{Object.keys(working).length ? 'Bozza non salvata · '+allFields.filter(f=>Object.prototype.hasOwnProperty.call(working,f.key)).map(f=>f.label).join(', ') :
+        allFields.some(f=>f.syncState==='SYNC_ERROR') ? 'Errore da risolvere' :
+        allFields.some(f=>f.syncState==='PENDING_SYNC') ? 'Modifiche da sincronizzare' :
+        shopifyLive.syncStatus==='synced' && shopifyLive.identityVerified ? 'Sincronizzato e verificato' :
+        shopifyLive.syncStatus==='error' ? 'Errore da risolvere' : 'Modifiche salvate nell’Admin'}</p>}
       {!ADMIN_READ_ONLY_RELEASE && context?.canUseAi && aiSuggestions.isLoading && <p role="status">Recupero delle proposte salvate…</p>}
       {context?.canUseAi && aiSuggestions.isError && <AiErrorNotice>Lettura delle proposte non riuscita. Puoi modificare la bozza manualmente.{' '}
         <button className="underline" onClick={() => void aiSuggestions.refetch()}>Rileggi le proposte salvate</button>
       </AiErrorNotice>}
 
-      {context?.canUseAi && long && mainFields.has(long) && long.aiAllowed && !long.manualOnly &&
+      {!simple && context?.canUseAi && long && mainFields.has(long) && long.aiAllowed && !long.manualOnly &&
         <ExistingSheetAssistant key={product.productId} fields={allFields} title={title} liveVerified={shopifyLive.identityVerified===true}
           activeValues={{...Object.fromEntries(allFields.flatMap(f=>{const p=prepared[product.productId+f.key];return p?[[f.key,p.value]]:[];})),...working}}
           stage={prepareField}/>}
-      {groups.filter(group => group.fields.length).map((group, index) => <details key={group.name} open={index === 0} className="rounded-lg border p-4">
+      {simple && verifiedSync && <ProductReview savedOnly key={product.productId+'-saved'}
+        productId={product.productId} title={title} live={shopifyLive} onRefresh={refetch} onDone={() => {}}
+        items={savedFields}/>}
+      {groups.filter(group => simple || group.fields.length).map((group, index) => <details key={group.name} open={index === 0} className="rounded-lg border p-4">
         <summary className="cursor-pointer font-semibold">{group.name}</summary>
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">{group.fields.map(renderField)}</div>
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">{group.fields.length ? group.fields.map(renderField) : <p>Nessun campo disponibile su questo prodotto.</p>}</div>
       </details>)}
-      {context?.ordinaryCatalog && context.canWrite && <ProductReview key={product.productId} productId={product.productId}
+      {context?.ordinaryCatalog && context.canWrite && <ProductReview key={product.productId} productId={product.productId} title={title} live={shopifyLive}
         items={allFields.flatMap(field=>{const change=prepared[product.productId+field.key];
-          return change && !Object.prototype.hasOwnProperty.call(working,field.key)?[{field,change,send:context.canSync===true && shopifyLive.identityVerified===true && field.shopifySyncAllowed===true && Boolean(change.hash)}]:[];})}
+          return change && !Object.prototype.hasOwnProperty.call(working,field.key)?[{field,change,send:!simple && verifiedSync && field.shopifySyncAllowed===true && Boolean(change.hash)}]:[];})}
         onDone={key=>setPrepared(prev=>{const next={...prev};delete next[product.productId+key];return next;})}
         onRefresh={refetch}/>}
       <details className="space-y-3 rounded-lg border p-4">
-        <summary className="cursor-pointer font-semibold">Opzioni avanzate · Dati tecnici e permessi</summary>
+        <summary className="cursor-pointer font-semibold">{simple?'Dettagli avanzati':'Opzioni avanzate · Dati tecnici e permessi'}</summary>
+        {simple && operations}
+        {simple && context?.canWrite && context.editableFieldKeys?.includes('description') && product.isActive &&
+          product.entityType !== 'variation' && <Link className="underline" to="?botanica=1">Riapri l’Editor botanico</Link>}
         {product.parentProductId && <Link className="underline" to={`/admin/products/${product.parentProductId}`}>Torna al prodotto padre {product.parentSku}</Link>}
         <div className="space-x-2 text-sm">{product.sku} · {ENTITY_LABEL[product.entityType] ?? product.entityType}</div>
       <details className="rounded-lg border bg-card p-4"><summary className="cursor-pointer">Avanzato · lettura Shopify</summary>

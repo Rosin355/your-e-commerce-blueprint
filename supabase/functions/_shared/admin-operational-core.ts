@@ -1,3 +1,4 @@
+import { MARCO_PDP_FIELDS } from './marco-pdp-fields.ts';
 import { isSeasonalField, normalizeMonths } from './admin-v2-field-policy.ts';
 import { sanitizeEditorialHtml } from './vendor/editorial-html.mjs';
 export const DRAFT_BOTANICAL_KEYS = [
@@ -9,6 +10,8 @@ export const DRAFT_BOTANICAL_KEYS = [
   'periodo_ottimale_di_potatura',
   'difficolta_di_coltivazione',
   'faq',
+  ...MARCO_PDP_FIELDS,
+  'special_bullets',
   'key_features',
   'key_benefits',
 ] as const;
@@ -50,7 +53,7 @@ export const OPERATION_ACTIONS = [
 ] as const;
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export class OperationalError extends Error {
-  constructor(readonly code: string, message: string) {
+  constructor(readonly code: string, message: string, readonly details?: Record<string, unknown>) {
     super(message);
   }
 }

@@ -89,12 +89,13 @@ test("allowlist missing-value contiene campi stagionali e soli campi editoriali 
     "periodo_di_messa_a_dimora",
     "periodo_di_raccolta",
     "periodo_ottimale_di_potatura",
+    "attributi_prodotto", "origini_e_habitat", "conosci_meglio_la_tua_pianta", "come_prendersene_cura", "care_info", "curiosita",
     "description", "optimized_description", "short_description", "tags", "title", "seo_title", "seo_description", "key_benefits", "key_features", "special_bullets",
     "difficolta_di_coltivazione",
   ]);
   for (const key of CLIENT_CREATABLE_MISSING_FIELD_KEYS) {
     assert.equal(isClientCreatableMissingFieldKey(key), true, key);
-    assert.equal(isCanaryField({ key, manual_only: false }), !['tags','key_benefits','key_features','special_bullets'].includes(key), key);
+    assert.equal(isCanaryField({ key, manual_only: false }), !['attributi_prodotto','origini_e_habitat','conosci_meglio_la_tua_pianta','come_prendersene_cura','care_info','curiosita','tags','key_benefits','key_features','special_bullets'].includes(key), key);
   }
   for (const key of [
     "price",
@@ -265,4 +266,28 @@ test("salvataggio interno resta separato dalla rete Shopify e dalla sync esplici
   assert.match(migration, /'pending_publish'/);
   assert.match(migration, /'PENDING_SYNC'/);
   assert.equal(validateValue(definition(), ["Marzo", "Aprile"]).ok, true);
+});
+
+test('la UI utilizza esclusivamente il token concorrente autorizzato dal server', async () => {
+  const { fieldWriteVersion } = await import('../../src/adminv2/lib/fieldWriteVersion');
+  const field = (version: number|null, token: number|null|undefined, exists: boolean, allowed=true) =>
+    ({version,expectedUpdateVersion:token,capabilities:{currentValueExists:exists,canUpdate:allowed}} as import('../../src/adminv2/lib/adminApi').AdminField);
+  assert.equal(fieldWriteVersion(field(null,0,false)),0);
+  assert.equal(fieldWriteVersion(field(null,undefined,false)),null);
+  assert.equal(fieldWriteVersion(field(null,0,false,false)),null);
+  assert.equal(fieldWriteVersion(field(3,2,true)),null);
+  assert.equal(fieldWriteVersion(field(3,3,true)),3);
+  assert.equal(fieldWriteVersion(field(0,undefined,false)),0);
+});
+
+test('cura Yucca, grant nominativo e destinazione verificata per il primo valore', () => {
+  const def = definition({key:'care_info',editor_type:'textarea',data_type:'text',
+    shopify_mapping:{type:'metafield',namespace:'custom',key:'care_info'}});
+  const context = {roles:['editor' as const],writesEnabled:true,writeMode:'full' as const,scopedActions:['update_field']};
+  const marco = serializeField(def,undefined,'simple',{...context,scopedFieldKeys:['care_info']});
+  assert.equal(marco.expectedUpdateVersion,0);
+  assert.equal(marco.shopifyDestination,'custom.care_info');
+  const owner = serializeField(def,undefined,'simple',{...context,roles:['admin','editor'],scopedFieldKeys:['description']});
+  assert.equal(owner.expectedUpdateVersion,null);
+  assert.equal(owner.capabilities.updateBlockReason,'role_forbidden');
 });

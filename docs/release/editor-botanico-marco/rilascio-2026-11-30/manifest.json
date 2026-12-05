@@ -1,0 +1,21 @@
+{
+  "candidate": "e49f512c0a20304925e57db619db9b4de4677e56",
+  "baseline": "14944f2",
+  "baseline_asset": "index-7EG2CTYO.js",
+  "baseline_asset_sha256": "0810e6a5fc687654ccf21e97c79fb25f12c9023e72e59889560d4fc0572b4784",
+  "rollback": {
+    "frontend": {
+      "file": "rollback-frontend-14944f2.tar.gz",
+      "sha256": "b75a4480a7f3349f86f8cb89069d249d7ed4a4d32013e4cf16c798104ef63090",
+      "entries": 7
+    },
+    "edge": {
+      "file": "rollback-edge-14944f2.tar.gz",
+      "sha256": "142d7d5c64e83cb7398146fe281047458efd67612ed2453c901e15384c90b138",
+      "entries": 31
+    }
+  },
+  "migration_0026_sha256": "56a4abe746b27e21b82f5701dcc51e5f23eca8f450c22fd3a7f34f847f46b39a",
+  "edge_submitted_source_sha256": "2f3e2fe8ebeae8a66b87536442b0c622508a6d90735ad2e0c3df570375d84c64",
+  "edge_marker": "marco-botanical-e49f512-20261130-zero-budget"
+}

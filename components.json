@@ -16,5 +16,8 @@
     "ui": "@/components/ui",
     "lib": "@/lib",
     "hooks": "@/hooks"
+  },
+  "registries": {
+    "@ssntl": "https://ui.ssntl.app/r/{name}.json"
   }
 }

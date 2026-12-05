@@ -1,0 +1,70 @@
+{
+ "sections": [
+  {
+   "heading": "Introduzione",
+   "text": "La Yucca filamentosa è una pianta sempreverde da fiore dal profilo eretto.",
+   "factIndices": [
+    0
+   ],
+   "atomIndices": [
+    0
+   ]
+  },
+  {
+   "heading": "Descrizione botanica",
+   "text": "La specie proviene dagli Stati Uniti sud-orientali.",
+   "factIndices": [
+    0
+   ],
+   "atomIndices": [
+    0
+   ]
+  },
+  {
+   "heading": "Portamento e sviluppo",
+   "text": "La pianta ha un portamento eretto ed è generalmente priva di fusto. Alla base produce germogli basali che formano rosette.",
+   "factIndices": [
+    1
+   ],
+   "atomIndices": [
+    1,
+    2
+   ]
+  },
+  {
+   "heading": "Fogliame e caratteristiche distintive",
+   "text": "Le foglie sono lineari e nastriformi. Il loro colore è verde o verde-azzurro. Lungo i margini si notano filamenti bianchi.",
+   "factIndices": [
+    2
+   ],
+   "atomIndices": [
+    3
+   ]
+  },
+  {
+   "heading": "Fioritura",
+   "text": "La fioritura arriva tra giugno e luglio. Gli steli floreali possono raggiungere i 3 metri di altezza. I fiori sono penduli, bianco crema e a forma di campana.",
+   "factIndices": [
+    3,
+    4,
+    5
+   ],
+   "atomIndices": [
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "heading": "Coltivazione e manutenzione",
+   "text": "Per la coltivazione predilige un terreno fertile e ben drenato.",
+   "factIndices": [
+    6
+   ],
+   "atomIndices": [
+    7
+   ]
+  }
+ ],
+ "missingInformation": []
+}

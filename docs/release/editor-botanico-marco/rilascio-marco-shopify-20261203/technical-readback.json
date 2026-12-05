@@ -1,0 +1,104 @@
+{
+  "productId": "360ad7b9-258d-4c6a-af22-40182abdc6bc",
+  "shopifyLive": {
+    "identityVerified": true,
+    "siteVisible": null,
+    "siteAvailability": null,
+    "available": true,
+    "mapped": true,
+    "productId": "gid://shopify/Product/16061305782612",
+    "handle": "og-draft-6fb97004-9dde-4ac6-ba71-2a0884b618b5",
+    "publicationStatus": "DRAFT",
+    "price": "0.00",
+    "compareAtPrice": null,
+    "mappingSource": "SKU esatto",
+    "syncStatus": "verified_draft",
+    "error": null
+  },
+  "fields": [
+    {
+      "key": "title",
+      "label": "Titolo prodotto",
+      "value": "OG TEST TECNICO — Editor Marco 20261203",
+      "shopifyLiveValue": "OG TEST TECNICO — Editor Marco 20261203",
+      "syncState": "PENDING_SYNC",
+      "version": 1
+    },
+    {
+      "key": "description",
+      "label": "Descrizione estesa",
+      "value": "<p>Scheda tecnica non commerciale. Verifica della descrizione estesa e della sincronizzazione controllata. Nessuna informazione botanica commerciale.</p>",
+      "shopifyLiveValue": "<p>Scheda tecnica non commerciale. Verifica della descrizione estesa e della sincronizzazione controllata. Nessuna informazione botanica commerciale.</p>",
+      "syncState": "PENDING_SYNC",
+      "version": 1
+    },
+    {
+      "key": "short_description",
+      "label": "Descrizione breve",
+      "value": "Prova tecnica privata per verificare la descrizione breve. Non in vendita.",
+      "shopifyLiveValue": "Prova tecnica privata per verificare la descrizione breve. Non in vendita.",
+      "syncState": "PENDING_SYNC",
+      "version": 1
+    },
+    {
+      "key": "key_features",
+      "label": "Caratteristiche principali",
+      "value": [
+        "Prima voce tecnica",
+        "Seconda voce tecnica"
+      ],
+      "shopifyLiveValue": [
+        "Prima voce tecnica",
+        "Seconda voce tecnica"
+      ],
+      "syncState": "PENDING_SYNC",
+      "version": 1
+    },
+    {
+      "key": "faq",
+      "label": "FAQ",
+      "value": [
+        {
+          "answer": "No. È una prova tecnica privata mantenuta in stato DRAFT.",
+          "question": "Questo prodotto è in vendita?"
+        }
+      ],
+      "shopifyLiveValue": [
+        {
+          "answer": "No. È una prova tecnica privata mantenuta in stato DRAFT.",
+          "question": "Questo prodotto è in vendita?"
+        }
+      ],
+      "syncState": "PENDING_SYNC",
+      "version": 1
+    },
+    {
+      "key": "nome_botanico",
+      "label": "Nome botanico",
+      "value": "Specimen technicum test-only",
+      "shopifyLiveValue": "Specimen technicum test-only",
+      "syncState": "PENDING_SYNC",
+      "version": 1
+    },
+    {
+      "key": "seo_title",
+      "label": "Titolo SEO",
+      "value": "OG test tecnico Editor Marco — verifica aggiornata",
+      "shopifyLiveValue": "OG test tecnico Editor Marco — verifica aggiornata",
+      "syncState": "SYNCED",
+      "version": 2
+    },
+    {
+      "key": "seo_description",
+      "label": "Descrizione SEO",
+      "value": "Metadati tecnici di collaudo privato. Prodotto DRAFT non commerciale e non pubblicato.",
+      "shopifyLiveValue": "Metadati tecnici di collaudo privato. Prodotto DRAFT non commerciale e non pubblicato.",
+      "syncState": "PENDING_SYNC",
+      "version": 1
+    }
+  ],
+  "vendor": "OG CONTROLLO MANUALE DA PRESERVARE",
+  "variantGid": "gid://shopify/ProductVariant/58773719318868",
+  "sku": "OG-TEST-MARCO-20261203-ONE",
+  "channelsRead": "HTTP 500 INTERNAL_ERROR; not attested"
+}

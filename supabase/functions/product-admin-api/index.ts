@@ -1,3 +1,4 @@
+import { isMarcoPdpField } from '../_shared/marco-pdp-fields.ts';
 import { lifecycleAllowed, lifecycleWrites } from '../_shared/admin-catalog-lifecycle.ts';
 import { assetAllowed, assetWrites } from '../_shared/admin-catalog-assets.ts';
 import { shopifyStorefrontGraphQL } from '../_shared/shopify-storefront-server.ts';
@@ -161,9 +162,12 @@ Deno.serve(async (req) => {
         canWrite: canWriteNow,
         canSync: (catalogAllowed(auth,'sync') || canSyncShopify(auth.roles)) && shopifySyncEnabled() && enabled &&
           (mode === "full" || (canWriteNow && scope?.actions.includes("sync_field"))),
-        backendVersion: "admin-editor-20261125",
+        backendVersion: "admin-editor-v3-20261130",
         supportsDistinctDescriptions: true,
         supportsSheetEvidence: true,
+        supportsMarcoPdpFields: true,
+        supportsDraftSpecialBullets: true,
+        supportsManualDraftCuriosity: true,
         supportsCatalogSourceAndProductType: true,
         ordinaryCatalog: ordinary,
         canUseAi: enabled && catalogAiAllowed(auth),
@@ -397,11 +401,11 @@ Deno.serve(async (req) => {
             scopedFieldKeys: catalogMode(auth) === "canary" ? canaryScope()?.fieldKeys ?? [] : auth.catalogGrant?.fieldKeys,
             aiEnabled: catalogAiAllowed(auth),
             aiFieldKeys: EDITORIAL_AI_FIELDS,
-            syncFieldKeys: auth.catalogGrant?.enabled ? auth.catalogGrant.fieldKeys.filter(key => catalogAllowed(auth,'sync',key) && (!isEditorialList(key) || baselineHashes.has(key))) : undefined,
+            syncFieldKeys: auth.catalogGrant?.enabled ? auth.catalogGrant.fieldKeys.filter(key => catalogAllowed(auth,'sync',key) && (!(isEditorialList(key) || isMarcoPdpField(key)) || baselineHashes.has(key))) : undefined,
             syncAllowed: writesEnabled() && canaryAllowed && (catalogAllowed(auth,'sync') || canSyncShopify(auth.roles)) && shopifySyncEnabled(),
           },
           { fallbackSnapshot: snapshot, linkedSnapshots, shopifyLiveValues },
-        ).map(section=>({...section,fields:section.fields.map(field=>({...field,shopifyBaselineHash:baselineHashes.get(field.key)??null, ...(isEditorialList(field.key) && !baselineHashes.has(field.key) ? {shopifySyncBlockReason:'Tipo o definizione Shopify non verificabile: sincronizzazione bloccata. Ricarica la scheda o contatta il responsabile.'} : {})}))})),
+        ).map(section=>({...section,fields:section.fields.map(field=>({...field,shopifyBaselineHash:baselineHashes.get(field.key)??null, ...((isEditorialList(field.key) || isMarcoPdpField(field.key)) && !baselineHashes.has(field.key) ? {shopifySyncBlockReason:'Tipo o definizione Shopify non verificabile: sincronizzazione bloccata. Ricarica la scheda o contatta il responsabile.'} : {})}))})),
         shopifyLive,
         history,
       });
@@ -671,7 +675,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     if (err instanceof OperationalError) {
       console.log(redactedLog(action, actorId, err.code));
-      return json({ ok: false, error: { code: err.code, message: err.message } }, err.code === 'FORBIDDEN' ? 403 : 400);
+      return json({ ok: false, error: { code: err.code, message: err.message, details: err.details } }, err.code === 'FORBIDDEN' ? 403 : 400);
     }
     if (err instanceof AuthError) return fail(err.code, err.message);
     console.error(redactedLog(action, actorId, "INTERNAL_ERROR", { hint: (err as Error)?.name }));

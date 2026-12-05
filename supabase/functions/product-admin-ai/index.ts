@@ -1,5 +1,7 @@
+import { marcoWorkspace, workspaceMeter, verifiedSession, WorkspaceError } from './marco-workspace.ts';
 import { isHeading } from '../_shared/admin-ai-sections.ts';
 import { getFieldDefinitions } from '../_shared/admin-v2-queries.ts';
+import {validRevision} from '../_shared/admin-ai-revision.ts';
 import { generateDraftSheet } from './draft-sheet.ts';
 import { registryKeys, safeLabel } from '../_shared/admin-draft-editorial.ts';
 import { ConfirmedProposalError, authorizeConfirmedAi, confirmedFacts, generateConfirmedProposal } from '../_shared/admin-ai-confirmed.ts';
@@ -23,7 +25,7 @@ import {
   writeMode,
   writesEnabled,
 } from "../_shared/admin-v2-commands.ts";
-import { AiProviderError, callAiProvider } from "./provider.ts";
+import { AiProviderError, callAiProvider, callDraftSheetProvider } from "./provider.ts";
 import {
   acceptAiSuggestion,
   type AiRepository,
@@ -62,7 +64,7 @@ const DEFAULT_DEPS: HandlerDependencies = {
   generate: callAiProvider,
 };
 
-export const ADMIN_AI_VERSION = 'verified-editorial-20261126-r2';
+export const ADMIN_AI_VERSION = 'marco-botanical-e49f512-20261130-zero-budget';
 const responseHeaders = { ...corsHeaders, 'X-Admin-AI-Version': ADMIN_AI_VERSION };
 
 function json(body: unknown, status = 200): Response {
@@ -185,7 +187,8 @@ export async function handleProductAdminAi(
       return fail("VALIDATION_ERROR", "Payload non valido");
     }
     const action = payload.action as AiAction;
-    if (!ACTIONS.includes(action)) {
+    const workspace = ['marco_open','marco_list','marco_save','marco_generate','marco_budget','marco_limits','marco_costs','marco_suspend'].includes(action);
+    if (!workspace && !ACTIONS.includes(action)) {
       return fail("VALIDATION_ERROR", "Azione non riconosciuta");
     }
 
@@ -195,6 +198,29 @@ export async function handleProductAdminAi(
     }
     await loadCatalogGrant(serviceClient(), auth);
     const repo = deps.repository();
+    if (workspace) {
+      if (Deno.env.get('MARCO_EDITOR_ENABLED') !== 'true') return fail('MARCO_DISABLED','Editor botanico in attesa di attivazione.',undefined,503);
+      const result = await marcoWorkspace(req, auth, payload, serviceClient(), repo);
+      return json({ok:true,...result});
+    }
+    let generate = deps.generate;
+    let generateSheet = callDraftSheetProvider;
+    if (action === 'suggest_confirmed_field' || action === 'generate_ai_suggestion') {
+      const target = payload.productId ?? payload.workspaceId;
+      if (!isUuid(target)) return fail('MARCO_INPUT','Riapri la scheda dall’editor botanico per generare una proposta.',undefined,422);
+      const existing = await repo.getProduct(target);
+      if (existing ? !existing.is_active || existing.entity_type==='variation' : !catalogAllowed(auth,'drafts')) return fail('FORBIDDEN','Prodotto non disponibile.');
+      if (!existing) {
+        if (payload.productId || Deno.env.get('PRODUCT_ADMIN_DRAFTS_ENABLED') !== 'true') return fail('FORBIDDEN','Bozza non disponibile.');
+        const draft = await serviceClient().from('marco_editor_drafts').select('created_by,product_id').eq('id',target).maybeSingle();
+        if (draft.error) return fail('MARCO_STORAGE','Servizio bozze non disponibile.',undefined,503);
+        if (draft.data && (draft.data.product_id !== null || draft.data.created_by !== auth.userId)) return fail('FORBIDDEN','Bozza non disponibile.');
+      }
+      const meter=workspaceMeter(serviceClient(),auth.userId,target,verifiedSession(req,auth.userId),
+        action==='generate_ai_suggestion'||payload.section||payload.revision?'rewrite':existing?'catalog_field':'sheet',isUuid(payload.requestKey)?payload.requestKey:crypto.randomUUID());
+      generate=(strategy,context,options)=>deps.generate(strategy,context,{...options,meter});
+      generateSheet=(facts,candidates,options,revision)=>callDraftSheetProvider(facts,candidates,{...options,meter},revision);
+    }
     if (action === 'suggest_confirmed_field') {
       const requestId = isUuid(payload.requestKey) ? payload.requestKey as string : crypto.randomUUID();
       const trace = { scope: 'product-admin-ai', action, requestId, field: null as string | null };
@@ -204,11 +230,16 @@ export async function handleProductAdminAi(
       }
       if (!writesEnabled()) return reject('WRITES_DISABLED', 'authorization', 'Assistenza AI temporaneamente disabilitata.');
       const sheet = Object.hasOwn(payload, 'draftTitle');
-      if (sheet && Object.keys(payload).some(k => !['action','fieldKey','draftTitle','facts','requestKey','confirmed'].includes(k)))
+      if (sheet && Object.keys(payload).some(k => !['action','fieldKey','draftTitle','facts','requestKey','confirmed','article','revision','workspaceId'].includes(k)))
         return reject('VALIDATION_ERROR', 'input', 'La scheda nuova accetta solo nome e fatti confermati.');
       if (sheet && (payload.fieldKey !== 'description' || typeof payload.draftTitle !== 'string' ||
         !safeLabel(payload.draftTitle) || payload.draftTitle.length > 255))
         return reject('VALIDATION_ERROR', 'input', 'Verifica il nome del prodotto.');
+      const article = payload.article === true;
+      const revision = validRevision(payload.revision) ? payload.revision : undefined;
+      if ((payload.article !== undefined && !article) || (payload.revision !== undefined && (!article || !revision ||
+        (sheet ? !Object.hasOwn(registryKeys,revision.target) : revision.target !== (payload.section ?? payload.fieldKey)))))
+        return reject('VALIDATION_ERROR','input','Revisione o destinazione non valida.');
       const section = payload.section;
       const productName = payload.productName;
       if ((section !== undefined && (!isHeading(section) || sheet || payload.fieldKey !== 'description')) ||
@@ -229,7 +260,7 @@ export async function handleProductAdminAi(
       let batch = useDraft && Deno.env.get('PRODUCT_ADMIN_DRAFT_AI_EDITORIAL_ENABLED') !== 'false';
       // The legacy RPC authorizes description alone. Additional inference requires
       // a transaction explicitly authorizing the individual fields for this actor.
-      const hash = await payloadHash(sheet ? {facts, title:payload.draftTitle} : {facts, section, productName});
+      const hash = await payloadHash(sheet ? {facts, title:payload.draftTitle, article:payload.article, revision} : {facts, section, productName, article:payload.article, revision});
       const reservation = {p_actor:auth.userId,p_request_key:payload.requestKey,p_context_hash:hash};
       const reserveDescription = () => serviceClient().rpc('reserve_confirmed_ai_request',{...reservation,p_field_key:def!.key,p_action:action});
       let result = batch
@@ -255,11 +286,12 @@ export async function handleProductAdminAi(
         const definitions = registry?.filter(d => keys.some(key => key === d.key)) ?? [];
         const authorizedFields = batch ? keys.filter(key => reserved.fields.includes(key) && (key === 'tags' || auth.catalogGrant?.fieldKeys.includes(key))) : [];
         const proposal = useDraft
-          ? await generateDraftSheet(def!, facts, payload.draftTitle as string, definitions, authorizedFields, deps.generate)
-          : await generateConfirmedProposal(def!, facts, deps.generate, {section:isHeading(section) ? section : undefined, productName:typeof productName === 'string' ? productName : undefined, review:productName !== undefined});
+          ? await generateDraftSheet(def!, facts, payload.draftTitle as string, definitions, authorizedFields, generate, generateSheet, article, revision)
+          : await generateConfirmedProposal(def!, facts, generate, {article, revision, section:isHeading(section) ? section : undefined, productName:typeof productName === 'string' ? productName : undefined, review:productName !== undefined});
         console.info(JSON.stringify({ ...trace, stage: 'model_validated' }));
         return json({ ok: true, ...proposal });
       } catch (error) {
+        if (error instanceof WorkspaceError) return fail(error.code,error.message,undefined,error.status);
         if (error instanceof ConfirmedProposalError) {
           return reject(error.code, error.code === 'INVALID_FIELD_VALUE' ? 'field' : 'model', error.message);
         }
@@ -306,7 +338,7 @@ export async function handleProductAdminAi(
           fieldKey: payload.fieldKey,
           baseVersion: payload.baseVersion as number,
         },
-        deps.generate,
+        generate,
       );
       console.log(JSON.stringify({
         scope: "product-admin-ai",
@@ -356,6 +388,8 @@ export async function handleProductAdminAi(
     return json({ ok: true, ...accepted });
   } catch (error) {
     if (error instanceof AuthError) return fail(error.code, error.message);
+    if (error instanceof WorkspaceError) return fail(error.code,error.message,undefined,error.status);
+    if (error instanceof ConfirmedProposalError) return fail(error.code,error.message);
     if (error instanceof AiProviderError || error instanceof AiServiceError) {
       return fail(
         error.code,

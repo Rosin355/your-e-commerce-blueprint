@@ -6,3 +6,6 @@ const read = (key: string, fallback: string) =>
 
 /** Strumenti e route legacy: visibili solo a tech_admin durante la transizione. */
 export const LEGACY_TOOLS_ENABLED = !ADMIN_READ_ONLY_RELEASE && read('VITE_ADMIN_LEGACY_TOOLS', 'true') !== 'false';
+
+/** Authorized botanical release; false remains a frontend-only rollback switch. */
+export const MARCO_EDITOR_ENABLED = !ADMIN_READ_ONLY_RELEASE && read('VITE_MARCO_EDITOR_ENABLED', 'true') !== 'false';

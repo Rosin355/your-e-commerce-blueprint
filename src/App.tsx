@@ -1,7 +1,8 @@
 import { ADMIN_READ_ONLY_RELEASE } from './adminv2/lib/readOnlyRelease';
+import { MARCO_EDITOR_ENABLED } from './adminv2/lib/flags';
 import ReadOnlyFeaturePage from './adminv2/pages/ReadOnlyFeaturePage';
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ssntl/toast";
+import "@/components/ssntl/feedback.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
@@ -28,8 +29,10 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 // Admin v2 (sola lettura, alimentato da product-admin-api)
 const AdminV2Guard = lazy(() => import("./adminv2/AdminV2Guard"));
 const AdminDashboard = lazy(() => import("./adminv2/pages/DashboardPage"));
+const MarcoDrafts = lazy(() => import("./adminv2/pages/MarcoDraftsPage"));
 const AdminNewProduct = lazy(() => import("./adminv2/pages/NewProductPage"));
 const AdminProducts = lazy(() => import("./adminv2/pages/ProductsPage"));
+const CustomerArchive = lazy(() => import("./adminv2/pages/CustomerArchivePage"));
 const AdminProductDetail = lazy(() => import("./adminv2/pages/ProductDetailPage"));
 const AdminImportsPage = lazy(() =>
   import("./adminv2/pages/PlaceholderPages").then((m) => ({ default: m.ImportsPage })),
@@ -70,7 +73,6 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Sonner />
         <BrowserRouter>
           <ScrollToTop />
           <Routes>
@@ -94,8 +96,10 @@ const App = () => (
 
             {/* Nuovo Admin Online Garden (sola lettura) */}
             <Route path="/admin" element={<SuspenseLoader><AuthProvider><AdminV2Guard /></AuthProvider></SuspenseLoader>}>
+              <Route path="clienti-storici" element={<SuspenseLoader><CustomerArchive /></SuspenseLoader>} />
               <Route index element={<SuspenseLoader><AdminDashboard /></SuspenseLoader>} />
               <Route path="products" element={<SuspenseLoader><AdminProducts /></SuspenseLoader>} />
+              {MARCO_EDITOR_ENABLED && <Route path="bozze-editoriali" element={<SuspenseLoader><MarcoDrafts /></SuspenseLoader>} />}
               <Route path="products/new" element={<SuspenseLoader>{ADMIN_READ_ONLY_RELEASE ? <ReadOnlyFeaturePage title="Nuovo prodotto non ancora attivo" /> : <AdminNewProduct />}</SuspenseLoader>} />
               <Route path="products/:productId" element={<SuspenseLoader><AdminProductDetail /></SuspenseLoader>} />
               <Route path="imports" element={<SuspenseLoader><AdminImportsPage /></SuspenseLoader>} />

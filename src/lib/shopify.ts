@@ -18,6 +18,7 @@ export interface ShopifyProduct {
     id: string;
     title: string;
     description: string;
+    descriptionHtml?: string | null;
     handle: string;
     priceRange: {
       maxVariantPrice?: { amount: string; currencyCode: string };

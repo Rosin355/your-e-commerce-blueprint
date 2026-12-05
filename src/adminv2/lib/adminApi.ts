@@ -1,12 +1,14 @@
+import { notifyOperation } from './operationFeedback';
 import type { EditorialSection, Heading } from '../../../supabase/functions/_shared/admin-ai-sections';
 import type { FactOutcome } from '../../../supabase/functions/_shared/admin-ai-evidence';
-import type { DescriptionIssue } from '../../../supabase/functions/_shared/admin-ai-description';
+import type { DescriptionIssue, GenerationAudit } from '../../../supabase/functions/_shared/admin-ai-description';
 import type { EditorialKey, EditorialProposal } from '../../../supabase/functions/_shared/admin-draft-editorial';
 // F6 — Unico canale dati dell'Admin: la Edge Function product-admin-api.
 // Il browser non interroga mai direttamente le tabelle del catalogo.
 import { supabase } from '@/integrations/supabase/client';
 import { AdminApiError } from './AdminApiError';
 import { ADMIN_READ_ONLY_RELEASE, readOnlyRequest, READ_ONLY_RELEASE_NOTICE } from './readOnlyRelease';
+import { MARCO_EDITOR_ENABLED } from './flags';
 export { AdminApiError } from './AdminApiError';
 
 export type EntityType = 'simple' | 'variable' | 'variation';
@@ -17,6 +19,9 @@ export interface AdminContext {
   lifecycleActions?: string[];
   supportsDistinctDescriptions?: boolean;
   supportsSheetEvidence?: boolean;
+  supportsMarcoPdpFields?: boolean;
+  supportsDraftSpecialBullets?: boolean;
+  supportsManualDraftCuriosity?: boolean;
   supportsCatalogSourceAndProductType?: boolean;
   canUseAi?: boolean;
   canUploadImages?: boolean;
@@ -93,6 +98,7 @@ export interface AdminField {
   validationRules: Record<string, unknown>;
   publishable: boolean;
   shopifySyncSupported: boolean;
+  shopifyDestination?: string | null;
   shopifySyncAllowed?: boolean;
   shopifySyncBlockReason?: string;
   syncState: 'INTERNAL_ONLY' | 'PENDING_SYNC' | 'SYNCED' | 'SYNC_ERROR';
@@ -106,6 +112,7 @@ export interface AdminField {
   editable: boolean;
   locked: boolean;
   version: number | null;
+  expectedUpdateVersion?: number | null;
   helpText: string | null;
   capabilities: FieldCapabilities;
 }
@@ -241,6 +248,7 @@ async function invokeWithAdminSession<T>(
 
   const { data, error } = await supabase.functions.invoke(functionName, {
     body,
+    signal,
     headers: { Authorization: `Bearer ${token}` },
   });
 
@@ -277,40 +285,58 @@ export async function callAdminApi<T = unknown>(
   body: Record<string, unknown>,
   signal?: AbortSignal,
 ): Promise<T> {
-  return invokeWithAdminSession<T>('product-admin-api', ADMIN_READ_ONLY_RELEASE ? readOnlyRequest(body) : body, signal);
+  if (body.action === 'upload_catalog_image') return invokeAdminApi<T>(body,signal);
+  return notifyOperation(body,() => invokeAdminApi<T>(body,signal));
+}
+
+function invokeAdminApi<T>(body: Record<string,unknown>, signal?: AbortSignal) {
+  const payload = ADMIN_READ_ONLY_RELEASE ? readOnlyRequest(body) : body;
+  return invokeWithAdminSession<T>('product-admin-api',payload,signal);
 }
 
 /** An uncertain retry reuses the same server request, rather than issuing a new write. */
 const catalogRequests = new Map<string, string>();
-export async function callCatalogCommand<T = unknown>(body: Record<string, unknown>, options: {reviewed?:boolean} = {}): Promise<T> {
+export async function callCatalogCommand<T = unknown>(body: Record<string, unknown>, options: {reviewed?:boolean; sourceDraftId?:string} = {}): Promise<T> {
+  return notifyOperation(body, () => executeCatalogCommand<T>(body,options));
+}
+
+async function executeCatalogCommand<T>(body: Record<string,unknown>, options: {reviewed?:boolean; sourceDraftId?:string}) {
   const { idempotencyKey: supplied, ...identity } = body;
-  const fingerprint = JSON.stringify(identity);
+  const fingerprint = JSON.stringify(options.sourceDraftId ? [options.sourceDraftId, identity] : identity);
   let key = catalogRequests.get(fingerprint);
   if (!key) {
     key = typeof supplied === 'string' ? supplied : crypto.randomUUID();
-    if (catalogRequests.size >= 100) catalogRequests.delete(catalogRequests.keys().next().value!);
+    const oldest = catalogRequests.keys().next().value;
+    if (catalogRequests.size >= 100 && oldest !== undefined) catalogRequests.delete(oldest);
     catalogRequests.set(fingerprint, key);
   }
   const command = { ...body, idempotencyKey: key };
   const context = await callAdminApi<AdminContext>({ action: 'get_admin_context' });
   if (options.reviewed && !context.ordinaryCatalog) throw new AdminApiError('FORBIDDEN','La sessione editoriale è cambiata. Riapri il riepilogo.');
-  if (!context.ordinaryCatalog) return callAdminApi<T>({ ...command, confirm: true });
+  if (!context.ordinaryCatalog) return invokeAdminApi<T>({ ...command, confirm: true });
   if (!options.reviewed && !window.confirm('Confermi questa operazione sui dati visualizzati? Il server registrerà la conferma e controllerà che i dati non siano cambiati.')) {
     throw new AdminApiError('CANCELLED', 'Operazione annullata. Nessun dato modificato.');
   }
   try {
     const approval = await callAdminApi<{ approvalId: string }>({ action: 'prepare_catalog_approval', command, confirm: true });
-    return await callAdminApi<T>({ ...command, approvalId: approval.approvalId, confirm: true });
+    return await invokeAdminApi<T>({ ...command, approvalId: approval.approvalId, confirm: true });
   } catch (error) {
     // Recovery never creates remotely and may need a fresh confirmation after expiry.
-    if (body.action === 'recover_shopify_draft') catalogRequests.delete(fingerprint);
+    if (body.action === 'recover_shopify_draft' || (body.action === 'save_new_product' && body.operationId)) catalogRequests.delete(fingerprint);
     throw error;
   }
 }
 
 export async function callAdminAiApi<T = unknown>(body: Record<string, unknown>): Promise<T> {
   if (ADMIN_READ_ONLY_RELEASE) throw new AdminApiError('WRITES_DISABLED', READ_ONLY_RELEASE_NOTICE);
-  return invokeWithAdminSession<T>('product-admin-ai', body);
+  if (MARCO_EDITOR_ENABLED && body.action === 'suggest_confirmed_field') {
+    const url = new URL(window.location.href);
+    const workspaceId = url.pathname.match(/^\/admin\/products\/([0-9a-f-]{36})$/i)?.[1] ?? url.searchParams.get('bozza');
+    if (workspaceId) body = {...body,workspaceId};
+  }
+  const invoke = () => invokeWithAdminSession<T>('product-admin-ai',body);
+  if (body.action === 'marco_generate' || body.action === 'suggest_confirmed_field') return invoke();
+  return notifyOperation(body,invoke);
 }
 
 export async function getAiSuggestions(productId: string) {
@@ -388,6 +414,8 @@ interface EditorialReviewResponse {
   sections?: EditorialSection[];
   coverage?: FactOutcome[];
   promptVersion?: string;
+  sectionAudit?: {received: number; accepted: number; rejected: number; derived: number};
+  generationAudit?: GenerationAudit;
   descriptionIssues?: DescriptionIssue[];
   missingInformation?: string[];
 }
@@ -395,23 +423,28 @@ function hasDescriptionResult(result: EditorialReviewResponse & {source?: string
   return result.source === 'model' || (result.source === 'source_review' && result.value === '' &&
     result.sections?.length === 0 && Boolean(result.coverage?.length));
 }
-export async function suggestConfirmedField(input: { productName?: string; section?: Heading; fieldKey: string; facts: string[]; confirmed: boolean; requestKey: string }) {
-  const result = await callAdminAiApi<EditorialReviewResponse & {ok:true;value:unknown;source?: 'model' | 'confirmed_facts' | 'source_review'}>({
-    action: 'suggest_confirmed_field', ...input,
+type ArticleOptions = {article?: true; revision?: import("../../../supabase/functions/_shared/admin-ai-revision").EditorialRevision};
+export async function suggestConfirmedField(input: ArticleOptions & { productName?: string; section?: Heading; fieldKey: string; facts: string[]; confirmed: boolean; requestKey: string }) {
+  return notifyOperation({action:'suggest_confirmed_field',...input},async () => {
+    const result = await callAdminAiApi<EditorialReviewResponse & {ok:true;value:unknown;source?: 'model' | 'confirmed_facts' | 'source_review'}>({
+      action: 'suggest_confirmed_field', ...input,
+    });
+    if (!result?.ok || result.value == null || !hasDescriptionResult(result)) {
+      throw new AdminApiError('INVALID_MODEL_PROPOSAL', MESSAGES.INVALID_MODEL_PROPOSAL);
+    }
+    return result;
   });
-  if (!result?.ok || result.value == null || !hasDescriptionResult(result)) {
-    throw new AdminApiError('INVALID_MODEL_PROPOSAL', MESSAGES.INVALID_MODEL_PROPOSAL);
-  }
-  return result;
 }
 
-export async function suggestDraftEditorial(input: {draftTitle: string; facts: string[]; requestKey: string}) {
-  const result = await callAdminAiApi<EditorialReviewResponse & {
-    ok: boolean; value?: unknown; source?: 'model' | 'confirmed_facts' | 'source_review';
-    descriptionError?: {code: string; message: string};
-    editorial?: Partial<Record<EditorialKey, EditorialProposal>>;
-  }>({action: 'suggest_confirmed_field', fieldKey: 'description', confirmed: true, ...input});
-  if (!result?.ok || (!result.descriptionError && (typeof result.value !== 'string' || !hasDescriptionResult(result))))
-    throw new AdminApiError('INVALID_MODEL_PROPOSAL', MESSAGES.INVALID_MODEL_PROPOSAL);
-  return result;
+export async function suggestDraftEditorial(input: ArticleOptions & {draftTitle: string; facts: string[]; requestKey: string}) {
+  return notifyOperation({action:'suggest_confirmed_field',...input},async () => {
+    const result = await callAdminAiApi<EditorialReviewResponse & {
+      ok: boolean; value?: unknown; source?: 'model' | 'confirmed_facts' | 'source_review';
+      descriptionError?: {code: string; message: string};
+      editorial?: Partial<Record<EditorialKey, EditorialProposal>>;
+    }>({action: 'suggest_confirmed_field', fieldKey: 'description', confirmed: true, ...input});
+    if (!result?.ok || (!result.descriptionError && (typeof result.value !== 'string' || !hasDescriptionResult(result))))
+      throw new AdminApiError('INVALID_MODEL_PROPOSAL', MESSAGES.INVALID_MODEL_PROPOSAL);
+    return result;
+  });
 }

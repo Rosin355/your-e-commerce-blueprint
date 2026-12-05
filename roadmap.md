@@ -1,44 +1,36 @@
-# Admin V2 — metafield/publication audit (2026-11-26)
+# Workflow guidato Marco + PDP — 5 dicembre 2026
 
-- [x] Identify exact test product via canonical Admin link, operation and SKU; compare stored values and read source.
-- [x] Diagnose draft metafield omission, missing per-field verification and explicit publication channel scope; run isolated regressions.
-- [x] Document diagnosis, mapping limitations and correction plan; no application edits or deployment.
-- [x] Read live exact Product/Variant/SKU, 26 PRODUCT definitions, Admin-visible field values, stock-zero match, images and public PDP after official Shopify reconnection; no writes.
-- [ ] Complete Online Store publication IDs, market context, definition access and values of unmapped taxonomy/long-description fields — existing read endpoints do not expose them completely; do not add/deploy an endpoint implicitly.
-- [x] Confirm seasonal values' origin — user confirmed manual selection at 18:05 UTC; no evidence of AI-generated months, factual review remains separate.
-- [x] Check sibling Admin field/review/create/recovery/publication paths and live draft/sync RPC contracts; document gaps without changing settled records.
-- [x] Prepare approved source-only candidate e612b24 with paginated live definitions, per-field botanical acknowledgement, local/remote read-back and failure reconciliation; 128 Node + 34 Deno PASS; browser review invalidation PASS.
-- [ ] Deploy candidate and publish Admin messages — requires separate renewed authorization and remaining live checks; production remains unchanged.
+- [ ] Preflight candidato 1b614445 sulla baseline 9e38c1b/index-Bz0gXnwG.js; import esclusivamente frontend, preservando modifiche successive.
+- [ ] Test percorso guidato sintetico, Toast/Island e PDP Yucca/Dalia a 390 e 1280 px, senza AI o sincronizzazioni reali.
+- [ ] Publish solo dopo PASS; verifica bundle pubblico e continuità Admin/catalogo/PDP/carrello; documentazione e rollback frontend.
 
-# Admin V2 — real UAT fixes (2026-11-26)
+# Admin Marco UX V2 — 5 dicembre 2026
 
-- [x] Prepare lean paginated gallery/formats reads and scoped-grant regressions; no grant changes.
-- [x] Replace extractive description/fallback with evidence-indexed AI proposals and explicit failures; retain draft approval.
-- [x] Run synthetic regressions, Admin browser preview and controlled AI checks; document results.
-- [ ] Confirm original gallery/formats production failure — available Admin lacks Marco's asset field scope; requires an equivalent authorized Editor session/network evidence.
-- [ ] Approve AI factual fidelity on both real UAT inputs — short generation introduced unverified editorial claims; extended generation rejected; both exact UAT inputs received; original live model fidelity still awaits controlled retest.
-- [x] AI-only backend deployed after renewed coordinated authorization; frontend published and public bundle verified. Gallery/formats API fix remains held pending authorized Editor evidence.
-- [ ] Marco acceptance — must be retested on his device after validated release; PENDING_CLIENT_ACCEPTANCE.
+- [x] Fix notifiche/HUD: letture consumi silenziose, Aggiorna esplicito, Island su richieste catalogo, test desktop/mobile.
+- [x] Sei campi titolare: identità preflight/ruoli DB verificati, snapshot e rollback nominativo testato, migrazione 0033 applicata; capability offline e grant riletti.
+- [ ] Collaudo personale sei campi titolare: sessione inizialmente disponibile poi non acquisibile; non creare utenti o impersonare.
+- [x] Publish frontend richiesto dopo test, verbale/matrice/guida salvati in 6ab944e; nessuna AI o scrittura Shopify.
+- [x] Publish verificato: index-Bz0gXnwG.js e chunk Admin disponibili con HUD/explicit presenti nel file servito.
 
-# Historical security audit — outside this UAT-fix scope
+- [x] GO Cloud: import 53c25d3; test offline e preview; deploy solo product-admin-api; Publish index-DPXfc3X1.js verificato; continuità Dalia, catalogo, accesso clienti e carrello, checkout simulato senza scritture; verbale e guida aggiornati. Accettato ripristino Edge non esatto.
+- [x] Mandato di sblocco: verificato metodo ufficiale GET body, HTTP 401 senza accesso di gestione; sorgenti invariati rispetto ad a91ea42, ma equivalenza runtime non provata. Verbale aggiornato, nessun rilascio.
+- [x] Mandato letto; sito pubblico HTTP 200, bundle `index-zrzhSjSU.js`; base locale `50cf869` con import `a91ea42`.
+- [x] Preflight arrestato senza import o distribuzione: versione Edge recuperabile e ripristino isolato non attestabili con gli strumenti accessibili.
+- [x] Verbale, registro versioni, guida e stato aggiornati; zero AI/Shopify/SQL/Publish/deploy.
+- [ ] Collaudo personale Marco/titolare e capability live: sessioni non disponibili. Yucca gloriosa live: indirizzo esatto non acquisito, lettura Shopify negata per connessione scaduta; HTML congelato verificato offline.
 
-- [x] Validate all 15 existing findings against current source and live read-only evidence; runtime order retirement remains unverified.
-- [x] Prepare and test source-only fixes for confirmed endpoint vulnerabilities.
-- [x] Verify Admin V2, storefront and cart without purchases or catalog writes.
-- [ ] Complete checkout verification — pre-Publish check again stuck on checkout creation; requires diagnosis authorization.
-- [x] Repeat quick security scan.
-- [ ] Obtain final deep scan — final saved migration requires asynchronous scan result.
-- [x] Report every finding and request approval before preparing production permission changes.
-- [x] Apply approved role-disclosure restriction; preserve grants, roles, capabilities and policies.
-- [ ] Verify Marco's authenticated UI — existing Admin session available, no Marco session authorized.
-- [ ] Publish authorized but stopped: checkout verification failed; no frontend publication performed.
-# Definitive AI editor correction (2026-11-26)
+# Rilascio Editor Marco + singolo collaudo Shopify — 3 dicembre 2026
 
-- [x] Reuse candidate; preserve valid sections with explicit warnings, safe rendering and manual approval.
-- [x] Regressions with exact Yucca and exact short evergreen UAT input now received; retain separate synthetic fixtures.
-- [x] Non-destructive preview validation and scoped AI-only deployment: runtime marker/OPTIONS/no-auth PASS.
-- [x] Update existing report and status; retain PENDING_CLIENT_ACCEPTANCE.
+- [x] Candidato 8e61b614 figlio diretto di 46e33bd; delta selettivo importato, nessuna migrazione/nuovo grant.
+- [x] Riferimenti sorgente Edge/frontend ripristinabili e marker registrati; binario runtime non esportabile.
+- [x] 46 test Node, 45 Deno, controlli Edge e browser Python mirati; build automatica OK. Suite browser JS non eseguibile per browser installato incompatibile.
+- [x] Deploy solo product-admin-api/product-admin-ai e Publish compatibile; release 4ebc55c/index-BXGkLwF4.
+- [x] Un solo DRAFT tecnico gid://shopify/Product/16061305782612; campi/variante riletti e solo seo_title aggiornato sullo stesso GID.
+- [x] Marco reale: solo Editor, bozza propria e quattro revisioni, preparazione e grant sync verificati.
+- [x] Verbale, guida, matrice e stato aggiornati con esiti effettivi.
+- [x] Diagnosi 500: accesso deliveryProfile negato nello snapshot preliminare; resourcePublicationsV2 originale verificata, zero pubblicazioni APP e paginazione completa.
+- [x] Correzione locale della sola anteprima, 11 test offline PASS e lettura reale locale PASS; verbale e stato aggiornati.
+- [x] GO eseguito: deploy della sola product-admin-api da ee88114; checksum e versione precedente registrati, 11 test offline PASS; verbale finale aggiornato. Nessun Publish o scrittura Shopify.
+- [ ] Anteprima 200 sul GID tecnico: BLOCKED dai grant esistenti del titolare (lifecycleActions vuoto, 400 prima di Shopify); serve sessione con grant specifico già autorizzato, nessuna modifica permessi consentita in questo mandato.
 
-- [x] Post-Publish verification after coordinated release: verify AI/Admin-only frontend diff, deploy only product-admin-ai and Publish; stop on scope drift, no product-admin-api or Shopify writes.
-
-- [ ] Authenticated production retest and real Gemini acceptance — requires Marco’s session/device; do not create accounts or impersonate.
+UAT AI reale resta separato e non autorizzato in questo mandato. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

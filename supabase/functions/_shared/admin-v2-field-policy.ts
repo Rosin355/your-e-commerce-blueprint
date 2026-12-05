@@ -1,22 +1,11 @@
+import { MARCO_PDP_FIELDS, isMarcoPdpField, attributeRows } from './marco-pdp-fields.ts';
 import { sanitizeEditorialHtml } from './vendor/editorial-html.mjs';
 // Admin V2 — policy pure e condivise tra validazione, sync e test.
 // Nessuna dipendenza da Deno, database o Shopify.
 import type { FieldDefinition } from "./admin-v2-types.ts";
 
-export const MONTHS = Object.freeze([
-  "Gennaio",
-  "Febbraio",
-  "Marzo",
-  "Aprile",
-  "Maggio",
-  "Giugno",
-  "Luglio",
-  "Agosto",
-  "Settembre",
-  "Ottobre",
-  "Novembre",
-  "Dicembre",
-] as const);
+import { MONTHS } from './botanical-period.ts';
+export { MONTHS };
 
 export const DIFFICULTY_OPTIONS = Object.freeze([
   "Facile",
@@ -37,6 +26,7 @@ export const SEASONAL_FIELD_KEYS = Object.freeze([
  */
 export const CLIENT_CREATABLE_MISSING_FIELD_KEYS = Object.freeze([
   ...SEASONAL_FIELD_KEYS,
+  ...MARCO_PDP_FIELDS,
   "description", "optimized_description", "short_description", "tags", "title", "seo_title", "seo_description", "key_benefits", "key_features", "special_bullets",
   "difficolta_di_coltivazione",
 ] as const);
@@ -166,6 +156,16 @@ export function validateConstrainedFieldValue(
   fieldKey: string,
   value: unknown,
 ): unknown {
+  if (fieldKey === 'attributi_prodotto') {
+    const rows = attributeRows(value);
+    if (!Array.isArray(value) || !rows?.length || rows.some(row => !row.key.trim() || !row.value.trim())) {
+      throw new FieldPolicyError('Ogni specifica richiede un attributo e un valore.');
+    }
+    return rows;
+  }
+  if (isMarcoPdpField(fieldKey) && (typeof value !== 'string' || !value.trim())) {
+    throw new FieldPolicyError('Inserisci il testo revisionato.');
+  }
   if (isSeasonalField(fieldKey)) return normalizeMonths(value);
   if (fieldKey === 'short_description' && (typeof value !== 'string' || !value.trim() || value.length > 320 || /[<>]/.test(value))) {
     throw new FieldPolicyError('Inserisci una descrizione breve in testo semplice, entro 320 caratteri.');
@@ -206,6 +206,14 @@ function metafieldValueType(def: FieldDefinition): ShopifyFieldTarget & { kind: 
   };
 }
 
+export function isManualDraftCuriosity(def: FieldDefinition) {
+  const mapping = def.shopify_mapping;
+  return def.key === 'curiosita' && def.manual_only && def.visible && def.editable && def.publishable &&
+    (def.applies_to === 'product' || def.applies_to === 'both') && def.field_group === 'botanical' &&
+    def.data_type === 'text' && def.editor_type === 'textarea' &&
+    isRecord(mapping) && mapping.type === 'metafield' && mapping.namespace === 'custom' && mapping.key === 'curiosita';
+}
+
 /**
  * Il client invia esclusivamente fieldKey. Il target viene derivato da una
  * definizione caricata dal DB e accettato soltanto da questa allowlist.
@@ -218,6 +226,12 @@ export function resolveShopifyTarget(
   // fields own the storefront description targets in Admin V2.
   if (def.key === 'optimized_description' || def.key === 'short_intro') return null;
   const mapping = def.shopify_mapping;
+  if (isMarcoPdpField(def.key)) {
+    const json = def.key === 'attributi_prodotto';
+    if (mapping.type !== 'metafield' || mapping.namespace !== 'custom' || mapping.key !== def.key ||
+        def.data_type !== (json ? 'json' : 'text') || def.editor_type !== (json ? 'json' : 'textarea')) return null;
+    return metafieldValueType(def);
+  }
   if (def.key === 'short_description') {
     return mapping.type === 'metafield' && mapping.namespace === 'custom' && mapping.key === 'short_intro'
       ? { kind: 'metafield', namespace: 'custom', key: 'short_intro', valueType: 'multi_line_text_field' } : null;
@@ -325,6 +339,11 @@ export function sameShopifyValue(
   actual: unknown,
   expected: unknown,
 ): boolean {
+  if (target.kind === 'metafield' && target.key === 'attributi_prodotto') {
+    if (actual === null || expected === null) return actual === expected;
+    const left = attributeRows(actual), right = attributeRows(expected);
+    return left !== null && right !== null && JSON.stringify(left) === JSON.stringify(right);
+  }
   if (target.kind === "variant" && target.field !== "barcode") {
     const left = Number(actual);
     const right = Number(expected);

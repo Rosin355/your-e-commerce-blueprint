@@ -1,6 +1,7 @@
 // F6 — Hook di lettura: cache, retry, debounce e paginazione a cursore.
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { ADMIN_READ_ONLY_RELEASE } from '../lib/readOnlyRelease';
 import {
@@ -47,6 +48,20 @@ export function useAdminContext() {
   });
 }
 
+export function useArchiveAccess() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['admin', 'woo-archive-access', user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('woo-customer-archive', { body: { p_action: 'access' } });
+      return !error && data === true;
+    },
+    staleTime: 0,
+    retry: false,
+  });
+}
+
 export function useDashboardStats() {
   return useQuery({
     queryKey: ['admin', 'dashboard'],
@@ -77,18 +92,20 @@ export interface ProductFilters {
 }
 
 export function useProductList(filters: ProductFilters, cursor: string | null) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['admin', 'products', filters, cursor],
-    queryFn: () =>
+    queryKey: ['admin', 'products', user?.id, filters, cursor],
+    enabled: Boolean(user),
+    queryFn: ({signal}) =>
       callAdminApi<{ items: ProductSummary[]; nextCursor: string | null }>({
         action: 'list_products',
         ...filters,
         cursor,
         pageSize: 25,
-      }),
+      }, signal),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
-    retry,
+    retry: false,
   });
 }
 
@@ -96,7 +113,7 @@ export function useProductDetail(productId?: string) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ['admin', 'product', productId, user?.id],
-    queryFn: () => callAdminApi<ProductDetail>({ action: 'get_product', productId }),
+    queryFn: ({signal}) => callAdminApi<ProductDetail>({ action: 'get_product', productId }, signal),
     enabled: !!productId && !!user,
     staleTime: 30_000,
     retry,

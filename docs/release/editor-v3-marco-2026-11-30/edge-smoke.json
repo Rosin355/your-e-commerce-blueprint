@@ -1,0 +1,44 @@
+[
+  {
+    "function": "product-admin-ai",
+    "method": "OPTIONS",
+    "invalidToken": false,
+    "status": 200,
+    "version": "admin-editor-v3-20261130-one-call"
+  },
+  {
+    "function": "product-admin-ai",
+    "method": "POST",
+    "invalidToken": false,
+    "status": 401,
+    "version": "admin-editor-v3-20261130-one-call"
+  },
+  {
+    "function": "product-admin-ai",
+    "method": "POST",
+    "invalidToken": true,
+    "status": 401,
+    "version": "admin-editor-v3-20261130-one-call"
+  },
+  {
+    "function": "product-admin-api",
+    "method": "OPTIONS",
+    "invalidToken": false,
+    "status": 200,
+    "version": null
+  },
+  {
+    "function": "product-admin-api",
+    "method": "POST",
+    "invalidToken": false,
+    "status": 401,
+    "version": null
+  },
+  {
+    "function": "product-admin-api",
+    "method": "POST",
+    "invalidToken": true,
+    "status": 401,
+    "version": null
+  }
+]

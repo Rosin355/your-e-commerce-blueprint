@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { isMarcoPdpField, attributeRows } from './marco-pdp-fields.ts';
 import { decodeEditorialList, encodeEditorialList } from "./editorial-list-codec.ts";
 import { shopifyAdminGraphQL, shopifyAdminGraphQLAtVersion } from "./shopify-admin-client.ts";
 import { isEditorialList } from './admin-catalog-policy.ts';
@@ -17,7 +18,7 @@ import { currentValueOf } from "./admin-v2-validation.ts";
 export const EDITORIAL_SYNC_API_VERSION = '2026-10';
 const editorialGraphQL: ShopifyGraphQL = (query, variables) => shopifyAdminGraphQLAtVersion(EDITORIAL_SYNC_API_VERSION, query, variables, true);
 function graphqlForTarget(target: ShopifyFieldTarget): ShopifyGraphQL {
-  return target.kind === 'metafield' && (isEditorialList(target.key) || target.key === 'short_intro') ? editorialGraphQL : shopifyAdminGraphQL;
+  return target.kind === 'metafield' && (isEditorialList(target.key) || target.key === 'short_intro' || isMarcoPdpField(target.key)) ? editorialGraphQL : shopifyAdminGraphQL;
 }
 
 export type SyncFailureCode =
@@ -170,8 +171,8 @@ export async function readProductCoreSnapshot(
     PRODUCT_CORE_SNAPSHOT,
     { id },
   );
-  if (!data.product) {
-    throw new ShopifyFieldSyncError("BLOCK_SYNC", "Prodotto Shopify non trovato.");
+  if (!data.product || data.product.id !== id) {
+    throw new ShopifyFieldSyncError("BLOCK_SYNC", "Identità del prodotto Shopify non verificata.");
   }
   return data.product;
 }
@@ -272,7 +273,7 @@ export async function readExactMetafieldTarget(
   if (target.kind !== "metafield") {
     throw new ShopifyFieldSyncError("BLOCK_SYNC", "Target metafield non valido.");
   }
-  if (target.key === 'short_intro') {
+  if (target.key === 'short_intro' || isMarcoPdpField(target.key)) {
     const id = toProductGid(shopifyProductId);
     const read = await graphql<{
       product: { id: string; metafield: ShopifyMetafieldSnapshot | null } | null;
@@ -281,11 +282,11 @@ export async function readExactMetafieldTarget(
     const defs = read.metafieldDefinitions?.nodes;
     const def = defs?.[0];
     const field = read.product?.metafield;
-    if (!def || defs.length !== 1 || def.namespace !== 'custom' || def.key !== 'short_intro' ||
-        def.type.name !== 'multi_line_text_field' || def.access.storefront !== 'PUBLIC_READ' ||
-        read.product?.id !== id || field === undefined || (field && (!field.compareDigest ||
-        field.key !== def.key || field.namespace !== def.namespace || field.type !== def.type.name))) {
-      throw new ShopifyFieldSyncError('BLOCK_SYNC', 'Definizione o valore della descrizione breve non verificabili.');
+    if (!def || defs.length !== 1 || def.namespace !== 'custom' || def.key !== target.key ||
+        def.type?.name !== target.valueType || def.access?.storefront !== 'PUBLIC_READ' ||
+        read.product?.id !== id || field === undefined || (field && (typeof field.value !== 'string' || typeof field.compareDigest !== 'string' || !field.compareDigest ||
+        (target.key === 'attributi_prodotto' && !attributeRows(field.value)) || field.key !== def.key || field.namespace !== def.namespace || field.type !== def.type.name))) {
+      throw new ShopifyFieldSyncError('BLOCK_SYNC', 'Definizione o valore del metafield non verificabili.');
     }
     return field;
   }
@@ -298,10 +299,13 @@ export async function readExactMetafieldTarget(
     namespace: target.namespace,
     key: target.key,
   });
-  if (!data.product) {
-    throw new ShopifyFieldSyncError("BLOCK_SYNC", "Prodotto Shopify non trovato.");
+  const field = data.product?.metafield;
+  if (!data.product || data.product.id !== id || field === undefined ||
+      (field !== null && (field.namespace !== target.namespace || field.key !== target.key ||
+        (field.type !== target.valueType && !(isSeasonalField(target.key) && field.type === 'list.single_line_text_field')) || typeof field.value !== 'string'))) {
+    throw new ShopifyFieldSyncError("BLOCK_SYNC", "Identità o rilettura del metafield incompleta.");
   }
-  return data.product.metafield;
+  return field;
 }
 
 export function readProductCoreTargetValue(
@@ -429,7 +433,7 @@ export function buildShopifyWritePlan(input: {
         namespace: target.namespace,
         key: target.key,
         type: editorial ? input.resolvedTarget!.editorialDefinition!.type : metafieldType,
-        ...(editorial || target.key === 'short_intro' ? {compareDigest: input.resolvedTarget?.metafield?.compareDigest ?? null} : {}),
+        ...(editorial || target.key === 'short_intro' || isMarcoPdpField(target.key) ? {compareDigest: input.resolvedTarget?.metafield?.compareDigest ?? null} : {}),
         value: wireValue,
       }],
     },

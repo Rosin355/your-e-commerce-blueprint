@@ -1,0 +1,63 @@
+{
+  "draftId": "8b720093-cc16-460a-8e7e-3fe594a1621d",
+  "requests": [
+    {
+      "action": "marco_open",
+      "status": 200,
+      "revision": null,
+      "state": null
+    },
+    {
+      "action": "marco_save",
+      "status": 200,
+      "revision": 1,
+      "state": "review"
+    },
+    {
+      "action": "marco_open",
+      "status": 200,
+      "revision": 1,
+      "state": "review"
+    },
+    {
+      "action": "marco_save",
+      "status": 200,
+      "revision": 2,
+      "state": "review"
+    },
+    {
+      "action": "marco_save",
+      "status": 200,
+      "revision": 3,
+      "state": "reviewed"
+    },
+    {
+      "action": "marco_save",
+      "status": 200,
+      "revision": 4,
+      "state": "ready"
+    },
+    {
+      "action": "marco_open",
+      "status": 200,
+      "revision": 4,
+      "state": "ready"
+    }
+  ],
+  "calls": [
+    "get_admin_context",
+    "catalog_categories",
+    "marco_open",
+    "marco_save",
+    "get_admin_context",
+    "catalog_categories",
+    "marco_open",
+    "marco_save",
+    "marco_save",
+    "marco_save",
+    "marco_open",
+    "get_field_definitions",
+    "list_editorial_collections"
+  ],
+  "result": "saved,reopened,corrected,reviewed,ready,field prepared"
+}
