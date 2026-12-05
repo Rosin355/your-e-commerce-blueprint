@@ -228,7 +228,7 @@ export default function ProductsPage() {
           <AlertTitle>Impossibile caricare i prodotti</AlertTitle>
           <AlertDescription>
             {(error as Error)?.message}{' '}
-            <button className="underline" onClick={() => refetch()}>Riprova</button>
+            <Button type="button" variant="link" disabled={isFetching} onClick={() => refetch()}>Riprova</Button>
           </AlertDescription>
         </Alert>
       )}
@@ -291,8 +291,8 @@ export default function ProductsPage() {
                 </p>
               </Link>
               {Boolean(p.variants?.length) && <details className="ml-3 rounded-b border p-3">
-                <summary className="cursor-pointer">Formati e prezzi ({p.variants!.length})</summary>
-                <ul>{p.variants!.map(v => <li key={v.productId} className="py-2">
+                <summary className="cursor-pointer">Formati e prezzi ({p.variants?.length})</summary>
+                <ul>{p.variants?.map(v => <li key={v.productId} className="py-2">
                   <Link className="underline" to={`/admin/products/${v.productId}`}>{v.format || 'Formato'} · {v.sku}</Link>
                   {' · '}{v.price == null ? 'Prezzo da verificare' : v.price + ' €'}
                 </li>)}</ul>
@@ -316,7 +316,7 @@ export default function ProductsPage() {
           variant="outline"
           size="sm"
           disabled={!data?.nextCursor || isFetching || searchPending}
-          onClick={() => setCursorStack((s) => [...s, data!.nextCursor])}
+          onClick={() => { if (data?.nextCursor) setCursorStack((s) => [...s, data.nextCursor]); }}
         >
           Pagina successiva
         </Button>

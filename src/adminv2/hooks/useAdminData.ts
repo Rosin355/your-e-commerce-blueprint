@@ -92,18 +92,20 @@ export interface ProductFilters {
 }
 
 export function useProductList(filters: ProductFilters, cursor: string | null) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['admin', 'products', filters, cursor],
-    queryFn: () =>
+    queryKey: ['admin', 'products', user?.id, filters, cursor],
+    enabled: Boolean(user),
+    queryFn: ({signal}) =>
       callAdminApi<{ items: ProductSummary[]; nextCursor: string | null }>({
         action: 'list_products',
         ...filters,
         cursor,
         pageSize: 25,
-      }),
+      }, signal),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
-    retry,
+    retry: false,
   });
 }
 
@@ -111,7 +113,7 @@ export function useProductDetail(productId?: string) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ['admin', 'product', productId, user?.id],
-    queryFn: () => callAdminApi<ProductDetail>({ action: 'get_product', productId }),
+    queryFn: ({signal}) => callAdminApi<ProductDetail>({ action: 'get_product', productId }, signal),
     enabled: !!productId && !!user,
     staleTime: 30_000,
     retry,

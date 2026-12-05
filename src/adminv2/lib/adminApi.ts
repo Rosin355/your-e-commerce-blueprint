@@ -248,6 +248,7 @@ async function invokeWithAdminSession<T>(
 
   const { data, error } = await supabase.functions.invoke(functionName, {
     body,
+    signal,
     headers: { Authorization: `Bearer ${token}` },
   });
 

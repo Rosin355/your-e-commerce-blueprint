@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { callAdminAiApi } from '../lib/adminApi';
+import { notifyOperation } from '../lib/operationFeedback';
+import { useAuth } from '@/hooks/useAuth';
 import { costCsv, costNotice, type CostReport, type CostRow } from '../lib/marcoCosts';
 
 const euro = (n: number) =>
@@ -10,12 +12,13 @@ const euro = (n: number) =>
 const read = (day: string, offset: number, cutoff?: string) =>
   callAdminAiApi<{ report: CostReport; cutoff: string }>({ action: 'marco_costs', day, offset, cutoff });
 export function OwnerCostNotice() {
+  const {user} = useAuth();
   const { data, isError } = useQuery({
-    queryKey: ['owner-monthly-ai-notice'],
-    queryFn: async () => {
-      const result = await read(new Date().toISOString().slice(0, 10), 0);
-      return costNotice(result.report.month);
-    },
+    queryKey: ['admin', 'costs', user?.id, new Date().toISOString().slice(0, 10), 0],
+    enabled: Boolean(user),
+    queryFn: () => read(new Date().toISOString().slice(0, 10), 0),
+    select: result => costNotice(result.report.month),
+    staleTime: 60000,
     refetchInterval: 60000,
     retry: false,
   });
@@ -29,35 +32,33 @@ export function OwnerCostNotice() {
     : null;
 }
 export default function MarcoCosts({pilot}:{pilot:React.ReactNode}) {
+  const {user} = useAuth();
   const [pilotOpen,setPilotOpen]=useState(false);
   const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
-  const [offset, setOffset] = useState(0), [refresh, setRefresh] = useState(0);
-  const [report, setReport] = useState<CostReport>(),
-    [error, setError] = useState(''),
-    [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const response = await read(day, offset);
-        if (active) {
-          setReport(response.report);
-          setError('');
-        }
-      } catch (e) {
-        if (active) {
-          setError((e as Error).message);
-          setReport(undefined);
-        }
-      }
-    }
-    void load();
-    const timer = setInterval(() => void load(), 60000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [day, offset, refresh]);
+  const [offset, setOffset] = useState(0);
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false);
+  const costs = useQuery({
+    queryKey: ['admin', 'costs', user?.id, day, offset],
+    enabled: Boolean(user),
+    queryFn: () => read(day, offset),
+    refetchInterval: 60000,
+    staleTime: 60000,
+    retry: false,
+  });
+  const report = costs.data?.report;
+  async function refreshCosts() {
+    if (busy || costs.isFetching) return;
+    setBusy(true);
+    try {
+      await notifyOperation({action:'marco_costs'}, async () => {
+        const result = await costs.refetch();
+        if (result.error) throw result.error;
+        return result.data;
+      }, {explicit:true});
+      setError('');
+    } catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  }
   async function exportMonth() {
     setBusy(true);
     try {
@@ -96,7 +97,7 @@ export default function MarcoCosts({pilot}:{pilot:React.ReactNode}) {
     setBusy(true);
     try {
       await callAdminAiApi({ action: 'marco_suspend', confirm: true, suspended: !report.suspended });
-      setRefresh((n) => n + 1);
+      await costs.refetch();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -115,12 +116,12 @@ export default function MarcoCosts({pilot}:{pilot:React.ReactNode}) {
             if (e.target.value) {
               setDay(e.target.value);
               setOffset(0);
-              setReport(undefined);
             }
           }}
         />
       </label>
-      {error && <p role='alert'>{error}</p>}
+      {(error || costs.error) && <p role='alert'>{error || (costs.error as Error).message}</p>}
+      <Button type='button' variant='outline' disabled={busy || costs.isFetching} onClick={refreshCosts}>Aggiorna</Button>
       {report && (
         <>
           <p>

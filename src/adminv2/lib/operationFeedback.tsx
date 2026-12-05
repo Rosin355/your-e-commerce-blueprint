@@ -18,6 +18,9 @@ const operations = {
   marco_suspend: ['Aggiornamento della disponibilità AI…','Disponibilità AI aggiornata'],
   marco_limits: ['Salvataggio dei limiti…','Limiti salvati'],
   marco_costs: ['Lettura dei consumi…','Consumi aggiornati'],
+  list_products: ['Ricerca prodotti in corso…', ''],
+  get_product: ['Caricamento prodotto in corso…', ''],
+  get_source_baseline: ['Caricamento dati del prodotto…', ''],
 } as const;
 
 const pending = new Map<symbol,string>();
@@ -39,12 +42,19 @@ export function operationError(cause: unknown) {
   return 'Operazione non confermata. Controlla la connessione e i dettagli della scheda.';
 }
 
-export async function notifyOperation<T>(body: Record<string,unknown>, run: () => Promise<T>): Promise<T> {
+export async function notifyOperation<T>(body: Record<string,unknown>, run: () => Promise<T>, options: { explicit?: boolean } = {}): Promise<T> {
   const action = String(body.action);
   if (!Object.prototype.hasOwnProperty.call(operations,action)) return run();
   const [loading,success] = operations[action as keyof typeof operations];
   const id = ['marco',action,body.productId ?? body.operationId ?? body.id ?? body.requestKey ?? '',body.fieldKey ?? body.target ?? ''].join(':');
   if (action === 'marco_costs') {
+    if (!options.explicit) {
+      try { return await run(); }
+      catch (cause) {
+        toast.error('Lettura consumi non riuscita', {id, description:operationError(cause), duration:Infinity});
+        throw cause;
+      }
+    }
     const request = run();
     toast.promise(request,{id,loading,success:() => ({message:success,duration:6000}),
       error:cause => ({message:'Lettura consumi non riuscita',description:operationError(cause),duration:Infinity})});
@@ -57,6 +67,7 @@ export async function notifyOperation<T>(body: Record<string,unknown>, run: () =
     const result = await run();
     const response = result as {ok?:boolean;result?:{code?:string;state?:string;syncState?:string}};
     if (response == null || response.ok === false) throw new Error('Risposta non confermata.');
+    if (!success) return result;
     if (action === 'sync_field' && response?.result?.syncState !== 'SYNCED' && response?.result?.code !== 'SYNCED' ||
       ['create_shopify_draft','recover_shopify_draft'].includes(action) && response?.result?.state !== 'VERIFIED_DRAFT') {
       throw Object.assign(new Error('Verifica necessaria. Rileggi la stessa operazione.'),{code:'NEEDS_RECONCILIATION'});
@@ -71,7 +82,7 @@ export async function notifyOperation<T>(body: Record<string,unknown>, run: () =
       action==='sync_field' ? 'Il campo approvato è stato verificato su Shopify.' : undefined});
     return result;
   } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'CANCELLED') throw error;
+    if (error && typeof error === 'object' && (('code' in error && error.code === 'CANCELLED') || ('name' in error && error.name === 'AbortError'))) throw error;
     const uncertainShopify = ['sync_field','create_shopify_draft','recover_shopify_draft'].includes(action) &&
       !['FORBIDDEN','UNAUTHENTICATED','VERSION_CONFLICT','STATE_DRIFT','BLOCK_SYNC'].includes(String((error as {code?:string})?.code));
     const message = uncertainShopify ? 'Verifica necessaria. Controlla la ricevuta e rileggi lo stesso prodotto.' : operationError(error);

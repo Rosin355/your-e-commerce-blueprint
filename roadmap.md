@@ -1,5 +1,9 @@
 # Admin Marco UX V2 — 5 dicembre 2026
 
+- [ ] Fix notifiche/HUD: letture consumi silenziose, Aggiorna esplicito, Island su richieste catalogo, test desktop/mobile.
+- [ ] Sei campi titolare: sessione/ruoli verificati, snapshot e rollback nominativo, RPC prima scrittura e capability in lettura.
+- [ ] Rilascio frontend e verbale/matrice/guida; nessuna AI o scrittura Shopify.
+
 - [x] GO Cloud: import 53c25d3; test offline e preview; deploy solo product-admin-api; Publish index-DPXfc3X1.js verificato; continuità Dalia, catalogo, accesso clienti e carrello, checkout simulato senza scritture; verbale e guida aggiornati. Accettato ripristino Edge non esatto.
 - [x] Mandato di sblocco: verificato metodo ufficiale GET body, HTTP 401 senza accesso di gestione; sorgenti invariati rispetto ad a91ea42, ma equivalenza runtime non provata. Verbale aggiornato, nessun rilascio.
 - [x] Mandato letto; sito pubblico HTTP 200, bundle `index-zrzhSjSU.js`; base locale `50cf869` con import `a91ea42`.
