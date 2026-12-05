@@ -1,5 +1,11 @@
 # Marco · Come preparare una scheda botanica
 
+## Dalla scheda botanica al prodotto
+
+Per un prodotto esistente, controlla il testo e apri **Verifica fonti e avvisi** quando vuoi leggere le evidenze. Accetta o rifiuta le proposte aperte. Salva, completa la revisione e segnala che è pronta. **Continua alla scheda prodotto** riapre il prodotto di partenza. Prepara e salva i valori che desideri trasferire. Con **Controlla e invia X campi a Shopify** confronta i valori, spunta le destinazioni e conferma solo quando sei pronto. Se compare **Verifica necessaria**, rileggi la ricevuta del campo indicato.
+
+Per un prodotto nuovo salva prima la bozza interna. La creazione DRAFT richiede la sua conferma. [Checklist completa e casi di recupero](../release/editor-botanico-marco/WORKFLOW-GUIDATO.md)
+
 ## Percorso del candidato UX/UI V2
 
 1. Apri il prodotto. In **Testi**, **Botanica**, **SEO** o **Calendario** scegli il campo. Se manca un’autorizzazione, la motivazione compare accanto a **Modifica**.

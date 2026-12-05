@@ -1,3 +1,9 @@
+## Guida contestuale e colonna di lettura PDP
+
+La guida occupa un riquadro persistente nella pagina. Il testo in lavorazione e lo stato editoriale rimangono visibili mentre fonti ed evidenziazioni sono raccolte in una sezione espandibile da tastiera. Island segnala l’attesa e Toast restituisce l’esito.
+
+La regola tipografica è circoscritta a `.pdp-description`. La larghezza massima è 72ch, con interlinea 1,75, livelli distinti dei titoli, spazio tra gli elementi di lista e focus visibile sui link. [Confronta le quattro viste Yucca e Dalia](../release/editor-botanico-marco/WORKFLOW-GUIDATO.md#verbale-tecnico)
+
 ## Admin Marco UX/UI V2 · candidato
 
 I campi si aprono in lettura. La modifica espone Salva e Annulla, la proposta AI espone il testo e le azioni di revisione. Il riepilogo della scheda raccoglie i campi salvati da inviare e mostra la destinazione verificata. Il diniego rimane leggibile accanto al controllo.

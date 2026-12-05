@@ -1,3 +1,7 @@
+## 5 dicembre 2026 · Percorso guidato Marco e descrizione PDP
+
+Candidato frontend su Admin UX V2. La guida collega la revisione salvata allo stesso prodotto, distingue la creazione DRAFT dall’aggiornamento e mostra il confronto Shopify prima della conferma. La descrizione estesa della PDP usa una colonna di lettura fino a 72ch. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Checklist, prove visive e rollback](release/editor-botanico-marco/WORKFLOW-GUIDATO.md)
+
 ## 5 dicembre 2026 · Candidato Admin Marco UX/UI V2
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Sulla Yucca pubblicata è stato verificato in lettura il blocco del titolare su Informazioni di cura. Il grant editoriale di Marco comprende le sei destinazioni. Il candidato esplicita il token di prima scrittura, rende comprensibile il diniego e riunisce in scheda confronto e invio dei campi salvati. Toast e Island condividono un solo sistema di notifica. Il rilascio resta da autorizzare. [Verbale, evidenze, dipendenze e rollback](release/editor-botanico-marco/ADMIN-UX-V2.md)
