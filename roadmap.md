@@ -4,7 +4,7 @@
 - [x] Sei campi titolare: identità preflight/ruoli DB verificati, snapshot e rollback nominativo testato, migrazione 0033 applicata; capability offline e grant riletti.
 - [ ] Collaudo personale sei campi titolare: sessione inizialmente disponibile poi non acquisibile; non creare utenti o impersonare.
 - [x] Publish frontend richiesto dopo test, verbale/matrice/guida salvati in 6ab944e; nessuna AI o scrittura Shopify.
-- [ ] Nuovo bundle pubblico: Publish in propagazione, ultimo asset osservato index-DPXfc3X1.js.
+- [x] Publish verificato: index-Bz0gXnwG.js e chunk Admin disponibili con HUD/explicit presenti nel file servito.
 
 - [x] GO Cloud: import 53c25d3; test offline e preview; deploy solo product-admin-api; Publish index-DPXfc3X1.js verificato; continuità Dalia, catalogo, accesso clienti e carrello, checkout simulato senza scritture; verbale e guida aggiornati. Accettato ripristino Edge non esatto.
 - [x] Mandato di sblocco: verificato metodo ufficiale GET body, HTTP 401 senza accesso di gestione; sorgenti invariati rispetto ad a91ea42, ma equivalenza runtime non provata. Verbale aggiornato, nessun rilascio.

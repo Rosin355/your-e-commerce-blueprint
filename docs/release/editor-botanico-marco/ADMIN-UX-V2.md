@@ -128,5 +128,6 @@ Migrazione `0033_owner_botanical_six_fields`: solo titolare Admin+Editor, sei ch
 
 Node 34/34, banco PostgreSQL su socket locale e browser sintetico desktop/mobile PASS; build automatica OK. Sessione personale riconosciuta al preflight ma non più disponibile al collaudo, quindi endpoint capability/browser reali restano non verificati. Controlli DB e calcolo capability con definizioni reali non equivalgono a sessione browser reale. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
 Publish richiesto da `6ab944e`, in propagazione; ultimo bundle pubblico osservato `index-DPXfc3X1.js`, nuovo asset non attestato.
+Verifica successiva conclusa: **`index-Bz0gXnwG.js`** pubblico con `ProductsPage-BxPWk1Bm.js`, `MarcoDraftsPage-Cq2fMtih.js`, `adminApi-ag9Ou4CS.js`; HUD ricerca e controllo explicit presenti nel chunk servito. Resta solo il collaudo personale dei sei campi.
 
 **Zero chiamate AI, zero scritture Shopify, zero ordini, zero SQL/migrazioni, zero cambi grant/policy AI V1/quote/budget.** Nessuna pubblicazione commerciale, nessuna modifica SKU/prezzi/inventario/varianti, nessun rollback generale. Guida Marco aggiornata sul solo percorso effettivamente rilasciato.
