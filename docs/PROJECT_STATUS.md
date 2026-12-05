@@ -1072,3 +1072,6 @@ Policy V1 installata ma non attiva (0031), deploy solo product-admin-ai `7ac48d3
 
 ## 2026-12-04 · AI ordinaria V1 attiva (AI_V1_ACTIVE)
 Policy V1 attiva per titolare e Marco, costo EUR N/D accettato dal titolare, sospensione disponibile. Collaudo browser con sessioni reali ancora da eseguire. PENDING_CLIENT_ACCEPTANCE, SAL 57,75%.
+
+## 2026-12-05 · Fix notifiche/HUD e sei campi titolare
+Fix frontend consumi automatici silenziosi e ricerca Island verificato a 390/1280 px. Migrazione nominativa `0033_owner_botanical_six_fields` applicata: sei chiavi del titolare e predicato RPC per prima scrittura; Marco Editor invariato, budget hash invariato, registro/bozze/versioni 4/6/17. Test Node 34/34 e PostgreSQL isolato PASS, compilazione automatica OK. Nessun deploy Edge, AI o scrittura Shopify. Publish frontend autorizzato da eseguire dopo test; browser personale non completato perché la sessione inizialmente disponibile non è più acquisibile. Esito PARTIAL fino a collaudo personale. [Verbale](release/editor-botanico-marco/fix-notifiche-hud/VERBALE.md). PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

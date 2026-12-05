@@ -121,4 +121,11 @@ Sorgenti precedenti conservati nei commit `a91ea42` / `809dd21`; nessun rollback
 
 Marco/titolare personali: capability live, token iniziale con grant reale, diniego reale senza grant e visualizzazione Admin autenticata restano PENDING per sessioni non disponibili; non bloccano il rilascio tecnico secondo il GO. Yucca gloriosa live resta PENDING per indirizzo non acquisito e connessione Shopify scaduta. Nessun test di salvataggio reale prodotto effettuato. VoiceOver/iPhone fisico e checkout remoto non verificati.
 
+## Fix 5 dicembre · notifiche, ricerca e titolare
+Le letture `marco_costs` automatiche non generano successi; la query condivisa elimina il doppio caricamento avviso/pannello. Solo «Aggiorna» esplicito emette una ricevuta, errori persistenti e nessun retry automatico dei consumi. Catalogo: Island condivisa durante le richieste effettive, debounce 350 ms, AbortSignal e cache per utente/query, risultati precedenti non sostituiscono quelli nuovi; niente ricevute di successo sulle letture. Indicatori anche per dettaglio e fonte prodotto, nessun secondo Toaster.
+
+Migrazione `0033_owner_botanical_six_fields`: solo titolare Admin+Editor, sei chiavi aggiunte; predicato RPC nominativo conserva grant edit e Admin, consente prima scrittura con versione 0. Marco invariato. Nessun deploy delle Edge (in particolare product-admin-ai), AI o Shopify. [Matrice](fix-notifiche-hud/MATRICE-PERMESSI.md), [snapshot](fix-notifiche-hud/SNAPSHOT.md), [verbale e rollback](fix-notifiche-hud/VERBALE.md).
+
+Node 34/34, banco PostgreSQL su socket locale e browser sintetico desktop/mobile PASS; build automatica OK. Sessione personale riconosciuta al preflight ma non più disponibile al collaudo, quindi endpoint capability/browser reali restano non verificati. Controlli DB e calcolo capability con definizioni reali non equivalgono a sessione browser reale. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
 **Zero chiamate AI, zero scritture Shopify, zero ordini, zero SQL/migrazioni, zero cambi grant/policy AI V1/quote/budget.** Nessuna pubblicazione commerciale, nessuna modifica SKU/prezzi/inventario/varianti, nessun rollback generale. Guida Marco aggiornata sul solo percorso effettivamente rilasciato.

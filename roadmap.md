@@ -1,7 +1,8 @@
 # Admin Marco UX V2 — 5 dicembre 2026
 
-- [ ] Fix notifiche/HUD: letture consumi silenziose, Aggiorna esplicito, Island su richieste catalogo, test desktop/mobile.
-- [ ] Sei campi titolare: sessione/ruoli verificati, snapshot e rollback nominativo, RPC prima scrittura e capability in lettura.
+- [x] Fix notifiche/HUD: letture consumi silenziose, Aggiorna esplicito, Island su richieste catalogo, test desktop/mobile.
+- [x] Sei campi titolare: identità preflight/ruoli DB verificati, snapshot e rollback nominativo testato, migrazione 0033 applicata; capability offline e grant riletti.
+- [ ] Collaudo personale sei campi titolare: sessione inizialmente disponibile poi non acquisibile; non creare utenti o impersonare.
 - [ ] Rilascio frontend e verbale/matrice/guida; nessuna AI o scrittura Shopify.
 
 - [x] GO Cloud: import 53c25d3; test offline e preview; deploy solo product-admin-api; Publish index-DPXfc3X1.js verificato; continuità Dalia, catalogo, accesso clienti e carrello, checkout simulato senza scritture; verbale e guida aggiornati. Accettato ripristino Edge non esatto.

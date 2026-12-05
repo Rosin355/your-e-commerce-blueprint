@@ -127,3 +127,8 @@ L'AI è attiva per Marco senza limiti giornalieri o mensili. Le proposte restano
 
 ## Aggiornamento 4/12/2026
 Ora puoi modificare a mano Specifiche rapide, Origini e habitat, Conosci meglio la tua pianta, Come prendersene cura, Informazioni di cura e Curiosità. Nulla viene inviato a Shopify finché non premi tu il pulsante di sincronizzazione.
+
+## Aggiornamento 5/12 · consumi e ricerca
+Aprire o ricaricare i consumi non mostra più «Consumi aggiornati»: questa conferma compare solo premendo **Aggiorna**. Gli errori restano visibili finché li chiudi. Durante la ricerca appare **Ricerca prodotti in corso…** e scompare quando la richiesta termina; nessuna conferma inutile dopo i risultati.
+
+Il titolare ha ora gli stessi sei campi editoriali già assegnati a Marco, anche vuoti. Marco rimane Editor, senza variazioni ai suoi permessi o alla disponibilità AI. Il collaudo personale resta da completare; non compilare né sincronizzare la Yucca per questa verifica. [Matrice e limiti](../release/editor-botanico-marco/fix-notifiche-hud/MATRICE-PERMESSI.md).
