@@ -1,3 +1,10 @@
+# Admin Marco UX V2 — 5 dicembre 2026
+
+- [x] Mandato letto; sito pubblico HTTP 200, bundle `index-zrzhSjSU.js`; base locale `50cf869` con import `a91ea42`.
+- [x] Preflight arrestato senza import o distribuzione: versione Edge recuperabile e ripristino isolato non attestabili con gli strumenti accessibili.
+- [x] Verbale, registro versioni, guida e stato aggiornati; zero AI/Shopify/SQL/Publish/deploy.
+- [ ] Rilascio e collaudi UX/capability/account reali: bloccati dal prerequisito obbligatorio di recupero della versione Edge effettivamente distribuita e ripristino isolato garantito.
+
 # Rilascio Editor Marco + singolo collaudo Shopify — 3 dicembre 2026
 
 - [x] Candidato 8e61b614 figlio diretto di 46e33bd; delta selettivo importato, nessuna migrazione/nuovo grant.

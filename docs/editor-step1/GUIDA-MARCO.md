@@ -1,5 +1,9 @@
 # Marco · Come preparare una scheda botanica
 
+## 5 dicembre 2026 · Nuova interfaccia UX V2 non rilasciata
+
+Il rilascio è fermo al controllo obbligatorio del ripristino della funzione attiva. L'interfaccia attuale resta invariata: Toast, Island e prima compilazione del candidato non sono stati collaudati con il tuo account. Non eseguire salvataggi, sincronizzazioni o richieste AI per verificare questo rilascio. [Esito e controlli rimasti](../release/editor-botanico-marco/ADMIN-UX-V2.md).
+
 ## Specifiche rapide, approfondimenti e cura
 
 1. Apri **Botanica** sul prodotto collegato oppure nella nuova bozza. In **Specifiche rapide** inserisci una coppia alla volta con **Aggiungi attributo**. Puoi cambiare entrambi i testi o rimuovere una riga.

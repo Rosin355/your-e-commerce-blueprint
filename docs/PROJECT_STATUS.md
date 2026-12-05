@@ -1,3 +1,7 @@
+## 5 dicembre 2026 · Admin Marco UX V2 — BLOCKED al preflight
+
+Mandato candidato `193a14018b274ca360b9a7a0cf273d30688127a3`. Il sito risponde HTTP 200 e serve ancora `index-zrzhSjSU.js`; checkout locale pulito su `50cf869`, import parità `a91ea42` presente. Gli strumenti accessibili e la documentazione ufficiale non consentono di attestare la versione Edge distribuita recuperabile e il suo ripristino isolato: il prerequisito obbligatorio non è superato. Nessun import candidato, deploy, Publish, SQL, modifica policy/grant/budget, chiamata AI o scrittura Shopify. Test UX/capability e account reali non eseguiti. [Verbale e registro versioni](release/editor-botanico-marco/ADMIN-UX-V2.md). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
 ## 4 dicembre 2026 · Rilascio parità Dalia (PARTIAL)
 
 Import `a91ea42` da `5ccec7a`, deploy solo product-admin-api, Publish frontend, ATTIVA-PARITA applicato (0032): Marco può modificare a mano le sei sezioni PDP. Collaudo con account reali da eseguire. [Verbale](release/editor-botanico-marco/VERBALE-RILASCIO-PARITA-20261204.md) **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
