@@ -1,3 +1,7 @@
+## 9 dicembre 2026 · Preparazione import Navbar/Footer in preview
+
+Bundle pubblico confermato `index-Bz0gXnwG.js`. Due correzioni editoriali predisposte sul branch dedicato. Collaudo sulla preview remota in attesa di verifica. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Checklist cliente](release/navbar-footer/CHECKLIST-CLIENTE.md)
+
 ## 9 dicembre 2026 · Navigazione categorie e footer
 
 Candidato frontend separato dal workflow Marco. Verificate 18 collezioni Shopify, 15 fotografie Drive e tre immagini già presenti sul sito. Typecheck, build e 24 prove browser superati. Termini di vendita in attesa di una destinazione approvata. Il titolare deve confermare i diritti fotografici prima del Publish. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, schermate e procedura di rilascio](release/navbar-footer/README.md)
