@@ -1,3 +1,7 @@
+## 9 dicembre 2026 · Decisioni cliente Navbar/Footer
+
+**CLIENT_DECISIONS_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Candidato preparato sulla sorgente Lovable eea309d, con workflow Marco già incluso. Confermati i cinque asset forniti dal cliente, il fallback delle quattro Rose manuali vuote alla madre e la voce Termini subordinata alla policy Shopify. LEGAL_PAGE_MISSING e Klarna UNKNOWN. Verifiche locali superate. Import in preview e Publish ancora da eseguire. [Registro, test e piano selettivo](release/navbar-footer/README.md)
+
 ## 9 dicembre 2026 · Preparazione import Navbar/Footer in preview
 
 Bundle pubblico confermato `index-Bz0gXnwG.js`. Due correzioni editoriali predisposte sul branch dedicato. **PREVIEW_READY.** Verificati 18 collegamenti, sei loghi e tre viewport sulla preview Lovable. Bundle pubblico confermato dopo la prova. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Checklist cliente](release/navbar-footer/CHECKLIST-CLIENTE.md)

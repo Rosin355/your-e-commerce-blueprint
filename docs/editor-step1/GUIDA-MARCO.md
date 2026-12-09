@@ -1,5 +1,13 @@
 # Marco · Come preparare una scheda botanica
 
+## Completare le quattro sottocollezioni Rose
+
+1. Con un account già abilitato alla gestione delle collezioni, apri **Shopify Admin → Prodotti → Collezioni**.
+2. Seleziona **Rose paesaggistiche**, **Rose a fiore grande**, **Rose rampicanti** o **Rose a cespuglio**. Controlla l’handle nella [matrice](../release/navbar-footer/MATRICE.md). Le quattro sono manuali. La madre **Rose** usa condizioni automatiche.
+3. Nella sezione **Prodotti**, usa **Sfoglia** o la ricerca. Seleziona soltanto cultivar di appartenenza verificata, conferma con **Aggiungi** e salva se Shopify presenta **Salva**. Se trovi una sezione **Condizioni** o mancano i comandi necessari, fermati e verifica col titolare la collezione e l’accesso.
+4. Riapri la sottocollezione e controlla i prodotti. Verifica anche le schede visibili sulla sua URL canonica. Comunica al titolare l’handle pronto per la revisione.
+5. Il team frontend rimuove il fallback della singola card dopo revisione in preview e approvazione. Le assegnazioni Shopify da sole non cambiano la destinazione del menu.
+
 ## Percorso guidato · dicembre 2026
 
 Per un prodotto esistente, accetta o rifiuta le proposte aperte e salva la bozza botanica. Completa la revisione e segnala che è pronta. **Continua alla scheda prodotto** riapre lo stesso prodotto; una revisione pronta porta con sé il numero di revisione. Confronta e prepara soltanto i campi voluti, poi salvali nell’Admin. **Controlla e invia X campi a Shopify** apre il confronto: le caselle sono inizialmente vuote e l’invio richiede una conferma separata. Non inviare durante il collaudo senza autorizzazione.
