@@ -49,3 +49,5 @@ Misura di laboratorio su Vite locale, una navigazione per larghezza. I valori su
 ## Import autorizzato in preview · 9 dicembre
 
 La produzione serve ancora `index-Bz0gXnwG.js`. Il branch dedicato deriva dalla baseline pubblicata `9e38c1b` e include il candidato `a7c7137`. Correzioni per la preview: «Gradiose spighe» → «Grandiose spighe» e «esecuzioni semplici» → «coltivazione semplice». La matrice conserva le didascalie originali del CSV. Il progetto Lovable prima dell’import punta a `dc7efce`, con modifiche Admin e PDP successive alla baseline. Usare il selettore del branch dedicato. Il titolare ha autorizzato esclusivamente la preview. [Checklist cliente, diritti immagini e verifiche](CHECKLIST-CLIENTE.md)
+
+**PREVIEW_READY.** Selezionato in Lovable il ramo dedicato al commit applicativo `dc35235`. Verificati in preview autenticata i sei gruppi a 390, 1280 e 1440 px, 18 aperture di collezione con controllo dell’H1, Privacy, contatti e sei loghi. In produzione permane `index-Bz0gXnwG.js`. [21 schermate e registro delle aperture](CHECKLIST-CLIENTE.md#evidenze-della-preview-remota)

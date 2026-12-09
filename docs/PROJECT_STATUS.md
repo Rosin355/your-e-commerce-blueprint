@@ -1,6 +1,6 @@
 ## 9 dicembre 2026 · Preparazione import Navbar/Footer in preview
 
-Bundle pubblico confermato `index-Bz0gXnwG.js`. Due correzioni editoriali predisposte sul branch dedicato. Collaudo sulla preview remota in attesa di verifica. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Checklist cliente](release/navbar-footer/CHECKLIST-CLIENTE.md)
+Bundle pubblico confermato `index-Bz0gXnwG.js`. Due correzioni editoriali predisposte sul branch dedicato. **PREVIEW_READY.** Verificati 18 collegamenti, sei loghi e tre viewport sulla preview Lovable. Bundle pubblico confermato dopo la prova. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Checklist cliente](release/navbar-footer/CHECKLIST-CLIENTE.md)
 
 ## 9 dicembre 2026 · Navigazione categorie e footer
 
