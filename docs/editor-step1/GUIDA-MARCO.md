@@ -1,5 +1,11 @@
 # Marco · Come preparare una scheda botanica
 
+## Percorso guidato · dicembre 2026
+
+Per un prodotto esistente, accetta o rifiuta le proposte aperte e salva la bozza botanica. Completa la revisione e segnala che è pronta. **Continua alla scheda prodotto** riapre lo stesso prodotto; una revisione pronta porta con sé il numero di revisione. Confronta e prepara soltanto i campi voluti, poi salvali nell’Admin. **Controlla e invia X campi a Shopify** apre il confronto: le caselle sono inizialmente vuote e l’invio richiede una conferma separata. Non inviare durante il collaudo senza autorizzazione.
+
+**Verifica fonti e avvisi** è inizialmente chiuso; aprirlo non modifica i testi o le decisioni. Ogni risoluzione continua a richiedere una motivazione. Per un prodotto nuovo salva la bozza interna; creare un DRAFT Shopify rimane un’azione separata. [Verbale, prove e rollback](../release/editor-botanico-marco/WORKFLOW-GUIDATO.md).
+
 ## 5 dicembre 2026 · Interfaccia UX V2 rilasciata tecnicamente
 
 Apri **Prodotti**, scegli la scheda e il campo in **Testi**, **Botanica**, **SEO** o **Calendario**. **Modifica** apre la compilazione; **Salva modifiche** conserva il valore nell’Admin, **Annulla** lascia il valore precedente. Il motivo di un’autorizzazione mancante compare accanto al campo. I campi vuoti autorizzati possono essere inizializzati senza cambiare i grant.

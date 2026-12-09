@@ -1,4 +1,8 @@
 
+## Percorso guidato e leggibilità PDP · dicembre 2026
+
+La guida contestuale deriva da modifiche locali, proposte aperte, revisione e autorizzazioni esistenti. Fonti e avvisi si aprono da tastiera senza perdere il testo in lavorazione. Toast e Island restano quelli condivisi. La sola `.pdp-description` ha colonna massima di 72ch, interlinea 1,75, gerarchia dei titoli e spaziatura delle liste: galleria, prezzo, varianti, calendario, CTA e checkout non cambiano. [Prove e limiti](../release/editor-botanico-marco/WORKFLOW-GUIDATO.md).
+
 ## Verifica delle sei destinazioni editoriali
 
 Confrontare Dalia e Yucca a 390 e 1280 px. Una, tre o più coppie verificate devono mantenere ordine e testo nelle Specifiche rapide. Origini, approfondimento botanico e cura hanno destinazioni indipendenti. Il testo sintetico di cura alimenta l’accordion e Curiosità usa il blocco dedicato. Una scheda può omettere uno qualsiasi di questi contenuti. Controllare separatamente i mesi della Dalia e quelli della Yucca, il grassetto e i paragrafi della descrizione, le FAQ e i benefici. [Dati e criteri UAT](../release/editor-botanico-marco/PARITA-DALIA.md)
