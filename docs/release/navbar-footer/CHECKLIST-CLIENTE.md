@@ -51,3 +51,8 @@ Build applicativa del ramo `dc35235`. Le 18 destinazioni sono state aperte dal m
 - [ ] Confermare o sostituire le cinque foto iStock. Restano aperti quattro assortimenti Rose vuoti, le assegnazioni di Alberi da frutto e Piccoli frutti, Klarna UNKNOWN e termini LEGAL_PAGE_MISSING.
 
 [Verbale di riconciliazione](README.md#riconciliazione-produzione-del-9-dicembre-2026--blocked-per-il-publish)
+
+## Ripristino (2026-12-09)
+- [x] Revisione pubblicata attestata dalla piattaforma: `eea309d`.
+- [ ] Verifica manuale: la versione `eea309d` compare in Cronologia versioni Lovable ed è selezionabile.
+- [ ] Integrazione candidato solo come delta su `eea309d`, senza rimuovere il workflow guidato Marco.

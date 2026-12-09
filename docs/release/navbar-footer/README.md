@@ -99,3 +99,12 @@ Il confronto sorgente riproducibile è `git diff --name-status 9e38c1b b739dee`.
 1. Recuperare dal registro di hosting o da Lovable la ricevuta associata al deployment `14656fc2-f982-8af0-8578-41e8957d79ef`, con SHA sorgente o snapshot immutabile e procedura di ripristino selezionabile. Il target esatto è questo deployment, servito come Bnluu7Fs. La possibilità operativa di ripristinarlo resta da verificare.
 2. Partire da quella revisione. Applicare selettivamente il delta NAV_FOOTER, mantenere il gestore di autenticazione già presente e verificare il diff della proposta contro la release attiva. Fermarsi davanti a differenze UNKNOWN o MARCO_WORKFLOW.
 3. Verificare in preview menu, 18 collezioni, footer, catalogo, PDP, protezione Admin e checkout senza scritture. Per il Publish attendere conferma delle licenze delle cinque fotografie o sostituzioni approvate, quindi autorizzazione esplicita. In caso di regressione ripristinare il deployment identificato al punto 1 e confrontare di nuovo le quattro rotte e il digest del JS.
+
+## Punto di ripristino della produzione (verifica 2026-12-09, sola lettura)
+
+- Esito: `RESTORE_POINT_VERIFIED` a livello di revisione sorgente; deployment `14656fc2-f982-8af0-8578-41e8957d79ef` non collegabile con gli strumenti disponibili.
+- Stato Publish ufficiale (impostazioni di pubblicazione Lovable): `published_at` 2026-12-09T11:33:26Z, `published_commit_sha` `eea309dbfdd89478f336b2ef9dcaea8731d45f73` (testa di `origin/_agent-publish`), visibilità pubblica. Il commit è riportato dalla piattaforma, non dedotto dagli asset.
+- Asset serviti da onlinegarden.it al controllo: `index-Bnluu7Fs.js`, `index-BocS3ZHY.css` (coerenti, solo riscontro).
+- Ripristino: selezionare in Cronologia versioni Lovable la versione del commit `eea309d` e ripubblicarla. Disponibilità della voce in cronologia e ripubblicazione non esercitate (nessun rollback né deployment creato).
+- Candidato `b739dee` deriva da `9e38c1b`, non dalla revisione pubblicata `eea309d`: un merge diretto rimuoverebbe il workflow guidato Marco già live (WorkflowGuide, ProductReview, MarcoBotanicalEditor, ProductDetailPage, NewProductPage, FieldCard, SourceWarningReview, MarcoCatalogTransfer, CSS descrizione PDP, test `workflow-guided`). Integrare solo il delta navbar/footer/pagamenti/collezioni sopra `eea309d`.
+- `previewAuthStorage.ts`: identico fra `eea309d` e `b739dee`. Nessuna differenza in `supabase/`. Carrello/checkout: nessun file modificato dal candidato.
