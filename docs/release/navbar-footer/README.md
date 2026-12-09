@@ -69,3 +69,33 @@ Il footer legge `shop.paymentSettings` via Storefront pubblico. Le due liste det
 Esito sul candidato locale collegato al vero Storefront: 43/43 test browser, 5/5 test Node offline, typecheck e build superati. Il confronto ha coperto 1.571 presenze prodotto nelle 18 destinazioni, comprese tutte le pagine successive. Uno stesso articolo può appartenere a più collezioni.
 
 La testa Lovable ha confermato il commit applicativo `b739dee`. Il commit concorrente preesistente `7d922a0` relativo a previewAuthStorage è stato conservato. Al controllo di fine lavoro il bundle pubblico è `index-Bnluu7Fs.js` sia su homepage sia su Contatti. Prima di pianificare un Publish ricostruire la baseline e il relativo punto di ripristino.
+
+## Riconciliazione produzione del 9 dicembre 2026 — BLOCKED per il Publish
+
+Alle 16:40 CET, richieste GET con rivalidazione a homepage, catalogo `/collections/all`, PDP Dalia Glory e `/admin/products` hanno restituito il medesimo ingresso `index-Bnluu7Fs.js` e `index-BocS3ZHY.css`. Si tratta della verifica degli asset delle rotte; l’accesso autenticato Admin non è stato esercitato. SHA-256 del JS pubblico: `72571d8bfcbdf4c300008b0bc70ba0904f893dbea11af23b9e9b067cf4c08f7a`. Fra i moduli serviti figurano `AllProducts-By3jX5R3.js`, `CollectionPage-BXb8RAtP.js`, `ProductsPage-DSwL567K.js`, `ProductDetailPage-s3SQSQQx.js` e `adminApi-DJdDboJG.js`.
+
+| Evidenza | Rilevazione |
+|---|---|
+| Deployment servito | L’header x-deployment-id della homepage e del JS identifica la componente UUID `14656fc2-f982-8af0-8578-41e8957d79ef`. Per il vecchio JS, ancora in cache, la componente è `399dcd08-faaf-8624-95de-57fa363e6a3a`. |
+| Evento Lovable | Il pannello del dominio onlinegarden.it indica «Modifiche dalla pubblicazione avvenuta 4 ore fa». Il JS corrente arriva con CF-Cache-Status BYPASS e l’HTML con DYNAMIC. L’asset precedente è un HIT. Due deployment e una pubblicazione recente sono attestati; operatore, trigger e SHA di quella pubblicazione rimangono UNKNOWN. |
+| Differenza nei byte | I due ingressi JS misurano 712.263 e 712.266 byte. Normalizzando soltanto i suffissi hash dei riferimenti JS/CSS, la sostituzione di `thr_` con `thr[_-]` rende i due ingressi identici. Il ramo host `live--…` dell’adattatore preview riconosce sia il trattino sia l’underscore. |
+| Limite del confronto | Entrambi gli ingressi portano agli stessi 39 nomi logici JS/CSS nel grafo esplorato. Sono leggibili tutti i 39 correnti e 4 dei precedenti. Per 35 moduli non è possibile certificare l’uguaglianza del contenuto storico. L’impronta del solo ingresso non certifica l’intero sorgente. |
+| Cronologia Git | La baseline storica `9e38c1b` attesta Bz0gXnwG il 5 dicembre. Il 9 dicembre `407ac80` registra il collaudo alle 12:24 CET; `7d922a0` introduce il medesimo cambio dell’adattatore alle 12:35 CET; `b739dee` alle 12:45 conserva quel commit e integra il fix; `1cbe9fa` alle 12:46 aggiorna il verbale. |
+| Revisione sorgente pubblicata | UNKNOWN. Il progetto indica `1cbe9fa` come testa della preview. Il registro deployment GitHub interrogato è vuoto. Il sorgente di `7d922a0` contiene già la nuova navigazione, mentre al bundle principale pubblico mancano i riferimenti alle foto del nuovo menu e la query FooterPaymentSettings. La corrispondenza della singola modifica non identifica quel commit come release pubblica. |
+
+### Classificazione del delta
+
+Il confronto sorgente riproducibile è `git diff --name-status 9e38c1b b739dee`. I suoi 87 percorsi si esauriscono nelle prime due righe. Le altre due righe descrivono il confronto separato con il workflow e il residuo non verificabile in produzione.
+
+| Classe | Perimetro e trattamento |
+|---|---|
+| NAV_FOOTER | Sei sorgenti: Footer, CategoryNavigation, HomeHeaderOverlay, config/legal, config/navigationCategories e lib/storefrontPayments; 42 asset di navigazione e pagamento; quattro script di test/acquisizione; 34 percorsi documentali ed evidenze. Integrare solo la parte applicativa e gli asset per la build. |
+| EXISTING_PRODUCTION | `src/integrations/supabase/previewAuthStorage.ts`: conservare il comportamento già osservato nel JS pubblico. Catalogo, checkout, Admin, PDP, permessi, bozze, API e configurazioni della release attiva devono rimanere sulla base effettiva. |
+| MARCO_WORKFLOW | Conservare separatamente `1b614445fa39ecc9880dc3f760030c81325b5b71`. Le modifiche guidate interessano FieldCard, MarcoBotanicalEditor, MarcoCatalogTransfer, ProductReview, SourceWarningReview, WorkflowGuide, NewProductPage, ProductDetailPage e productDescription.css. Non sostituire i file Admin con snapshot del ramo Marco. |
+| UNKNOWN | Le eventuali differenze di sorgente/build fra la revisione realmente pubblicata e la base storica oltre alla modifica osservata. Finché manca l’associazione deployment–SHA non è verificabile l’assenza di conflitti sull’intero frontend. |
+
+### Integrazione e ritorno alla release attiva
+
+1. Recuperare dal registro di hosting o da Lovable la ricevuta associata al deployment `14656fc2-f982-8af0-8578-41e8957d79ef`, con SHA sorgente o snapshot immutabile e procedura di ripristino selezionabile. Il target esatto è questo deployment, servito come Bnluu7Fs. La possibilità operativa di ripristinarlo resta da verificare.
+2. Partire da quella revisione. Applicare selettivamente il delta NAV_FOOTER, mantenere il gestore di autenticazione già presente e verificare il diff della proposta contro la release attiva. Fermarsi davanti a differenze UNKNOWN o MARCO_WORKFLOW.
+3. Verificare in preview menu, 18 collezioni, footer, catalogo, PDP, protezione Admin e checkout senza scritture. Per il Publish attendere conferma delle licenze delle cinque fotografie o sostituzioni approvate, quindi autorizzazione esplicita. In caso di regressione ripristinare il deployment identificato al punto 1 e confrontare di nuovo le quattro rotte e il digest del JS.

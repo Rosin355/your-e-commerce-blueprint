@@ -42,3 +42,12 @@ Build applicativa del ramo `dc35235`. Le 18 destinazioni sono state aperte dal m
 2. Confermare la didascalia Bulbi e i marchi del footer. Per verificare Klarna aprire Shopify Admin → Impostazioni → Pagamenti → Shopify Payments → Gestisci. Registrare lo stato esplicito del metodo, negozio, mercato e data. Una verifica positiva permette l’inserimento del logo ufficiale.
 3. Per attivare i termini, il titolare approva il testo, apre Impostazioni → Informative → Termini e condizioni del servizio e pubblica il testo approvato. Verificare che Storefront restituisca l’URL della policy del negozio, che l’URL risponda con il testo approvato e coincida con quello esposto nel checkout. Aggiornare la pubblicazione nel registro legale del frontend e verificare il link da Informazioni.
 4. Approvare o sostituire le cinque foto iStock elencate sopra prima di qualsiasi Publish.
+
+## Gate prima del Publish · 9 dicembre 2026
+
+- [x] Confermato Bnluu7Fs su homepage, catalogo, PDP Dalia e rotta Admin; registrato UUID del deployment corrente.
+- [ ] Associare quel deployment allo snapshot ripristinabile e dimostrare la procedura di rollback prima della pubblicazione.
+- [ ] Verificare su quella base il solo delta Navbar/Footer, conservando il gestore autenticazione e tenendo separato il workflow Marco.
+- [ ] Confermare o sostituire le cinque foto iStock. Restano aperti quattro assortimenti Rose vuoti, le assegnazioni di Alberi da frutto e Piccoli frutti, Klarna UNKNOWN e termini LEGAL_PAGE_MISSING.
+
+[Verbale di riconciliazione](README.md#riconciliazione-produzione-del-9-dicembre-2026--blocked-per-il-publish)

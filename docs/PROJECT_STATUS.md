@@ -1,3 +1,7 @@
+## 9 dicembre 2026 · Riconciliazione del frontend pubblico
+
+**BLOCKED per il Publish.** Quattro rotte servono Bnluu7Fs, deployment UUID `14656fc2-f982-8af0-8578-41e8957d79ef`. Lovable indica una pubblicazione recente. Identificata nel JS la modifica del gestore autenticazione già conservata nel candidato. Mancano SHA sorgente attestato e conferma del ripristino dello snapshot attivo. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Evidenze, classificazione e rollback](release/navbar-footer/README.md#riconciliazione-produzione-del-9-dicembre-2026--blocked-per-il-publish)
+
 ## 9 dicembre 2026 · Fix assortimenti e pagamenti del footer in preview
 
 Confrontati 18 assortimenti Shopify con le card prodotto. Corretta la destinazione delle succulente e la didascalia Bulbi. Footer collegato a paymentSettings con cache per negozio. Quattro sottocollezioni Rose vuote e due assegnazioni Frutto da correggere lato catalogo. Klarna UNKNOWN, termini LEGAL_PAGE_MISSING. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Risultati e interventi richiesti](release/navbar-footer/MATRICE.md#controllo-degli-assortimenti-del-9-dicembre-2026)
