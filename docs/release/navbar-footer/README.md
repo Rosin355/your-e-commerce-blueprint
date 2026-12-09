@@ -1,0 +1,47 @@
+# Navigazione categorie e footer
+
+Candidato del 9 dicembre 2026. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La rilettura pubblica di Online Garden restituisce `index-Bz0gXnwG.js`. Il branch parte da `9e38c1b66499b0bac4d05d9100bb55dbcbd49301`, che attesta quel bundle. Il workflow Marco `1b61444` rimane su un ramo separato. [Verbale della baseline](../editor-botanico-marco/fix-notifiche-hud/VERBALE.md)
+
+## Indicazioni per design e contenuti
+
+Su desktop le due promozioni lasciano spazio a carte fotografiche uniformi. Esterno presenta sei sottocategorie, Rose quattro. Frutto affianca il proprio gruppo alle tre collezioni autonome. Per le categorie autonome il collegamento principale apre direttamente la collezione e la griglia permette di esplorare gli altri reparti. Sotto 1280 px il menu laterale espande un solo gruppo alla volta. Il collegamento della prima carta apre la categoria genitore.
+
+Il registro contiene didascalia integrale, chiave Shopify, originale, asset finale, dimensioni e alternative fotografiche. Sono state confrontate 30 immagini nelle 15 cartelle pertinenti. La foto di Esterno è quella già utilizzata per «Vivere l’esterno». Per Frutto, privo di cartella genitore, è stata riutilizzata la foto storica del reparto. Per Bulbi è stato recuperato lo scatto già associato a «Bulbi stagionali». I JPEG restano disponibili come fallback. Gli originali rimangono in Drive. [Matrice categorie e registro fotografie](MATRICE.md)
+
+Fonte redazionale `categorie(Foglio1).csv`, SHA-256 `8a4afc2e775acb4969766767bbf9f9fdbab5578167a01de9f3fd9b033ca451e9`. La voce «rose gradifiore» usa il nome concordato «Rose grandiflore». Il registro riporta la grafia delle cartelle effettive anche dove differisce dal CSV. Le didascalie conservano il testo fornito, comprese «Gradiose» ed «esecuzioni semplici», da valutare in accettazione editoriale.
+
+La lettura Storefront del negozio ha confermato tutti i 18 handle su 56 collezioni restituite. Gli URL mantengono il formato pubblico `/collections/{handle}`. Conifere passa sotto Esterno. Sempreverdi, Rampicanti / arbusti a spalliera, Vasi da esterno, Accessori e Altre categorie restano accessibili dal footer. La presenza di una collezione attesta la destinazione, mentre l’assortimento può cambiare.
+
+## Informazioni legali e pagamenti
+
+| Voce | Esito | Comportamento |
+|---|---|---|
+| Privacy Policy | Destinazione esterna pubblicata già in registro | Link esistente |
+| Termini e condizioni di vendita | LEGAL_PAGE_MISSING. Shopify restituisce termsOfService nullo e nessuna pagina Storefront corrispondente | La sezione Informazioni leggerà il collegamento dal registro dopo l’approvazione |
+| Cookie Policy, spedizioni, resi | Percorsi riservati nel registro esistente | Attivazione dopo disponibilità di una destinazione approvata |
+| Contatti | Pagina interna e indirizzo email già in uso | Entrambi accessibili |
+| Pagamenti | acceptedCardBrands indica Visa, Mastercard, American Express. supportedDigitalWallets indica Apple Pay, Google Pay e Shop Pay | Sei SVG ufficiali acquisiti dal CDN Shopify, serviti localmente. La disponibilità finale dipende dal checkout e dal dispositivo |
+| Klarna | Attivazione non attestata | Escluso dal footer |
+
+Il registro legale è in `src/config/legal.ts`. I loghi si trovano in `public/images/payments`; origine `cdn.shopify.com/shopifycloud/shopify/assets/payment_icons/`. Prima di modificare i marchi rileggere le impostazioni del negozio. [Registro legale](../../../src/config/legal.ts)
+
+## Verifica tecnica e schermate
+
+Typecheck e build Vite superati. La build segnala anche chunk superiori a 500 kB. Playwright Chromium ha superato 24 prove su menu, contenuti, href, immagini decodificate, footer, ricerca, account, carrello vuoto, Admin e PDP con fixture Dalia e Yucca. Le prove hanno bloccato la rete esterna. Il logo ospitato da Lovable e i font remoti possono risultare assenti nelle catture locali. La verifica account copre la navigazione pubblica alla rotta riservata. Per riprodurre usare `npm run test:editor-browser -- navigation-footer pdp-description editor.spec --workers=2`; la variabile opzionale `NAV_EVIDENCE` indica la directory di salvataggio.
+
+| Viewport | LCP locale su Contatti | CLS osservato prima del menu | Menu | Footer |
+|---:|---:|---:|---|---|
+| 390 | 460 ms | 0 | [Menu mobile](evidenze/menu-390.png) | [Footer mobile](evidenze/footer-390.png) |
+| 768 | 648 ms | 0,00043 | [Menu tablet](evidenze/menu-768.png) | [Footer tablet](evidenze/footer-768.png) |
+| 1280 | 412 ms | 0,00132 | [Menu desktop](evidenze/menu-1280.png) | [Footer desktop](evidenze/footer-1280.png) |
+| 1440 | 224 ms | 0,00110 | [Menu ampio](evidenze/menu-1440.png) | [Footer ampio](evidenze/footer-1440.png) |
+
+Misura di laboratorio su Vite locale, una navigazione per larghezza. I valori sul traffico reale richiedono una rilevazione successiva al rilascio. Le 18 WebP pesano complessivamente 441.932 byte, da 10.166 a 46.948 byte ciascuna. Le 18 JPEG pesano 510.154 byte complessivi. Ogni carta richiede un solo formato. Il menu crea le immagini soltanto all’apertura.
+
+## Accettazione cliente, rilascio e ripristino
+
+1. Confermare i diritti d’uso degli scatti selezionati e verificare ritaglio, leggibilità e didascalie sulla matrice. Registrare eventuali correzioni editoriali.
+2. Nella preview desktop aprire Esterno, Rose e Frutto con mouse e tastiera. Verificare ingresso nel pannello, focus visibile, tasto Escape e assenza di sovrapposizioni ai controlli. Da telefono e tablet aprire una categoria, seguire una carta e verificare la chiusura del menu.
+3. Controllare sei marchi, Privacy, contatti e categorie storiche. Verificare Dalia, Yucca e apertura del carrello. Rileggere la policy di vendita se il titolare fornisce una nuova destinazione.
+4. Dopo autorizzazione, allestire la preview Lovable dalla baseline pubblicata con il solo commit navbar/footer. Verificare il diff rispetto alla versione pubblica e fermarsi se comprende Admin, PDP o altri delta. Conservare l’identificativo della versione pubblicata prima di un singolo Publish frontend.
+5. Rileggere il bundle e controllare immagini, URL, header e footer su mobile e desktop. In caso di regressione ripristinare la precedente versione frontend verificata oppure annullare il solo commit su quella stessa base e ripubblicare previa autorizzazione. Verificare di nuovo ricerca, menu, account e carrello. Il rollback interessa esclusivamente gli asset e il codice frontend.

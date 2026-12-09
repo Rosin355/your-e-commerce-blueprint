@@ -25,7 +25,7 @@ export const PRIVACY_POLICY = {
 export const LEGAL_POLICIES = [
   PRIVACY_POLICY,
   { path: "/cookie-policy", label: "Cookie Policy", publication: "unavailable" },
-  { path: "/termini-e-condizioni", label: "Termini e condizioni", publication: "unavailable" },
+  { path: "/termini-e-condizioni", label: "Termini e condizioni di vendita", publication: "unavailable" },
   { path: "/spedizioni", label: "Spedizioni e consegne", publication: "unavailable" },
   { path: "/resi-e-rimborsi", label: "Resi e rimborsi", publication: "unavailable" },
 ] as const satisfies readonly LegalPolicy[];
@@ -33,3 +33,5 @@ export const LEGAL_POLICIES = [
 export const PUBLIC_LEGAL_LINKS = LEGAL_POLICIES.filter(
   (policy) => policy.publication === "external",
 );
+
+export const SALES_TERMS_PATH = "/termini-e-condizioni";

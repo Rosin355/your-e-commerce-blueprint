@@ -1,0 +1,119 @@
+[
+  {
+    "label": "Piante da esterno",
+    "handle": "piante-da-esterno",
+    "caption": "Trasforma balconi e giardini in un’oasi di natura rigogliosa",
+    "alt": "Arbusti del giardino",
+    "children": [
+      {
+        "label": "Alberi",
+        "handle": "alberi",
+        "caption": "Alberi robusti e maestosi per regalare ombra e valore al paesaggio",
+        "alt": "Viale di alberi in fiore"
+      },
+      {
+        "label": "Arbusti",
+        "handle": "arbusti",
+        "caption": "Arbusti resistenti per creare siepi rigogliose, volume e privacy",
+        "alt": "Arbusti fioriti lungo il prato"
+      },
+      {
+        "label": "Conifere",
+        "handle": "conifere",
+        "caption": "Conifere eleganti e resistenti, perfette per struttura e verde tutto l'anno",
+        "alt": "Pigne tra gli aghi di conifera"
+      },
+      {
+        "label": "Piante da siepe",
+        "handle": "piante-da-siepe",
+        "caption": "Piante sempreverdi o spoglianti per delimitare e proteggere spazi",
+        "alt": "Filare di siepi verdi"
+      },
+      {
+        "label": "Erbacee e graminacee",
+        "handle": "erbacee-perenni-graminacee",
+        "caption": "Gradiose spighe ed erbe leggere che danzano al vento",
+        "alt": "Fiori di erbacee perenni"
+      },
+      {
+        "label": "Aromatiche",
+        "handle": "aromatiche",
+        "caption": "Piante aromatiche per uso culinario, ornamentale e cosmetico.",
+        "alt": "Erbe aromatiche in vaso"
+      }
+    ]
+  },
+  {
+    "label": "Rampicanti",
+    "handle": "rampicanti",
+    "caption": "Varietà sempreverdi e spoglianti adatte ad arrampicarsi su sostegni.",
+    "alt": "Grappoli di glicine",
+    "children": []
+  },
+  {
+    "label": "Rose",
+    "handle": "rose",
+    "caption": "Rose robuste e selezionate, perfette per vasi, bordure e giardini",
+    "alt": "Corolle di rosa",
+    "children": [
+      {
+        "label": "Rose paesaggistiche",
+        "handle": "rose-paesaggistiche",
+        "caption": "Rose facilissime da coltivare, senza potature complesse e super resistenti.",
+        "alt": "Rose screziate in gruppo"
+      },
+      {
+        "label": "Rose grandiflore",
+        "handle": "rose-fiore-grande",
+        "caption": "Rose a stelo lungo ideali per fiori recisi",
+        "alt": "Rosa rossa a stelo lungo"
+      },
+      {
+        "label": "Rose rampicanti",
+        "handle": "rose-rampicanti",
+        "caption": "Rose vigorose a crescita rapida per ricoprire pergole, muri e archi",
+        "alt": "Rami di rose rosa in fiore"
+      },
+      {
+        "label": "Rose a cespuglio",
+        "handle": "rose-cespuglio",
+        "caption": "Cespugli compatti e ordinati, facili da coltivare in aiuole o vasi",
+        "alt": "Cespuglio di rose in fiore"
+      }
+    ]
+  },
+  {
+    "label": "Bulbi da fiore",
+    "handle": "bulbi",
+    "caption": "Bulbi di altissima qualità per fioriture esplosive ed esecuzioni semplici.",
+    "alt": "Bulbi stagionali",
+    "children": []
+  },
+  {
+    "label": "Piante da frutto",
+    "handle": "piante-da-frutto",
+    "caption": "Alberi e arbusti da frutto robusti, pronti per la produzione.",
+    "alt": "Alberi da frutto",
+    "children": [
+      {
+        "label": "Alberi da frutto",
+        "handle": "alberi-da-frutto",
+        "caption": "Alberi innestati ad alta produttività per frutteti domestici o professionali",
+        "alt": "Frutti sui rami"
+      },
+      {
+        "label": "Piccoli frutti",
+        "handle": "piccoli-frutti",
+        "caption": "Varietà di mirtilli, lamponi, more, ribes e fragole ad alta resa.",
+        "alt": "Grappoli di piccoli frutti"
+      }
+    ]
+  },
+  {
+    "label": "Grasse e succulente",
+    "handle": "piante-grasse-succulente",
+    "caption": "Cactacee e succulente da esterno ed interno a bassa manutenzione.",
+    "alt": "Rosette di succulente",
+    "children": []
+  }
+]
