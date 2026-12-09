@@ -21,7 +21,7 @@ Asset in `public/images/navigation`, 416 × 260 px. I nomi delle cartelle sono q
 | Piante da frutto | Alberi e arbusti da frutto robusti, pronti per la produzione. | Sito | src/assets/categories/alberi-da-frutto.jpg | piante-da-frutto.webp / .jpg | [/collections/piante-da-frutto](https://onlinegarden.it/collections/piante-da-frutto) |
 | Alberi da frutto | Alberi innestati ad alta produttività per frutteti domestici o professionali | frutti alberi | iStock-487108266.jpg | alberi-da-frutto.webp / .jpg | [/collections/alberi-da-frutto](https://onlinegarden.it/collections/alberi-da-frutto) |
 | Piccoli frutti | Varietà di mirtilli, lamponi, more, ribes e fragole ad alta resa. | piccoli frurrti | bru-no-berry-3536525.jpg | piccoli-frutti.webp / .jpg | [/collections/piccoli-frutti](https://onlinegarden.it/collections/piccoli-frutti) |
-| Grasse e succulente | Cactacee e succulente da esterno ed interno a bassa manutenzione. | piante grasse | iStock-2037890174.jpg | piante-grasse-succulente.webp / .jpg | [/collections/piante-grasse-succulente](https://onlinegarden.it/collections/piante-grasse-succulente) |
+| Grasse e succulente | Cactacee e succulente da esterno ed interno a bassa manutenzione. | piante grasse | iStock-2037890174.jpg | piante-grasse-succulente.webp / .jpg | [/collections/piante-da-interno-piante-grasse-e-succulente](https://onlinegarden.it/collections/piante-da-interno-piante-grasse-e-succulente) |
 
 ## Registro delle alternative
 
@@ -76,3 +76,41 @@ Originali forniti dal titolare su Drive. I nomi file indicano la provenienza dis
 | iStock-2228815989.jpg | oliakolvitz, Getty Images |
 | iStock-2273270660.jpg | Anastasiia Sapozhnikova, Getty Images |
 | iStock-1188064565.jpg | Joachim Heller, Getty Images/iStockphoto |
+
+## Controllo degli assortimenti del 9 dicembre 2026
+
+Lettura Storefront paginata di 56 collezioni. La colonna dei conteggi riporta prima i prodotti Shopify e poi le card renderizzate. Il test apre la pagina del candidato, carica tutte le pagine e confronta ordine, titolo e URL prodotto con una seconda lettura Storefront. L’H1 coincide con il titolo Shopify (il CSS applica le maiuscole). Sono state verificate le appartenenze dichiarate dai prodotti. Un prodotto può comparire in più raccolte.
+
+| Carta | URL della route e handle canonico | ID Shopify (gid://shopify/Collection/…) | Titolo Shopify e H1 | Prodotti API / pagina | Primi prodotti e handle delle loro appartenenze |
+|---|---|---:|---|---:|---|
+| Piante da esterno | `/collections/piante-da-esterno` | 712003354964 | Piante da esterno | 557 / 557 | Lavandula angustifolia - Lavanda Officinale (piante-da-esterno, aromatiche)<br>Lagerstroemia Indica Black Solitaire Mystic Magenta - Lagestroemia (piante-da-esterno, arbusti) |
+| Alberi | `/collections/alberi` | 717815251284 | Alberi | 25 / 25 | Robinia margaretta Georgia da Torino (piante-da-esterno, alberi)<br>Fagus Sylvatica - Faggio Europeo (piante-da-esterno, alberi) |
+| Arbusti | `/collections/arbusti` | 717815218516 | Arbusti | 532 / 532 | Lagerstroemia Indica Black Solitaire Mystic Magenta - Lagestroemia (piante-da-esterno, arbusti)<br>Cotinus Coggygria Royal Purple - Albero Della Nebbia (piante-da-esterno, arbusti) |
+| Conifere | `/collections/conifere` | 717815415124 | Conifere | 57 / 57 | Picea Abies Inversa (conifere)<br>Cedrus Atlantica Horstmann Silberspitz Cedro (conifere) |
+| Piante da siepe | `/collections/piante-da-siepe` | 717815316820 | Piante da siepe | 69 / 69 | Osmanthus Armatus - Osmanto (piante-da-esterno, arbusti, piante-da-siepe)<br>Euonymus Japonica Benkomasaki - Evonimo (piante-da-esterno, arbusti, piante-da-siepe) |
+| Erbacee e graminacee | `/collections/erbacee-perenni-graminacee` | 717815284052 | Erbacee perenni e graminacee | 42 / 42 | Carex Morrowii Ice Dance - Carice (piante-da-esterno, erbacee-perenni-graminacee)<br>Liriope Muscari Gold Banded (piante-da-esterno, erbacee-perenni-graminacee) |
+| Aromatiche | `/collections/aromatiche` | 712003879252 | Aromatiche da esterno | 9 / 9 | Lavandula angustifolia - Lavanda Officinale (piante-da-esterno, aromatiche)<br>Salvia officinalis - Salvia a Foglia Stretta (piante-da-esterno, aromatiche) |
+| Rampicanti | `/collections/rampicanti` | 712003420500 | Rampicanti | 2 / 2 | Rhyncospermum Jasminoides - Falso Gelsomino h 200 cm - Vaso 24 cm (rampicanti)<br>Rhyncospermum Jasmeinoides - Falso Gelsomino h130 cm - Vaso 19 cm (rampicanti) |
+| Rose | `/collections/rose` | 708266230100 | Rose | 75 / 75 | Rosa The Fairy (rose)<br>Rosa Maizner Fastnacht (rose) |
+| Rose paesaggistiche | `/collections/rose-paesaggistiche` | 717815152980 | Rose paesaggistiche | 0 / 0 | Nessun prodotto |
+| Rose grandiflore | `/collections/rose-fiore-grande` | 717815185748 | Rose a fiore grande | 0 / 0 | Nessun prodotto |
+| Rose rampicanti | `/collections/rose-rampicanti` | 712003551572 | Rose rampicanti | 0 / 0 | Nessun prodotto |
+| Rose a cespuglio | `/collections/rose-cespuglio` | 712003518804 | Rose cespuglio | 0 / 0 | Nessun prodotto |
+| Bulbi da fiore | `/collections/bulbi` | 712003912020 | Bulbi | 21 / 21 | Lilium "Giglio Apple Pie" - Bulbo Perenne Profumato (bulbi-gigli, bulbi)<br>Bulbo di Dalia "Red King" - Fiori Rossi Grandi (bulbi-dalie, bulbi) |
+| Piante da frutto | `/collections/piante-da-frutto` | 712003617108 | Piante da frutto | 137 / 137 | Prunus Avium Giorgia - Ciliegio (piante-da-frutto)<br>Fico Brogiotto Nero - Certificato Frutcert (piante-da-frutto) |
+| Alberi da frutto | `/collections/alberi-da-frutto` | 712003715412 | Alberi da frutto | 1 / 1 | Ficus Benjamina: Il Classico Fico Piangente da Appartamento (piante-da-interno-piante-da-appartamento, alberi-da-frutto) |
+| Piccoli frutti | `/collections/piccoli-frutti` | 712003682644 | Piccoli frutti | 1 / 1 | Myrtillocactus: Il Fascino del Mirtillo Cactus Messicano (piante-da-interno-piante-grasse-e-succulente, piccoli-frutti) |
+| Grasse e succulente | `/collections/piante-da-interno-piante-grasse-e-succulente` | 708265574740 | Piante da Interno > Piante Grasse e Succulente | 43 / 43 | Euphorbia Enopla - Pianta Succulenta Scultorea da Interno (piante-da-interno-piante-grasse-e-succulente)<br>Mammillaria Camptotricha Var Marnier-Lapostollei: Il Cactus Elegante del Messico (piante-da-interno-piante-grasse-e-succulente) |
+
+### Interventi da revisionare nel catalogo
+
+| Destinazione | Evidenza | Intervento del titolare |
+|---|---|---|
+| Grasse e succulente | Il precedente handle `piante-grasse-succulente` ha zero prodotti. La collezione storica dedicata contiene 43 prodotti | Mapping della card corretto. La vecchia URL resta raggiungibile. Verificare se occorrono ulteriori succulente da esterno |
+| Rose paesaggistiche, grandiflore, rampicanti, a cespuglio | Tutte e quattro le collezioni sono pubbliche e vuote. La raccolta madre ha 75 prodotti, tra cui articoli descritti come paesaggistici o rampicanti | Rivedere le regole o le assegnazioni di ogni sottocollezione. Confermare le cultivar prima di assegnarle |
+| Alberi da frutto | Unico membro Ficus Benjamina, presente anche nelle piante da appartamento. La madre contiene ciliegi e peri | Validare la rimozione dell’ornamentale e la selezione degli alberi produttivi |
+| Piccoli frutti | Unico membro Myrtillocactus, presente anche tra le succulente. La madre contiene Vaccinium e Ribes | Validare i frutti di bosco da assegnare e la rimozione del cactus |
+| Rampicanti | Due prodotti nel gruppo omonimo. La raccolta separata «Rampicanti / arbusti a spalliera» ha 49 membri | Confermare l’assortimento desiderato prima di includere anche gli arbusti |
+| Bulbi | La raccolta madre contiene 21 prodotti. Esistono collezioni distinte per dalie, iris e altri generi | Verificare se la madre deve comprendere tutte le sottocollezioni |
+
+La route usa l’handle richiesto direttamente in `collection(handle:)`. La pagina applica soltanto l’esclusione preesistente dei due prodotti di test; nessuno era presente negli assortimenti verificati. La pagina distingue collezione assente, errore API e collezione vuota e richiede un clic esplicito per aprire il catalogo generale.

@@ -85,7 +85,7 @@
   {
     "label": "Bulbi da fiore",
     "handle": "bulbi",
-    "caption": "Bulbi di altissima qualità per fioriture esplosive ed coltivazione semplice.",
+    "caption": "Bulbi di altissima qualità per fioriture spettacolari e una coltivazione semplice.",
     "alt": "Bulbi stagionali",
     "children": []
   },
@@ -111,7 +111,8 @@
   },
   {
     "label": "Grasse e succulente",
-    "handle": "piante-grasse-succulente",
+    "handle": "piante-da-interno-piante-grasse-e-succulente",
+    "imageHandle": "piante-grasse-succulente",
     "caption": "Cactacee e succulente da esterno ed interno a bassa manutenzione.",
     "alt": "Rosette di succulente",
     "children": []

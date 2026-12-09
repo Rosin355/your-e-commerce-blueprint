@@ -1,3 +1,4 @@
+import { usePaymentLogos } from "@/lib/storefrontPayments";
 import { PaymentInformation } from "./storefront/PaymentInformation";
 import navigationCategories from "@/config/navigationCategories.json";
 import { CATEGORIES, collectionHref } from "@/config/categories";
@@ -5,6 +6,7 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, CONTACT_PATH, PUBLIC_LEGAL_LINKS, SA
 import { Link } from "react-router-dom";
 
 export const Footer = () => {
+  const payments = usePaymentLogos();
   const legacyLinks = CATEGORIES.flatMap(group => [group, ...group.links])
     .filter(link => ["conifere", "all", "sempreverdi", "rampicanti-arbusti-spalliera", "vasi-da-esterno", "accessori"].includes(link.handle));
   const categories = [...navigationCategories, ...legacyLinks];
@@ -73,8 +75,7 @@ export const Footer = () => {
             <section aria-label="Pagamenti sicuri" className="space-y-2">
               <h3 className="font-semibold text-foreground">Pagamenti sicuri</h3>
               <ul className="flex flex-wrap gap-2">
-                {[["visa", "Visa"], ["master", "Mastercard"], ["american_express", "American Express"],
-                  ["apple_pay", "Apple Pay"], ["google_pay", "Google Pay"], ["shopify_pay", "Shop Pay"]].map(([file, label]) => (
+                {payments.map(({ file, label }) => (
                   <li key={file}><img src={`/images/payments/${file}.svg`} alt={label} width={38} height={24} loading="lazy" /></li>
                 ))}
               </ul>

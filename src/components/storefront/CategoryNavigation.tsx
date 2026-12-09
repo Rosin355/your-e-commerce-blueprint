@@ -5,10 +5,10 @@ import categories from "@/config/navigationCategories.json";
 import { collectionHref } from "@/config/categories";
 
 type Group = typeof categories[number];
-type Category = Omit<Group, "children">;
+type Category = Omit<Group, "children" | "imageHandle"> & { imageHandle?: string };
 
 function CategoryCard({ category, compact, close }: { category: Category; compact?: boolean; close: () => void }) {
-  const path = `/images/navigation/${category.handle}`;
+  const path = `/images/navigation/${category.imageHandle ?? category.handle}`;
   return (
     <Link to={collectionHref(category.handle)} onClick={close}
       className={`group min-w-0 rounded-lg text-foreground hover:text-primary focus-visible:ring-2 focus-visible:ring-primary ${compact ? "flex items-center gap-3 p-2" : "block"}`}>

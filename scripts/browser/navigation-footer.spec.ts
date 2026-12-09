@@ -58,7 +58,7 @@ for (const width of [390, 768, 1280, 1440]) {
       await expect(page.getByRole("button", {name:"Piante da esterno", exact:true})).toBeFocused();
     } else {
       await page.locator("#mobile-category-links a").first().click();
-      await expect(page).toHaveURL(/collections\/piante-grasse-succulente/);
+      await expect(page).toHaveURL(/collections\/piante-da-interno-piante-grasse-e-succulente/);
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await page.goto("/contatti");
     }

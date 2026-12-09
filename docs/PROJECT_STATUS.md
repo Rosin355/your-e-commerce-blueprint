@@ -1,3 +1,7 @@
+## 9 dicembre 2026 · Fix assortimenti e pagamenti del footer in preview
+
+Confrontati 18 assortimenti Shopify con le card prodotto. Corretta la destinazione delle succulente e la didascalia Bulbi. Footer collegato a paymentSettings con cache per negozio. Quattro sottocollezioni Rose vuote e due assegnazioni Frutto da correggere lato catalogo. Klarna UNKNOWN, termini LEGAL_PAGE_MISSING. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Risultati e interventi richiesti](release/navbar-footer/MATRICE.md#controllo-degli-assortimenti-del-9-dicembre-2026)
+
 ## 9 dicembre 2026 · Preparazione import Navbar/Footer in preview
 
 Bundle pubblico confermato `index-Bz0gXnwG.js`. Due correzioni editoriali predisposte sul branch dedicato. **PREVIEW_READY.** Verificati 18 collegamenti, sei loghi e tre viewport sulla preview Lovable. Bundle pubblico confermato dopo la prova. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Checklist cliente](release/navbar-footer/CHECKLIST-CLIENTE.md)

@@ -35,3 +35,10 @@ Build applicativa del ramo `dc35235`. Le 18 destinazioni sono state aperte dal m
 | Piante da frutto | [390 px](evidenze/preview/menu-390-5.jpg) | [1280 px](evidenze/preview/menu-1280-5.jpg) | [1440 px](evidenze/preview/menu-1440-5.jpg) |
 | Grasse e succulente | [390 px](evidenze/preview/menu-390-6.jpg) | [1280 px](evidenze/preview/menu-1280-6.jpg) | [1440 px](evidenze/preview/menu-1440-6.jpg) |
 | Footer | [390 px](evidenze/preview/footer-390.jpg) | [1280 px](evidenze/preview/footer-1280.jpg) | [1440 px](evidenze/preview/footer-1440.jpg) |
+
+## Accettazione delle correzioni
+
+1. Aprire «Grasse e succulente» e verificare le 43 schede del campione del 9 dicembre. Aprire Rose rampicanti e verificare il messaggio di collezione vuota. Usare la matrice per approvare le correzioni di assortimento in Shopify separatamente.
+2. Confermare la didascalia Bulbi e i marchi del footer. Per verificare Klarna aprire Shopify Admin → Impostazioni → Pagamenti → Shopify Payments → Gestisci. Registrare lo stato esplicito del metodo, negozio, mercato e data. Una verifica positiva permette l’inserimento del logo ufficiale.
+3. Per attivare i termini, il titolare approva il testo, apre Impostazioni → Informative → Termini e condizioni del servizio e pubblica il testo approvato. Verificare che Storefront restituisca l’URL della policy del negozio, che l’URL risponda con il testo approvato e coincida con quello esposto nel checkout. Aggiornare la pubblicazione nel registro legale del frontend e verificare il link da Informazioni.
+4. Approvare o sostituire le cinque foto iStock elencate sopra prima di qualsiasi Publish.
