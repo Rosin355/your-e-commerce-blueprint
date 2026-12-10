@@ -51,7 +51,8 @@ export function DesktopCategories({ closeSearch }: { closeSearch: () => void }) 
       {categories.map(group => {
         const expanded = active === group;
         // I gruppi piccoli affiancano le collezioni autonome per mantenere carte della stessa scala.
-        const cards = group.children.length >= 4 ? group.children : group.children.length
+        const cards = group.handle === "piante-da-interno-piante-grasse-e-succulente" ? [group]
+          : group.children.length >= 4 ? group.children : group.children.length
           ? [group, ...group.children, ...categories.filter(other => !other.children.length)]
           : [group, ...categories.filter(other => other !== group)];
         return (
@@ -70,7 +71,7 @@ export function DesktopCategories({ closeSearch }: { closeSearch: () => void }) 
                   <Link to={collectionHref(group.handle)} onClick={close} className="mb-4 inline-flex items-center gap-2 font-heading text-2xl font-semibold text-primary-dark hover:underline">
                     {group.label}<ArrowRight size={20} aria-hidden="true" />
                   </Link>
-                  <div className={`grid gap-4 ${cards.length === 4 ? "grid-cols-4" : "grid-cols-6"}`}>
+                  <div className={`grid gap-4 ${cards.length === 1 ? "grid-cols-1 max-w-xs" : cards.length === 4 ? "grid-cols-4" : "grid-cols-6"}`}>
                     {group.children.length === 2 && <>
                       <p className="col-span-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Piante da frutto</p>
                       <p className="col-span-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Altre collezioni</p>
