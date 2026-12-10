@@ -1,5 +1,13 @@
 # Navigazione categorie e footer
 
+## Attivazione delle quattro destinazioni Rose · 10 dicembre 2026
+
+Sul candidato verificato `4720ee8` sono state rimosse esclusivamente le quattro proprietà di fallback da `src/config/navigationCategories.json`. Ogni card punta al proprio handle canonico. La voce madre continua ad aprire `/collections/rose`. Le collezioni sono popolate sul canale del sito. La [matrice aggiornata](MATRICE.md) registra conteggi, sorgenti e campioni.
+
+**Esito delle verifiche.** Typecheck e build superati. 16 test Node e 28 prove browser di regressione superati, inclusi menu a 390, 768, 1280 e 1440 px, tastiera, workflow Marco, PDP, carrello e footer. Altre cinque prove browser sul candidato hanno confrontato il titolo della pagina, il numero di prodotti, tutti i titoli e i relativi link con una lettura indipendente della Storefront API per ciascuna figlia e per la madre.
+
+Per importare l’intero candidato in preview resta valido il piano selettivo su eea309d descritto sotto. Se la preview contiene già esattamente 4720ee8, il delta applicativo successivo riguarda solo il JSON della navigazione. Per annullare la sola attivazione Rose ripristinare quel file da 4720ee8 in preview. Il controllo finale comprende il link madre e le quattro figlie a 390 e 1280 px. La produzione richiede un’autorizzazione separata.
+
 ## Candidato decisioni cliente · 9 dicembre 2026
 
 **CLIENT_DECISIONS_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il punto di partenza è la revisione sorgente Lovable `eea309dbfdd89478f336b2ef9dcaea8731d45f73`. Il suo ref interno non è disponibile nel repository GitHub. Il commit specchio `f44d622` ricostruisce il suo albero da `dc7efce` tramite il diff ufficiale Lovable. I contenuti dei sei file del diff sono stati confrontati con la lettura alla revisione pubblicata. Il workflow guidato e la gestione dell’autenticazione appartengono già alla baseline.

@@ -1,3 +1,7 @@
+## 10 dicembre 2026 · Attivazione sottocollezioni Rose sul candidato
+
+Ripristinate le quattro destinazioni canoniche sul candidato Navbar/Footer derivato da 4720ee8. Admin/Storefront: paesaggistiche 20/20, cespuglio 39/38, fiore grande 9/8, rampicanti 30/28, madre 78/75. Le sorgenti espongono selezioni esplicite e condizioni vuote. [Matrice, prove e istruzioni di preview](release/navbar-footer/README.md). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
 ## 9 dicembre 2026 · Decisioni cliente Navbar/Footer
 
 **CLIENT_DECISIONS_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Candidato preparato sulla sorgente Lovable eea309d, con workflow Marco già incluso. Confermati i cinque asset forniti dal cliente, il fallback delle quattro Rose manuali vuote alla madre e la voce Termini subordinata alla policy Shopify. LEGAL_PAGE_MISSING e Klarna UNKNOWN. Verifiche locali superate. Import in preview e Publish ancora da eseguire. [Registro, test e piano selettivo](release/navbar-footer/README.md)

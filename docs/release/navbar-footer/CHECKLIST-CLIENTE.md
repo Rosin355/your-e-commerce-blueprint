@@ -1,6 +1,12 @@
 # Collaudo della preview Navbar/Footer
 
-## Decisioni vigenti e collaudo da eseguire sulla nuova preview
+## Collaudo vigente · 10 dicembre 2026
+
+- [x] Lettura Admin e Storefront completata sulle quattro figlie. Conteggi, esempi e condizioni effettive sono nella [matrice](MATRICE.md).
+- [ ] In preview, a 390 e 1280 px, aprire Rose e selezionare singolarmente Paesaggistiche, A cespuglio, Grandiflore e Rampicanti. Confrontare URL, titolo e prodotti con la matrice. Ripetere da tastiera.
+- [ ] Aprire il collegamento principale Rose e verificare la raccolta madre. Controllare foto, didascalie, carrello e footer. Registrare la revisione della preview prima dell’eventuale autorizzazione al Publish.
+
+## Decisioni e collaudo storici del 9 dicembre
 
 - [x] Cinque foto consegnate dal cliente e approvate dal titolare per l’uso. Provenienza e stato documentale sono nella matrice.
 - [x] Quattro card Rose temporaneamente collegate alla madre. Ogni card mantiene la propria identità.

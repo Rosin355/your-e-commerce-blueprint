@@ -1,6 +1,20 @@
 # Categorie, fotografie e destinazioni
 
-## Registro vigente · decisioni del titolare del 9 dicembre 2026
+## Destinazioni Rose vigenti · 10 dicembre 2026
+
+| Card | Destinazione effettiva | Prodotti Admin | Prodotti Storefront | Esempio verificato sul canale del sito |
+|---|---|---:|---:|---|
+| Rose paesaggistiche | /collections/rose-paesaggistiche | 20 | 20 | Rosa Meidiland Knoch Out Bianca - Paesaggistica |
+| Rose a cespuglio | /collections/rose-cespuglio | 39 | 38 | Rosa Maizner Fastnacht, descritta anche come cespuglio ornamentale |
+| Rose grandiflore | /collections/rose-fiore-grande | 9 | 8 | Rosa Principessa Margaret, descritta con grandi fiori doppi |
+| Rose rampicanti | /collections/rose-rampicanti | 30 | 28 | Rosa Florentina - Rampicante |
+| Rose (madre) | /collections/rose | 78 | 75 | Rosa The Fairy |
+
+Lettura del 10 dicembre. Admin riporta conteggi EXACT. Sul canale Storefront del sito ogni handle restituisce il titolo atteso e un elenco pubblico completo. Tutti i titoli delle quattro sottocollezioni identificano rose. I campioni sopra documentano la pertinenza editoriale. I conteggi per collezione possono includere le stesse cultivar.
+
+**Condizioni osservate.** Per ciascuna figlia Shopify Admin restituisce una `CollectionConditionsSource`, inclusione ed esclusione con `matchType: ALL`, entrambe con `conditions: []`. Le selezioni esplicite di inclusione contengono prodotti. La madre espone anch’essa selezioni, nessuna condizione e `matchType: null` per l’inclusione. Il tipo della sorgente da solo non attesta una regola automatica per tag, titolo o altro attributo. La causa dello scarto Admin/Storefront non è stata attribuita.
+
+## Registro storico · decisioni del titolare del 9 dicembre 2026
 
 Il campo `handle` identifica la collezione Shopify e la fotografia. La sola destinazione della card usa `fallbackCollectionHandle` quando valorizzato. La lettura Shopify Admin ha restituito conteggi esatti e nessuna sorgente di condizioni per le quattro sottocollezioni manuali. Storefront le espone tutte e quattro senza prodotti.
 

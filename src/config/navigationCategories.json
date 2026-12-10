@@ -59,28 +59,24 @@
       {
         "label": "Rose paesaggistiche",
         "handle": "rose-paesaggistiche",
-        "fallbackCollectionHandle": "rose",
         "caption": "Rose facilissime da coltivare, senza potature complesse e super resistenti.",
         "alt": "Rose screziate in gruppo"
       },
       {
         "label": "Rose grandiflore",
         "handle": "rose-fiore-grande",
-        "fallbackCollectionHandle": "rose",
         "caption": "Rose a stelo lungo ideali per fiori recisi",
         "alt": "Rosa rossa a stelo lungo"
       },
       {
         "label": "Rose rampicanti",
         "handle": "rose-rampicanti",
-        "fallbackCollectionHandle": "rose",
         "caption": "Rose vigorose a crescita rapida per ricoprire pergole, muri e archi",
         "alt": "Rami di rose rosa in fiore"
       },
       {
         "label": "Rose a cespuglio",
         "handle": "rose-cespuglio",
-        "fallbackCollectionHandle": "rose",
         "caption": "Cespugli compatti e ordinati, facili da coltivare in aiuole o vasi",
         "alt": "Cespuglio di rose in fiore"
       }

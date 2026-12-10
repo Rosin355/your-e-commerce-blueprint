@@ -82,7 +82,7 @@ for (const width of [390, 768, 1280, 1440]) {
   });
 }
 
-test("Le quattro card Rose conservano identità e foto e aprono la madre", async ({ page }) => {
+test("Le quattro card Rose conservano identità e foto e aprono ciascuna la propria collezione", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.route("**/*", route => new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort());
   const children = categories.find(group => group.handle === "rose")!.children;
@@ -94,7 +94,8 @@ test("Le quattro card Rose conservano identità e foto e aprono la madre", async
     const card = page.locator("#storefront-category-panel").getByRole("link").filter({ hasText: child.caption });
     await expect(card).toContainText(child.label);
     await expect(card.locator("img")).toHaveAttribute("src", "/images/navigation/" + child.handle + ".jpg");
-    await card.click();
-    await expect(page).toHaveURL(/\/collections\/rose$/);
+    await card.focus();
+    await card.press("Enter");
+    await expect(page).toHaveURL(url => url.pathname === "/collections/" + child.handle);
   }
 });
