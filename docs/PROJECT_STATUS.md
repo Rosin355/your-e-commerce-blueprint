@@ -1,3 +1,7 @@
+## 11 dicembre 2026 · Candidato homepage e pagina prodotto
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Branch `codex/trust-section-pdp` derivato dalla produzione documentata `3b30b58`. Verifiche responsive a 390, 768, 1280 e 1440 px, build, typecheck e nove prove browser PDP superate. Suite generale 776/796 sia sul candidato sia sulla baseline, con gli stessi venti fallimenti. Tre estratti del negozio riscontrati su Trustpilot. Il valore Google proviene dal mockup e il link del profilo dal cliente. Consegna GitHub per preview selettiva. [Prove, differenze e integrazione](release/trust-section-pdp/README.md).
+
 ## 9 dicembre 2026 · Riconciliazione del frontend pubblico
 
 **BLOCKED per il Publish.** Quattro rotte servono Bnluu7Fs, deployment UUID `14656fc2-f982-8af0-8578-41e8957d79ef`. Lovable indica una pubblicazione recente. Identificata nel JS la modifica del gestore autenticazione già conservata nel candidato. Mancano SHA sorgente attestato e conferma del ripristino dello snapshot attivo. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Evidenze, classificazione e rollback](release/navbar-footer/README.md#riconciliazione-produzione-del-9-dicembre-2026--blocked-per-il-publish)

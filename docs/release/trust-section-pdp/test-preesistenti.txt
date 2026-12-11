@@ -1,0 +1,20 @@
+not ok 163 - AI write route stays closed during the Level B canary
+not ok 164 - runtime context exposes only capability booleans and version; master OFF keeps operations closed
+not ok 176 - AI da fatti confermati: handler Editor, diagnosi per fase e nessun fallback riuscito
+not ok 177 - Scheda SEO: prenotazione per campo, descrizione e selezione strutturate e validazione server
+not ok 178 - Scheda SEO: valori inventati o indici fuori dominio scartati campo per campo
+not ok 179 - Scheda SEO: registro, permessi e prenotazione prevalgono sul payload
+not ok 180 - Scheda SEO: RPC assente conserva il servizio precedente, errore ambiguo blocca la richiesta
+not ok 185 - Rigenerazione mirata attraversa il medesimo handler e usa soltanto la prenotazione description
+not ok 186 - V3: la stessa revisione passa da grant, riserva e verifica di origine per Admin ed Editor
+not ok 10 - scripts/tests/admin-catalog-lifecycle.test.ts
+not ok 18 - scripts/tests/admin-editor-descriptions.test.ts
+not ok 19 - scripts/tests/admin-lifecycle-preview-snapshot.test.ts
+not ok 21 - scripts/tests/admin-operational-service.test.ts
+not ok 23 - scripts/tests/admin-product-assets.test.ts
+not ok 43 - scripts/tests/marco-workspace.test.ts
+not ok 49 - scripts/tests/shopify-create-batch.test.ts
+not ok 50 - scripts/tests/shopify-create-storage-scaleout.test.ts
+not ok 51 - scripts/tests/shopify-final-product-workflow.test.ts
+not ok 52 - scripts/tests/shopify-publication-manifest-builder.test.ts
+not ok 64 - scripts/tests/woo-archive-edge.test.ts

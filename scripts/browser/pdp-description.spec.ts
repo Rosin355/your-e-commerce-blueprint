@@ -76,7 +76,7 @@ test('la rotta prodotto carica descriptionHtml dalla query di dettaglio', async 
 
 for(const sample of ['dalia','yucca'])test('PDP con metafield effettivi · '+sample,async({page})=>{
   await page.goto('/scripts/browser/pdp-benefits.html?mode='+sample+'-live-fixture');
-  for(const name of ['Specifiche rapide','Origini e habitat','Conosci meglio la tua pianta','Cosa lo rende speciale','Come prendersene cura']){
+  for(const name of ['Specifiche rapide','Origini e habitat','Conosci meglio la tua pianta','Cosa lo rende speciale']){
     const section=page.getByRole('heading',{name,exact:true});
     await expect(section).toHaveCount(sample==='dalia'?1:0);
   }
@@ -87,11 +87,15 @@ for(const sample of ['dalia','yucca'])test('PDP con metafield effettivi · '+sam
     await expect(calendar.getByText('Rimuovere costantemente i fiori appassiti')).toBeVisible();
   }
   await expect(page.getByRole('region',{name:'Descrizione estesa'})).toBeVisible();
+  await page.getByRole('tab',{name:'Coltivazione'}).click();
+  await expect(page.getByRole('heading',{name:'Come prendersene cura'})).toHaveCount(sample==='dalia'?1:0);
 });
 
 test('i componenti opzionali accettano i valori della sola Yucca quando forniti al renderer',async({page})=>{
   await page.goto('/scripts/browser/pdp-benefits.html?mode=yucca-component-fixture');
-  for(const name of ['Specifiche rapide','Origini e habitat','Conosci meglio la tua pianta','Cosa lo rende speciale','Come prendersene cura'])
+  for(const name of ['Specifiche rapide','Origini e habitat','Conosci meglio la tua pianta','Cosa lo rende speciale'])
     await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();
+  await page.getByRole('tab',{name:'Coltivazione'}).click();
+  await expect(page.getByRole('heading',{name:'Come prendersene cura'})).toBeVisible();
   await expect(page.getByText('Dahlia x hortensis Glory')).toHaveCount(0);
 });

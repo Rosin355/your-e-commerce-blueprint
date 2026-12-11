@@ -1,4 +1,10 @@
 
+
+## 11 dicembre 2026 · Accettazione visuale del frontend cliente
+
+La sezione «Dicono di noi» segue le selezioni e il blocco editoriale. La barra superiore riporta i due marchi e le valutazioni. Sulla scheda prodotto i voti riguardano il negozio. Il riquadro pagamenti segue «Acquista ora». Il frame ha rapporto 345:361 e le miniature scorrono sotto la foto con frecce laterali. Sul catalogo reale cambiano foto, disponibilità e descrizione. Per il confronto sono disponibili il [riferimento originale](../release/trust-section-pdp/mockup-approvato.png), le [catture del candidato](../release/trust-section-pdp/README.md) e la [checklist cliente](../release/trust-section-pdp/CHECKLIST-CLIENTE.md).
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La sessione personale di Marco conserva lo stato precedente.
 ## Verifica delle sei destinazioni editoriali
 
 Confrontare Dalia e Yucca a 390 e 1280 px. Una, tre o più coppie verificate devono mantenere ordine e testo nelle Specifiche rapide. Origini, approfondimento botanico e cura hanno destinazioni indipendenti. Il testo sintetico di cura alimenta l’accordion e Curiosità usa il blocco dedicato. Una scheda può omettere uno qualsiasi di questi contenuti. Controllare separatamente i mesi della Dalia e quelli della Yucca, il grassetto e i paragrafi della descrizione, le FAQ e i benefici. [Dati e criteri UAT](../release/editor-botanico-marco/PARITA-DALIA.md)

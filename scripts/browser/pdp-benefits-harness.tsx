@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {emptyMarcoDocument, isMarcoHeading} from '../../supabase/functions/_shared/marco-sheet';
 import {marcoCatalogFields} from '../../src/adminv2/lib/marcoCatalog';
 import catalogSamples from '../tests/fixtures/pdp-parita-shopify.json';
@@ -52,4 +53,4 @@ if (mode === 'legacy' || mode === 'empty-html') {
   product.node.description = 'Prima riga.\nSeconda riga.';
   if (mode === 'empty-html') product.node.descriptionHtml = '<p> </p>';
 }
-createRoot(document.getElementById('root')!).render(<BrowserRouter><Pdp product={product} selectedVariant={null} setSelectedVariant={()=>{}} careInfoContent="Cura sintetica"/></BrowserRouter>);
+createRoot(document.getElementById('root')!).render(<QueryClientProvider client={new QueryClient()}><BrowserRouter><Pdp product={product} selectedVariant={null} setSelectedVariant={()=>{}} careInfoContent="Cura sintetica"/></BrowserRouter></QueryClientProvider>);

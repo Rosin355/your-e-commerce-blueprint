@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+import { formatRating, reviewSources } from "@/config/storeReviews";
+import { Star } from "lucide-react";
 
 type AnnouncementVariant = "hero" | "page";
 
@@ -11,13 +12,15 @@ export const HomeAnnouncementBar = ({ variant = "hero" }: { variant?: Announceme
 
   return (
     <div className={`${wrapperClassName} overflow-x-clip`}>
-      <div className="mx-auto flex h-8 max-w-[1600px] items-center justify-center px-3 text-center text-[10px] font-semibold uppercase tracking-[0.07em] sm:h-9 sm:px-4 sm:text-[12px] sm:tracking-[0.1em] md:text-[13px]">
-        <span className="inline-flex min-w-0 items-center justify-center gap-1.5 sm:gap-2">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-          <span className="sm:hidden">Piante selezionate per la stagione</span>
-          <span className="hidden sm:inline">Rose, bulbi e piante da esterno selezionate per la stagione</span>
-        </span>
-      </div>
+      <a href={variant === "hero" ? "#recensioni" : "/#recensioni"} className="mx-auto flex h-8 sm:h-9 items-center justify-center gap-1.5 px-2 text-[10px] font-medium sm:gap-3 sm:text-xs">
+        <span>Recensioni <span className="hidden sm:inline">reali dei </span>clienti</span>
+        {reviewSources.map(source => (
+          <span key={source.name} className="inline-flex items-center gap-1 whitespace-nowrap">
+            <span aria-hidden>·</span>{source.name === "Google" ? <img src="/images/google-mark.svg" width="13" height="13" alt="" className="rounded-full bg-white p-px" /> : <Star aria-hidden size={13} className="fill-emerald-300 text-emerald-300" />}
+            {source.name} {formatRating(source.rating)}/5
+          </span>
+        ))}
+      </a>
     </div>
   );
 };
