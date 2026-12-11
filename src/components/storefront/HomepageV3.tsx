@@ -1,3 +1,4 @@
+import { StoreReviews } from "./StoreReviews";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, HeadphonesIcon, Leaf, Loader2, PackageCheck, ShieldCheck } from "lucide-react";
 import heroBotanicalSpring from "@/assets/hero-botanical-spring.jpg";
@@ -52,6 +53,12 @@ export const HomepageV3 = () => {
   const [newsletterParallax, setNewsletterParallax] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const newsletterSectionRef = useRef<HTMLElement | null>(null);
+
+  // L'altezza delle selezioni cambia quando arrivano le immagini del catalogo.
+  useEffect(() => {
+    if (window.location.hash !== "#recensioni" || loadingProducts) return;
+    document.getElementById("recensioni")?.scrollIntoView({ behavior: "instant" });
+  }, [loadingProducts]);
 
   useEffect(() => {
     let cancelled = false;
@@ -271,7 +278,9 @@ export const HomepageV3 = () => {
         </div>
       </section>
 
-      <section className="bg-background pb-16 md:pb-20">
+      <StoreReviews />
+
+      <section className="bg-background pb-16 pt-12 md:pb-20">
         <div className="container mx-auto px-4">
           {sectionHeading("Ispirazioni", "Idee e consigli per il tuo verde esterno", "Leggi tutto")}
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
