@@ -1,3 +1,7 @@
+## 11 dicembre 2026 · Mega-menu con sole categorie pertinenti
+
+Candidato frontend su b073b22. Ogni pannello mostra esclusivamente la categoria selezionata oppure le sue sottocategorie dirette. Nessuna categoria estranea viene aggiunta per riempire la griglia. Verificate le 18 destinazioni tramite Storefront. [Schermate, collaudo e import selettivo](release/navbar-footer/README.md#schermate-comparative-locali). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
 ## 10 dicembre 2026 · Attivazione sottocollezioni Rose sul candidato
 
 Ripristinate le quattro destinazioni canoniche sul candidato Navbar/Footer derivato da 4720ee8. Admin/Storefront: paesaggistiche 20/20, cespuglio 39/38, fiore grande 9/8, rampicanti 30/28, madre 78/75. Le sorgenti espongono selezioni esplicite e condizioni vuote. [Matrice, prove e istruzioni di preview](release/navbar-footer/README.md). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**

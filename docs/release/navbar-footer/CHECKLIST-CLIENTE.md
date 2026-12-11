@@ -1,5 +1,12 @@
 # Collaudo della preview Navbar/Footer
 
+## Verifica in preview · 11 dicembre 2026
+
+- [ ] Confrontare i sei pannelli con le [schermate prima/dopo](README.md#schermate-comparative-locali) a 390, 1280 e 1440 px.
+- [ ] Contare 6 card Esterno, 1 Rampicanti, 4 Rose, 1 Bulbi, 2 Frutto e 1 Grasse e succulente. Controllare nomi, foto, didascalie e destinazioni individuali.
+- [ ] Aprire la madre dal titolo Frutto e le due figlie dalle card. Verificare che manchino le precedenti intestazioni sopra la griglia.
+- [ ] Controllare hover, tastiera, Escape e ritorno del focus, menu mobile, ricerca, account, carrello e footer. Registrare la revisione della preview.
+
 ## Collaudo vigente · 10 dicembre 2026
 
 - [x] Lettura Admin e Storefront completata sulle quattro figlie. Conteggi, esempi e condizioni effettive sono nella [matrice](MATRICE.md).

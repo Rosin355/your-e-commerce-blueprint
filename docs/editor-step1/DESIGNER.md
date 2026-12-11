@@ -1,4 +1,11 @@
 
+
+## Mega-menu pubblico · 11 dicembre 2026
+
+Ogni pannello mostra esclusivamente la categoria selezionata oppure le sue sottocategorie dirette. Nessuna categoria estranea viene aggiunta per riempire la griglia.
+
+Le fotografie originali sono 416 × 260 px, in rapporto 8:5. Su desktop i pannelli brevi restano allineati a sinistra con la stessa larghezza di card di Esterno. Il titolo apre la madre. Nel menu mobile il collegamento alla madre dei gruppi con figli è testuale. [Confronti ai tre viewport](../release/navbar-footer/README.md#schermate-comparative-locali).
+
 ## Percorso guidato e leggibilità PDP · dicembre 2026
 
 La guida contestuale deriva da modifiche locali, proposte aperte, revisione e autorizzazioni esistenti. Fonti e avvisi si aprono da tastiera senza perdere il testo in lavorazione. Toast e Island restano quelli condivisi. La sola `.pdp-description` ha colonna massima di 72ch, interlinea 1,75, gerarchia dei titoli e spaziatura delle liste: galleria, prezzo, varianti, calendario, CTA e checkout non cambiano. [Prove e limiti](../release/editor-botanico-marco/WORKFLOW-GUIDATO.md).

@@ -1,5 +1,55 @@
 # Navigazione categorie e footer
 
+## Mega-menu per pertinenza · 11 dicembre 2026
+
+Ogni pannello mostra esclusivamente la categoria selezionata oppure le sue sottocategorie dirette. Nessuna categoria estranea viene aggiunta per riempire la griglia.
+
+Il titolo desktop conserva la destinazione madre. Nel menu mobile i gruppi con figli offrono lo stesso accesso tramite un link testuale sopra le card. I gruppi autonomi hanno una sola card. Rose mantiene quattro colonne e quattro destinazioni specifiche. Esterno conserva le sei colonne. Con una o due card la griglia desktop occupa le prime celle a sinistra e conserva la scala delle immagini.
+
+### Schermate comparative locali
+
+Ogni coppia mostra lo stesso gruppo alla stessa larghezza, prima sul candidato b073b22 e dopo la correzione.
+
+| Pannello | Card | 390 px | 1280 px | 1440 px |
+|---|---:|---|---|---|
+| Piante da esterno | 6 | [prima](evidenze/pertinenza/prima/390-piante-da-esterno.jpg) / [dopo](evidenze/pertinenza/dopo/390-piante-da-esterno.jpg) | [prima](evidenze/pertinenza/prima/1280-piante-da-esterno.jpg) / [dopo](evidenze/pertinenza/dopo/1280-piante-da-esterno.jpg) | [prima](evidenze/pertinenza/prima/1440-piante-da-esterno.jpg) / [dopo](evidenze/pertinenza/dopo/1440-piante-da-esterno.jpg) |
+| Rampicanti | 1 | [prima](evidenze/pertinenza/prima/390-rampicanti.jpg) / [dopo](evidenze/pertinenza/dopo/390-rampicanti.jpg) | [prima](evidenze/pertinenza/prima/1280-rampicanti.jpg) / [dopo](evidenze/pertinenza/dopo/1280-rampicanti.jpg) | [prima](evidenze/pertinenza/prima/1440-rampicanti.jpg) / [dopo](evidenze/pertinenza/dopo/1440-rampicanti.jpg) |
+| Rose | 4 | [prima](evidenze/pertinenza/prima/390-rose.jpg) / [dopo](evidenze/pertinenza/dopo/390-rose.jpg) | [prima](evidenze/pertinenza/prima/1280-rose.jpg) / [dopo](evidenze/pertinenza/dopo/1280-rose.jpg) | [prima](evidenze/pertinenza/prima/1440-rose.jpg) / [dopo](evidenze/pertinenza/dopo/1440-rose.jpg) |
+| Bulbi da fiore | 1 | [prima](evidenze/pertinenza/prima/390-bulbi.jpg) / [dopo](evidenze/pertinenza/dopo/390-bulbi.jpg) | [prima](evidenze/pertinenza/prima/1280-bulbi.jpg) / [dopo](evidenze/pertinenza/dopo/1280-bulbi.jpg) | [prima](evidenze/pertinenza/prima/1440-bulbi.jpg) / [dopo](evidenze/pertinenza/dopo/1440-bulbi.jpg) |
+| Piante da frutto | 2 | [prima](evidenze/pertinenza/prima/390-piante-da-frutto.jpg) / [dopo](evidenze/pertinenza/dopo/390-piante-da-frutto.jpg) | [prima](evidenze/pertinenza/prima/1280-piante-da-frutto.jpg) / [dopo](evidenze/pertinenza/dopo/1280-piante-da-frutto.jpg) | [prima](evidenze/pertinenza/prima/1440-piante-da-frutto.jpg) / [dopo](evidenze/pertinenza/dopo/1440-piante-da-frutto.jpg) |
+| Grasse e succulente | 1 | [prima](evidenze/pertinenza/prima/390-piante-da-interno-piante-grasse-e-succulente.jpg) / [dopo](evidenze/pertinenza/dopo/390-piante-da-interno-piante-grasse-e-succulente.jpg) | [prima](evidenze/pertinenza/prima/1280-piante-da-interno-piante-grasse-e-succulente.jpg) / [dopo](evidenze/pertinenza/dopo/1280-piante-da-interno-piante-grasse-e-succulente.jpg) | [prima](evidenze/pertinenza/prima/1440-piante-da-interno-piante-grasse-e-succulente.jpg) / [dopo](evidenze/pertinenza/dopo/1440-piante-da-interno-piante-grasse-e-succulente.jpg) |
+
+### Verifiche sul candidato
+
+La lettura paginata del canale Storefront ha confermato tutti i 18 handle e i relativi assortimenti l’11 dicembre. I conteggi fotografano il catalogo al momento del controllo.
+
+| Destinazione Shopify | Prodotti Storefront |
+|---|---:|
+| `/collections/piante-da-esterno` | 557 |
+| `/collections/alberi` | 25 |
+| `/collections/arbusti` | 532 |
+| `/collections/conifere` | 57 |
+| `/collections/piante-da-siepe` | 69 |
+| `/collections/erbacee-perenni-graminacee` | 42 |
+| `/collections/aromatiche` | 9 |
+| `/collections/rampicanti` | 2 |
+| `/collections/rose` | 75 |
+| `/collections/rose-paesaggistiche` | 20 |
+| `/collections/rose-fiore-grande` | 8 |
+| `/collections/rose-rampicanti` | 28 |
+| `/collections/rose-cespuglio` | 38 |
+| `/collections/bulbi` | 21 |
+| `/collections/piante-da-frutto` | 137 |
+| `/collections/alberi-da-frutto` | 1 |
+| `/collections/piccoli-frutti` | 1 |
+| `/collections/piante-da-interno-piante-grasse-e-succulente` | 43 |
+
+Typecheck, build, 28 prove browser e 16 test Node superati sul candidato. Le regressioni includono workflow Marco, PDP, navigazione da tastiera, ricerca, account, carrello e footer. Il test Node del checkout verifica quantità, errori Shopify, variante e URL di ritorno con risposte sintetiche. Il confronto delle schermate è locale. Il collaudo della nuova preview resta da eseguire.
+
+### Import selettivo e ritorno alla baseline
+
+Verificare il sorgente della preview Lovable. Se contiene già il candidato b073b22, importare soltanto `src/components/storefront/CategoryNavigation.tsx` dal branch `codex/megamenu-categorie-pertinenti`. Se parte da eea309d, integrare prima il delta Navbar/Footer già documentato, compresa la configurazione delle quattro Rose, e poi questo componente. Fermarsi davanti a divergenze estranee. Confrontare in preview i sei gruppi con la tabella e aprire i link madre e figlia. Per annullare questo fix su una preview equivalente, ripristinare il solo componente da b073b22. Il Publish richiede una decisione separata.
+
 ## Attivazione delle quattro destinazioni Rose · 10 dicembre 2026
 
 Sul candidato verificato `4720ee8` sono state rimosse esclusivamente le quattro proprietà di fallback da `src/config/navigationCategories.json`. Ogni card punta al proprio handle canonico. La voce madre continua ad aprire `/collections/rose`. Le collezioni sono popolate sul canale del sito. La [matrice aggiornata](MATRICE.md) registra conteggi, sorgenti e campioni.
