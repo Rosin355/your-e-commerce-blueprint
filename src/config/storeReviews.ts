@@ -10,7 +10,7 @@ export interface ReviewSource {
 
 export const reviewSources: ReviewSource[] = [
   { name: "Google", rating: 4.7, count: 12, verifiedAt: null, evidence: "client-mockup", sourceUrl: "https://www.google.com/search?q=online+garden&si=AE1YtOqiKPb2pdLXAi8quZ9vbH4aVq_aX8-3H9iFBLpRNK95c321fPx9LCYOYd-tFeB5Lu0mqidklE8AzkiNEvM6cHjhgyHw37Kc6p4BgbHaBLssrAC-vm8%3D" },
-  { name: "Trustpilot", rating: 4.2, count: 490, verifiedAt: "2026-12-11", evidence: "public-source", sourceUrl: "https://it.trustpilot.com/categories/plant_nursery" },
+  { name: "Trustpilot", rating: 4.2, count: 490, verifiedAt: "2026-12-11", evidence: "public-source", sourceUrl: "https://it.trustpilot.com/review/onlinegarden.it" },
 ];
 
 export const reviewLinks = {
