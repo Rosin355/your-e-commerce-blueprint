@@ -22,7 +22,7 @@ export const reviewLinks = {
 export const featuredReviews = [
   { author: "Riccardo", rating: 5, text: "Piante fantastiche e ottimo servizio clienti,cura del trasporto piante arrivate perfette", url: "https://it.trustpilot.com/reviews/6ab2c5874b652ff52568a756" },
   { author: "Alessio", rating: 4, text: "ottimi prodotti , tempistiche di consegna migliorabili ma comunque ben fatto", url: "https://it.trustpilot.com/reviews/6aa952614c8827a04c2bea6e" },
-  { author: "Ade", rating: 1, text: "Pessima esperienza", url: "https://it.trustpilot.com/reviews/6aa9bb4ff923dfea7ff64b5a" },
+  { author: "roberta", rating: 5, text: "Servizio eccellente!", url: "https://it.trustpilot.com/reviews/6ab536cb83994cc7cc0733ae" },
 ];
 
 export const formatRating = (rating: number) => rating.toLocaleString("it-IT", { minimumFractionDigits: 1 });
