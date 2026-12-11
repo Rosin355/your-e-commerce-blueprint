@@ -1,3 +1,7 @@
+## 11 dicembre 2026 · Hotfix homepage e PDP in preview
+
+**HOTFIX_PREVIEW_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Preview applicativa `09d322c20fa7fbbd8d3c8ae2e23a61c456cd1549`, ottenuta applicando il solo hotfix `f20be3c` alla baseline `625e743`. Build, typecheck e quattro viewport superati. Produzione riletta da Lovable a `97bce09`. Il rollback della preview consiste nel revert del commit applicativo. [Esiti e riferimenti completi](release/trust-section-pdp/README.md).
+
 ## 11 dicembre 2026 · Mega-menu con sole categorie pertinenti
 
 Candidato frontend su b073b22. Ogni pannello mostra esclusivamente la categoria selezionata oppure le sue sottocategorie dirette. Nessuna categoria estranea viene aggiunta per riempire la griglia. Verificate le 18 destinazioni tramite Storefront. [Schermate, collaudo e import selettivo](release/navbar-footer/README.md#schermate-comparative-locali). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
