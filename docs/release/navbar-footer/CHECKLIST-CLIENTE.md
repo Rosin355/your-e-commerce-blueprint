@@ -93,3 +93,14 @@ Build applicativa del ramo `dc35235`. Le 18 destinazioni sono state aperte dal m
 - Admin Marco/WorkflowGuide: sorgente identico al candidato; test Node 14/14 PASS; spec Playwright JS non eseguibile nel sandbox (browser mancante); sessioni reali non provate.
 - Rollback: revisione pubblicata corrente `3b30b58`; selezionabilità in Cronologia versioni da verificare manualmente dal titolare.
 - Nessun Publish, deploy Edge, migrazione, AI o scrittura Shopify. `PENDING_CLIENT_ACCEPTANCE` · SAL 57,75%.
+
+## Gate finale pre-Publish — 11/12/2026 — RELEASE_GATE_BLOCKED
+
+- Produzione (letta da Lovable): `3b30b581c9ed9e71816cd71ad9976f64fa91e924`, pubblicata 10/12/2026 19:26:18 UTC, pubblica; modifiche non pubblicate presenti.
+- Candidato preview: `b742fd1`. Delta codice vs produzione: 10 file (8 Admin/WorkflowGuide, CategoryNavigation, productDescription.css); nessun file di carrello, checkout, auth, `src/lib/shopify.ts`, Edge o migrazioni.
+- Rollback: `3b30b58` (versione pubblicata). Selezionabilità in Cronologia versioni non verificabile dall'agente: da confermare dal titolare. `eea309d` NON è punto di rollback.
+- Workflow Marco: **UAT_AUTH_PENDING** — nessuna sessione autenticata disponibile; nessun salvataggio, trasferimento o riepilogo Shopify reale eseguito.
+- Mega-menu: 6/1/4/1/2/1 card e link Rose specifici, dal collaudo `b742fd1` (non ripetuto).
+- Yucca gloriosa: Storefront API (sola lettura) → `gid://shopify/Product/16064564724052`, handle `og-draft-3b789753-cc7f-4ac9-8080-ad3f2b4567e8`, GID coincidente con PARITA-DALIA. PDP preview a 390 px: titolo visibile, nessun overflow, nessun errore. Distinta da Gloriosa superba/rothschildiana.
+- Limite: connessione Admin Shopify scaduta; nessuna scrittura Shopify.
+- Nessun Publish, deploy Edge, migrazione, AI. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
