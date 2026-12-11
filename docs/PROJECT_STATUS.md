@@ -1125,3 +1125,8 @@ Rilettura finale: Publish verificato **`index-Bz0gXnwG.js`**, chunk Admin dispon
 - Yucca gloriosa: Storefront API (sola lettura) → `gid://shopify/Product/16064564724052`, handle `og-draft-3b789753-cc7f-4ac9-8080-ad3f2b4567e8`, GID coincidente con PARITA-DALIA. PDP preview a 390 px: titolo visibile, nessun overflow, nessun errore. Distinta da Gloriosa superba/rothschildiana.
 - Limite: connessione Admin Shopify scaduta; nessuna scrittura Shopify.
 - Nessun Publish, deploy Edge, migrazione, AI. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## Termini e condizioni — ricerca testo storico WooCommerce (11/12/2026): SOURCE_NOT_FOUND
+Cercati: tutto lo storico Git (tutti i branch), docs/legal, evidenze, file salvati nello spazio di archiviazione, Web Archive (servizio intermittente/offline; nessuna URL condizioni/termini/terms trovata).
+Unico testo presente: `DRAFT-TERMS-AND-CONDITIONS-2026-11-22.md` (candidato NON approvato, non originale) — non pubblicato.
+Nessuna pagina /termini-e-condizioni creata; link footer non abilitato. Serve copia del vecchio testo WooCommerce (export pagina o backup) dal titolare.
