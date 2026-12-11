@@ -207,7 +207,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
   };
 
   return (
-    <article id={"campo-"+field.key} tabIndex={-1} className="og-field-card-container min-w-0 rounded-lg border bg-card p-4">
+    <article className="og-field-card-container min-w-0 rounded-lg border bg-card p-4">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div><h3 className="text-sm font-semibold">{name}</h3>{canUpdate && <p className="text-xs">{editing ? 'In modifica' : 'Puoi modificare qui'}</p>}</div>
         {!editing && !aiSource && !aiSuggestion && canUpdate && <Button size="sm" variant="editorial" onClick={startEdit}>{!field.capabilities.currentValueExists && field.shopifyLiveValue != null ? `Modifica ${name} dal sito` : `Modifica ${name}`}</Button>}

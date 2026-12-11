@@ -207,3 +207,11 @@ Il confronto sorgente riproducibile è `git diff --name-status 9e38c1b b739dee`.
 - Yucca gloriosa: Storefront API (sola lettura) → `gid://shopify/Product/16064564724052`, handle `og-draft-3b789753-cc7f-4ac9-8080-ad3f2b4567e8`, GID coincidente con PARITA-DALIA. PDP preview a 390 px: titolo visibile, nessun overflow, nessun errore. Distinta da Gloriosa superba/rothschildiana.
 - Limite: connessione Admin Shopify scaduta; nessuna scrittura Shopify.
 - Nessun Publish, deploy Edge, migrazione, AI. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## Commit di rilascio isolato (11/12/2026)
+Base: produzione `3b30b581c9ed9e71816cd71ad9976f64fa91e924`. Ripristinati a 3b30b58: `src/adminv2/**`, `productDescription.css`, spec Admin/WorkflowGuide/PDP.
+Diff codice vs 3b30b58: solo `src/components/storefront/CategoryNavigation.tsx`, `scripts/browser/navigation-footer.spec.ts` (+ docs, roadmap, AGENTS.md).
+Menu 6/1/4/1/2/1; Rose → 4 sottocollezioni; 6 loghi pagamento dinamici. Build PASS, smoke 1280 PASS.
+Termini: `LEGAL_PAGE_MISSING` (Storefront API "Online Store channel is locked"; nessun URL canonico pubblicato verificabile), link non abilitato.
+Privacy: href invariato, ma oggi redirige alla pagina password Shopify → da verificare dal titolare.
+Publish NON eseguito dall'agente.

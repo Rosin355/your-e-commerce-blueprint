@@ -95,24 +95,3 @@ test('i componenti opzionali accettano i valori della sola Yucca quando forniti 
     await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();
   await expect(page.getByText('Dahlia x hortensis Glory')).toHaveCount(0);
 });
-
-for (const sample of ['dalia','yucca']) for (const width of [390,1280]) {
-  test('Tipografia della descrizione · '+sample+' · '+width,async({page},info)=>{
-    await page.setViewportSize({width,height:900});
-    await page.goto('/scripts/browser/pdp-benefits.html?mode='+sample+'-live-fixture');
-    const text=page.locator('#descrizione-estesa .pdp-description');
-    await expect(text).toBeVisible();
-    const metrics=await text.evaluate(el=>{
-      const css=getComputedStyle(el);
-      return {width:el.getBoundingClientRect().width,limit:parseFloat(css.maxInlineSize),
-        leading:parseFloat(css.lineHeight)/parseFloat(css.fontSize),overflow:document.documentElement.scrollWidth>innerWidth};
-    });
-    expect(metrics.width).toBeLessThanOrEqual(metrics.limit+1);
-    expect(metrics.leading).toBeGreaterThanOrEqual(1.65);
-    expect(metrics.leading).toBeLessThanOrEqual(1.8);
-    expect(metrics.overflow).toBe(false);
-    await page.locator('#titolo-descrizione').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
-    await expect(page.locator('#titolo-descrizione')).toBeInViewport();
-    await page.screenshot({path:process.env.GUIDED_PDP_PROOFS ? 'docs/release/editor-botanico-marco/workflow-pdp/'+sample+'-'+width+'.png' : info.outputPath(sample+'-'+width+'.png')});
-  });
-}

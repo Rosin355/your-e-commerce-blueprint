@@ -6,7 +6,6 @@ import ExistingSheetAssistant from '../components/ExistingSheetAssistant';
 import AiErrorNotice from '../components/AiErrorNotice';
 import { isTechnicalProduct } from '../../../supabase/functions/_shared/admin-operational-core';
 import { fieldWriteVersion } from '../lib/fieldWriteVersion';
-import WorkflowGuide from '../components/WorkflowGuide';
 import ProductReview from '../components/ProductReview';
 import ProductLifecycle from '../components/ProductLifecycle';
 import ProductAssetEditor from '../components/ProductAssetEditor';
@@ -117,24 +116,13 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
     context?.canWrite && !ADMIN_READ_ONLY_RELEASE && f.capabilities.canUpdate && fieldWriteVersion(f) !== null &&
     isEditorValueSupported(f, f.capabilities.currentValueExists ? f.value : f.shopifyLiveValue ?? f.value)) }));
   const mainFields = new Set(groups.flatMap(group => group.fields));
-  const verifiedSync = context?.canSync === true && shopifyLive.identityVerified === true && Boolean(shopifyLive.productId);
-  const savedFields = [...mainFields].flatMap(field => {
-    if (field.value == null || (typeof field.value === "string" && !field.value.trim()) ||
-        (Array.isArray(field.value) && !field.value.length) || !field.capabilities.canUpdate || !field.capabilities.currentValueExists || !field.version ||
-        !field.shopifySyncAllowed || !field.shopifyDestination || !field.shopifyBaselineHash ||
-        field.publishBlocked || field.reviewStatus !== 'approved' || !(field.syncState === 'PENDING_SYNC' ||
-          (field.syncState === 'INTERNAL_ONLY' && field.origin === 'manual' &&
-           JSON.stringify(field.value) !== JSON.stringify(field.shopifyLiveValue))) ||
-        Object.prototype.hasOwnProperty.call(working,field.key) || prepared[product.productId+field.key]) return [];
-    return [{field, send:true, change:{value:field.value,version:field.version,hash:field.shopifyBaselineHash,revision:field.version}}];
-  });
   const long = allFields.find(f => f.key === 'description');
   function prepareField(field: AdminField, value: unknown, version=fieldWriteVersion(field), hash=field.shopifyBaselineHash) {
     workingValue(field.key,undefined,false);
     const id = product.productId + field.key;
     setPrepared(previous => ({ ...previous, [id]: {value, version, hash, revision:(previous[id]?.revision ?? 0) + 1} }));
   }
-  if (((!catalogValues && !params.has('catalogo')) || params.has('botanica')) && marcoEnabled && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog &&
+  if ((!catalogValues || params.has('botanica')) && marcoEnabled && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog &&
     context.canWrite && context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation') {
     const catalogSources = allFields.flatMap(field => {
       if (!isMarcoPdpField(field.key) || !field.capabilities.canUpdate || !context.editableFieldKeys?.includes(field.key)) return [];
@@ -212,30 +200,19 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
           allowed={k=>(!isMarcoPdpField(k) || context.supportsMarcoPdpFields===true) && allFields.some(f=>f.key===k && f.capabilities.canUpdate && fieldWriteVersion(f)!==null && f.shopifySyncAllowed && isEditorValueSupported(f,f.value ?? f.shopifyLiveValue))}
           current={k=> {const f=allFields.find(f=>f.key===k);return working[k] ?? prepared[product.productId+k]?.value ?? f?.value ?? f?.shopifyLiveValue;}}
           prepare={(k,v)=>{const f=allFields.find(f=>f.key===k);if(f)prepareField(f,v);}}/>}
-      {!simple && <section aria-label="Percorso prodotto" className="rounded-lg border bg-card p-4">
+      <section aria-label="Percorso prodotto" className="rounded-lg border bg-card p-4">
         <h2 className="font-semibold">Stato e prossima azione</h2>
         <p>{shopifyLive.mapped && shopifyLive.publicationStatus !== 'DRAFT'
           ? 'Modifica interna → Confronto Shopify → Aggiornamento verificato'
           : 'Bozza interna → Bozza Shopify → Verifica commerciale → Pubblicazione sul sito'}</p>
         {context?.ordinaryCatalog && shopifyLive.mapped && !shopifyLive.identityVerified && <p role="status" className="text-amber-900">Prima dell’invio verifica il collegamento fra SKU, varianti e ID Shopify.</p>}
         {technical && <p className="mt-2 rounded bg-amber-100 p-2 text-amber-950">Prodotto tecnico. La pubblicazione è bloccata.</p>}
-      </section>}
+      </section>
       {!simple && operations}
       {simple && <details className="rounded-lg border p-4"><summary>Dati commerciali</summary>
         <p>SKU {product.sku} · Prezzo {shopifyLive.price ?? 'non disponibile'}</p><p>{siteState(shopifyLive)}</p></details>}
-      {simple && context?.canWrite && <WorkflowGuide action={
-        Object.keys(working).length ? <a href={'#campo-'+Object.keys(working)[0]} className="underline">Torna al campo in modifica</a> :
-        Object.keys(prepared).length ? <a href="#revisione-catalogo" className="underline">Controlla i valori preparati</a> :
-        verifiedSync && savedFields.length ? <a href="#invio-shopify" className="underline">Vai al riepilogo Shopify</a> :
-        params.has('revisione') ? <a href="#trasferimento-botanico" className="underline">Vai ai campi della revisione</a> :
-        context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation' &&
-        <Link className="font-semibold underline" to="?botanica=1">Apri scheda botanica privata</Link>}>
-        {Object.keys(working).length ? 'Controlla il testo in modifica e salvalo nel catalogo Admin.' :
-         Object.keys(prepared).length ? 'Controlla e salva nel catalogo i valori preparati dalla revisione.' :
-         verifiedSync && savedFields.length ? 'Le modifiche salvate sono disponibili nel riepilogo Shopify. Seleziona i campi da inviare.' :
-         params.has('revisione') ? 'Controlla nel trasferimento quali valori sono disponibili per questa revisione e per il tuo account.' :
-         'Questa è la scheda del prodotto esistente. I campi modificabili riportano il comando Modifica.'}
-      </WorkflowGuide>}
+      {simple && context?.canWrite && context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation' &&
+        <Link className="underline" to={'?botanica=1'}>Apri scheda botanica privata</Link>}
       {simple && <p role="status">{Object.keys(working).length ? 'Bozza non salvata · '+allFields.filter(f=>Object.prototype.hasOwnProperty.call(working,f.key)).map(f=>f.label).join(', ') :
         allFields.some(f=>f.syncState==='SYNC_ERROR') ? 'Errore da risolvere' :
         allFields.some(f=>f.syncState==='PENDING_SYNC') ? 'Modifiche da sincronizzare' :
@@ -250,23 +227,29 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         <ExistingSheetAssistant key={product.productId} fields={allFields} title={title} liveVerified={shopifyLive.identityVerified===true}
           activeValues={{...Object.fromEntries(allFields.flatMap(f=>{const p=prepared[product.productId+f.key];return p?[[f.key,p.value]]:[];})),...working}}
           stage={prepareField}/>}
-      {simple && verifiedSync && <ProductReview savedOnly key={product.productId+'-saved'}
-        productId={product.productId} title={title} live={shopifyLive} onRefresh={refetch} onDone={() => {}}
-        items={savedFields}/>}
+      {simple && context?.canSync && shopifyLive.identityVerified && <ProductReview savedOnly key={product.productId+'-saved'}
+        productId={product.productId} onRefresh={refetch} onDone={() => {}}
+        items={[...mainFields].flatMap(field => {
+          if (!field.capabilities.canUpdate || !field.capabilities.currentValueExists || !field.version ||
+              !field.shopifySyncAllowed || !field.shopifyDestination || !field.shopifyBaselineHash ||
+              field.publishBlocked || field.reviewStatus !== 'approved' || !(field.syncState === 'PENDING_SYNC' ||
+                (field.syncState === 'INTERNAL_ONLY' && field.origin === 'manual' &&
+                 JSON.stringify(field.value) !== JSON.stringify(field.shopifyLiveValue))) ||
+              Object.prototype.hasOwnProperty.call(working,field.key) || prepared[product.productId+field.key]) return [];
+          return [{field, send:true, change:{value:field.value,version:field.version,hash:field.shopifyBaselineHash,revision:field.version}}];
+        })}/>}
       {groups.filter(group => simple || group.fields.length).map((group, index) => <details key={group.name} open={index === 0} className="rounded-lg border p-4">
         <summary className="cursor-pointer font-semibold">{group.name}</summary>
         <div className="mt-3 grid gap-3 lg:grid-cols-2">{group.fields.length ? group.fields.map(renderField) : <p>Nessun campo disponibile su questo prodotto.</p>}</div>
       </details>)}
-      {context?.ordinaryCatalog && context.canWrite && <ProductReview key={product.productId} productId={product.productId} title={title} live={shopifyLive}
+      {context?.ordinaryCatalog && context.canWrite && <ProductReview key={product.productId} productId={product.productId}
         items={allFields.flatMap(field=>{const change=prepared[product.productId+field.key];
-          return change && !Object.prototype.hasOwnProperty.call(working,field.key)?[{field,change,send:!simple && verifiedSync && field.shopifySyncAllowed===true && Boolean(change.hash)}]:[];})}
+          return change && !Object.prototype.hasOwnProperty.call(working,field.key)?[{field,change,send:context.canSync===true && shopifyLive.identityVerified===true && field.shopifySyncAllowed===true && Boolean(change.hash)}]:[];})}
         onDone={key=>setPrepared(prev=>{const next={...prev};delete next[product.productId+key];return next;})}
         onRefresh={refetch}/>}
       <details className="space-y-3 rounded-lg border p-4">
         <summary className="cursor-pointer font-semibold">{simple?'Dettagli avanzati':'Opzioni avanzate · Dati tecnici e permessi'}</summary>
         {simple && operations}
-        {simple && context?.canWrite && context.editableFieldKeys?.includes('description') && product.isActive &&
-          product.entityType !== 'variation' && <Link className="underline" to="?botanica=1">Riapri l’Editor botanico</Link>}
         {product.parentProductId && <Link className="underline" to={`/admin/products/${product.parentProductId}`}>Torna al prodotto padre {product.parentSku}</Link>}
         <div className="space-x-2 text-sm">{product.sku} · {ENTITY_LABEL[product.entityType] ?? product.entityType}</div>
       <details className="rounded-lg border bg-card p-4"><summary className="cursor-pointer">Avanzato · lettura Shopify</summary>

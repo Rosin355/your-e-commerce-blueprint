@@ -76,7 +76,7 @@ test('month picker e confronto reagiscono ai container reali, non al viewport', 
   assert.match(picker, /MONTHS\.map/);
   assert.match(picker, /checked=\{selected\.includes\(month\)\}/);
   assert.doesNotMatch(picker, /\bw-\[[^\]]+\]/);
-  assert.match(card, /article\b[^>]*className="og-field-card-container min-w-0/);
+  assert.match(card, /article className="og-field-card-container min-w-0/);
   assert.match(card, /Dettagli avanzati · confronto/);
   assert.doesNotMatch(card, /'(?:md|lg|xl):grid-cols-[23]'/);
   assert.equal((card.match(/section className="min-w-0/g) ?? []).length, 3);

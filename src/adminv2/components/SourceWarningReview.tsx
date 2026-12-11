@@ -31,7 +31,7 @@ export default function SourceWarningReview({ warnings, resolutions, onResolve }
   const decisions = new Map(resolutions.map((entry) => [entry.warning, entry.reason]));
   const open = [...new Set(warnings)].filter((warning) => !decisions.has(warning));
   return (
-    <details className='space-y-2'><summary>Verifica fonti e avvisi ({open.length})</summary>
+    <div className='space-y-2'>
       {open.length > 0 && (
         <section aria-label='Avvisi da verificare'>
           <h3 className='font-medium'>Avvisi da verificare ({open.length})</h3>
@@ -63,6 +63,6 @@ export default function SourceWarningReview({ warnings, resolutions, onResolve }
           ))}
         </ul>
       </details>
-    </details>
+    </div>
   );
 }

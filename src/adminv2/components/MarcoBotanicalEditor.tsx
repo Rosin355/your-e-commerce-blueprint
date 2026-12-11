@@ -1,7 +1,5 @@
 import { notifyOperation } from '../lib/operationFeedback';
 import { toast } from '@/components/ssntl/toast';
-import WorkflowGuide from './WorkflowGuide';
-import { marcoCatalogFields } from '../lib/marcoCatalog';
 import SourceWarningReview from './SourceWarningReview';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -16,7 +14,7 @@ import {
   type MarcoHeading,
   marcoHeadings,
   type MarcoState,
-  allMarcoFields, type MarcoField, seoFields, seoKeys, isSeoField, validSlug, speciesName,
+  allMarcoFields, type MarcoField, seoFields, seoKeys, isSeoField, validSlug, speciesName, paraphraseReason,
   marcoVersion,
   stateLabels,
   type MarcoAssessment,
@@ -46,20 +44,18 @@ function ReviewField({ heading, field, onEdit, onAccept, onReject, onRegenerate 
 }) {
   const label = isSeoField(heading) ? seoFields[heading].label : heading;
   const max = isSeoField(heading) ? seoFields[heading].max : 8000;
-  const warningCount = field.assessment.issues.length + new Set(field.sourceWarnings).size +
-    (field.warnings && !field.assessment.issues.length ? 1 : 0);
-  return <section id={'proposta-'+allMarcoFields.indexOf(heading)} aria-label={'Proposta ' + label} className='space-y-2 rounded-md border p-3'>
-    <p>Proposta originale · <span className="rounded border px-2 py-0.5 text-xs">{field.assessment.status}</span></p>
+  const stylistic = field.assessment.issues.filter(issue => issue.reason === paraphraseReason);
+  return <section aria-label={'Proposta ' + label} className='space-y-2 rounded-md border p-3'>
+    <p>Proposta originale · {field.assessment.status}</p>
     <Textarea aria-label={'Modifica proposta ' + label} maxLength={max} value={field.edited}
       onChange={e => onEdit(e.target.value)} />
-    <details>
-      <summary>Verifica fonti e avvisi ({warningCount})</summary>
-      <p className="whitespace-pre-line">{field.original}</p>
-      {field.assessment.issues.map((issue,i) => <p key={i}><mark>{issue.claim}</mark> — {issue.reason}</p>)}
-      {field.warnings && <p>{field.warnings}</p>}
-      {field.sourceWarnings.map((w,i) => <p key={i}>{w}</p>)}
-      {field.sources.map((source,i) => <p key={i}>Fonte {field.atoms[i]} · {source}</p>)}
-    </details>
+    <details><summary>Testo integrale generato</summary><p className='whitespace-pre-line'>{field.original}</p></details>
+    {stylistic.length > 0 && <details><summary>Riformulazioni da confrontare ({stylistic.length})</summary>
+      {stylistic.map((issue, i) => <p key={i}>{issue.claim}</p>)}</details>}
+    {field.assessment.issues.filter(issue => issue.reason !== paraphraseReason).map((issue, i) => <p key={i}><mark>{issue.claim}</mark> — {issue.reason}</p>)}
+    <details><summary>Dettagli avanzati · Fonti AI</summary>{field.sources.map((source, i) => <p key={i}>Fonte {field.atoms[i]} · {source}</p>)}</details>
+    {field.sourceWarnings.length > 0 && <div><p>Avvisi sulle fonti della proposta originale</p>
+      {field.sourceWarnings.map(w => <p key={w}>{w}</p>)}</div>}
     {field.edited.length > max && <p>Riduci il testo a {max} caratteri prima di accettare.</p>}
     {heading === 'seo_slug' && field.edited && !validSlug(field.edited) && <p>Usa minuscole, numeri e trattini singoli.</p>}
     <Button disabled={!field.edited.trim() || field.edited.length > max || (heading === 'seo_slug' && !validSlug(field.edited))} onClick={onAccept}>Accetta campo</Button>
@@ -272,13 +268,8 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const changedFields=allMarcoFields.filter(h=>isSeoField(h)
     ? doc.seo[seoFields[h].key]!==savedDocument.current.seo[seoFields[h].key]
     : doc.texts[h]!==savedDocument.current.texts[h]);
-  const firstProposal = allMarcoFields.find(h=>pending[h]);
-  const hasTexts = Object.values(doc.texts).some(text=>text?.trim());
-  const canTransfer = state === 'ready' && marcoCatalogFields(doc).length > 0;
-  const catalogUrl = productId ? '/admin/products/'+productId+'?catalogo=1'+(canTransfer?'&revisione='+version:'')
-    : management+'&revisione='+version;
   function leave(e: React.MouseEvent) {
-    if (busy || ((dirty || Object.keys(pending).length > 0) && !window.confirm('Uscire senza salvare le modifiche?'))) e.preventDefault();
+    if (busy || (dirty && !window.confirm('Uscire senza salvare le modifiche?'))) e.preventDefault();
   }
   return (
     <div className='mx-auto max-w-3xl space-y-6'>
@@ -296,22 +287,6 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         </p>
         {dirty && <p role="status">Bozza non salvata · {changedFields.length ? changedFields.join(', ') : 'Nome, appunti o revisione editoriale'}</p>}
       </header>
-      {loaded && !trial && <WorkflowGuide action={!busy && (
-        firstProposal ? <a className="underline" href={'#proposta-'+allMarcoFields.indexOf(firstProposal)}>Rivedi la proposta</a> :
-        dirty && doc.name.trim() ? <a className="underline" href="#marco-save">Vai alle opzioni di salvataggio</a> :
-        !dirty && version > 0 && (productId || canTransfer) ? <Link className="font-semibold underline" onClick={leave} to={catalogUrl}>
-          {productId ? 'Continua alla scheda prodotto' : 'Continua alla compilazione della nuova bozza'}
-        </Link> : version > 0 && hasTexts ? <a className="underline" href="#marco-save">Completa la revisione</a> :
-        !showSheet ? <a className="underline" href="#marco-input">Vai alle informazioni botaniche</a> :
-        <a className="underline" href="#marco-review">Vai ai testi della scheda</a>)}>
-        {!dirty && version > 0 && productId && 'Scheda salvata. Ora puoi continuare alla scheda prodotto. '}
-        {firstProposal ? 'Accetta o rifiuta le proposte ancora aperte prima di uscire.' :
-         dirty || !version ? 'Completa i testi e salva la bozza botanica.' :
-         canTransfer ? 'La revisione è pronta per il trasferimento.' :
-         !hasTexts ? 'Aggiungi almeno un testo da revisionare.' :
-         state==='reviewed' ? 'Segna la revisione come pronta per trasferire i campi.' :
-         state==='ready' ? 'La revisione non contiene campi trasferibili.' : 'Revisiona i contenuti per poterli trasferire.'}
-      </WorkflowGuide>}
       {error && (
         <div role='alert' className='rounded-md border p-3'>
           {error}
@@ -525,6 +500,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
               >
                 Segna come revisionata
               </Button>
+              {!dirty && state === 'ready' && <Link className='underline' to={management+'&revisione='+version}>Prepara sincronizzazione Shopify</Link>}
               {!dirty && state === 'reviewed' && (
                 <Button variant='outline' onClick={() => save('ready')}>Pronta per sincronizzazione</Button>
               )}
