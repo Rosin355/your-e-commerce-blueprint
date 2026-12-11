@@ -1,4 +1,15 @@
 
+
+## Mega-menu pubblico · 11 dicembre 2026
+
+Ogni pannello mostra esclusivamente la categoria selezionata oppure le sue sottocategorie dirette. Nessuna categoria estranea viene aggiunta per riempire la griglia.
+
+Le fotografie originali sono 416 × 260 px, in rapporto 8:5. Su desktop i pannelli brevi restano allineati a sinistra con la stessa larghezza di card di Esterno. Il titolo apre la madre. Nel menu mobile il collegamento alla madre dei gruppi con figli è testuale. [Confronti ai tre viewport](../release/navbar-footer/README.md#schermate-comparative-locali).
+
+## Percorso guidato e leggibilità PDP · dicembre 2026
+
+La guida contestuale deriva da modifiche locali, proposte aperte, revisione e autorizzazioni esistenti. Fonti e avvisi si aprono da tastiera senza perdere il testo in lavorazione. Toast e Island restano quelli condivisi. La sola `.pdp-description` ha colonna massima di 72ch, interlinea 1,75, gerarchia dei titoli e spaziatura delle liste: galleria, prezzo, varianti, calendario, CTA e checkout non cambiano. [Prove e limiti](../release/editor-botanico-marco/WORKFLOW-GUIDATO.md).
+
 ## Verifica delle sei destinazioni editoriali
 
 Confrontare Dalia e Yucca a 390 e 1280 px. Una, tre o più coppie verificate devono mantenere ordine e testo nelle Specifiche rapide. Origini, approfondimento botanico e cura hanno destinazioni indipendenti. Il testo sintetico di cura alimenta l’accordion e Curiosità usa il blocco dedicato. Una scheda può omettere uno qualsiasi di questi contenuti. Controllare separatamente i mesi della Dalia e quelli della Yucca, il grassetto e i paragrafi della descrizione, le FAQ e i benefici. [Dati e criteri UAT](../release/editor-botanico-marco/PARITA-DALIA.md)
@@ -106,3 +117,16 @@ Consulta [BACKLOG-UX-MARCO.md](BACKLOG-UX-MARCO.md) per priorita', prove e crite
 Il merge della PR #74 è visibile nell’editor Lovable. Per la prova con Marco, osservare se distingue il salvataggio interno dall’invio del singolo campo e se comprende perché un’azione di galleria o di formato è indisponibile. Verificare anche che riesca a raggiungere da tastiera la descrizione estesa partendo dalla sintesi nella scheda prodotto. Registrare dispositivo ed esito nella checklist. [Collaudo con Marco](../admin-v2/FINAL-ACCEPTANCE.md)
 
 La vista iniziale segue le capability del backend. I dettagli tecnici e i motivi di esclusione si aprono con un controllo nativo accessibile da tastiera. Verde per modifica interna e applicazione delle proposte, blu per invio Shopify, ambra per una verifica, rosso per errori o azioni distruttive. Il testo dell’azione esplicita sempre l’effetto. Il percorso PDP presenta la sintesi vicino all’acquisto e un collegamento alla descrizione estesa. Nella revisione visuale controllare focus, leggibilità a 390 px e messaggi di stato dopo una conferma. [Verbale, collaudo e rollback](../release/MARCO-EDITOR-SHOPIFY-2026-11-25.md)
+
+## Collaudo finale mega-menu in preview (11/12/2026)
+
+- Esito: **FINAL_PREVIEW_READY** (solo preview; Publish NON autorizzato e non eseguito).
+- Baseline preview trovata: `3b30b58` (ramo Navbar/Footer, senza `b073b22` e senza `eea309d`). Pubblicato attualmente: `3b30b58` (10/12/2026 19:26 UTC), quindi la produzione corrente non contiene il workflow guidato Marco di `eea309d`.
+- Sincronizzazione: albero della preview reso identico al candidato `a394c216cb49d4bffe942d1588b04ace3deccfc4` (eea309d + Navbar/Footer + Rose `b073b22` + mega-menu), file di piattaforma esclusi; nessun merge di branch vecchi.
+- Menu (browser reale, 1440/1280/390 px): Piante da esterno 6, Rampicanti 1, Rose 4, Bulbi da fiore 1, Piante da frutto 2, Grasse e succulente 1; titolo cliccabile unico, nessuna categoria extra; hover, click, tap, Freccia giù, Escape con ritorno focus PASS; nessun errore pagina.
+- Rose: `/collections/rose-paesaggistiche`, `rose-fiore-grande`, `rose-rampicanti`, `rose-cespuglio`; click verificato.
+- Regressioni: home, catalogo, ricerca, PDP Dalia Glory, PDP Yucca (handle pubblico `yucca-la-pianta-esotica-resistente-e-purifica-aria`), drawer carrello vuoto, account, footer con 6 loghi pagamento: PASS, nessun overflow a 390 px. «Yucca gloriosa» non raggiungibile in storefront (handle `yucca-gloriosa` → «Prodotto non trovato»).
+- Termini di vendita: voce nascosta nel footer perché `publication: "unavailable"` in `src/config/legal.ts`.
+- Admin Marco/WorkflowGuide: sorgente identico al candidato; test Node 14/14 PASS; spec Playwright JS non eseguibile nel sandbox (browser mancante); sessioni reali non provate.
+- Rollback: revisione pubblicata corrente `3b30b58`; selezionabilità in Cronologia versioni da verificare manualmente dal titolare.
+- Nessun Publish, deploy Edge, migrazione, AI o scrittura Shopify. `PENDING_CLIENT_ACCEPTANCE` · SAL 57,75%.

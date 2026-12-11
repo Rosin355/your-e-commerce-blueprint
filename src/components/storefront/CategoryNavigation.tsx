@@ -5,12 +5,12 @@ import categories from "@/config/navigationCategories.json";
 import { collectionHref } from "@/config/categories";
 
 type Group = typeof categories[number];
-type Category = Omit<Group, "children" | "imageHandle"> & { imageHandle?: string };
+type Category = Omit<Group, "children" | "imageHandle"> & { imageHandle?: string; fallbackCollectionHandle?: string };
 
 function CategoryCard({ category, compact, close }: { category: Category; compact?: boolean; close: () => void }) {
   const path = `/images/navigation/${category.imageHandle ?? category.handle}`;
   return (
-    <Link to={collectionHref(category.handle)} onClick={close}
+    <Link to={collectionHref(category.fallbackCollectionHandle ?? category.handle)} onClick={close}
       className={`group min-w-0 rounded-lg text-foreground hover:text-primary focus-visible:ring-2 focus-visible:ring-primary ${compact ? "flex items-center gap-3 p-2" : "block"}`}>
       <picture className={compact ? "w-20 shrink-0" : "block w-full"}>
         <source srcSet={path + ".webp"} type="image/webp" />
@@ -50,11 +50,7 @@ export function DesktopCategories({ closeSearch }: { closeSearch: () => void }) 
       }}>
       {categories.map(group => {
         const expanded = active === group;
-        // I gruppi piccoli affiancano le collezioni autonome per mantenere carte della stessa scala.
-        const cards = group.handle === "piante-da-interno-piante-grasse-e-succulente" ? [group]
-          : group.children.length >= 4 ? group.children : group.children.length
-          ? [group, ...group.children, ...categories.filter(other => !other.children.length)]
-          : [group, ...categories.filter(other => other !== group)];
+        const cards = group.children.length ? group.children : [group];
         return (
           <div key={group.handle} className="flex items-stretch">
             <button type="button" ref={el => { if (el) triggers.current.set(group.handle, el); }}
@@ -71,11 +67,7 @@ export function DesktopCategories({ closeSearch }: { closeSearch: () => void }) 
                   <Link to={collectionHref(group.handle)} onClick={close} className="mb-4 inline-flex items-center gap-2 font-heading text-2xl font-semibold text-primary-dark hover:underline">
                     {group.label}<ArrowRight size={20} aria-hidden="true" />
                   </Link>
-                  <div className={`grid gap-4 ${cards.length === 1 ? "grid-cols-1 max-w-xs" : cards.length === 4 ? "grid-cols-4" : "grid-cols-6"}`}>
-                    {group.children.length === 2 && <>
-                      <p className="col-span-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Piante da frutto</p>
-                      <p className="col-span-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Altre collezioni</p>
-                    </>}
+                  <div className={`grid gap-4 ${cards.length === 4 ? "grid-cols-4" : "grid-cols-6"}`}>
                     {cards.map(category => <CategoryCard key={category.handle} category={category} close={close} />)}
                   </div>
                 </div>
@@ -100,7 +92,13 @@ export function MobileCategories({ close }: { close: () => void }) {
           {group.label}<ChevronDown size={18} className={expanded ? "rotate-180" : ""} aria-hidden="true" />
         </button>
         {expanded && <div id="mobile-category-links" className="grid gap-1">
-          {[group, ...group.children].map(category => <CategoryCard key={category.handle} category={category} compact close={close} />)}
+          {group.children.length > 0 && (
+            <Link to={collectionHref(group.handle)} onClick={close}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold text-primary-dark hover:underline focus-visible:ring-2 focus-visible:ring-primary">
+              {group.label}<ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          )}
+          {(group.children.length ? group.children : [group]).map(category => <CategoryCard key={category.handle} category={category} compact close={close} />)}
         </div>}
       </div>
     );

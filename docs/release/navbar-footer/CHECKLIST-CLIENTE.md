@@ -1,5 +1,29 @@
 # Collaudo della preview Navbar/Footer
 
+## Verifica in preview · 11 dicembre 2026
+
+- [ ] Confrontare i sei pannelli con le [schermate prima/dopo](README.md#schermate-comparative-locali) a 390, 1280 e 1440 px.
+- [ ] Contare 6 card Esterno, 1 Rampicanti, 4 Rose, 1 Bulbi, 2 Frutto e 1 Grasse e succulente. Controllare nomi, foto, didascalie e destinazioni individuali.
+- [ ] Aprire la madre dal titolo Frutto e le due figlie dalle card. Verificare che manchino le precedenti intestazioni sopra la griglia.
+- [ ] Controllare hover, tastiera, Escape e ritorno del focus, menu mobile, ricerca, account, carrello e footer. Registrare la revisione della preview.
+
+## Collaudo vigente · 10 dicembre 2026
+
+- [x] Lettura Admin e Storefront completata sulle quattro figlie. Conteggi, esempi e condizioni effettive sono nella [matrice](MATRICE.md).
+- [ ] In preview, a 390 e 1280 px, aprire Rose e selezionare singolarmente Paesaggistiche, A cespuglio, Grandiflore e Rampicanti. Confrontare URL, titolo e prodotti con la matrice. Ripetere da tastiera.
+- [ ] Aprire il collegamento principale Rose e verificare la raccolta madre. Controllare foto, didascalie, carrello e footer. Registrare la revisione della preview prima dell’eventuale autorizzazione al Publish.
+
+## Decisioni e collaudo storici del 9 dicembre
+
+- [x] Cinque foto consegnate dal cliente e approvate dal titolare per l’uso. Provenienza e stato documentale sono nella matrice.
+- [x] Quattro card Rose temporaneamente collegate alla madre. Ogni card mantiene la propria identità.
+- [x] Voce Termini approvata. Il testo e l’URL canonico Shopify mancano. Stato **LEGAL_PAGE_MISSING**.
+- [ ] In preview aprire separatamente le quattro card a 390, 1280 e 1440 px. Verificare foto, nome, didascalia e arrivo alla raccolta Rose con prodotti.
+- [ ] Controllare i sei loghi, Privacy e contatti. Klarna resta UNKNOWN. Per completare i Termini il titolare deve fornire il testo approvato, pubblicarlo in Shopify Admin → Impostazioni → Informative e verificare il suo URL canonico pubblico prima di abilitare la voce.
+- [ ] Verificare workflow guidato Marco, PDP, accesso, ricerca e carrello in preview. Registrare commit e approvazione separata prima di qualsiasi Publish.
+
+## Verbali storici dei candidati precedenti
+
 Baseline pubblica verificata il 9 dicembre 2026, bundle `index-Bz0gXnwG.js`. Il branch per l’anteprima è `codex/navbar-categorie-footer`. Il candidato iniziale è `a7c7137`. Il registro seguente distingue i controlli sulla preview dai test locali documentati nel README.
 
 | Verifica sulla preview remota | Stato |
@@ -56,3 +80,16 @@ Build applicativa del ramo `dc35235`. Le 18 destinazioni sono state aperte dal m
 - [x] Revisione pubblicata attestata dalla piattaforma: `eea309d`.
 - [ ] Verifica manuale: la versione `eea309d` compare in Cronologia versioni Lovable ed è selezionabile.
 - [ ] Integrazione candidato solo come delta su `eea309d`, senza rimuovere il workflow guidato Marco.
+
+## Collaudo finale mega-menu in preview (11/12/2026)
+
+- Esito: **FINAL_PREVIEW_READY** (solo preview; Publish NON autorizzato e non eseguito).
+- Baseline preview trovata: `3b30b58` (ramo Navbar/Footer, senza `b073b22` e senza `eea309d`). Pubblicato attualmente: `3b30b58` (10/12/2026 19:26 UTC), quindi la produzione corrente non contiene il workflow guidato Marco di `eea309d`.
+- Sincronizzazione: albero della preview reso identico al candidato `a394c216cb49d4bffe942d1588b04ace3deccfc4` (eea309d + Navbar/Footer + Rose `b073b22` + mega-menu), file di piattaforma esclusi; nessun merge di branch vecchi.
+- Menu (browser reale, 1440/1280/390 px): Piante da esterno 6, Rampicanti 1, Rose 4, Bulbi da fiore 1, Piante da frutto 2, Grasse e succulente 1; titolo cliccabile unico, nessuna categoria extra; hover, click, tap, Freccia giù, Escape con ritorno focus PASS; nessun errore pagina.
+- Rose: `/collections/rose-paesaggistiche`, `rose-fiore-grande`, `rose-rampicanti`, `rose-cespuglio`; click verificato.
+- Regressioni: home, catalogo, ricerca, PDP Dalia Glory, PDP Yucca (handle pubblico `yucca-la-pianta-esotica-resistente-e-purifica-aria`), drawer carrello vuoto, account, footer con 6 loghi pagamento: PASS, nessun overflow a 390 px. «Yucca gloriosa» non raggiungibile in storefront (handle `yucca-gloriosa` → «Prodotto non trovato»).
+- Termini di vendita: voce nascosta nel footer perché `publication: "unavailable"` in `src/config/legal.ts`.
+- Admin Marco/WorkflowGuide: sorgente identico al candidato; test Node 14/14 PASS; spec Playwright JS non eseguibile nel sandbox (browser mancante); sessioni reali non provate.
+- Rollback: revisione pubblicata corrente `3b30b58`; selezionabilità in Cronologia versioni da verificare manualmente dal titolare.
+- Nessun Publish, deploy Edge, migrazione, AI o scrittura Shopify. `PENDING_CLIENT_ACCEPTANCE` · SAL 57,75%.

@@ -1,12 +1,14 @@
-## 9 dicembre 2026 · Riconciliazione del frontend pubblico
+## 11 dicembre 2026 · Mega-menu con sole categorie pertinenti
 
-**BLOCKED per il Publish.** Quattro rotte servono Bnluu7Fs, deployment UUID `14656fc2-f982-8af0-8578-41e8957d79ef`. Lovable indica una pubblicazione recente. Identificata nel JS la modifica del gestore autenticazione già conservata nel candidato. Mancano SHA sorgente attestato e conferma del ripristino dello snapshot attivo. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Evidenze, classificazione e rollback](release/navbar-footer/README.md#riconciliazione-produzione-del-9-dicembre-2026--blocked-per-il-publish)
+Candidato frontend su b073b22. Ogni pannello mostra esclusivamente la categoria selezionata oppure le sue sottocategorie dirette. Nessuna categoria estranea viene aggiunta per riempire la griglia. Verificate le 18 destinazioni tramite Storefront. [Schermate, collaudo e import selettivo](release/navbar-footer/README.md#schermate-comparative-locali). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
 
-## 9 dicembre 2026 · Fix assortimenti e pagamenti del footer in preview
+## 10 dicembre 2026 · Attivazione sottocollezioni Rose sul candidato
 
-Confrontati 18 assortimenti Shopify con le card prodotto. Corretta la destinazione delle succulente e la didascalia Bulbi. Footer collegato a paymentSettings con cache per negozio. Quattro sottocollezioni Rose vuote e due assegnazioni Frutto da correggere lato catalogo. Klarna UNKNOWN, termini LEGAL_PAGE_MISSING. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Risultati e interventi richiesti](release/navbar-footer/MATRICE.md#controllo-degli-assortimenti-del-9-dicembre-2026)
+Ripristinate le quattro destinazioni canoniche sul candidato Navbar/Footer derivato da 4720ee8. Admin/Storefront: paesaggistiche 20/20, cespuglio 39/38, fiore grande 9/8, rampicanti 30/28, madre 78/75. Le sorgenti espongono selezioni esplicite e condizioni vuote. [Matrice, prove e istruzioni di preview](release/navbar-footer/README.md). **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
 
-Il 9 dicembre, al termine del fix, sia la homepage pubblica sia Contatti hanno servito `index-Bnluu7Fs.js`. È diverso dalla baseline dichiarata `index-Bz0gXnwG.js`. Questo intervento ha sincronizzato soltanto il branch preview; la causa della variazione pubblica resta da attribuire prima di qualunque rilascio.
+## 9 dicembre 2026 · Decisioni cliente Navbar/Footer
+
+**CLIENT_DECISIONS_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Candidato preparato sulla sorgente Lovable eea309d, con workflow Marco già incluso. Confermati i cinque asset forniti dal cliente, il fallback delle quattro Rose manuali vuote alla madre e la voce Termini subordinata alla policy Shopify. LEGAL_PAGE_MISSING e Klarna UNKNOWN. Verifiche locali superate. Import in preview e Publish ancora da eseguire. [Registro, test e piano selettivo](release/navbar-footer/README.md)
 
 ## 9 dicembre 2026 · Preparazione import Navbar/Footer in preview
 
@@ -15,6 +17,10 @@ Bundle pubblico confermato `index-Bz0gXnwG.js`. Due correzioni editoriali predis
 ## 9 dicembre 2026 · Navigazione categorie e footer
 
 Candidato frontend separato dal workflow Marco. Verificate 18 collezioni Shopify, 15 fotografie Drive e tre immagini già presenti sul sito. Typecheck, build e 24 prove browser superati. Termini di vendita in attesa di una destinazione approvata. Il titolare deve confermare i diritti fotografici prima del Publish. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Matrice, schermate e procedura di rilascio](release/navbar-footer/README.md)
+
+## Dicembre 2026 · Workflow guidato Marco + PDP — rilascio frontend in preparazione
+
+Import selettivo candidato `1b614445fa39ecc9880dc3f760030c81325b5b71` sulla baseline `9e38c1b` / `index-Bz0gXnwG.js`, salvato in `dc7efce`. Percorso sintetico completo, trasferimento delle sole informazioni approvate e confronto senza invio PASS; 24 test botanica/PDP/Toast/Island, 3 confronto Shopify, 1 percorso completo e 1 DRAFT separato PASS. Test mirati Node 14/14 e consumi/ricerca Python 390/1280 PASS. Admin titolare e scheda botanica Yucca verificati solo in lettura; Marco personale da collaudare. Zero AI, scritture Shopify, deploy Edge, SQL o modifiche grant/budget. La suite generale non è integralmente verde: 20 fallimenti preesistenti; l’ulteriore controllo sull’ordine degli attributi della card è aggiornato senza alterare il candidato. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Verbale e rollback](release/editor-botanico-marco/WORKFLOW-GUIDATO.md).
 
 ## 5 dicembre 2026 · GO Cloud Admin UX V2 — PARTIAL
 
@@ -1096,5 +1102,15 @@ Fix frontend consumi automatici silenziosi e ricerca Island verificato a 390/128
 Publish richiesto dopo commit `6ab944e`; nuovo bundle non ancora attestato, dodici letture in propagazione mostrano ancora `index-DPXfc3X1.js`. Nessun ulteriore deploy richiesto.
 Rilettura finale: Publish verificato **`index-Bz0gXnwG.js`**, chunk Admin disponibili e nuovo HUD/explicit presenti nel file servito; PARTIAL soltanto per collaudo personale non eseguito. Documentazione intermedia `faf5d1d`.
 
-## 2026-12-09 — Punto di ripristino Navbar/Footer
-Produzione = commit `eea309d` (Publish 11:33:26 UTC, bundle `index-Bnluu7Fs.js`). Candidato `b739dee` basato su `9e38c1b`: va integrato come delta, altrimenti regredisce il workflow guidato Marco. Nessun Publish/deploy/migrazione/AI/Shopify. `PENDING_CLIENT_ACCEPTANCE` · SAL 57,75%.
+## Collaudo finale mega-menu in preview (11/12/2026)
+
+- Esito: **FINAL_PREVIEW_READY** (solo preview; Publish NON autorizzato e non eseguito).
+- Baseline preview trovata: `3b30b58` (ramo Navbar/Footer, senza `b073b22` e senza `eea309d`). Pubblicato attualmente: `3b30b58` (10/12/2026 19:26 UTC), quindi la produzione corrente non contiene il workflow guidato Marco di `eea309d`.
+- Sincronizzazione: albero della preview reso identico al candidato `a394c216cb49d4bffe942d1588b04ace3deccfc4` (eea309d + Navbar/Footer + Rose `b073b22` + mega-menu), file di piattaforma esclusi; nessun merge di branch vecchi.
+- Menu (browser reale, 1440/1280/390 px): Piante da esterno 6, Rampicanti 1, Rose 4, Bulbi da fiore 1, Piante da frutto 2, Grasse e succulente 1; titolo cliccabile unico, nessuna categoria extra; hover, click, tap, Freccia giù, Escape con ritorno focus PASS; nessun errore pagina.
+- Rose: `/collections/rose-paesaggistiche`, `rose-fiore-grande`, `rose-rampicanti`, `rose-cespuglio`; click verificato.
+- Regressioni: home, catalogo, ricerca, PDP Dalia Glory, PDP Yucca (handle pubblico `yucca-la-pianta-esotica-resistente-e-purifica-aria`), drawer carrello vuoto, account, footer con 6 loghi pagamento: PASS, nessun overflow a 390 px. «Yucca gloriosa» non raggiungibile in storefront (handle `yucca-gloriosa` → «Prodotto non trovato»).
+- Termini di vendita: voce nascosta nel footer perché `publication: "unavailable"` in `src/config/legal.ts`.
+- Admin Marco/WorkflowGuide: sorgente identico al candidato; test Node 14/14 PASS; spec Playwright JS non eseguibile nel sandbox (browser mancante); sessioni reali non provate.
+- Rollback: revisione pubblicata corrente `3b30b58`; selezionabilità in Cronologia versioni da verificare manualmente dal titolare.
+- Nessun Publish, deploy Edge, migrazione, AI o scrittura Shopify. `PENDING_CLIENT_ACCEPTANCE` · SAL 57,75%.

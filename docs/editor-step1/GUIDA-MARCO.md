@@ -1,5 +1,17 @@
 # Marco · Come preparare una scheda botanica
 
+## Verificare le sottocollezioni Rose · 10 dicembre 2026
+
+1. Apri **Shopify Admin → Prodotti → Collezioni** e cerca la sottocollezione. Nella [matrice](../release/navbar-footer/MATRICE.md) trovi i quattro handle e i conteggi Admin e Storefront rilevati.
+2. Verifica quali prodotti sono inclusi. Al controllo ogni figlia presenta selezioni di prodotti e nessuna condizione di inclusione o esclusione compilata. Controlla la configurazione effettiva prima di un futuro intervento sull’assortimento.
+3. Nella preview del candidato apri ogni card e verifica URL, titolo e prodotti visibili. Il menu principale **Rose** apre la raccolta madre. Se una figlia diventa vuota, comunica handle e conteggi al titolare per una revisione del collegamento.
+
+## Percorso guidato · dicembre 2026
+
+Per un prodotto esistente, accetta o rifiuta le proposte aperte e salva la bozza botanica. Completa la revisione e segnala che è pronta. **Continua alla scheda prodotto** riapre lo stesso prodotto; una revisione pronta porta con sé il numero di revisione. Confronta e prepara soltanto i campi voluti, poi salvali nell’Admin. **Controlla e invia X campi a Shopify** apre il confronto: le caselle sono inizialmente vuote e l’invio richiede una conferma separata. Non inviare durante il collaudo senza autorizzazione.
+
+**Verifica fonti e avvisi** è inizialmente chiuso; aprirlo non modifica i testi o le decisioni. Ogni risoluzione continua a richiedere una motivazione. Per un prodotto nuovo salva la bozza interna; creare un DRAFT Shopify rimane un’azione separata. [Verbale, prove e rollback](../release/editor-botanico-marco/WORKFLOW-GUIDATO.md).
+
 ## 5 dicembre 2026 · Interfaccia UX V2 rilasciata tecnicamente
 
 Apri **Prodotti**, scegli la scheda e il campo in **Testi**, **Botanica**, **SEO** o **Calendario**. **Modifica** apre la compilazione; **Salva modifiche** conserva il valore nell’Admin, **Annulla** lascia il valore precedente. Il motivo di un’autorizzazione mancante compare accanto al campo. I campi vuoti autorizzati possono essere inizializzati senza cambiare i grant.

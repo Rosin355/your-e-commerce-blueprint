@@ -19,7 +19,7 @@ const initial: ProductDraft = {
   seoTitle: 'Titolo SEO sintetico', seoDescription: 'Descrizione SEO sintetica',
 };
 
-async function simulate(page: Page, options: {savedReview?:boolean;manualCuriosity?:boolean; historicalBotany?:boolean; interruptedSave?:boolean; article?: 'complete'|'partial'|'legacy'|'semantic'; assets?:boolean; lifecycle?:boolean; existingAi?:boolean; syncReview?:boolean; conflictAfterSave?:boolean; readError?: boolean; legacy?: boolean; media?: boolean; allowDraftSend?: boolean; currentText?: string; aiFailures?: string[]; allowAi?: boolean; sheet?: boolean; noTypeDomain?: boolean; modelSeo?: boolean; denyDescription?: boolean } = {}) {
+async function simulate(page: Page, options: {uncertainSync?:boolean;savedReview?:boolean;manualCuriosity?:boolean; historicalBotany?:boolean; interruptedSave?:boolean; article?: 'complete'|'partial'|'legacy'|'semantic'; assets?:boolean; lifecycle?:boolean; existingAi?:boolean; syncReview?:boolean; conflictAfterSave?:boolean; readError?: boolean; legacy?: boolean; media?: boolean; allowDraftSend?: boolean; currentText?: string; aiFailures?: string[]; allowAi?: boolean; sheet?: boolean; noTypeDomain?: boolean; modelSeo?: boolean; denyDescription?: boolean } = {}) {
   let changedFormat='Unico';
   let botanicalConfirmed=false;
   let originalSaveKey:string|undefined;
@@ -58,7 +58,7 @@ async function simulate(page: Page, options: {savedReview?:boolean;manualCuriosi
       case 'get_admin_context': return reply({ lifecycleActions:options.lifecycle?['archive_catalog_product']:[], roles: ['editor'], canWrite: true, canUseAi: options.allowAi !== false, ordinaryCatalog: true, canManageGallery: options.assets===true, canRenameFormats:options.assets===true, canSync:options.assets===true, supportsCatalogSourceAndProductType: true, supportsDistinctDescriptions: true, supportsSheetEvidence:!!options.article, supportsManualDraftCuriosity:!!options.manualCuriosity, canUploadImages: options.media === true, editableFieldKeys: [...(options.manualCuriosity?['curiosita']:[]), ...(options.denyDescription ? [] : ['description']), ...(options.article?['faq','key_features','key_benefits']:[]), ...(options.sheet ? ['short_description', 'seo_title', 'seo_description', 'periodo_di_fioritura'] : [])], canPublish: true });
       case 'get_product': return reply({
         product: { productId, sku: saved.sku, entityType: 'simple', isActive: true },
-        shopifyLive: options.assets ? {available:true,mapped:true,identityVerified:true,publicationStatus:'DRAFT'} : sent ? { available: true, mapped: true, publicationStatus: 'DRAFT' } : { available: false, mapped: false }, history: [],
+        shopifyLive: options.assets ? {available:true,mapped:true,identityVerified:true,productId:'gid://shopify/Product/123',handle:'yucca-gloriosa',siteVisible:!!options.savedReview,publicationStatus:options.savedReview?'ACTIVE':'DRAFT'} : sent ? { available: true, mapped: true, publicationStatus: 'DRAFT' } : { available: false, mapped: false }, history: [],
         sections: [{ key: 'content', label: 'Contenuti', fields: [{
           key: 'description', label: 'Descrizione', aiAllowed:options.existingAi===true, value, version,
           ...(options.syncReview?{shopifyBaselineHash:version>1 && options.conflictAfterSave?'changed':'initial-hash',shopifySyncAllowed:true,shopifyDestination:'product.descriptionHtml',reviewStatus:'approved',origin:'manual',shopifyLiveValue:liveContent}:{}), dataType: 'text', editorType: 'richtext',
@@ -75,7 +75,7 @@ async function simulate(page: Page, options: {savedReview?:boolean;manualCuriosi
       case 'get_catalog_lifecycle_receipt': return reply({receipt});
       case 'preview_catalog_lifecycle': return reply({hash:'fixture-hash',plan:{title:'Scheda tecnica',status:'DRAFT',variants:[],channels:[]}});
       case 'archive_catalog_product': expect(input.planHash).toBe('fixture-hash');receipt={action,state:'COMPLETE',created_at:'2026-11-25T12:00:00Z'};return reply({result:{state:'ARCHIVED'}});
-      case 'sync_field': expect(input.expectedVersion).toBe(version);expect(input.expectedShopifyHash).toBe('initial-hash');liveContent=value;return reply({result:{ok:true,code:'SYNCED',syncState:'SYNCED'}});
+      case 'sync_field': if(options.uncertainSync) return reply({ok:false,error:{code:'SYNC_VERIFY_FAILED'}}); expect(input.expectedVersion).toBe(version);expect(input.expectedShopifyHash).toBe('initial-hash');liveContent=value;return reply({result:{ok:true,code:'SYNCED',syncState:'SYNCED'}});
       case 'update_field': expect(input.expectedVersion).toBe(version); value=input.value;version++;return reply({result:{version}});
       case 'get_product_formats': return reply({updatedAt:changedFormat,formats:[{id:'option-value',name:changedFormat}],variants:[{sku:'QA',format:changedFormat,price:'10.00'}]});
       case 'get_product_gallery': return reply({updatedAt:'v'+gallery.length,images:gallery});
@@ -765,8 +765,9 @@ for(const conflict of [false,true])test('revisione Shopify: '+(conflict?'il conf
   await page.getByRole('button',{name:'Aggiungi alla revisione'}).click();
   const review=page.getByRole('region',{name:'Revisione modifiche'});
   await review.getByRole('button',{name:/Rivedi modifiche/}).click();
-  await expect(review).toContainText('Admin e Shopify');
-  await review.getByRole('button',{name:'Sincronizza con Shopify'}).click();
+  await expect(review).toContainText('Shopify ·');
+  await review.getByRole('checkbox').check();
+  await review.getByRole('button',{name:'Conferma invio dei campi selezionati'}).click();
   if(conflict)await expect(review.getByRole('alert')).toContainText('Shopify è cambiato');
   else await expect(review.getByRole('status')).toContainText('aggiornamento verificato');
   expect(model.calls.filter(a=>a==='update_field')).toHaveLength(1);
@@ -1008,13 +1009,39 @@ test('Marco conferma destinazione e valore già salvato senza riscrivere la bozz
   const model=await simulate(page,{savedReview:true,assets:true,syncReview:true,currentText:'<p>Testo nuovo salvato.</p>'});
   await page.goto('/admin/products/'+productId);
   const review=page.getByRole('region',{name:'Sincronizzazione prodotto'});
-  await review.getByRole('button',{name:/Sincronizza con Shopify/}).click();
+  await review.getByRole('button',{name:/Controlla e invia/}).click();
   await expect(review.getByText('Shopify · product.descriptionHtml')).toBeVisible();
   const confirm=review.getByRole('button',{name:'Conferma invio dei campi selezionati'});
   await expect(confirm).toBeDisabled();
   await review.getByRole('checkbox').check();
   await confirm.click();
   await expect(review.getByText(/aggiornamento verificato/)).toBeVisible();
+  await expect(review.getByRole('link',{name:'Apri la pagina prodotto per verificare le modifiche'})).toHaveAttribute('href','/products/yucca-gloriosa');
   expect(model.calls.filter(k=>k==='sync_field')).toHaveLength(1);
   expect(model.calls).not.toContain('update_field');
+});
+
+test('Verifica necessaria identifica il campo senza ripetere una scrittura',async({page})=>{
+  test.skip(process.env.VITE_MARCO_EDITOR_ENABLED !== 'true');
+  const model=await simulate(page,{assets:true,syncReview:true,savedReview:true,uncertainSync:true});
+  await page.goto('/admin/products/'+productId);
+  const review=page.getByRole('region',{name:'Sincronizzazione prodotto'});
+  await review.getByRole('button',{name:/Controlla e invia/}).click();
+  await expect(review).toContainText('gid://shopify/Product/123');
+  await expect(review).toContainText('Il prodotto è già attivo');
+  await review.getByRole('checkbox').check();
+  await review.getByRole('button',{name:'Conferma invio dei campi selezionati'}).click();
+  await expect(review.getByRole('alert')).toContainText('Descrizione · Verifica necessaria');
+  await expect(review.getByRole('button',{name:'Conferma invio dei campi selezionati'})).toBeDisabled();
+  expect(model.calls.filter(a=>a==='sync_field')).toHaveLength(1);
+  expect(model.calls).not.toContain('create_shopify_draft');
+});
+
+test('Valore interno mancante escluso dal confronto Shopify',async({page})=>{
+  test.skip(process.env.VITE_MARCO_EDITOR_ENABLED !== 'true');
+  const model=await simulate(page,{assets:true,savedReview:true,syncReview:true,currentText:''});
+  await page.goto('/admin/products/'+productId);
+  await expect(page.getByRole('complementary',{name:'Prossimo passo'})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Sincronizzazione prodotto'})).toHaveCount(0);
+  expect(model.calls).not.toContain('sync_field');
 });

@@ -1,5 +1,44 @@
 # Categorie, fotografie e destinazioni
 
+## Destinazioni Rose vigenti · 10 dicembre 2026
+
+| Card | Destinazione effettiva | Prodotti Admin | Prodotti Storefront | Esempio verificato sul canale del sito |
+|---|---|---:|---:|---|
+| Rose paesaggistiche | /collections/rose-paesaggistiche | 20 | 20 | Rosa Meidiland Knoch Out Bianca - Paesaggistica |
+| Rose a cespuglio | /collections/rose-cespuglio | 39 | 38 | Rosa Maizner Fastnacht, descritta anche come cespuglio ornamentale |
+| Rose grandiflore | /collections/rose-fiore-grande | 9 | 8 | Rosa Principessa Margaret, descritta con grandi fiori doppi |
+| Rose rampicanti | /collections/rose-rampicanti | 30 | 28 | Rosa Florentina - Rampicante |
+| Rose (madre) | /collections/rose | 78 | 75 | Rosa The Fairy |
+
+Lettura del 10 dicembre. Admin riporta conteggi EXACT. Sul canale Storefront del sito ogni handle restituisce il titolo atteso e un elenco pubblico completo. Tutti i titoli delle quattro sottocollezioni identificano rose. I campioni sopra documentano la pertinenza editoriale. I conteggi per collezione possono includere le stesse cultivar.
+
+**Condizioni osservate.** Per ciascuna figlia Shopify Admin restituisce una `CollectionConditionsSource`, inclusione ed esclusione con `matchType: ALL`, entrambe con `conditions: []`. Le selezioni esplicite di inclusione contengono prodotti. La madre espone anch’essa selezioni, nessuna condizione e `matchType: null` per l’inclusione. Il tipo della sorgente da solo non attesta una regola automatica per tag, titolo o altro attributo. La causa dello scarto Admin/Storefront non è stata attribuita.
+
+## Registro storico · decisioni del titolare del 9 dicembre 2026
+
+Il campo `handle` identifica la collezione Shopify e la fotografia. La sola destinazione della card usa `fallbackCollectionHandle` quando valorizzato. La lettura Shopify Admin ha restituito conteggi esatti e nessuna sorgente di condizioni per le quattro sottocollezioni manuali. Storefront le espone tutte e quattro senza prodotti.
+
+| Handle canonico | ID collezione Shopify | Prodotti Admin | Destinazione della card |
+|---|---:|---:|---|
+| rose-paesaggistiche | 717815152980 | 0 | /collections/rose |
+| rose-fiore-grande | 717815185748 | 0 | /collections/rose |
+| rose-rampicanti | 712003551572 | 0 | /collections/rose |
+| rose-cespuglio | 712003518804 | 0 | /collections/rose |
+
+La madre `rose` (ID 708266230100) ha una sorgente di condizioni, 78 prodotti in Admin e prodotti visibili su Storefront, fra cui Rosa The Fairy. Le URL dirette delle figlie continuano a identificare le rispettive collezioni.
+
+| Card | Originale consegnato dal cliente | Provenienza | Decisione d’uso |
+|---|---|---|---|
+| Arbusti | iStock-1480309442.jpg | CLIENT_SUPPLIED | CLIENT_APPROVED_ASSET |
+| Rampicanti | iStock-2272248085.jpg | CLIENT_SUPPLIED | CLIENT_APPROVED_ASSET |
+| Rose rampicanti | iStock-2273270660.jpg | CLIENT_SUPPLIED | CLIENT_APPROVED_ASSET |
+| Alberi da frutto | iStock-487108266.jpg | CLIENT_SUPPLIED | CLIENT_APPROVED_ASSET |
+| Grasse e succulente | iStock-2037890174.jpg | CLIENT_SUPPLIED | CLIENT_APPROVED_ASSET |
+
+Il titolare approva l’uso delle cinque fotografie ricevute. La documentazione di licenza resta assente. Gli asset JPEG e WebP corrispondono a quelli del candidato b739dee.
+
+## Matrice canonica e verifiche precedenti
+
 Asset in `public/images/navigation`, 416 × 260 px. I nomi delle cartelle sono quelli effettivi di Drive. La cartella «foto home» è estranea alla tassonomia.
 
 | Categoria | Didascalia CSV | Cartella | Originale | Asset | Collezione verificata |
