@@ -1,3 +1,7 @@
+## 11 dicembre 2026 · Gate della preview Trust e PDP
+
+**PREVIEW_TRUST_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Produzione verificata in Lovable `97bce09`. Delta GitHub `d976211` applicato a otto file sulla preview `36f0ff1`, nuova revisione `625e743`. Collaudati in Chrome home, tre PDP, galleria multi-immagine, fonti e carrello. Accesso Admin protetto verificato. Restano aperti il collaudo personale di Marco e la verifica manuale del rating Google. Nessun Publish, deploy Edge, migrazione, ordine o scrittura Shopify. [Baseline, prove e rollback](release/trust-section-pdp/README.md).
+
 ## 11 dicembre 2026 · Candidato homepage e pagina prodotto
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Branch `codex/trust-section-pdp` derivato dalla produzione documentata `3b30b58`. Verifiche responsive a 390, 768, 1280 e 1440 px, build, typecheck e nove prove browser PDP superate. Suite generale 776/796 sia sul candidato sia sulla baseline, con gli stessi venti fallimenti. Tre estratti del negozio riscontrati su Trustpilot. Il valore Google proviene dal mockup e il link del profilo dal cliente. Consegna GitHub per preview selettiva. [Prove, differenze e integrazione](release/trust-section-pdp/README.md).

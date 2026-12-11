@@ -1,5 +1,9 @@
 
 
+## Riscontro sulla preview · 11 dicembre 2026
+
+**PREVIEW_TRUST_READY.** Verificati su catalogo reale posizionamento della sezione recensioni, PDP Rosa, Dalia e Yucca, galleria e pagamenti. La prova mobile su Abelia con due foto conferma le miniature sotto il frame. La preview `625e743` incorpora gli otto file del candidato `d976211`; il punto di ripristino della preview è `36f0ff1`. Il riscontro cliente sul layout e la verifica Google restano aperti. [Schermate desktop e mobile](../release/trust-section-pdp/preview-625e743) · [Checklist](../release/trust-section-pdp/CHECKLIST-CLIENTE.md).
+
 ## 11 dicembre 2026 · Accettazione visuale del frontend cliente
 
 La sezione «Dicono di noi» segue le selezioni e il blocco editoriale. La barra superiore riporta i due marchi e le valutazioni. Sulla scheda prodotto i voti riguardano il negozio. Il riquadro pagamenti segue «Acquista ora». Il frame ha rapporto 345:361 e le miniature scorrono sotto la foto con frecce laterali. Sul catalogo reale cambiano foto, disponibilità e descrizione. Per il confronto sono disponibili il [riferimento originale](../release/trust-section-pdp/mockup-approvato.png), le [catture del candidato](../release/trust-section-pdp/README.md) e la [checklist cliente](../release/trust-section-pdp/CHECKLIST-CLIENTE.md).
