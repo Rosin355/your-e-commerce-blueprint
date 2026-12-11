@@ -292,7 +292,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
       <section className="container mx-auto max-w-[1200px] px-4 py-5 md:py-7">
         <div className="grid gap-6 md:grid-cols-[1.04fr_1fr] md:items-start md:gap-10">
           <ProductGallery images={images} title={node.title} zoom={zoomOpen} setZoom={setZoomOpen} />
-          <aside id="product-info" tabIndex={-1} className="min-w-0 scroll-mt-48">
+          <aside id="product-info" tabIndex={-1} className="min-w-0 [overflow-wrap:anywhere] scroll-mt-48">
             <p id="selected-variant-status" role="status" aria-atomic="true" className="sr-only">
               {selectedVariant ? `${selectedVariant.title}, ${formatMoney(price)}, ${selectedVariant.availableForSale ? "disponibile" : "non disponibile"}, quantità ${quantity}` : "Nessuna variante selezionata"}
             </p>
@@ -362,7 +362,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
                           onClick={() => available && handleOptionChange(group.name, value)}
                           disabled={!available}
                           aria-pressed={isActive}
-                          className={`relative min-h-11 min-w-[76px] border px-4 py-2 text-sm font-medium transition-colors ${
+                          className={`relative min-h-11 min-w-[76px] max-w-full border px-4 py-2 text-sm font-medium transition-colors ${
                             isActive
                               ? "border-primary text-foreground"
                               : "border-border bg-background text-foreground hover:border-foreground/60"
