@@ -1,6 +1,5 @@
 import { LockKeyhole } from "lucide-react";
 import { usePaymentLogos } from "@/lib/storefrontPayments";
-import { PaymentInformation } from "./PaymentInformation";
 
 export function ProductPayments() {
   const logos = usePaymentLogos();
@@ -10,7 +9,7 @@ export function ProductPayments() {
         <LockKeyhole aria-hidden className="mt-0.5 shrink-0 text-primary-dark" />
         <div>
           <h2 className="text-sm font-semibold">Pagamenti sicuri e protetti</h2>
-          <PaymentInformation />
+          <p className="text-sm leading-6 text-muted-foreground">Acquista in totale sicurezza con i metodi disponibili nel checkout Shopify.</p>
         </div>
       </div>
       {logos.length > 0 && (

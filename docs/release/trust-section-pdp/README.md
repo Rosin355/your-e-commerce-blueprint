@@ -22,3 +22,7 @@ Il branch collegato a Lovable è `codex/navbar-categorie-footer`. Il cherry-pick
 ## Rollback della preview
 
 Sul branch collegato eseguire `git revert 09d322c20fa7fbbd8d3c8ae2e23a61c456cd1549`, verificare i due file rispetto a `625e743` e inviare il revert in fast-forward. La procedura conserva la cronologia e il verbale del collaudo. Rollback documentato, non eseguito.
+
+## 12 dicembre 2026 · Estensione trust e pagine di vendita
+
+Baseline 4c57f17. Build e typecheck superati. Chromium su 390, 768, 1280 e 1440 px ha verificato collage, CTA da tastiera, sei benefit, recensione di roberta, galleria e zoom, loghi sotto Acquista ora, variante lunga, assenza di overflow, aggiunta al carrello, navigazione footer, apertura diretta delle quattro pagine e avvio del checkout simulato. Il trasporto Shopify è simulato in queste prove. [Testi integrali, esito legale, piano di pubblicazione e rollback](../../legal/REVISIONE-2026-12-12.md).

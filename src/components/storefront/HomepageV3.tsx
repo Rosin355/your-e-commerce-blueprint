@@ -1,7 +1,8 @@
 import { StoreReviews } from "./StoreReviews";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CheckCircle2, HeadphonesIcon, Leaf, Loader2, PackageCheck, ShieldCheck } from "lucide-react";
-import heroBotanicalSpring from "@/assets/hero-botanical-spring.jpg";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, HeadphonesIcon, Leaf, Loader2, PackageCheck, ShieldCheck, Sprout, Truck, Flower2 } from "lucide-react";
+import foliage from "@/assets/categories/aromatiche.jpg";
+import "./brandPromise.css";
 // Journal: foto dedicate coerenti coi titoli (set cliente + legacy per vasi/bulbi)
 import journalRoseRampicanti from "@/assets/categories/rose-rampicanti.jpg";
 import journalAlberiDaFrutto from "@/assets/categories/alberi-da-frutto.jpg";
@@ -16,11 +17,20 @@ import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { selectHomepageProducts } from "@/lib/storefrontDiscovery";
 import { HomeHero } from "./HomeHero";
 
-const trustItems = [
-  { title: "Spedizione protetta", subtitle: "Consulta le opzioni di consegna al checkout", icon: PackageCheck },
-  { title: "Assistenza", subtitle: "Scrivici per informazioni prima e dopo l’acquisto", icon: CheckCircle2 },
-  { title: "Pagamento sicuro", subtitle: "Checkout affidabile e acquisto senza pensieri", icon: ShieldCheck },
-  { title: "Supporto vivaio", subtitle: "Assistenza prima e dopo l'ordine", icon: HeadphonesIcon },
+const promises = [
+  { icon: Leaf, label: "Selezionate a mano in vivaio" },
+  { icon: PackageCheck, label: "Imballaggio protettivo" },
+  { icon: HeadphonesIcon, label: "Supporto dopo l’acquisto" },
+  { icon: ShieldCheck, label: "Pagamenti sicuri" },
+];
+
+const benefits = [
+  { icon: PackageCheck, title: "Imballaggio rinforzato", detail: "Le piante viaggiano in imballaggi studiati per proteggerle durante il trasporto." },
+  { icon: Sprout, title: "Garanzia pianta viva", detail: "Se la pianta arriva danneggiata durante la consegna, ti aiutiamo con assistenza dedicata." },
+  { icon: Flower2, title: "Varietà corretta", detail: "Se ricevi una varietà diversa da quella ordinata, interveniamo rapidamente con supporto dedicato." },
+  { icon: Truck, title: "Spedizione organizzata", detail: "Pianifichiamo le spedizioni per ridurre soste inutili e stress per le piante." },
+  { icon: HeadphonesIcon, title: "Supporto botanico", detail: "Dopo l’acquisto puoi contattarci per ricevere indicazioni semplici sulla cura." },
+  { icon: Leaf, title: "Dal produttore al cliente", detail: "Selezioniamo le piante direttamente in vivaio, con attenzione alla qualità." },
 ];
 
 type ProductGroup = {
@@ -157,14 +167,6 @@ export const HomepageV3 = () => {
     },
   ];
 
-  const imagePool = useMemo(() => {
-    const fromProducts = [...newestProducts, ...outdoorProducts, ...botanicalProducts]
-      .flatMap((p) => p.node.images.edges[0]?.node?.url ? [p.node.images.edges[0].node.url] : []);
-    return fromProducts.length > 0 ? fromProducts : [heroBotanicalSpring];
-  }, [newestProducts, outdoorProducts, botanicalProducts]);
-
-  const getImage = (index: number) => imagePool[index % imagePool.length] ?? heroBotanicalSpring;
-
   const journalCards = [
     { date: "22.03.26", title: "Come combinare vasi da esterno per terrazzi armoniosi", category: "Ispirazioni", author: "Online Garden", image: journalVasi },
     { date: "19.03.26", title: "Rose e rampicanti: idee per ingressi e pergolati", category: "Giardino", author: "Online Garden", image: journalRoseRampicanti },
@@ -175,30 +177,6 @@ export const HomepageV3 = () => {
   return (
     <>
       <HomeHero />
-
-      <section className="border-y border-border/65 bg-background py-10 md:py-12">
-        <div className="container mx-auto px-4">
-          <div className="mb-8 text-center">
-            <h3 className="font-heading text-[2rem] font-medium text-foreground md:text-[2.3rem]">Perche scegliere Online Garden</h3>
-            <p className="mt-2 text-sm text-muted-foreground">Qualita vivaistica, supporto reale e selezioni pensate per i tuoi esterni</p>
-          </div>
-          <div className="grid gap-5 md:grid-cols-4">
-            {trustItems.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="relative text-center">
-                  {index !== 3 ? <span className="absolute right-0 top-1/2 hidden h-10 w-px -translate-y-1/2 bg-border md:block" /> : null}
-                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-border/70 bg-card">
-                    <Icon className="h-6 w-6 text-primary-dark" />
-                  </div>
-                  <p className="mt-3 text-base font-medium text-foreground">{item.title}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{item.subtitle}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
       <section className="bg-background py-12 md:py-16">
         <div className="container mx-auto px-4">
@@ -225,34 +203,49 @@ export const HomepageV3 = () => {
           ))}
 
           <div className="mb-16 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="relative h-[300px] md:h-[360px]">
+            <div className="promise-collage relative h-[300px] md:h-[360px]">
               <img
-                src={getImage(4)}
-                alt="Editorial plant story"
+                src={newsletterAlberi}
+                alt="" loading="lazy"
                 className="absolute left-0 top-8 h-[200px] w-[45%] rotate-[-9deg] rounded-sm border-[10px] border-white object-cover shadow-soft md:h-[250px]"
               />
               <img
-                src={getImage(5)}
-                alt="Editorial plant story"
+                src={journalRoseRampicanti}
+                alt="" loading="lazy"
                 className="absolute left-[30%] top-0 h-[220px] w-[45%] rotate-[6deg] rounded-sm border-[10px] border-white object-cover shadow-soft md:h-[280px]"
               />
               <img
-                src={getImage(6)}
-                alt="Editorial plant story"
+                src={foliage}
+                alt="" loading="lazy"
                 className="absolute left-[22%] top-[52%] h-[160px] w-[40%] rotate-[-2deg] rounded-sm border-[10px] border-white object-cover shadow-soft md:h-[200px]"
               />
             </div>
             <div className="max-w-xl">
-              <Leaf className="h-5 w-5 text-primary" />
-              <h3 className="mt-2 font-heading text-[2.1rem] font-medium leading-tight text-foreground md:text-[2.7rem]">Dai forma ai tuoi spazi outdoor</h3>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-dark">Il nostro impegno</p>
+              <h3 className="mt-2 font-heading text-[2.1rem] font-medium leading-tight text-foreground md:text-[2.7rem]">Dalla serra a casa tua, con cura</h3>
               <p className="mt-4 text-base leading-8 text-muted-foreground">
-                Dalle prime fioriture di balcone ai giardini piu strutturati, selezioniamo piante e accessori per accompagnare ogni esterno con naturale eleganza.
+                Selezioniamo ogni pianta con attenzione, la proteggiamo durante il viaggio e ti accompagniamo anche dopo l’acquisto con consigli e assistenza dedicata.
               </p>
               <Button asChild className="mt-6 h-11 rounded-none bg-primary-dark px-6 text-xs uppercase tracking-[0.16em]">
-                <a href="/collections/all">Scopri il catalogo outdoor</a>
+                <a href="#come-lavoriamo">Scopri come lavoriamo</a>
               </Button>
+              <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
+                {promises.map(({ icon: Icon, label }) => <li key={label} className="promise-point flex items-center gap-2"><Icon aria-hidden size={18} className="shrink-0 text-primary-dark" />{label}</li>)}
+              </ul>
             </div>
           </div>
+
+          <section id="come-lavoriamo" tabIndex={-1} aria-labelledby="titolo-benefici" className="mb-16 scroll-mt-24 border-y border-border/65 py-8">
+            <h2 id="titolo-benefici" className="font-heading text-3xl font-medium">Perché scegliere Online Garden</h2>
+            <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {benefits.map(({ icon: Icon, title, detail }) => (
+                <li key={title} className="flex items-start gap-3">
+                  <Icon aria-hidden size={20} className="mt-1 shrink-0 text-primary-dark" />
+                  <div><h3 className="font-medium">{title}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{detail}</p></div>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           {productGroups.slice(2).map((group) => (
             <div key={group.title} className="mb-16 last:mb-0">

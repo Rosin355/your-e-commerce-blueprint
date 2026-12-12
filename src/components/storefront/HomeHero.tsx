@@ -71,7 +71,7 @@ const slides = [
 ];
 
 export const HomeHero = () => {
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [previousIndex, setPreviousIndex] = useState<number | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);

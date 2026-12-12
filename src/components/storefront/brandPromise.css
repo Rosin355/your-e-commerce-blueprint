@@ -1,0 +1,5 @@
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .promise-collage img, .promise-point svg { transition: translate 180ms ease, box-shadow 180ms ease; }
+  .promise-collage img:hover { translate: 0 -3px; box-shadow: 0 6px 16px rgb(0 0 0 / 12%); }
+  .promise-point:hover svg { translate: 0 -2px; }
+}

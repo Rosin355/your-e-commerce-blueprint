@@ -22,16 +22,21 @@ export const PRIVACY_POLICY = {
   href: "https://checkout.shopify.com/102600966484/policies/56892817748.html?locale=it",
 } as const satisfies LegalPolicy;
 
-export const LEGAL_POLICIES = [
-  PRIVACY_POLICY,
-  { path: "/cookie-policy", label: "Cookie Policy", publication: "unavailable" },
-  { path: "/termini-e-condizioni", label: "Termini e condizioni di vendita", publication: "unavailable" },
-  { path: "/spedizioni", label: "Spedizioni e consegne", publication: "unavailable" },
-  { path: "/resi-e-rimborsi", label: "Resi e rimborsi", publication: "unavailable" },
-] as const satisfies readonly LegalPolicy[];
-
-export const PUBLIC_LEGAL_LINKS = LEGAL_POLICIES.filter(
-  (policy) => policy.publication === "external",
+// Le condizioni candidate sono consultabili solo su questa preview e in sviluppo locale.
+const previewHost = "id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app";
+export const legalPreviewEnabled = typeof window !== "undefined" && (
+  window.location.hostname === previewHost ||
+  (import.meta.env.DEV && ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname))
 );
 
 export const SALES_TERMS_PATH = "/termini-e-condizioni";
+export const candidatePolicies = [
+  { path: SALES_TERMS_PATH, label: "Termini e condizioni di vendita" },
+  { path: "/reso-e-rimborsi", label: "Resi e rimborsi" },
+  { path: "/spedizioni", label: "Spedizioni" },
+] as const;
+
+export const PUBLIC_LEGAL_LINKS = [
+  { ...PRIVACY_POLICY, href: legalPreviewEnabled ? PRIVACY_POLICY.path : PRIVACY_POLICY.href },
+  ...(legalPreviewEnabled ? candidatePolicies.map(policy => ({ ...policy, href: policy.path })) : []),
+];

@@ -130,3 +130,7 @@ La vista iniziale segue le capability del backend. I dettagli tecnici e i motivi
 - Admin Marco/WorkflowGuide: sorgente identico al candidato; test Node 14/14 PASS; spec Playwright JS non eseguibile nel sandbox (browser mancante); sessioni reali non provate.
 - Rollback: revisione pubblicata corrente `3b30b58`; selezionabilità in Cronologia versioni da verificare manualmente dal titolare.
 - Nessun Publish, deploy Edge, migrazione, AI o scrittura Shopify. `PENDING_CLIENT_ACCEPTANCE` · SAL 57,75%.
+
+## 12 dicembre 2026 · Il nostro impegno
+
+Le tre cartoline fotografiche usano immagini botaniche locali. Il movimento di 2–3 px è circoscritto al puntatore fine con hover e al consenso alle animazioni. La CTA porta alla fascia dei sei benefit. Il carosello iniziale attende un comando esplicito. La PDP conserva frame 345:361 e miniature sotto il frame e aggiunge tre righe di assistenza dopo i pagamenti.

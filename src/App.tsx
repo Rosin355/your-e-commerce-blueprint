@@ -1,3 +1,4 @@
+import { candidatePolicies, legalPreviewEnabled } from "@/config/legal";
 import { ADMIN_READ_ONLY_RELEASE } from './adminv2/lib/readOnlyRelease';
 import { MARCO_EDITOR_ENABLED } from './adminv2/lib/flags';
 import ReadOnlyFeaturePage from './adminv2/pages/ReadOnlyFeaturePage';
@@ -24,6 +25,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const AllProducts = lazy(() => import("./pages/AllProducts"));
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
 const Contacts = lazy(() => import("./pages/Contacts"));
+const SalesPolicy = lazy(() => import("./pages/SalesPolicy"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 
 // Admin v2 (sola lettura, alimentato da product-admin-api)
@@ -83,7 +85,10 @@ const App = () => (
             <Route path="/products/:handle" element={<ProductDetail />} />
             <Route path={CONTACT_PATH} element={<SuspenseLoader><Contacts /></SuspenseLoader>} />
             <Route path={PRIVACY_POLICY.path} element={<SuspenseLoader><PrivacyPolicy /></SuspenseLoader>} />
-            {/* Unavailable policies in config/legal.ts intentionally use the noindex catch-all. */}
+            {legalPreviewEnabled && candidatePolicies.map(policy => (
+              <Route key={policy.path} path={policy.path} element={<SuspenseLoader><SalesPolicy policy={policy} /></SuspenseLoader>} />
+            ))}
+            {legalPreviewEnabled && <Route path="/resi-e-rimborsi" element={<Navigate to="/reso-e-rimborsi" replace />} />}
             <Route path="/auth" element={<SuspenseLoader><Auth /></SuspenseLoader>} />
             <Route path="/reset-password" element={<SuspenseLoader><ResetPassword /></SuspenseLoader>} />
             <Route path="/account/callback" element={<SuspenseLoader><AccountCallback /></SuspenseLoader>} />

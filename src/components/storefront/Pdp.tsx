@@ -18,6 +18,7 @@ import { useCartStore } from "@/stores/cartStore";
 import pdpCalmaBg from "@/assets/pdp-calma-bg.png";
 import {
   Truck,
+  PackageCheck,
   Headset,
   RotateCcw,
   ChevronRight,
@@ -439,6 +440,18 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
             </button>
 
             <ProductPayments />
+            <ul className="mt-4 space-y-3">
+              {[
+                { icon: PackageCheck, title: "Imballaggio protettivo", detail: "Prepariamo le piante con cura per il trasporto." },
+                { icon: Headset, title: "Assistenza in caso di problemi", detail: "Se qualcosa non va alla consegna, il nostro team è a disposizione." },
+                { icon: Leaf, title: "Supporto post-acquisto", detail: "Per dubbi sulla cura della pianta puoi contattarci." },
+              ].map(({ icon: Icon, title, detail }) => (
+                <li key={title} className="flex items-start gap-3 text-sm">
+                  <Icon aria-hidden size={17} className="mt-1 shrink-0 text-primary-dark" />
+                  <div><p className="font-medium">{title}</p><p className="text-muted-foreground">{detail}</p></div>
+                </li>
+              ))}
+            </ul>
 
             {inCartQuantity > 0 && (
               <p className="mt-2 text-xs text-muted-foreground">Gia nel carrello: {inCartQuantity}</p>
