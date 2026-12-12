@@ -1,3 +1,7 @@
+## 12 dicembre 2026 · Attivazione frontend delle pagine legali
+
+**LEGAL_FRONTEND_READY · COOKIE_COMPLIANCE_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il titolare conferma M.G. PLANT DI GERON MARCO e i testi commerciali del candidato 41742f8. Cinque rotte dirette e link footer verificati nella build, inclusa la Privacy Shopify locale. [Verifiche, limiti e rollback](legal/REVISIONE-2026-12-12.md).
+
 ## 12 dicembre 2026 · Storefront e pagine legali in preview
 
 Homepage con impegno del vivaio e sei benefit, PDP con assistenza sotto i pagamenti, tre pagine contrattuali candidate e privacy consultabile. **LEGAL_REVIEW_REQUIRED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Esiti, dati da confermare e rollback](legal/REVISIONE-2026-12-12.md).

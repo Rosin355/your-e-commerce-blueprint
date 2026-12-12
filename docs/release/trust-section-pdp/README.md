@@ -26,3 +26,7 @@ Sul branch collegato eseguire `git revert 09d322c20fa7fbbd8d3c8ae2e23a61c456cd15
 ## 12 dicembre 2026 · Estensione trust e pagine di vendita
 
 Baseline 4c57f17. Build e typecheck superati. Chromium su 390, 768, 1280 e 1440 px ha verificato collage, CTA da tastiera, sei benefit, recensione di roberta, galleria e zoom, loghi sotto Acquista ora, variante lunga, assenza di overflow, aggiunta al carrello, navigazione footer, apertura diretta delle quattro pagine e avvio del checkout simulato. Il trasporto Shopify è simulato in queste prove. [Testi integrali, esito legale, piano di pubblicazione e rollback](../../legal/REVISIONE-2026-12-12.md).
+
+## Finalizzazione pagine legali · 12 dicembre 2026
+
+Cinque destinazioni legali interne nel footer, con Privacy Shopify del 9 dicembre e Cookie Policy informativa. Build, typecheck e quattro viewport verificati. Rollback alla baseline 41742f8 mediante revert. **LEGAL_FRONTEND_READY · COOKIE_COMPLIANCE_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**

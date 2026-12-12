@@ -134,3 +134,7 @@ La vista iniziale segue le capability del backend. I dettagli tecnici e i motivi
 ## 12 dicembre 2026 · Il nostro impegno
 
 Le tre cartoline fotografiche usano immagini botaniche locali. Il movimento di 2–3 px è circoscritto al puntatore fine con hover e al consenso alle animazioni. La CTA porta alla fascia dei sei benefit. Il carosello iniziale attende un comando esplicito. La PDP conserva frame 345:361 e miniature sotto il frame e aggiunge tre righe di assistenza dopo i pagamenti.
+
+## Finalizzazione pagine legali · 12 dicembre 2026
+
+Il footer usa la struttura e lo stile esistenti per i cinque link. La pagina Cookie Policy riusa il layout legale delle altre pagine e la Privacy Policy resta nel sito. I testi di vendita e la denominazione M.G. PLANT DI GERON MARCO sono approvati. Nessun comando di consenso simulato.

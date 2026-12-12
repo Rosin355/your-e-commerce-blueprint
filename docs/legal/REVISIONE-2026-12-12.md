@@ -1,5 +1,37 @@
 # Revisione delle pagine di vendita · 12 dicembre 2026
 
+## Finalizzazione autorizzata dal titolare
+
+**LEGAL_FRONTEND_READY · COOKIE_COMPLIANCE_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+Il titolare conferma **M.G. PLANT DI GERON MARCO**, P. IVA **04347360242**, REA **PD-464045**, Via San Giovanni 25, 35010 Santa Giustina in Colle (PD), email **info@onlinegarden.it**, PEC **geronmarco@pec.agritel.it**. Questa conferma risolve la precedente discordanza per lo storefront. L’anagrafica amministrativa Shopify è rimasta invariata.
+
+I tre documenti approvati sono quelli di `41742f8e17d49dec2385a6a937aed57bfd101322`: [Termini](termini-candidato.md), [Resi](resi-candidato.md) e [Spedizioni](spedizioni-candidato.md). I testi, compresa la distinzione tra recesso e conformità, sono identici alla baseline. Il titolare rinvia gli aggiornamenti operativi. Restano da verificare in sede di revisione il recapito telefonico pubblico, conferma contrattuale, informazioni operative di consegna e rientro e funzione elettronica di recesso. Le fonti Wayback rimangono nel verbale storico sottostante.
+
+| Destinazione interna del footer | Contenuto |
+|---|---|
+| `/termini-e-condizioni` | Termini di vendita approvati dal titolare |
+| `/reso-e-rimborsi` | Resi, rimborsi e garanzia |
+| `/spedizioni` | Consegna e assistenza |
+| `/privacy-policy` | Informativa Shopify mostrata nel sito, con copia del 9 dicembre 2026 in caso di indisponibilità Storefront |
+| `/cookie-policy` | [Testo sulle tecnologie riscontrate](cookie-policy.md) e rinvio locale alla Privacy Policy |
+
+Le rotte funzionano indipendentemente dal dominio. L’alias `/resi-e-rimborsi` rinvia alla pagina canonica. Il dominio pubblico riceverà il frontend con un successivo Publish autorizzato.
+
+### Controlli cookie e preferenze
+
+Shopify Admin in sola lettura ha restituito la sola PRIVACY_POLICY. La ricerca nelle pagine del negozio per handle privacy, cookie e opt-out non ha restituito una pagina di preferenze. Sul dominio pubblico, una visita anonima in Chrome con lingua italiana non ha rilevato un comando cookie/consenso visibile o una Customer Privacy API esposta a livello di pagina. Il portale generale richiamato nella Privacy Shopify riguarda i diritti sui dati trattati da Shopify. Non è stato identificato un URL verificato per modificare il consenso di questo storefront.
+
+La Cookie Policy descrive le memorie effettivamente utilizzate dal carrello e dalla configurazione dei loghi di pagamento. Le impostazioni del browser permettono di rimuovere quei dati. La verifica su una sessione anonima non copre tutti i mercati, le impostazioni del checkout o i pixel delle app. Il referente privacy deve verificare Customer Privacy, Customer Events, le configurazioni di hosting e il comportamento prima e dopo rifiuto, accettazione e revoca. Nessun nuovo tracciamento. [Documentazione Shopify sulle impostazioni di privacy](https://help.shopify.com/en/manual/privacy-and-security/privacy/customer-privacy-settings/privacy-settings).
+
+### Test e rollback
+
+Build Vite e typecheck superati. A 390, 768, 1280 e 1440 px, verificati navigazione da tastiera dal footer, apertura diretta e ricarica delle cinque pagine, larghezza del documento, homepage, PDP con variante lunga e zoom e accesso Admin anonimo. Le prove locali usano trasporto Shopify simulato. Una seconda prova carica i file compilati con origine simulata https://onlinegarden.it e verifica cinque titoli e cinque destinazioni interne. Il test Admin copre la schermata di login staff. Il Publish richiede una decisione distinta.
+
+Per ripristinare il comportamento precedente, creare sul branch collegato il revert del commit di finalizzazione e confrontare il risultato con `41742f8e17d49dec2385a6a937aed57bfd101322`. Il rollback riguarda soltanto file del repository.
+
+## Verbale precedente · candidato in preview prima della decisione del titolare
+
 **LEGAL_REVIEW_REQUIRED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
 
 | Pagina in preview | Testo |

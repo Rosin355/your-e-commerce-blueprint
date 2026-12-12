@@ -7,8 +7,7 @@ import { sanitizeProductDescription } from "@/components/storefront/productDescr
 import "@/components/storefront/productDescription.css";
 import verifiedPrivacy from "@/content/shopify-privacy.html?raw";
 
-import { useEffect } from "react";
-import { legalPreviewEnabled, PRIVACY_POLICY } from "@/config/legal";
+import { PRIVACY_POLICY } from "@/config/legal";
 import { useStorefrontSeo } from "@/hooks/useStorefrontSeo";
 
 
@@ -20,13 +19,8 @@ const PrivacyPolicy = () => {
     noindex: true,
   });
 
-  useEffect(() => {
-    if (!legalPreviewEnabled) window.location.replace(PRIVACY_POLICY.href);
-  }, []);
-
   const { data } = useQuery({
     queryKey: ["shop-privacy-policy"],
-    enabled: legalPreviewEnabled,
     staleTime: 3600000,
     retry: false,
     queryFn: async () => {
@@ -34,8 +28,8 @@ const PrivacyPolicy = () => {
       return result?.data?.shop?.privacyPolicy?.body || verifiedPrivacy;
     },
   });
-  const body = useMemo(() => legalPreviewEnabled ? sanitizeProductDescription(data || verifiedPrivacy) : "", [data]);
-  if (legalPreviewEnabled) return (
+  const body = useMemo(() => sanitizeProductDescription(data || verifiedPrivacy), [data]);
+  return (
     <div className="bg-background">
       <SiteHeader variant="page" />
       <main id="main-content" className="container mx-auto max-w-3xl px-4 py-10 md:py-14">
@@ -44,15 +38,6 @@ const PrivacyPolicy = () => {
       </main>
       <Footer />
     </div>
-  );
-  return (
-    <main id="main-content" className="container mx-auto px-4 py-10">
-      <h1 className="text-2xl font-semibold">Privacy Policy</h1>
-      <p className="mt-4 text-muted-foreground">Consulta l’informativa sul sito ufficiale di Shopify.</p>
-      <a href={PRIVACY_POLICY.href} className="mt-4 inline-flex min-h-11 items-center text-primary underline underline-offset-4">
-        Leggi la Privacy Policy
-      </a>
-    </main>
   );
 };
 
