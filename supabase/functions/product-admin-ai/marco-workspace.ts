@@ -8,8 +8,10 @@ import { authorizeConfirmedAi } from '../_shared/admin-ai-confirmed.ts';
 import { factsFromText } from '../_shared/admin-ai-facts.ts';
 import { speciesName, isMarcoDocument, isMarcoHeading, type MarcoState } from '../_shared/marco-sheet.ts';
 import type { AiRepository } from './service.ts';
-import { generateMarcoSheet } from './marco-sheet.ts';
+import { generateMarcoSheet, marcoPromptRevision } from './marco-sheet.ts';
 import { callMarcoProvider, configuredModel, type MeterReceipt, type ProviderMeter } from './provider.ts';
+
+const configuredVariant = () => Deno.env.get('MARCO_EDITOR_PROMPT') === 'C' ? 'C' : 'B';
 
 export class WorkspaceError extends Error {
   constructor(public code: string, message: string, public status: number) {
@@ -152,6 +154,12 @@ export async function marcoWorkspace(
         .eq('draft_id', id).eq('revision', p.revision).single(),
     );
     return {
+      // Authenticated preflight only. Never return the grant, secrets or arbitrary env values.
+      editorRuntime: {
+        prompt: Deno.env.get('MARCO_C_UAT') !== undefined ? 'UAT' :
+          configuredVariant() === 'C' ? marcoPromptRevision : 'B',
+        geminiFlash: configuredModel() === 'google/gemini-3-flash-preview',
+      },
       row: row ? { revision: row.revision, state: row.state, document: row.document } : null,
       original,
       ...(p.catalogTransfer === true ? {catalogProductId: linkedOperation?.product_id ?? null} : {}),
@@ -228,7 +236,7 @@ export async function marcoWorkspace(
   const session = verifiedSession(req, auth.userId);
   let key = browserKey;
   const trial = Deno.env.get('MARCO_C_UAT');
-  let variant: 'B' | 'C' = Deno.env.get('MARCO_EDITOR_PROMPT') === 'C' ? 'C' : 'B';
+  let variant: 'B' | 'C' = configuredVariant();
   if (trial !== undefined) {
     // This hostname belongs exclusively to the isolated local UAT stack.
     if (Deno.env.get('SUPABASE_URL') !== 'http://supabase_kong_marco-c-uat:8000') return deny();

@@ -64,7 +64,7 @@ const DEFAULT_DEPS: HandlerDependencies = {
   generate: callAiProvider,
 };
 
-export const ADMIN_AI_VERSION = 'marco-botanical-e49f512-20261130-zero-budget';
+export const ADMIN_AI_VERSION = 'marco-validator-v2-c2-rc1-20261214';
 const responseHeaders = { ...corsHeaders, 'X-Admin-AI-Version': ADMIN_AI_VERSION };
 
 function json(body: unknown, status = 200): Response {

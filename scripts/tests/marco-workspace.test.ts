@@ -102,6 +102,25 @@ Deno.test('il servizio salva e rilegge il documento sul prodotto; revisione sepa
     assert.equal('revision' in saved && saved.revision, 1);
     const reopened = await call({ action: 'marco_open' });
     assert.deepEqual('row' in reopened && reopened.row?.document, doc);
+    const before = ['MARCO_EDITOR_PROMPT', 'MARCO_C_UAT', 'ADMIN_AI_MODEL'].map(key => [key, Deno.env.get(key)] as const);
+    try {
+      for (const [key] of before) Deno.env.delete(key);
+      const inspect = async () => {
+        const response = await call({action: 'marco_open'});
+        return 'editorRuntime' in response && response.editorRuntime;
+      };
+      assert.deepEqual(await inspect(), {prompt:'B', geminiFlash:true});
+      Deno.env.set('MARCO_EDITOR_PROMPT', 'C');
+      assert.deepEqual(await inspect(), {prompt:'C.2', geminiFlash:true});
+      Deno.env.set('MARCO_C_UAT', 'synthetic-private-grant');
+      Deno.env.set('ADMIN_AI_MODEL', 'other');
+      assert.deepEqual(await inspect(), {prompt:'UAT', geminiFlash:false});
+    } finally {
+      for (const [key,value] of before) {
+        if (value === undefined) Deno.env.delete(key);
+        else Deno.env.set(key, value);
+      }
+    }
     await assert.rejects(
       call({ action: 'marco_save', version: 1, document: doc, intent: 'review', confirm: false }),
     );
