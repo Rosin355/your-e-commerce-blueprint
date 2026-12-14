@@ -1,6 +1,20 @@
 # Marco · Come preparare una scheda botanica
 
-## Riprendere una bozza nel candidato del 14 dicembre
+## Revisione V3 nel candidato GitHub
+
+La preview `6c2809c` contiene la nuova navigazione delle bozze. Le funzioni V3 qui descritte sono disponibili nel candidato di laboratorio. Il collaudo personale è ancora aperto.
+
+1. Controlla nome, SKU, formato e revisione. Usa **Nome e appunti originali** per verificare le fonti. Le misure alla consegna appartengono all’esemplare. Lascia vuoti i dati che non puoi confermare.
+2. Per il collaudo senza consumo usa una proposta simulata oppure **Scrivi a mano**. La generazione completa consuma quota. Avviala solo dopo autorizzazione. **Rigenera campo** richiede conferma e consuma una richiesta distinta.
+3. Controlla **Verifica fonti e avvisi**. Un conflitto resta da risolvere anche se il testo è scorrevole. Apri **Risolvi con motivazione** solo dopo il confronto. Modificare i contenuti richiede un nuovo controllo.
+4. Scegli un campo dall’elenco a sinistra oppure dal selettore su telefono e tablet. I filtri distinguono controlli, lacune e decisioni. **Con riscontro** descrive la proposta originale. Non equivale alla tua approvazione.
+5. Confronta proposta, originale, fonti e testo attuale. Puoi correggere prima di accettare, rifiutare senza cambiare la bozza o scrivere a mano. Il titolo SEO ammette 60 caratteri, la descrizione 160 e le parole chiave fino a cinque espressioni distinte. Lo slug è un suggerimento.
+6. **Salva bozza** conserva i testi della bozza, gli originali accettati e le motivazioni. Le proposte aperte e i conteggi di accettazioni e rifiuti valgono solo nella sessione. Riapri da **Bozze salvate** e controlla la revisione. In caso di conflitto conserva la copia locale e confrontala con la revisione più recente.
+7. Recuperare dallo storico carica una copia da verificare. Per registrarla occorre salvare. Revisione e stato pronto richiedono conferme separate. Al termine della prova torna al prodotto e fermati al confronto. Non inviare modifiche o creare un DRAFT Shopify.
+
+[Schermate, fonti e checklist per il titolare](../release/editor-botanico-marco/ADMIN-UX-AI-V3.md).
+
+## Riprendere una bozza nella preview del 14 dicembre
 
 1. Nel menu dell’Admin scegli **Bozze salvate**, subito dopo **Prodotti**. Nella pagina Prodotti trovi la stessa voce accanto a **Nuovo prodotto**.
 2. Cerca il nome o scegli lo stato. I filtri agiscono nella pagina corrente, ordinata dalla modifica più recente. Per cercare nelle altre pagine usa **Successive** e **Precedenti**.
@@ -9,7 +23,7 @@
 
 La riapertura legge i testi esistenti. La creazione di un DRAFT Shopify è un’operazione separata. Il menu segue le autorizzazioni di modifica della descrizione e le bozze private richiedono anche l’abilitazione ai nuovi prodotti. [Schermate del candidato e limiti dei dati](../release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md#navigazione-implementata-nel-candidato).
 
-## Prova personale sulla preview 71bb6f55
+## Procedura storica di prova sulla preview 71bb6f55
 
 Apri la preview del progetto Online Garden dall’editor Lovable. Dopo l’accesso staff, chiedi al titolare di confermare che l’account abbia il ruolo **Editor** e il permesso di modifica della descrizione. Annota ID del prodotto e GID Shopify prima di aprire la relativa scheda botanica.
 

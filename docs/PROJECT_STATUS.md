@@ -1,3 +1,13 @@
+## 14 dicembre 2026 · Navigazione in preview e candidato Admin V3
+
+**ADMIN_DRAFT_PREVIEW_READY · AI_VALIDATOR_V2_OFFLINE_READY · BOTANICAL_CONTEXT_PARTIAL · MARCO_EDITOR_UX_V3_READY**
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75% · UAT_AUTH_PENDING**
+
+Lovable `71bb6f5` → `6c2809c` con i soli quattro file di navigazione di `a4544eb`. Ruoli e grant del titolare compatibili. Il browser ospitato richiede accesso staff. Sulla copia esatta di preview sono passati 16 test simulati. Nessun Publish.
+
+Sul candidato GitHub `948af96` sono verificati validatore V2, prompt C.2, dossier locale e UX a campo singolo. Test superati su 91 casi Node, 7 Deno, 20 browser editor e 39 catalogo, più build, typecheck e controlli storefront. Nessuna nuova generazione Gemini. Per le schede ricche 2.000 token possono non bastare. Restano da autorizzare separatamente rilascio, riuso delle fonti e prova singola. [Verbale V3, immagini e rollback](release/editor-botanico-marco/ADMIN-UX-AI-V3.md).
+
 ## 14 dicembre 2026 · Diagnosi Woodbridge e accesso alle bozze
 
 **HIBISCUS_AI_DIAGNOSTIC_READY · ADMIN_DRAFT_NAVIGATION_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il titolare ha eseguito una generazione reale. La ricevuta e la replica offline corroborano il prompt C. Recuperati 24 campi, di cui sette vuoti per carenza di fatti pertinenti. Riprodotti il conflitto vaso/altezza e gli avvisi di polarità. Nessuna nuova generazione. Navigazione pronta sul candidato `a4544eb`, test diagnostici `6fee22e`. La revisione dell’editor, del prompt e del validatore richiede approvazione. [Analisi, screenshot e rollback](release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md).

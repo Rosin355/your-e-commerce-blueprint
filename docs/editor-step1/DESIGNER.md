@@ -1,8 +1,17 @@
+## 14 dicembre 2026 · Editor V3 implementato nel candidato
+
+La proposta descritta nella sezione storica seguente è stata autorizzata per il candidato. La preview `6c2809c` integra esclusivamente l’archivio. La UX `de6f1f2` conserva i componenti Admin e separa la proposta dal testo già in bozza.
+
+- Testata con foto se già disponibile, SKU, formato, stato e revisione. Nessuna lettura aggiuntiva del catalogo per recuperare fotografie o varianti.
+- Un solo campo visibile. Elenco laterale da 1024 px, selettore e controlli precedente/successivo sotto tale soglia. Salvataggio in basso su telefono e in alto da 640 px.
+- Un solo riepilogo delle fonti. Gli avvisi locali evidenziano le frasi interessate. I codici interni mantengono etichette italiane. Conteggi di supporto separati dalle decisioni di sessione.
+- Verificati 390, 768 e 1280 px con dati simulati. [Immagini e controlli per accettazione](../release/editor-botanico-marco/ADMIN-UX-AI-V3.md#prove-e-schermate).
+
 ## 14 dicembre 2026 · Archivio implementato e revisione proposta
 
 **Nel candidato** la voce con FilePenLine segue Prodotti nel menu Admin. Il pulsante secondario in Prodotti e la voce attiva dell’archivio portano alla stessa rotta. Il controllo a 390, 768 e 1280 px copre tastiera, ritorni, stato e numero di revisione. [Schermate e criteri](../release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md#navigazione-implementata-nel-candidato).
 
-**Da approvare** la revisione a campo singolo con elenco laterale su desktop e selettore su mobile. Separare le decisioni umane dalle valutazioni delle fonti. Mostrare una sola volta l’avviso globale e associare ogni rilievo locale alla frase interessata. Conservare il valore in bozza, la proposta modificabile, i dettagli richiudibili e la conferma prima di rigenerare. [Proposta UX e accettazione](../release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md#proposta-ux-da-approvare).
+**Proposta iniziale, ora implementata nel candidato** · Revisione a campo singolo con elenco laterale su desktop e selettore su mobile. Separare le decisioni umane dalle valutazioni delle fonti. Mostrare una sola volta l’avviso globale e associare ogni rilievo locale alla frase interessata. Conservare il valore in bozza, la proposta modificabile, i dettagli richiudibili e la conferma prima di rigenerare. [Proposta UX e accettazione](../release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md#proposta-ux-da-approvare).
 
 ## Preview Admin Marco 71bb6f55 · 14 dicembre 2026
 
