@@ -10,13 +10,28 @@ import { marcoPrompt } from '../_shared/marco-editorial-prompt.ts';
 import { type MarcoEditorialStatus, type MarcoAssessment, type MarcoHeading, marcoHeadings, allMarcoFields, type MarcoField, isSeoField, seoFields, validSlug, paraphraseReason, marcoVersion } from '../_shared/marco-sheet.ts';
 import { callMarcoProvider } from './provider.ts';
 
-export const marcoPromptC = [
+// C.1 stays available for offline comparison and selective rollback.
+export const marcoPromptC1 = [
   'Nella descrizione lunga sviluppa portamento, particolari botanici, valore ornamentale,',
   'uso paesaggistico ed esigenze colturali documentate. Collega ogni consiglio alla fonte.',
   'Scrivi in italiano naturale, con paragrafi distinti e senza ripetere le altre sezioni.',
   'Punta indicativamente a 350–500 parole solo se i fatti lo consentono. Con appunti scarsi fermati prima.',
   'Non aggiungere informazioni botaniche prive di fonte, prezzi, misure commerciali o disponibilità.',
 ].join(' ');
+
+export const marcoPromptRevision = 'C.2';
+export const marcoPromptC = [
+  'Contratto prioritario C.2. Rispetta soltanto le chiavi richieste, con text e atoms. Pianifica prima lo spazio per tutte le chiavi e chiudi il JSON entro il limite.',
+  'Per la scheda completa distribuisci circa 450–550 parole complessive. Prima copri le sezioni tecniche documentate con una frase ciascuna, poi FAQ e SEO, infine le descrizioni.',
+  'Breve in due frasi. Lunga in due paragrafi scorrevoli di circa 100–140 parole totali, con uso e valore ornamentale concreti, senza slogan, superlativi o frasi duplicate. Non riempire lo spazio se mancano fatti.',
+  'Distingui specie, cultivar ed esemplare. Non trasformare formato del vaso o altezza alla consegna in dimensioni adulte. Separa altezza, larghezza e diametro dei fiori.',
+  'Origine e habitat richiede una fonte geografica o di habitat naturale. Rusticità e clima di coltivazione vanno in Temperature. Distingui periodo di fioritura e aspetto del fiore.',
+  'Nessuna ricerca esterna. Non inventare né dedurre informazioni mancanti, non inferire sicurezza o tossicità dal silenzio. Vietati prezzi, scorte, codici, misure commerciali, spedizioni, promesse e dati di vendita.',
+  'Cita per ciascun testo solo indici pertinenti. Lascia text vuoto e atoms vuoto in assenza di prove. Non ripetere una frase fra sezioni.',
+  'FAQ solo in coppie complete, fino a tre. Domanda neutra con punto interrogativo, a capo risposta breve supportata, riga vuota fra coppie.',
+].join(' ');
+
+const seoContractC = 'Titolo SEO entro 60 caratteri, descrizione entro 160. Al massimo cinque espressioni chiave distinte separate da virgole. Slug solo suggerito, lettere minuscole ASCII e cifre separate da trattini singoli. Nessuna modifica URL.';
 
 function invalid(): never {
   throw new ConfirmedProposalError(
@@ -120,7 +135,7 @@ export async function generateMarcoSheet(
       includeSeo && !target
         ? 'Proponi anche seo_title (60 caratteri), seo_description (160), seo_keywords (poche espressioni distinte separate da virgole, massimo 255 caratteri), seo_slug (massimo 255, minuscole ASCII e trattini). Usa il nome botanico e i contenuti della scheda sostenuti dai fatti verificati. Cita gli atoms usati. Per il solo nome o il suo slug sono ammessi atoms vuoti. Evita promesse, dati commerciali e ripetizioni. I campi SEO sono suggerimenti separati.'
         : 'Il portale prepara separatamente la SEO. Per una revisione restituisci soltanto la sezione richiesta, conservando il senso delle correzioni umane supportate.',
-      ...(variant === 'C' && (!target || target === 'Descrizione lunga e dettagliata') ? [marcoPromptC] : []),
+      ...(variant === 'C' ? [marcoPromptC, ...(includeSeo && !target ? [seoContractC] : [])] : []),
     ].join('\n\n'),
     user: JSON.stringify({
       nome: name,
@@ -173,7 +188,9 @@ export async function generateMarcoSheet(
   }
   return {
     assessments,
+    // Keep the existing document contract compatible with old drafts.
     promptVersion: marcoVersion,
+    promptRevision: variant === 'C' ? marcoPromptRevision : 'B',
     texts,
     generated,
     warnings,
