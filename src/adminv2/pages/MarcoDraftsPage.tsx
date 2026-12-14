@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { canOpenBotanicalDrafts } from '../lib/flags';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {useAuth} from '@/hooks/useAuth';
@@ -8,7 +9,7 @@ import MarcoCosts from '../components/MarcoCosts';
 import { useAdminContext } from '../hooks/useAdminData';
 import { callAdminAiApi } from '../lib/adminApi';
 import { type MarcoState, stateLabels } from '../../../supabase/functions/_shared/marco-sheet';
-type Item = { id: string; product_id: string | null; name: string; state: MarcoState };
+type Item = { id: string; product_id: string | null; name: string; state: MarcoState; revision: number };
 const labels = {
   day_calls: 'Altri suggerimenti Admin · chiamate al giorno',
   month_calls: 'Altri suggerimenti Admin · chiamate al mese',
@@ -111,12 +112,35 @@ function Budget() {
 }
 export default function MarcoDraftsPage() {
   const {user}=useAuth();
-  const { data: ctx } = useAdminContext();
+  const { data: ctx, isLoading } = useAdminContext();
+  const canRead = canOpenBotanicalDrafts(ctx);
+  const owner = user?.id === marcoOwnerId && ctx?.roles.includes('admin');
+  const [budget, setBudget] = useState(() => new URLSearchParams(location.search).has('consumi'));
+  if (isLoading) return <p role="status">Verifica accesso…</p>;
+  return (
+    <div className="max-w-3xl space-y-5">
+      <Link className="underline" to="/admin/products">Cerca un prodotto</Link>
+      <h1 className="text-2xl font-semibold">Bozze salvate</h1>
+      {canRead ? (
+        <DraftArchive key={user?.id} privateDrafts={ctx?.operationalCapabilities?.drafts === true} />
+      ) : <p role="alert">Accesso alle bozze non disponibile per questo account.</p>}
+      {owner && (
+        <>
+          <Button variant="outline" aria-expanded={budget} onClick={() => setBudget(!budget)}>Consumi AI</Button>
+          {budget && <MarcoCosts pilot={<Budget />} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+function DraftArchive({ privateDrafts }: { privateDrafts: boolean }) {
+  const [search, setSearch] = useState('');
+  const [state, setState] = useState('');
   const [items, setItems] = useState<Item[]>([]),
     [offset, setOffset] = useState(0),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(true);
-  const [budget, setBudget] = useState(()=>new URLSearchParams(location.search).has('consumi'));
   useEffect(() => {
     let active = true;
     setBusy(true);
@@ -133,51 +157,61 @@ export default function MarcoDraftsPage() {
       active = false;
     };
   }, [offset]);
+  const query = search.trim().toLocaleLowerCase('it');
+  const visible = items.filter(item =>
+    (privateDrafts || item.product_id) && (!state || item.state === state) &&
+    item.name.toLocaleLowerCase('it').includes(query)
+  );
   return (
-    <div className='max-w-3xl space-y-5'>
-      <Link className='underline' to='/admin/products'>Cerca un prodotto</Link>
-      <h1 className='text-2xl font-semibold'>Bozze salvate</h1>
-      <Link className='underline' to='/admin/products/new'>Nuova scheda botanica</Link>
-      {error
-        ? <p role='alert'>{error}</p>
-        : busy
-        ? <p role='status'>Caricamento…</p>
-        : (
-          <ul className='divide-y'>
-            {items.map((i) => (
-              <li key={i.id} className='py-3'>
-                <Link
-                  className='font-medium underline'
-                  to={i.product_id ? '/admin/products/' + i.product_id + '?botanica=1' : '/admin/products/new?bozza=' + i.id}
-                >
-                  {i.name}
-                </Link>
-                <span className='ml-3 text-sm'>{stateLabels[i.state]}</span>
-              </li>
-            ))}
-            {!items.length && <li>Nessuna bozza in questa pagina.</li>}
-          </ul>
-        )}
-      <div className='flex gap-2'>
-        <Button variant='outline' disabled={!offset || busy} onClick={() => setOffset((n) => n - 30)}>
-          Precedenti
-        </Button>
-        <Button
-          variant='outline'
-          disabled={items.length < 30 || busy}
-          onClick={() => setOffset((n) => n + 30)}
-        >
-          Successive
-        </Button>
+    <section aria-label="Archivio botanico" className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Schede interne dalla più recente. Lo stato Shopify si verifica nella scheda prodotto.
+      </p>
+      {privateDrafts && <Link className="inline-block underline" to="/admin/products/new">Nuova scheda botanica</Link>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1 text-sm font-medium">
+          <span>Cerca per nome in questa pagina</span>
+          <Input type="search" value={search} onChange={event => setSearch(event.target.value)} />
+        </label>
+        <label className="space-y-1 text-sm font-medium">
+          <span>Stato in questa pagina</span>
+          <select className="block h-10 w-full rounded-md border border-input bg-background px-3"
+            value={state} onChange={event => setState(event.target.value)}>
+            <option value="">Tutti gli stati</option>
+            {Object.entries(stateLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
       </div>
-      {user?.id===marcoOwnerId && ctx?.roles.includes('admin') && (
-        <>
-          <Button variant='outline' aria-expanded={budget} onClick={() => setBudget(!budget)}>
-            Consumi AI
-          </Button>
-          {budget && <MarcoCosts pilot={<Budget/>} />}
-        </>
+      {error ? <p role="alert">{error}</p> : busy ? <p role="status">Caricamento…</p> : (
+        <ul className="divide-y rounded-lg border bg-card">
+          {visible.map(item => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="min-w-0 flex-1 basis-60 space-y-1 [overflow-wrap:anywhere]">
+                <p className="text-sm text-muted-foreground">
+                  {item.product_id ? 'Revisione di prodotto in catalogo' : 'Nuovo prodotto · bozza privata'}
+                </p>
+                <h2 className="font-semibold">{item.name || 'Scheda senza titolo'}</h2>
+                <p className="text-sm">{stateLabels[item.state]} · Revisione {item.revision}</p>
+              </div>
+              <Button asChild variant="outline" className="min-h-11">
+                <Link aria-label={'Continua modifica · ' + item.name}
+                  to={item.product_id ? '/admin/products/' + item.product_id + '?botanica=1' : '/admin/products/new?bozza=' + item.id}>
+                  Continua modifica
+                </Link>
+              </Button>
+            </li>
+          ))}
+          {!visible.length && <li className="p-4" role="status">
+            {search || state ? 'Nessun risultato in questa pagina.' : 'Nessuna bozza in questa pagina.'}
+          </li>}
+        </ul>
       )}
-    </div>
+      {(offset > 0 || items.length === 30) && (
+        <div className="flex gap-2">
+          <Button variant="outline" disabled={busy || offset === 0} onClick={() => setOffset(offset - 30)}>Precedenti</Button>
+          <Button variant="outline" disabled={busy || items.length < 30} onClick={() => setOffset(offset + 30)}>Successive</Button>
+        </div>
+      )}
+    </section>
   );
 }

@@ -1,9 +1,9 @@
-import { MARCO_EDITOR_ENABLED } from '../lib/flags';
+import { canOpenBotanicalDrafts } from '../lib/flags';
 import { ADMIN_READ_ONLY_RELEASE } from '../lib/readOnlyRelease';
 // F6 — Lista prodotti: ricerca, filtri, paginazione a cursore. Sola lettura.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Search } from 'lucide-react';
+import { AlertTriangle, FilePenLine, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -31,8 +31,6 @@ const TONE_CLASS: Record<string, string> = {
 
 export default function ProductsPage() {
   const context = useAdminContext();
-  const canOpenBotanicalDrafts = MARCO_EDITOR_ENABLED && context.data?.ordinaryCatalog &&
-    context.data.canWrite && context.data.editableFieldKeys?.includes('description');
   const canAuthorDraft = context.data?.operationalCapabilities?.drafts;
   const [search, setSearch] = useState('');
   const [sku, setSku] = useState('');
@@ -97,10 +95,16 @@ export default function ProductsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-semibold">Prodotti</h1>
-        {canOpenBotanicalDrafts && <Button asChild variant="outline" className="mr-2"><Link to="/admin/bozze-editoriali">Bozze salvate</Link></Button>}
-        {canAuthorDraft && (ADMIN_READ_ONLY_RELEASE
-          ? <Button disabled className="my-2 min-h-11">Nuovo prodotto</Button>
-          : <Button asChild className="my-2 min-h-11"><Link to="/admin/products/new">Nuovo prodotto</Link></Button>)}
+        <div className="my-2 flex flex-wrap gap-2">
+          {canOpenBotanicalDrafts(context.data) && (
+            <Button asChild variant="outline" className="min-h-11 gap-2">
+              <Link to="/admin/bozze-editoriali"><FilePenLine aria-hidden="true" className="h-4 w-4" />Bozze salvate</Link>
+            </Button>
+          )}
+          {canAuthorDraft && (ADMIN_READ_ONLY_RELEASE
+            ? <Button disabled className="min-h-11">Nuovo prodotto</Button>
+            : <Button asChild className="min-h-11"><Link to="/admin/products/new">Nuovo prodotto</Link></Button>)}
+        </div>
         {ADMIN_READ_ONLY_RELEASE && <p className="text-sm text-muted-foreground">Creazione bozze non ancora attiva. Il catalogo è disponibile in sola lettura.</p>}
         <p className="text-sm text-muted-foreground">Catalogo interno e modifiche secondo le autorizzazioni del tuo account.</p>
       </div>
