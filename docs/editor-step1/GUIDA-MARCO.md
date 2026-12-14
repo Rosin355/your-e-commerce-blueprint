@@ -1,5 +1,11 @@
 # Marco · Come preparare una scheda botanica
 
+## Prova personale sulla preview 71bb6f55
+
+Apri la preview del progetto Online Garden dall’editor Lovable. Dopo l’accesso staff, chiedi al titolare di confermare che l’account abbia il ruolo **Editor** e il permesso di modifica della descrizione. Annota ID del prodotto e GID Shopify prima di aprire la relativa scheda botanica.
+
+Prova salvataggio, riapertura e storico su una bozza concordata. Dopo l’approvazione torna allo stesso prodotto, prepara un solo campo e apri il confronto. Concludi la prova chiudendo il riepilogo. Nella nuova bozza verifica il salvataggio interno e lascia inattivo **Crea bozza Shopify**. Usa proposte già disponibili per la revisione AI. [Sequenza completa e controlli di accettazione](../release/editor-botanico-marco/RIPRESA-2026-12-14.md#collaudo-personale-e-rollback-della-preview).
+
 ## Collaudo del candidato del 14 dicembre
 
 1. Apri **Prodotti**. Scegli la scheda esistente oppure riprendi una revisione da **Bozze salvate**. Verifica nome, ID e numero di revisione. Per una scheda nuova conserva la bozza aperta.

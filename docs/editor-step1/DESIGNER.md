@@ -1,3 +1,7 @@
+## Preview Admin Marco 71bb6f55 · 14 dicembre 2026
+
+La preview integra gli undici file Admin del candidato. Nel collaudo con fixture a 390 e 1280 px il percorso torna allo stesso prodotto e conserva la selezione vuota nel confronto Shopify. Storefront verificato a 390, 768, 1280 e 1440 px. Per l’accettazione annotare nella sessione personale i comandi effettivamente visibili, il campo scelto e il mantenimento della bozza dopo un conflitto. [Verbale di integrazione](../release/editor-botanico-marco/RIPRESA-2026-12-14.md#integrazione-in-preview-lovable--14-dicembre-2026).
+
 ## Admin Marco · candidato del 14 dicembre 2026
 
 La guida contestuale riprende i componenti UX V2. Verificare a 390 e 1280 px la lettura del prossimo passo, la distinzione tra originale, proposta e valore salvato e la navigazione da una revisione pronta allo stesso prodotto. Nel confronto Shopify le caselle iniziano vuote. Dopo un errore di creazione DRAFT l’operatore deve poter identificare l’operazione salvata e il percorso di recupero. Il collaudo sintetico è documentato insieme alle prove pubbliche alle quattro larghezze. [Matrice ed esiti](../release/editor-botanico-marco/RIPRESA-2026-12-14.md).

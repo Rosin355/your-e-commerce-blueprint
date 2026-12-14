@@ -1,3 +1,7 @@
+## 14 dicembre 2026 · Admin Marco integrato nella preview Lovable
+
+Preview `113d2578` → `71bb6f55`. Undici file Admin identici al candidato, auth preview conservata. Collaudi con fixture e verifica della sessione personale registrati separatamente. **UAT_AUTH_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** [Esiti, capability e rollback](release/editor-botanico-marco/RIPRESA-2026-12-14.md#integrazione-in-preview-lovable--14-dicembre-2026).
+
 ## 14 dicembre 2026 · Ripresa Admin Marco
 
 **ADMIN_MARCO_AUDIT_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Produzione verificata `bc4acf18`. Candidato Admin `53c608c` sul branch `codex/ripresa-admin-marco-20261214`. Il percorso guidato recupera il prodotto e la revisione e distingue il salvataggio dalla creazione DRAFT. Collaudi sintetici e confronto con la baseline registrati. Sessione personale di Marco e verifica dei grant effettivi ancora aperte. [Matrice, verifiche e rollback](release/editor-botanico-marco/RIPRESA-2026-12-14.md).
