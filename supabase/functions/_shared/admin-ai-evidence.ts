@@ -103,7 +103,7 @@ function measures(text: string) {
   const expanded = s.replace(/(\d+(?:[.,]\d+)?)\s*([-–]|a)\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m|metri)\b/g, '$1 $4 $2 $3 $4');
   const matches = [...expanded.matchAll(/(\d+(?:[.,]\d+)?)\s*(millimetri|centimetri|metri|metro|mm|cm|mt|m)\b/g)];
   let previous = 0;
-  let subject = 'pianta', axis = 'altezza', stage = '';
+  let subject = 'pianta', axis = 'altezza', stage = '', context = '';
   return matches.map((m, index) => {
     // Bind a number to its own label, including labels *after* the unit.
     const before = expanded.slice(previous, m.index);
@@ -132,7 +132,9 @@ function measures(text: string) {
     if (adult.test(phase)) stage = 'adulta';
     else if (commercial.test(phase) || pot) stage = 'commerciale';
     else if (growthContext(phase) === 'giovane') stage = 'giovane';
-    const context = /in piena (?:terra|campo)/.test(s) ? 'piena terra' : /in vaso\b/.test(s) ? 'vaso' : '';
+    // Growing conditions can change between measurements in the same sentence.
+    const condition = growthContext(label + (after.match(/^\s*in (?:piena terra|pieno campo|vaso)\b/)?.[0] ?? ''));
+    if (condition === 'piena terra' || condition === 'vaso') context = condition;
     return {
       context, stage: subject === 'pianta' ? stage : '', axis, subject,
       rangeEnd: index > 0 && /^\s*(?:[-–]|a|e(?=\s*$))\s*$/.test(before) &&

@@ -45,7 +45,7 @@ const plain = (value: unknown): value is string =>
 
 const safetyClaim =
   /\b(?:tossic\w*|atossic\w*|velenos\w*|innocu\w*|irritant\w*|commestib\w*|edul\w*|sicura? per|sicuro per|ingeri\w*|medicin\w*|curativ\w*|terapeutic\w*)\b/iu;
-const commercial = /\b(?:sku|prezz\w*|inventario|giacenz\w*|disponibilit[àa]|euro|stock)\b|€/iu;
+const commercial = /\b(?:sku|prezz\w*|inventario|gtin|ean|shopify|giacenza|codice articolo|codice prodotto|giacenz\w*|disponibilit[àa]|euro|stock)\b|€|\bog_\d+|\bvaso\s+(?:da\s+|di\s+|ø\s*)?\d+\s*cm\b/iu;
 
 
 // Only neutral intents can skip claim checks. Quantities, colours, implied
@@ -53,10 +53,22 @@ const commercial = /\b(?:sku|prezz\w*|inventario|giacenz\w*|disponibilit[àa]|eu
 function neutralQuestion(question: string, name: string) {
   const clean = (value: string) => normalize(value.replace(/["“”]/g, ''));
   const q = clean(question).replace(clean(name), '').replace(/\s+/g, ' ').replace(/ (?:l |la pianta )?\?$/, '?').trim();
-  return /^(?:(?:l |la pianta )?resiste al freddo|quando fiorisce|quanto cresce|quanto (?:diventa alta|va irrigata)|come si (?:coltiva|cura|pota)|di quanta acqua ha bisogno|dove (?:piantarla|coltivarla)|quando (?:si )?(?:pota|innaffiare|potare)|quanta acqua richiede|qual e l esposizione (?:migliore|ideale)(?: per favorire la fioritura)?|quali sono le cure (?:principali )?richieste)\?$/.test(q);
+  const neutral = [
+    /^(?:l |la pianta )?resiste al freddo$/,
+    /^(?:quando fiorisce|quanto cresce|quanto (?:diventa alta|va irrigata)|quando (?:si )?(?:pota|innaffiare|potare))$/,
+    /^(?:come si (?:coltiva|cura|pota)|di quanta acqua ha bisogno|dove (?:piantarla|coltivarla)|quanta acqua richiede)$/,
+    /^qual e l esposizione (?:migliore|ideale)(?: per favorire la fioritura)?$/,
+    /^(?:quali sono le cure (?:principali )?richieste|che terreno preferisce|quali dimensioni raggiunge)$/,
+    /^(?:di che colore sono i fiori|qual e il periodo di fioritura|come si annaffia|come si irriga)$/,
+  ];
+  return neutral.some(intent => intent.test(q.slice(0,-1).trim()));
 }
 
 const topics: Partial<Record<MarcoHeading, RegExp>> = {
+  'Irrigazione': /\b(?:irrig\w*|annaff\w*|innaff\w*|acqua|idric\w*|bagn\w*)\b/,
+  'Temperature': /\b(?:temperatur\w*|resist\w*|rustic\w*|fredd\w*|gel\w*|cald\w*|gradi|clim\w*)\b|°/,
+  'Tipologia foglia': /\b(?:fogli\w*|sempreverd\w*|caduc\w*|decidu\w*)\b/,
+  'Fioritura': /\b(?:fior\w*|bocciol\w*|sboccia\w*)\b/,
   'Origine e habitat': /\b(?:origin\w*|nativ\w*|areale|habitat|provien\w*|spontane\w*|indigen\w*|endem\w*)\b/,
   'Misure massime': /\b(?:adult[oa]|maturita|massim[ao]|sviluppo completo)\b/,
   'Famiglia': /\b[a-z]+aceae\b/,
@@ -88,6 +100,10 @@ function reviewText(heading: MarcoField, text: string, sources: SourceFact[], re
           issues.push({claim: question, kind: safetyClaim.test(question) ? 'SAFETY' : 'FIELD',
             reason: reason ?? 'Controllare il presupposto della domanda nelle fonti.'});
         }
+      }
+      if (/\bquando\b|periodo di fioritura/.test(normalize(question)) &&
+          !/\b(?:primaver\w*|estat\w*|estiv\w*|autunn\w*|invern\w*|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|dopo|prima|quando|durante)\b/.test(normalize(answer))) {
+        issues.push({claim: answer, kind: 'FIELD', reason: 'Verificare che la risposta indichi il periodo richiesto.'});
       }
       statements.push(answer);
     }
