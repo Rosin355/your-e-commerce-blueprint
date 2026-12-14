@@ -1,4 +1,6 @@
+## Admin Marco · candidato del 14 dicembre 2026
 
+La guida contestuale riprende i componenti UX V2. Verificare a 390 e 1280 px la lettura del prossimo passo, la distinzione tra originale, proposta e valore salvato e la navigazione da una revisione pronta allo stesso prodotto. Nel confronto Shopify le caselle iniziano vuote. Dopo un errore di creazione DRAFT l’operatore deve poter identificare l’operazione salvata e il percorso di recupero. Il collaudo sintetico è documentato insieme alle prove pubbliche alle quattro larghezze. [Matrice ed esiti](../release/editor-botanico-marco/RIPRESA-2026-12-14.md).
 
 ## Mega-menu pubblico · 11 dicembre 2026
 

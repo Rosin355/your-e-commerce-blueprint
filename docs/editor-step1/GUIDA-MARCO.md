@@ -1,5 +1,14 @@
 # Marco · Come preparare una scheda botanica
 
+## Collaudo del candidato del 14 dicembre
+
+1. Apri **Prodotti**. Scegli la scheda esistente oppure riprendi una revisione da **Bozze salvate**. Verifica nome, ID e numero di revisione. Per una scheda nuova conserva la bozza aperta.
+2. Inserisci soltanto fatti verificati. Controlla ogni proposta, consulta originale e fonti, poi accetta, correggi o rifiuta. **Rigenera campo** richiede conferma del consumo. Registra la motivazione quando risolvi un avviso.
+3. Salva e riapri la bozza. Completa la revisione e segnala che è pronta. Torna al prodotto, prepara una singola destinazione e controlla i mesi manuali. Salva la modifica interna e confrontala con il valore Shopify.
+4. L’invio richiede una scelta separata dei campi e la conferma. Per una nuova scheda, **Crea bozza Shopify** diventa disponibile dopo il salvataggio interno, secondo il permesso. Se manca la ricevuta, apri la scheda già salvata e recupera lo stato della stessa operazione. Lascia la pubblicazione al titolare.
+
+Sessione personale e autorizzazioni operative del candidato sono da verificare. [Checklist Marco e titolare](../release/editor-botanico-marco/RIPRESA-2026-12-14.md#accettazione-integrazione-e-rollback).
+
 ## Verificare le sottocollezioni Rose · 10 dicembre 2026
 
 1. Apri **Shopify Admin → Prodotti → Collezioni** e cerca la sottocollezione. Nella [matrice](../release/navbar-footer/MATRICE.md) trovi i quattro handle e i conteggi Admin e Storefront rilevati.

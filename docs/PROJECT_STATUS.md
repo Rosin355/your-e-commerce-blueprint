@@ -1,3 +1,7 @@
+## 14 dicembre 2026 · Ripresa Admin Marco
+
+**ADMIN_MARCO_AUDIT_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Produzione verificata `bc4acf18`. Candidato Admin `53c608c` sul branch `codex/ripresa-admin-marco-20261214`. Il percorso guidato recupera il prodotto e la revisione e distingue il salvataggio dalla creazione DRAFT. Collaudi sintetici e confronto con la baseline registrati. Sessione personale di Marco e verifica dei grant effettivi ancora aperte. [Matrice, verifiche e rollback](release/editor-botanico-marco/RIPRESA-2026-12-14.md).
+
 ## 12 dicembre 2026 · Attivazione frontend delle pagine legali
 
 **LEGAL_FRONTEND_READY · COOKIE_COMPLIANCE_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il titolare conferma M.G. PLANT DI GERON MARCO e i testi commerciali del candidato 41742f8. Cinque rotte dirette e link footer verificati nella build, inclusa la Privacy Shopify locale. [Verifiche, limiti e rollback](legal/REVISIONE-2026-12-12.md).
