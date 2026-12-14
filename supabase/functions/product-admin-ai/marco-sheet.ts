@@ -1,6 +1,7 @@
 import {
   analyzeFacts,
   independentlyGrounded,
+  normalize,
   type SourceFact,
   unsupportedSection,
 } from '../_shared/admin-ai-evidence.ts';
@@ -32,23 +33,63 @@ const safetyClaim =
 const commercial = /\b(?:sku|prezz\w*|inventario|giacenz\w*|disponibilit[àa]|euro|stock)\b|€/iu;
 
 
-function reviewText(heading: MarcoField, text: string, sources: SourceFact[], reliable: boolean) {
-  const issues: { claim: string; reason: string }[] = [];
-  for (const claim of text.split(/(?<=[.!?;])\s+|\n+/u).map(s => s.trim()).filter(Boolean)) {
+// Only neutral intents can skip claim checks. Quantities, colours, implied
+// properties, health claims and unrecognised premises still require review.
+function neutralQuestion(question: string, name: string) {
+  const clean = (value: string) => normalize(value.replace(/["“”]/g, ''));
+  const q = clean(question).replace(clean(name), '').replace(/\s+/g, ' ').replace(/ (?:l |la pianta )?\?$/, '?').trim();
+  return /^(?:(?:l |la pianta )?resiste al freddo|quando fiorisce|quanto cresce|quanto (?:diventa alta|va irrigata)|come si (?:coltiva|cura|pota)|di quanta acqua ha bisogno|dove (?:piantarla|coltivarla)|quando (?:si )?(?:pota|innaffiare|potare)|quanta acqua richiede|qual e l esposizione (?:migliore|ideale)(?: per favorire la fioritura)?|quali sono le cure (?:principali )?richieste)\?$/.test(q);
+}
+
+const topics: Partial<Record<MarcoHeading, RegExp>> = {
+  'Origine e habitat': /\b(?:origin\w*|nativ\w*|areale|habitat|provien\w*|spontane\w*|indigen\w*|endem\w*)\b/,
+  'Misure massime': /\b(?:adult[oa]|maturita|massim[ao]|sviluppo completo)\b/,
+  'Famiglia': /\b[a-z]+aceae\b/,
+  'Periodo di potatura': /\b(?:potatur\w*|potare|pota)\b/,
+  'Tossicità': safetyClaim,
+  'Malattie e parassiti': /\b(?:malatti\w*|parassit\w*|afidi|oidio|coccinigli\w*|fung\w*|muff\w*)\b/,
+  'Attira insetti': /\b(?:insett\w*|api|farfall\w*|impollinat\w*|bomb[oi])\b/,
+  'Frutto (se presente)': /\b(?:frutt\w*|capsul\w*|bacc\w*|drup\w*)\b/,
+};
+
+function reviewText(heading: MarcoField, text: string, sources: SourceFact[], reliable: boolean, name: string) {
+  const issues: MarcoAssessment['issues'] = [];
+  const topic = !isSeoField(heading) && topics[heading];
+  const faq = heading === 'Domande frequenti (Q&A)';
+  const statements: string[] = [];
+  if (faq && text.trim()) {
+    for (const pair of text.trim().split(/\n\s*\n/u)) {
+      const match = /^([^?\n]+\?)\s*([\s\S]+)$/u.exec(pair.trim());
+      if (!match || match[2].includes('?')) {
+        issues.push({claim: pair, kind: 'FORMAT', reason: 'Separare ogni domanda dalla risposta e le coppie con una riga vuota.'});
+        statements.push(pair);
+        continue;
+      }
+      const [, question, answer] = match;
+      if (!neutralQuestion(question, name)) {
+        const premise = question.slice(0, -1).replace(/^perché\s+/iu, '');
+        const reason = unsupportedSection(premise, sources);
+        if (!reliable || reason || !independentlyGrounded(premise, sources) || safetyClaim.test(question)) {
+          issues.push({claim: question, kind: safetyClaim.test(question) ? 'SAFETY' : 'FIELD',
+            reason: reason ?? 'Controllare il presupposto della domanda nelle fonti.'});
+        }
+      }
+      statements.push(answer);
+    }
+  } else statements.push(text);
+  for (const claim of statements.flatMap(part => part.split(/(?<=[.!?;])\s+|\n+/u)).map(s => s.trim()).filter(Boolean)) {
     const direct = reliable && sources.some(f => f.text.trim().toLowerCase().replace(/[.!?]$/, '') ===
       claim.toLowerCase().replace(/[.!?]$/, ''));
     const reason = !reliable ? 'Citazioni mancanti o non risolvibili.' : unsupportedSection(claim, sources);
+    if (topic && (!topic.test(normalize(claim)) || !sources.some(f => topic.test(normalize(f.text))))) {
+      issues.push({claim, kind: 'FIELD', reason: 'La frase o le fonti non documentano la proprietà di questa sezione.'});
+    }
     if (reason || !direct) {
       const sensitive = safetyClaim.test(claim) || /\d|trattament|rusticit/iu.test(claim) ||
         ['Tossicità', 'Temperature', 'Misure massime', 'Malattie e parassiti'].includes(heading);
-      issues.push({ claim, reason: reason || (sensitive
-        ? 'Verificare soggetto, condizioni e sicurezza nelle fonti citate.'
-        : independentlyGrounded(claim, sources) ? paraphraseReason : 'Verificare i dettagli della frase nelle fonti citate.') });
-    }
-  }
-  if (heading === 'Domande frequenti (Q&A)' && text.trim()) {
-    for (const pair of text.trim().split(/\n\s*\n/u)) {
-      if (!/\?\s*\S/u.test(pair)) issues.push({claim: pair, reason: 'Verificare che domanda e risposta siano complete.'});
+      if (sensitive) issues.push({claim, kind: 'SAFETY', reason: reason || 'Verificare soggetto, condizioni e sicurezza nelle fonti citate.'});
+      else if (!reason && independentlyGrounded(claim, sources)) issues.push({claim, kind: 'PARAPHRASE', reason: paraphraseReason});
+      else issues.push({claim, kind: 'INSUFFICIENT', reason: reason || 'Verificare i dettagli della frase nelle fonti citate.'});
     }
   }
   const status: MarcoEditorialStatus = !text.trim() ? 'MISSING' : issues.length ? 'REVIEW_REQUIRED' : 'SUPPORTED';
@@ -107,7 +148,7 @@ export async function generateMarcoSheet(
     const ids = item.atoms;
     const cited = sources.filter(f => ids.includes(f.atom));
     const reliable = ids.length > 0 && ids.every(i => cited.some(f => f.atom === i));
-    const assessment = reviewText(heading, item.text, cited, reliable);
+    const assessment = reviewText(heading, item.text, cited, reliable, name);
     if (isSeoField(heading) && item.text.trim()) {
       const value = item.text.trim();
       // A verbatim species name (or its URL form) is grounded in the operator's name input.
@@ -115,11 +156,11 @@ export async function generateMarcoSheet(
       if ((!ids.length || reliable) && value.toLowerCase() === (heading === 'seo_slug' ? slug : name.toLowerCase())) {
         assessment.issues = [];
       }
-      if (item.text.length > seoFields[heading].max) assessment.issues.push({claim: value, reason: 'Abbreviare prima di accettare.'});
-      if (heading === 'seo_slug' && !validSlug(item.text)) assessment.issues.push({claim: value, reason: 'Usare minuscole ASCII, cifre e trattini singoli.'});
+      if (item.text.length > seoFields[heading].max) assessment.issues.push({claim: value, kind: 'FORMAT', reason: 'Abbreviare prima di accettare.'});
+      if (heading === 'seo_slug' && !validSlug(item.text)) assessment.issues.push({claim: value, kind: 'FORMAT', reason: 'Usare minuscole ASCII, cifre e trattini singoli.'});
       if (heading === 'seo_keywords') {
         const words = value.toLowerCase().split(',').map(k => k.trim());
-        if (words.length > 5 || new Set(words).size !== words.length || words.includes('')) assessment.issues.push({claim: value, reason: 'Ridurre o deduplicare le espressioni chiave.'});
+        if (words.length > 5 || new Set(words).size !== words.length || words.includes('')) assessment.issues.push({claim: value, kind: 'FORMAT', reason: 'Ridurre o deduplicare le espressioni chiave.'});
       }
       assessment.status = assessment.issues.length ? 'REVIEW_REQUIRED' : 'SUPPORTED';
     }

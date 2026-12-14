@@ -37,9 +37,10 @@ export const speciesName = (doc: { name: string; botanicalName?: string }) =>
   doc.botanicalName ?? doc.name.replace(/\s+[—–-]\s+Collaudo AI C\s*$/iu, '');
 export const paraphraseReason = 'Confrontare la riformulazione con le fonti citate.';
 export type MarcoEditorialStatus = 'SUPPORTED' | 'REVIEW_REQUIRED' | 'MISSING';
+export type IssueKind = 'FORMAT' | 'INSUFFICIENT' | 'PARAPHRASE' | 'FIELD' | 'SAFETY';
 export interface MarcoAssessment {
   status: MarcoEditorialStatus;
-  issues: { claim: string; reason: string }[];
+  issues: { claim: string; reason: string; kind?: IssueKind }[];
 }
 export type MarcoTexts = Partial<Record<MarcoHeading, string>>;
 export const marcoVersion = 'online-garden-marco@1';
