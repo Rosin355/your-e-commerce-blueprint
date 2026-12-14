@@ -1,4 +1,12 @@
-## 14 dicembre 2026 · Editor V3 integrato nella preview
+## 14 dicembre 2026 · Admin V3 in produzione
+
+**ADMIN_V3_LIVE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
+
+Il titolare ha collaudato e approvato layout, menu **Bozze salvate**, archivio, navigazione tra campi e organizzazione della scheda botanica. Lovable ha pubblicato `59d7096`. Verificati nell’Admin pubblico archivio, apertura della revisione 2, storico e ritorno al prodotto. Per distinguere le due voci Woodbridge usare l’identità del prodotto e lo SKU `OG_124436-02`. La scheda botanica indica **Formato non disponibile**. Verificare il vaso da 24 cm nella scheda catalogo.
+
+L’editor è compatibile con le risposte precedenti. Il pulsante AI abilitato indica che l’interfaccia consente l’azione. Il profilo C.2 resta da distribuire e verificare. Nessuna modifica grafica richiesta. Restano aperti il collaudo personale di Marco e la prova Shopify del titolare. [Procedura operativa](GUIDA-MARCO.md) · [Verbale](../release/editor-botanico-marco/ADMIN-UX-AI-V3.md).
+
+## Storico · 14 dicembre 2026 · Editor V3 integrato nella preview
 
 Lovable conferma `59d7096d7ea13cc4195a3e6b2246fc446eb5779e` sulla base `6c2809c`. Solo quattro file di interfaccia. Archivio, autenticazione, permessi, tema e storefront sono rimasti invariati. [Prove e schermate](../release/editor-botanico-marco/ADMIN-UX-AI-V3.md#prove-e-schermate) su copie locali, senza consumo AI. UAT personale aperta.
 

@@ -1,23 +1,47 @@
 # Marco · Come preparare una scheda botanica
 
-## Editor V3 in preview · 14 dicembre 2026
+## Collaudo del titolare nell’Admin pubblico · 14 dicembre 2026
 
-[Bozze salvate](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/bozze-editoriali) · revisione `59d7096`. Il collaudo personale è aperto. Il backend C.2 è candidato e resta bloccato. **Non premere Genera in questa fase.**
+**Frontend V3 online · Prova Gemini C.2 sospesa · Sincronizzazione Shopify da eseguire personalmente**
 
-### Checklist per il titolare
+Il titolare ha approvato l’interfaccia. Marco deve ancora effettuare il proprio collaudo. Il titolare ha accettato il rischio sul ripristino Edge da Git. Il [verbale tecnico](../release/editor-botanico-marco/ADMIN-UX-AI-V3.md) indica come ottenere il rilascio isolato. Fino alla conferma tecnica fermarsi prima di **Genera scheda completa con AI**, anche se il pulsante è attivo.
 
-- [ ] Verificare che il responsabile tecnico abbia acquisito e validato il ripristino dell’Edge attiva. Autorizzare separatamente il rilascio, poi verificare il [verbale di esercizio](../release/editor-botanico-marco/ADMIN-UX-AI-V3.md#pacchetto-edge-e-ripristino).
-- [ ] Confermare correttezza, ambito, diritto di riuso e trasmissione al gateway delle 19 righe [proposte dal testo del vivaio](../release/editor-botanico-marco/c2/appunti-woodbridge.txt). Fino a conferma usarle solo per il controllo locale. Le fonti esterne restano fuori. Se una riga cambia, rivalidare frammenti, indici e riserva.
-- [ ] Verificare permessi Editor, modifica descrizione, bozze private, AI e limiti disponibili per la sessione scelta. Confermare che la generazione sia abilitata e che il budget giornaliero e mensile copra la richiesta. Se i consumi sono illeggibili, fermarsi. Autorizzare **una** prova solo dopo i controlli.
+### 1 · Preparare la prova privata
 
-### Checklist per Marco dopo le conferme
+1. Entra in [Bozze salvate](https://onlinegarden.it/admin/bozze-editoriali) con la tua sessione autorizzata. Se esiste già la prova privata, usa **Continua modifica**. Altrimenti scegli [Nuova scheda botanica](https://onlinegarden.it/admin/products/new). Tieni separati la prova privata e il prodotto di catalogo. Non creare un DRAFT Shopify.
+2. Inserisci **Nome botanico** `Hibiscus syriacus 'Woodbridge'` ed **Etichetta interna della bozza** `Prova privata Woodbridge C.2`. In **Descrizione originale o appunti** incolla solo le [19 righe del vivaio autorizzate](../release/editor-botanico-marco/c2/appunti-woodbridge.txt), con i codici di fonte, una frase per riga. L’estensione bibliografica richiede una decisione separata prima della trasmissione. Non concatenare i file.
+3. Premi **Salva bozza** e riaprila dall’archivio. In **Nome e appunti originali** controlla nome, etichetta, 19 righe e revisione. Lascia intatta la revisione 2 collegata al prodotto reale.
+4. Attendi conferma tecnica di marker RC1, profilo C.2, modello Flash, assenza di override e permessi effettivi. Verifica che il pannello consumi sia leggibile, che il servizio sia abilitato e che il residuo giornaliero e mensile copra la richiesta. In caso di dubbio fermati.
 
-1. Accedi con il tuo profilo autorizzato. Apri **Bozze salvate → Nuova scheda botanica**. L’indirizzo iniziale è `/admin/products/new`. Lascia chiusa la revisione 2 del prodotto reale.
-2. Inserisci prima **Nome botanico** con `Hibiscus syriacus 'Woodbridge'`. Imposta **Etichetta interna della bozza** su `Prova privata Woodbridge C.2`. Copia in **Descrizione originale o appunti** le sole righe approvate del TXT, inclusi i riferimenti tra parentesi quadre. Non aggiungere testi catalogo, dati commerciali, URL o altre istruzioni.
-3. Premi **Salva bozza**. Riapri la stessa bozza privata dall’archivio. In **Nome e appunti originali** verifica nome, etichetta, 19 righe e revisione. Il tecnico controlla sulla risposta di apertura il profilo C.2 e Flash. In caso di dubbi fermati qui.
-4. Solo con il via libera premi una volta **Genera scheda completa con AI**. Non ricaricare la pagina durante la richiesta. Se mancano chiavi, la risposta si interrompe o appare un errore, annota ora, revisione ed errore senza credenziali e fermati. Non usare **Rigenera campo**.
-5. Verifica le 20 sezioni e le quattro proposte SEO. Apri **Originale AI e fonti** e confronta gli indici con gli appunti. La fonte 17 deve corrispondere all’irrigazione, 18 alla concimazione. Non trasferire al testo i codici di fonte, non dedurre la fioritura dalla comparsa dei boccioli. Lascia vuoti i dati senza prove, inclusa la tossicità.
-6. Accetta o rifiuta i singoli campi, controlla avvisi e FAQ, quindi salva. Riapri per verificare i testi accettati e le prove conservate. Le proposte pendenti e le decisioni di sessione si perdono alla chiusura. Registra chiamate e consumi disponibili, senza inviare dati a Shopify o creare un DRAFT.
+### 2 · Una sola generazione, dopo il via libera
+
+1. Il titolare preme **Genera scheda completa con AI** una volta. Attendi senza ricaricare. Nessuna rigenerazione di campo. Se la risposta è incompleta o compare un errore, annota ora, revisione, messaggio e consumi disponibili e fermati.
+2. Controlla 20 sezioni e quattro campi SEO. Apri **Originale AI e fonti** e confronta gli indici con gli appunti, in particolare 17 per l’irrigazione e 18 per la concimazione. Non trasformare i boccioli in date di fioritura. Escludi codici di fonte dal testo pubblico e affermazioni prive di prova, compresa la tossicità.
+3. Modifica le proposte quando necessario. Usa **Accetta campo** o **Rifiuta proposta** e risolvi gli avvisi motivando le scelte. Salva prima di chiudere. Proposte aperte e conteggi delle decisioni sono temporanei.
+4. Riapri la stessa bozza e confronta testi, fonti e numero di revisione in **Descrizione precedente e versioni salvate**. Non recuperare una versione per leggerne il numero. In caso di conflitto fermati. Conferma **Segna come revisionata**, poi **Pronta per sincronizzazione** solo dopo l’approvazione dei testi. Questi passaggi mantengono privata la bozza.
+
+### 3 · Preparare una sola descrizione breve
+
+Ci sono due voci Woodbridge in archivio. Apri il [prodotto esistente](https://onlinegarden.it/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146?catalogo=1) e confrontalo con [Shopify](https://admin.shopify.com/store/ecom-blueprint-gen-6ud1s/products/15357626253652). Al controllo del 14 dicembre era attivo e quindi una modifica inviata può essere immediatamente pubblica.
+
+| Controllo | Valore da verificare di nuovo |
+|---|---|
+| Prodotto | Hibiscus Syriacus Woodbridge - Ibisco Rosa Carminio - Vaso 24cm |
+| SKU e GID | `OG_124436-02` · `gid://shopify/Product/15357626253652` |
+| [Scheda botanica collegata](https://onlinegarden.it/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146?botanica=1) | Revisione 2, Da completare. Il formato risulta indisponibile nell’editor. Controllarlo nel catalogo. |
+| Destinazione | Descrizione breve · `short_description` → metafield prodotto `custom.short_intro` · `multi_line_text_field` |
+| Valore attuale | Presente, inizia con «L'Hibiscus Syriacus Woodbridge è un arbusto rustico». Rileggere e conservare il valore integrale corrente prima di procedere. |
+| Proposta | Da approvare. Testo semplice, non vuoto, massimo 320 caratteri, senza HTML, distinto dalla descrizione lunga per evitare che la PDP lo nasconda. |
+
+1. La prova privata non si collega automaticamente al prodotto. Copia solo il testo breve approvato in **Modifica Descrizione breve dal sito** del prodotto esistente. Controlla la differenza e usa **Salva modifiche** per salvare direttamente nel catalogo interno. Passa al punto 3.
+2. Solo se parti invece da una revisione pronta già collegata allo stesso prodotto, usa **Prepara questo campo** per la sola descrizione breve e apri **Rivedi modifiche (1)**. Controlla la differenza e scegli solo **Conferma salvataggio interno**. Se appare un comando di invio, fermati.
+3. In entrambi i casi verifica il testo salvato, l’approvazione del campo e l’assenza di conflitti. In **Aggiorna il prodotto su Shopify** apri **Controlla e invia 1 campo a Shopify** per il riepilogo. Verifica GID, destinazione, **Valore Shopify corrente** e **Valore approvato nell’Admin**. Seleziona solo **Invia Descrizione breve** e controlla che il conteggio sia 1. Se identità, versione, diritti, valore iniziale o destinazione sono cambiati, chiudi e rileggi. **Fermati qui prima della conferma personale.**
+
+### 4 · Invio riservato al titolare
+
+Solo il titolare può premere **Conferma invio dei campi selezionati**, una volta. Attendi **Descrizione breve · aggiornamento verificato**. Riapri Admin e Shopify, rileggi il metafield e verifica la [PDP pubblica](https://onlinegarden.it/products/hibiscus-syriacus-woodbridge-ibisco-rosa-carminio-vaso-24cm) in una finestra anonima. Se un esito manca o i testi divergono, conserva la ricevuta, rileggi lo storico e interrompi senza ripetere l’invio. Un eventuale ripristino del valore precedente richiede un’altra conferma del titolare. Lascia invariati prezzi, SKU, inventario, varianti, immagini, URL e pubblicazione.
+
+**Ricevuta da compilare dopo la prova** · Data e ora, revisione, GID, campo, valori prima e dopo conservati in sede privata, conteggio 1, messaggio ed eventuale ID operazione, esito di rilettura Admin/Shopify/PDP, consumo AI prima e dopo, anomalie. Nessuna ricevuta reale disponibile al 14 dicembre. Omettere credenziali e dati personali.
 
 ### Uso ordinario
 

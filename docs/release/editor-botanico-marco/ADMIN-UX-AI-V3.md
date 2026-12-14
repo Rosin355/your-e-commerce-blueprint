@@ -2,6 +2,67 @@
 
 14 dicembre 2026 · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%
 
+## Rilascio operativo · 14 dicembre 2026
+
+**ADMIN_V3_LIVE · EDGE_C2_DEPLOYED — BLOCKED · READY_FOR_SHOPIFY_UAT — BLOCKED**
+
+Il titolare ha approvato personalmente layout, menu Bozze salvate, archivio, navigazione tra campi e organizzazione dell’editor botanico. Collaudo di Marco ancora aperto. Base di consegna GitHub `f4a71b3e678c36bcbf020a0c15fcc3f2fb3e010c` sul branch `codex/ripresa-admin-marco-20261214`. L’autorizzazione del titolare supera il precedente requisito di export. Nessun ulteriore tentativo. Il pacchetto Git `6c2809c` rimane disponibile con rischio residuo accettato. **Ripristino esatto del backend operativo non verificato.**
+
+### Frontend pubblico e controlli di esercizio
+
+- [Progetto Lovable](https://lovable.dev/projects/95cad199-55fd-4870-9d5c-a2653edf88f5) e GitHub `codex/navbar-categorie-footer` concordi su `59d7096d7ea13cc4195a3e6b2246fc446eb5779e`. Produzione precedente `bc4acf18c5a0e06b8dfe4d89d4ff73fcd6259db7`, bundle `index-BGbKgeoR.js`. Confronti Lovable e Git coincidenti, nessuna modifica concorrente incompatibile.
+- Il [confronto completo](https://github.com/Rosin355/your-e-commerce-blueprint/compare/bc4acf18c5a0e06b8dfe4d89d4ff73fcd6259db7...59d7096d7ea13cc4195a3e6b2246fc446eb5779e) comprende 15 file in `src/adminv2` e `src/integrations/supabase/previewAuthStorage.ts`, già presente da `113d2578`. Quest’ultimo protegge le comunicazioni dell’iframe di preview tramite identificatori e controllo della finestra padre. Sul dominio pubblico resta il percorso di archiviazione locale. File preservato integralmente. Nessun delta su storefront, Trust, menu, PDP, footer, pagine legali, pagamenti, carrello, checkout, Customer Accounts, funzioni Edge o migrazioni.
+- Pubblicato prima il frontend già compatibile con il contratto precedente per mantenere separato il rilascio del backend. Deployment `e565535c-5373-5a57-88fc-456a32f6eada`, inizialmente in attesa, poi **Pubblicato** nella cronologia Lovable su `59d7096`. [Dominio pubblico](https://onlinegarden.it/) e [dominio Lovable](https://ecom-blueprint-gen.lovable.app/) servono `index-QGcQKjn_.js`. Riscontrati `admin-operational-core-CDKs6Tp8.js`, `MarcoDraftsPage-CSf-bEF3.js` e `ProductDetailPage-DOLLCu7B.js`. Le 28 funzioni attive mostravano le stesse date di aggiornamento prima e dopo il Publish. Nessuna ridistribuzione Edge osservata. Due avvisi di sicurezza già visibili nel pannello prima del Publish restano da qualificare. Nessuna protezione disabilitata.
+- Sessione staff esistente su [Bozze salvate](https://onlinegarden.it/admin/bozze-editoriali). Visibili nuova scheda e due voci Woodbridge. [Scheda in catalogo](https://onlinegarden.it/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146?botanica=1) aperta alla revisione 2, **Da completare**, versione 1 nello storico, ritorno al prodotto riuscito. L’editor segnala **Formato non disponibile**. Verificati 24 cm e SKU nel catalogo. Pulsante AI disponibile, salvataggio disabilitato senza modifiche. Nessun recupero storico o salvataggio reale durante il rilascio. Il titolare aveva già verificato salvataggio e riapertura. Restano da provare salvataggio e permessi effettivi dopo C.2.
+- Riscontro Shopify in sola lettura, prodotto attivo `gid://shopify/Product/15357626253652`, SKU `OG_124436-02`. Metafield `custom.short_intro` di tipo `multi_line_text_field` valorizzato e corrispondente alla descrizione breve sulla [PDP](https://onlinegarden.it/products/hibiscus-syriacus-woodbridge-ibisco-rosa-carminio-vaso-24cm). Proposta, permesso effettivo di sincronizzazione sul campo, conferma personale, ricevuta e rilettura dopo l’invio ancora aperti. [Procedura e controlli](../../editor-step1/GUIDA-MARCO.md).
+- Rollback frontend da autorizzare separatamente. Rileggere la HEAD e invertire selettivamente il delta Admin necessario, preservando `previewAuthStorage.ts` e le modifiche successive. L’inversione dei quattro file di `59d7096` torna all’editor precedente con archivio, come provato in preview. Per rimuovere l’intero delta Admin dalla produzione precedente confrontare i 15 percorsi con `bc4acf1`. Ricollaudare in preview prima di un nuovo Publish. Evitare Restore globale per gli effetti sulle [funzioni Edge](https://docs.lovable.dev/features/edge-functions).
+
+### Impedimento unico al rilascio C.2
+
+In questo progetto il salvataggio del codice può attivare deploy automatici. Il gestore disponibile non garantisce che l’applicazione dei cinque file e il comando nominativo distribuiscano esclusivamente `product-admin-ai`. Per rispettare il perimetro autorizzato l’agente ha interrotto l’operazione prima di modificare il progetto. **Nessun deploy, nessuna nuova revisione backend, nessuna ricevuta Edge.** HEAD invariata.
+
+- Integrità confermata sull’[archivio RC1 e manifest](#pacchetto-edge-e-ripristino) di `1216b338ec00950968b24d63b9c0ca40672edefd`. I controlli aggregati in sola lettura su `marco_editor_usage` alle 19:59 e 20:05 di Roma e prima della richiesta hanno rilevato zero operazioni `reserved` o `dispatched` aperte. Ripetere immediatamente prima di un rilascio effettivo.
+- Una sola richiesta all’agente Lovable, `umsg_01m9tza0f9f5e87385bm4t3tmj`, **1,3 crediti di sviluppo**. Il gestore ha segnalato che `git apply` non è ammesso. La sola verifica su una copia esterna al progetto con `patch -p1` ha restituito 38 moduli su 38 uguali al manifest, lock e configurazione invariati. Solo la funzione prevista importa i due moduli condivisi nel grafo Edge. Questo verifica la compatibilità del delta, senza garantire il perimetro dell’automatismo Cloud.
+- OPTIONS dopo l’arresto, HTTP 200 con `X-Admin-AI-Version: marco-botanical-e49f512-20261130-zero-budget`. Marker storico riutilizzato. SHA Edge attiva, prompt, modello, override e quota disponibile non attestati dalla risposta. Nessuna prova negativa o autenticata attribuita a C.2.
+- Zero generazioni Gemini, nessuna nuova prenotazione AI, nessuna scrittura Shopify o dati editoriali, nessuna modifica di credenziali, grant, ruoli, RLS o quote. Nessuna migrazione o modifica a `product-admin-api`.
+
+### Procedura Lovable per il gestore Cloud
+
+1. Nel progetto sopra indicato chiedere al gestore Cloud di garantire una preparazione isolata dei sorgenti e la distribuzione per nome del solo `product-admin-ai` sul progetto `iekwvvihjwghosqdxrdi`. Se il salvataggio può ridistribuire altre funzioni, fermarsi e richiedere il deploy isolato al supporto Cloud. L’unica richiesta a pagamento è stata utilizzata. Un’altra richiesta all’agente e l’eventuale metodo alternativo di applicazione devono essere autorizzati prima dell’uso.
+2. Rileggere HEAD, modifiche concorrenti e stato funzioni. Verificare che siano ancora compatibili con il manifest e che non vi siano operazioni AI pendenti. Usare il pacchetto RC1 e un metodo consentito dal gestore. Confrontare 38/38 moduli, lock e configurazione prima della distribuzione. Conservare JWT, segreti, impostazioni e `MARCO_EDITOR_PROMPT=C`. Nessuna applicazione globale del TOML, nessun altro deploy o Publish.
+3. Acquisire ricevuta, revisione e data. Confrontare l’elenco delle altre funzioni prima e dopo. Richiedere OPTIONS con `marco-validator-v2-c2-rc1-20261214`, rifiuto di `marco_list` senza sessione e apertura privata autenticata. Nella risposta `marco_open` verificare `editorRuntime.prompt="C.2"` e `geminiFlash=true`, corrispondente a `google/gemini-3-flash-preview`. `UAT` indica la presenza di `MARCO_C_UAT`. Fermarsi per qualsiasi difformità o valore mancante.
+4. Su una bozza privata autorizzata controllare salvataggio, riapertura, storico, permessi, sospensione e residui giornaliero e mensile. Solo dopo questi riscontri il titolare può avviare personalmente una generazione, una richiesta con massimo 2.000 token di output e nessun retry. In caso di anomalia sospendere le prove. Se necessario valutare con il titolare il ripristino nominativo dalla baseline Git verificando autenticazione e contratti dopo il rilascio. Nessun ripristino dei dati o cambio di prompt come surrogato del rollback.
+
+L’allegato tecnico si ricostruisce dal branch di consegna con il comando seguente. SHA-256 atteso `86effd311f4543a961c58900b6620313bbb1a2112d38a52d786007e591aefcfa`. Il file contiene il manifest seguito dal delta. Il comando produce un file locale senza applicarlo.
+
+```sh
+rc=1216b338ec00950968b24d63b9c0ca40672edefd
+base=59d7096d7ea13cc4195a3e6b2246fc446eb5779e
+(cat "docs/release/editor-botanico-marco/c2/candidate/product-admin-ai-$rc.tar.json" && echo && git diff --full-index "$base" "$rc" -- supabase/functions) > admin-c2-delta.txt
+shasum -a 256 admin-c2-delta.txt
+```
+
+### Woodbridge · fonti e copertura
+
+Il titolare autorizza il riuso e la trasmissione al gateway delle sole [19 righe del vivaio](c2/appunti-woodbridge.txt) per la prossima prova manuale. [Versione estesa per valutazione](c2/woodbridge-uat-fonti.txt) con le stesse 19 righe e altre 10. Nessun invio al gateway. Non concatenare i due file. Le integrazioni richiedono approvazione separata prima della trasmissione.
+
+Sintesi e traduzione italiana di fatti selezionati dagli articoli sotto indicati, © rispettivi autori, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Conservare attribuzioni, riferimenti, licenza e indicazione delle modifiche per il riuso pertinente. Prima della pubblicazione predisporre le attribuzioni necessarie e verificare ogni testo. Gli indici partono da zero.
+
+| Indici e fonte | Perimetro dell’evidenza |
+|---|---|
+| 19–23 · [G25 · Gao, Yan e Zhang, Plants 2025, 14, 2909](https://www.mdpi.com/2223-7747/14/18/2909) | Malvaceae, origine cinese, durata del fiore e fioritura della specie in Asia orientale. Per Woodbridge fiore semplice rosa intenso con occhio, tabella 4. Nessuna estensione del calendario asiatico all’Italia. |
+| 24–25 · [S21 · Sánchez-Hernández et al., Plants 2021, 10, 1876](https://www.mdpi.com/2223-7747/10/9/1876) | Fino a 3 m e foglie spesso trilobate per la specie. Altezza e larghezza adulte della cultivar da documentare. |
+| 26 · [P24 · Poljaković-Pajnik et al., Insects 2024, 15, 694](https://www.mdpi.com/2075-4450/15/9/694) | Afide *Aphis gossypii* osservato su *H. syriacus* a Novi Sad. Nessuna diagnosi sull’esemplare. |
+| 27–28 · [X23 · Xiao et al., Agronomy 2023, 13, 828](https://www.mdpi.com/2073-4395/13/3/828) | Bombi per la specie, fruttificazione rara per Woodbridge nella prova della tabella A2. Evitare generalizzazioni sulla fertilità. |
+
+Irrigazione estiva e concimazione primaverile sono indicazioni del vivaio per la specie. Esposizione, usi in giardino e comparsa dei boccioli derivano dagli appunti della cultivar. Restano scoperti habitat naturale, potatura, malattie, tipo di frutto e tossicità. Lasciare vuoti i dati senza fonte. Per le FAQ verificare esposizione (12–13), irrigazione (17) e concimazione (18). Per la SEO usare nome botanico, cultivar e colore documentato, rispettare 60 caratteri per titolo, 160 per descrizione e cinque espressioni distinte. Nessun cambio di URL.
+
+Prova locale a rete esclusa con risposta fittizia vuota, 2.450 caratteri utili, 29/29 riferimenti conservati, zero esclusioni, 24 chiavi e riserva tecnica teorica di 18.140 inclusi 2.000 di output. La riserva teorica della versione da 19 righe è 16.889. Nessun addebito Gemini. SHA-256 estensione `94ac1121ac8bc0fe941b88f91bf4ea3058f353bddc53c440ebcb722e1bb73299`.
+
+---
+
+Le sezioni successive documentano la precedente fase di preview e le prove locali. Per decisioni, consumi e stato operativo prevale il verbale di rilascio sopra riportato.
+
 ## Integrazione V3 · 14 dicembre 2026
 
 **MARCO_V3_PREVIEW_READY · Edge C.2 BLOCKED · BOTANICAL_TEST_CONTEXT PARTIAL · UAT_AUTH_PENDING**
@@ -42,15 +103,11 @@ Rispetto a `6c2809c` cambiano solo `_shared/admin-ai-evidence.ts`, `_shared/marc
 
 **Blocco operativo** · OPTIONS prima e dopo l’import, HTTP 200 in eu-central-2, `X-Admin-AI-Version: marco-botanical-e49f512-20261130-zero-budget`. Lo stesso identificatore compare con [ricevute diverse](rilascio-marco-shopify-20261203/VERBALE.md). Lettura e lista funzioni negate dal connettore, CLI 403. La vista Lovable disponibile non ha fornito il bundle attivo. Nessuna deduzione su versione, JWT o configurazione live dal solo marker.
 
-1. Prima di procedere, il gestore già autorizzato deve acquisire versione, identificatore, data, entry point, import map, impostazione JWT e archivio completo attivo. Se il progetto è gestito esclusivamente da Lovable Cloud richiedere l’esportazione al gestore Cloud. Con accesso di gestione già disponibile eseguire in una cartella vuota `supabase functions list --project-ref iekwvvihjwghosqdxrdi` e [download CLI](https://supabase.com/docs/reference/cli/supabase-functions-download) con `supabase functions download product-admin-ai --project-ref iekwvvihjwghosqdxrdi --use-api`. Non condividere token, file di ambiente o segreti.
-2. Verificare che la versione rimanga la stessa prima e dopo l’export. Conservare ricevuta e SHA-256 dei sorgenti e delle impostazioni non segrete, confrontare con i manifest, controllare import ed estrazione in isolamento. Se divergono preservare il bundle reale e riconciliare il delta prima di qualsiasi rilascio. Se incompleto o irreperibile mantenere il blocco.
-3. Solo dopo autorizzazione distinta e finestra concordata, distribuire nominativamente `product-admin-ai` con le dipendenze verificate, conservando configurazione e verifica JWT attuali. Il file TOML è di riferimento. Evitare applicazioni globali. Registrare la nuova ricevuta e scaricare di nuovo per confronto.
-4. Verificare OPTIONS con `marco-validator-v2-c2-rc1-20261214` e l’apertura privata autenticata. In Rete del browser leggere solo `editorRuntime` della risposta `marco_open`. Attesi `prompt="C.2"` e `geminiFlash=true`. `B`, `UAT`, modello diverso o valori assenti bloccano il test. Il controllo segnala l’override senza restituirne il contenuto. Non modifica permessi e non prenota quota. Verificare a parte limiti e sospensione.
-5. Se sorgenti, controllo accessi, contratti o salvataggio divergono, interrompere le prove. Ripristinare con autorizzazione soltanto il bundle attivo precedentemente acquisito con le relative impostazioni, poi verificare ricevuta, impronte, apertura e storico. Nessun ripristino dati. Cambiare la lettera del prompt da sola lascerebbe in uso il validatore V2.
+Il titolare ha successivamente accettato il rischio sul ripristino senza ulteriori esportazioni. Si applica la [procedura aggiornata](#procedura-lovable-per-il-gestore-cloud).
 
 ## Contesto privato e capienza
 
-[Appunti pronti per il controllo del vivaio](c2/appunti-woodbridge.txt) · [checklist del titolare e di Marco](../../editor-step1/GUIDA-MARCO.md) · [test di trasporto](../../../scripts/tests/marco-private-context.test.ts). **PARTIAL** finché il titolare non conferma le righe riutilizzabili e trasmissibili. Materiale per revisione locale. L’uso precedente degli appunti non attesta un’autorizzazione permanente. Nessun contenuto di terzi nel TXT, nessun invio al gateway. Il dossier di consultazione più avanti resta separato.
+[Appunti pronti per il controllo del vivaio](c2/appunti-woodbridge.txt) · [checklist del titolare e di Marco](../../editor-step1/GUIDA-MARCO.md) · [test di trasporto](../../../scripts/tests/marco-private-context.test.ts). Il titolare ha autorizzato le 19 righe per la prossima prova manuale. Le dieci integrazioni bibliografiche restano separate e soggette alla sua valutazione.
 
 Fonte interna OG, revisione 2 del 14 dicembre 2026, campo `notes` della [copia storica](../../../scripts/tests/fixtures/woodbridge-2026-12-14.json). Il codice A identifica l’indice originario a partire da zero. Ogni riga riporta l’ambito biologico e il riferimento. Le fonti esterne, i testi delle proposte, il formato commerciale, le promesse e la tossicità sono esclusi. La sigla nel testo è un riferimento per la revisione umana. Il parser conserva la stringa e non applica controlli formali di licenza o tassonomia.
 

@@ -1,0 +1,29 @@
+[OG-R2-A01 | specie] Hibiscus syriacus è un arbusto da fiore.
+[OG-R2-A01 | specie] Hibiscus syriacus è detto anche ibisco di Siria.
+[OG-R2-A02 | cultivar] Woodbridge è una cultivar di Hibiscus syriacus.
+[OG-R2-A02 | cultivar Woodbridge] I fiori sono grandi.
+[OG-R2-A02 | cultivar Woodbridge] Il fiore ha forma di imbuto.
+[OG-R2-A02 | cultivar Woodbridge] Il fiore è rosa carminio intenso.
+[OG-R2-A02 | cultivar Woodbridge] Il fiore presenta una macchia centrale rosso scuro.
+[OG-R2-A09 | cultivar Woodbridge] Si presta come esemplare isolato sul prato.
+[OG-R2-A09 | cultivar Woodbridge] In gruppo si presta a formare siepi fiorite.
+[OG-R2-A10 | cultivar Woodbridge] Le foglie sono caduche.
+[OG-R2-A10 | cultivar Woodbridge] In inverno resta visibile la struttura dei rami.
+[OG-R2-A10 | cultivar Woodbridge] In primavera il fogliame è verde brillante.
+[OG-R2-A11 | cultivar Woodbridge] È consigliata una posizione ben soleggiata.
+[OG-R2-A11 | cultivar Woodbridge] Il sole favorisce la produzione di boccioli.
+[OG-R2-A11 | cultivar Woodbridge] La produzione di boccioli inizia a luglio.
+[OG-R2-A11 | cultivar Woodbridge] La produzione di boccioli prosegue fino ai primi freddi autunnali.
+[OG-R2-A12 | cultivar Woodbridge] La pianta è rustica e tollera temperature sotto zero.
+[OG-R2-A15 | specie] Per Hibiscus syriacus il vivaio consiglia irrigazione regolare in estate.
+[OG-R2-A15 | specie] Per Hibiscus syriacus il vivaio consiglia concimazione organica all'inizio della primavera.
+[G25 | specie] Hibiscus syriacus appartiene alla famiglia delle Malvaceae.
+[G25 | specie] L'areale originario di Hibiscus syriacus comprende la Cina.
+[G25 | specie] Nella specie i singoli fiori si aprono al mattino e durano in genere una giornata.
+[G25 | specie] In Asia orientale la specie ha una fioritura prolungata, indicativamente da maggio a ottobre.
+[G25 | cultivar Woodbridge] La cultivar presenta fiori semplici di colore rosa intenso con occhio centrale.
+[S21 | specie] Per la specie è descritta un'altezza fino a 3 m, dato non specifico della cultivar Woodbridge.
+[S21 | specie] Le foglie della specie presentano spesso tre lobi.
+[P24 | specie] Su Hibiscus syriacus è stata osservata la presenza dell'afide Aphis gossypii in una ricerca condotta in Serbia.
+[X23 | specie] I bombi sono tra gli impollinatori di Hibiscus syriacus.
+[X23 | cultivar Woodbridge] In uno studio comparativo Woodbridge ha prodotto frutti solo raramente nelle condizioni della prova.

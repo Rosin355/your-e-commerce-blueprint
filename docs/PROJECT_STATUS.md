@@ -1,4 +1,16 @@
-## 14 dicembre 2026 · Editor Marco V3 in preview e RC1 Edge
+## 14 dicembre 2026 · Rilascio pubblico Admin Marco V3
+
+**ADMIN_V3_LIVE · EDGE_C2_DEPLOYED — BLOCKED · READY_FOR_SHOPIFY_UAT — BLOCKED**
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
+
+Il titolare ha approvato personalmente layout, menu Bozze salvate, archivio, navigazione tra i campi e organizzazione dell’editor. Accettazione di Marco ancora aperta. Produzione Lovable da `bc4acf18c5a0e06b8dfe4d89d4ff73fcd6259db7` a `59d7096d7ea13cc4195a3e6b2246fc446eb5779e`, deployment `e565535c-5373-5a57-88fc-456a32f6eada` confermato pubblicato. Verificati bundle pubblici, accesso autenticato, archivio, apertura Woodbridge revisione 2, storico e ritorno al prodotto. Nessuna modifica storefront. La protezione preesistente per l’autenticazione degli iframe Lovable è inclusa nella differenza dalla produzione precedente.
+
+Il titolare accetta l’incertezza del ripristino Edge da Git senza ulteriori esportazioni. Candidato `1216b338` integro, fermato prima della scrittura perché il gestore non garantisce di isolare il deploy di `product-admin-ai` dalle ridistribuzioni automatiche. Nessuna nuova versione Edge. Unica richiesta Lovable, 1,3 crediti di sviluppo. Zero generazioni Gemini e zero scritture Shopify. Approvate per la prossima prova manuale le 19 righe del vivaio. Dieci integrazioni bibliografiche in valutazione separata. Il confronto in lettura su `custom.short_intro` è coerente con la PDP. Mancano conferma C.2, prova manuale, proposta approvata e sincronizzazione personale del titolare.
+
+[Verbale e procedura Cloud](release/editor-botanico-marco/ADMIN-UX-AI-V3.md) · [Guida e ricevuta da compilare](editor-step1/GUIDA-MARCO.md)
+
+## Storico · 14 dicembre 2026 · Editor Marco V3 in preview e RC1 Edge
 
 **MARCO_V3_PREVIEW_READY · Edge C.2 BLOCKED · Contesto botanico PARTIAL · UAT_AUTH_PENDING**
 
@@ -8,7 +20,7 @@ Lovable ha confermato il passaggio da `6c2809c` a `59d7096d7ea13cc4195a3e6b2246f
 
 Build e typecheck verdi sulle due composizioni, Node 93/93, Deno 7/7, Playwright 22/22 per ciascun contratto e altri 28/28 controlli mirati. Admin a 390/768/1280 px e regressioni storefront fino a 1440 px in laboratorio. Nessuna nuova generazione, richiesta all’agente Lovable, scrittura Shopify o modifica alla bozza reale. Nessun deploy o Publish.
 
-Prima del rilascio acquisire il pacchetto della funzione distribuita e verificarne il ripristino. Il marker osservato è riutilizzato e l’export non è accessibile. Prima di ogni prova a pagamento occorrono conferma dei diritti sulle 19 righe, profilo C.2 e modello attestati, budget disponibile e autorizzazione esplicita. [Verbale, archivi, prove e rollback](release/editor-botanico-marco/ADMIN-UX-AI-V3.md) · [Checklist](editor-step1/GUIDA-MARCO.md).
+Le condizioni operative di questa fase sono superate dalla decisione del titolare registrata nel verbale di rilascio. [Verbale, archivi, prove e rollback](release/editor-botanico-marco/ADMIN-UX-AI-V3.md) · [Checklist](editor-step1/GUIDA-MARCO.md).
 
 ## 14 dicembre 2026 · Navigazione in preview e candidato Admin V3
 
