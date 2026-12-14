@@ -1,5 +1,32 @@
 # Preflight Gemini C per Hibiscus syriacus ‘Woodbridge’
 
+**Esito aggiornato · CONFIG_UNVERIFIED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+## Verifica mirata del 14 dicembre 2026, pomeriggio
+
+| Controllo | Evidenza operativa |
+| --- | --- |
+| Prodotto scelto | L’ID interno `295f278c-e74f-4305-a35b-e3f7aa259146` corrisponde a Hibiscus syriacus ‘Woodbridge’, SKU `OG_124436-02`, prodotto interno attivo. Revisione botanica **2**, stato `incomplete`, ultimo salvataggio alle 12:39:42 CET. Il titolare conferma di aver salvato e riaperto la bozza. [Scheda botanica](https://onlinegarden.it/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146?botanica=1). |
+| Riscontro Shopify | Il mapping esatto per SKU e una lettura diretta di Shopify coincidono. GID **`gid://shopify/Product/15357626253652`**, vaso 24 cm, stato Shopify `ACTIVE`, stessa SKU sulla variante. |
+| Account | Alle 16:14:20 CET il profilo titolare aveva ruolo Admin e i permessi di generazione sul campo descrizione. Policy V1 attiva, AI disponibile, entrambi i contatori a 0/5 nella finestra di 60 secondi e zero richieste in corso. L’aggiornamento del report nella sessione autenticata è riuscito. |
+| Runtime | Lovable Cloud mostra `product-admin-ai` attiva. In Secrets è visibile `MARCO_EDITOR_PROMPT`, creato il 3 dicembre. `ADMIN_AI_MODEL` e `MARCO_C_UAT` sono assenti dall’elenco del progetto. Nel sorgente esaminato ciò seleziona il modello predefinito `google/gemini-3-flash-preview` e il percorso ordinario. La ricevuta botanica del 5 dicembre conferma lo stesso modello. Il valore attuale del selettore B/C resta l’unico impedimento al via libera. |
+
+### Come chiudere la verifica di C in sola lettura
+
+1. Aprire il [progetto Online Garden in Lovable](https://lovable.dev/projects/95cad199-55fd-4870-9d5c-a2653edf88f5). Nella barra del progetto scegliere **Altro → Database → Manage → Edge functions → product-admin-ai**. Verificare che lo stato sia **Active**.
+2. In **Altro → Secrets**, controllare i tre nomi indicati nella tabella. Il pannello mostra nome e data di creazione. Anche il titolare non può rileggere il valore dopo il salvataggio. La data da sola non certifica che il valore sia ancora C. [Documentazione Lovable sui Secrets](https://docs.lovable.dev/features/secrets).
+3. Per attestare C senza scritture, confrontare il verbale del 3 dicembre con un registro autorizzato delle modifiche che copra il periodo fino a oggi e attesti che quella configurazione è tuttora attiva sul backend di produzione. In alternativa chiedere al gestore del backend un’attestazione puntuale del solo esito di `MARCO_EDITOR_PROMPT === 'C'` sulla funzione operativa. La CLI disponibile non ha i privilegi di lettura dei metadati di questo progetto. Comunicare soltanto progetto, data ed esito sì/no. In assenza di una delle due evidenze resta **CONFIG_UNVERIFIED**.
+
+### Diagnosi del pannello consumi
+
+- Il pannello di produzione ha mostrato «Consumi aggiornati» dopo **Aggiorna**. La lettura SQL indipendente e il browser riportano entrambi sette chiamate mensili. Nei log Cloud si vedono risposte HTTP 200 per la funzione e per la RPC `marco_ai_cost_report`.
+- **Stima economica mancante.** Tutte e sette le chiamate inviate nel mese hanno i token di input e output registrati. Per tutte manca almeno una delle tariffe per milione di token utilizzate dalla formula. È quindi corretto visualizzare sette chiamate senza stima. Il dato assente è la tariffa storica utilizzabile per valorizzare queste ricevute.
+- **Notifica storica «Lettura consumi non riuscita».** Il frontend conserva la notifica di errore senza scadenza. Un successivo aggiornamento automatico riuscito non la rimuove esplicitamente. Questo spiega come l’avviso possa restare visibile anche con dati caricati. Non è stato possibile attribuire il primo errore a una specifica risposta: le invocazioni visibili tra le 12:40 e le 12:51 CET riportano HTTP 200, senza correlazione certa con il messaggio. Se ricapita, annotare l’ora, il codice HTTP e l’eventuale identificativo della richiesta dopo **Aggiorna** e confrontarli con **Altro → Sviluppatore → Logs → Function edge logs**, filtro `product-admin-ai`. Evitare intestazioni di autenticazione e file HAR completi. [Gestione della notifica](../../../src/adminv2/lib/operationFeedback.tsx).
+
+Questa verifica ha comportato esclusivamente letture dei servizi e l’aggiornamento dei due documenti. Zero richieste Gemini e zero prenotazioni AI.
+
+## Registro storico del controllo delle 12:47–12:51 CET
+
 **14 dicembre 2026 · BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
 
 Il controllo riguarda il percorso botanico dell’Admin Online Garden. Sono stati consultati la sessione Admin già aperta sul dominio pubblico, il database operativo tramite sole SELECT, i metadati accessibili e il sorgente applicativo. Il preflight ha effettuato zero prenotazioni e zero invii al gateway AI. Le sole modifiche sono documentali.

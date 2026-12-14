@@ -1,3 +1,7 @@
+## 14 dicembre 2026 · Selezione definitiva di Woodbridge e preflight Gemini C
+
+**CONFIG_UNVERIFIED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Verificati revisione botanica 2, SKU e GID Shopify. Alle 16:14 CET il titolare disponeva dei permessi e dei contatori liberi. Pannello consumi aggiornato correttamente, con tariffe mancanti nelle sette ricevute mensili. In Lovable Cloud il selettore del prompt è presente, senza override modello o UAT visibili. Resta da attestare il solo valore C. [Verbale e procedura per il titolare](release/editor-botanico-marco/PREFLIGHT-GEMINI-C-WOODBRIDGE-2026-12-14.md).
+
 ## 14 dicembre 2026 · Preflight Gemini C per Woodbridge
 
 **BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La policy operativa V1 non applica tetti botanici giornalieri o mensili. Alle 12:51 CET il titolare aveva entrambi i contatori di frequenza liberi e nessuna generazione in corso. Ultimo modello attestato dal gateway il 5 dicembre: `google/gemini-3-flash-preview`. Restano da verificare la configurazione corrente della Edge e la scelta tra due prodotti Woodbridge attivi. Zero prenotazioni e zero invii AI durante il controllo. [Verbale del preflight](release/editor-botanico-marco/PREFLIGHT-GEMINI-C-WOODBRIDGE-2026-12-14.md).
