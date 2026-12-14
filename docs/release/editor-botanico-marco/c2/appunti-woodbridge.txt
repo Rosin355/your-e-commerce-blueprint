@@ -1,0 +1,19 @@
+[OG-R2-A01 | specie] Hibiscus syriacus è un arbusto da fiore.
+[OG-R2-A01 | specie] Hibiscus syriacus è detto anche ibisco di Siria.
+[OG-R2-A02 | cultivar] Woodbridge è una cultivar di Hibiscus syriacus.
+[OG-R2-A02 | cultivar Woodbridge] I fiori sono grandi.
+[OG-R2-A02 | cultivar Woodbridge] Il fiore ha forma di imbuto.
+[OG-R2-A02 | cultivar Woodbridge] Il fiore è rosa carminio intenso.
+[OG-R2-A02 | cultivar Woodbridge] Il fiore presenta una macchia centrale rosso scuro.
+[OG-R2-A09 | cultivar Woodbridge] Si presta come esemplare isolato sul prato.
+[OG-R2-A09 | cultivar Woodbridge] In gruppo si presta a formare siepi fiorite.
+[OG-R2-A10 | cultivar Woodbridge] Le foglie sono caduche.
+[OG-R2-A10 | cultivar Woodbridge] In inverno resta visibile la struttura dei rami.
+[OG-R2-A10 | cultivar Woodbridge] In primavera il fogliame è verde brillante.
+[OG-R2-A11 | cultivar Woodbridge] È consigliata una posizione ben soleggiata.
+[OG-R2-A11 | cultivar Woodbridge] Il sole favorisce la produzione di boccioli.
+[OG-R2-A11 | cultivar Woodbridge] La produzione di boccioli inizia a luglio.
+[OG-R2-A11 | cultivar Woodbridge] La produzione di boccioli prosegue fino ai primi freddi autunnali.
+[OG-R2-A12 | cultivar Woodbridge] La pianta è rustica e tollera temperature sotto zero.
+[OG-R2-A15 | specie] Per Hibiscus syriacus il vivaio consiglia irrigazione regolare in estate.
+[OG-R2-A15 | specie] Per Hibiscus syriacus il vivaio consiglia concimazione organica all'inizio della primavera.

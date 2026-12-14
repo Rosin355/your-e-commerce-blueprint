@@ -623,3 +623,76 @@ for (const width of [390,768,1280]) {
     expect(calls.filter(action=>/save|update|create|sync|publish/.test(action))).toEqual([]);
   });
 }
+
+test('Replay offline · 24 proposte del backend associato alla build e riapertura privata', async ({page}) => {
+  const {generateMarcoSheet} = await import('../../supabase/functions/product-admin-ai/marco-sheet');
+  const {factsFromText} = await import('../../supabase/functions/_shared/admin-ai-facts');
+  const {isMarcoDocument} = await import('../../supabase/functions/_shared/marco-sheet');
+  const history = JSON.parse(readFileSync(new URL('../tests/fixtures/woodbridge-2026-12-14.json', import.meta.url), 'utf8'));
+  const {calls} = await simulate(page);
+  let requests = 0, responses = 0;
+  let saved = emptyMarcoDocument();
+  await page.route('**/functions/v1/**', async route => {
+    const p = route.request().postDataJSON();
+    if (p.action === 'marco_save') {
+      expect(p.productId ?? null).toBeNull();
+      saved = p.document;
+    }
+    if (p.action !== 'marco_generate') return route.fallback();
+    expect(p.productId ?? null).toBeNull();
+    expect(p.document.notes).toBe(history.notes);
+    requests++;
+    const proposal = await generateMarcoSheet(p.document.name, factsFromText(p.document.notes,true,64),
+      undefined, '', async () => {
+        responses++;
+        return {value:history.proposals, model:'offline', provider:'lovable', usageTokens:null};
+      }, 'C', p.includeSeo);
+    expect(Object.keys(proposal.texts)).toHaveLength(24);
+    return route.fulfill({json:{ok:true,proposal}});
+  });
+  await page.goto('/admin/products/new');
+  await page.getByLabel('Nome botanico').fill(history.name);
+  await page.getByLabel('Descrizione originale o appunti').fill(history.notes);
+  await page.getByRole('button',{name:'Genera scheda completa con AI'}).click();
+  await expect(page.getByText('Proposte aperte · 24')).toBeVisible();
+  await choose(page,'Irrigazione');
+  const field = page.getByRole('region',{name:'Proposta Irrigazione',exact:true});
+  await expect(field.getByText('Da controllare nel testo originale')).toBeVisible();
+  const legacy = !('marcoPromptRevision' in await import('../../supabase/functions/product-admin-ai/marco-sheet'));
+  if (legacy) await expect(field.getByText('Verifica del campo').first()).toBeVisible();
+  else await expect(field.getByText('Verifica del campo')).toHaveCount(0);
+  await field.locator('summary').click();
+  await expect(field.getByText(/^Fonte 15 ·/)).toBeVisible();
+  await field.getByRole('button',{name:'Accetta campo'}).click();
+  await page.getByRole('button',{name:'Salva bozza',exact:true}).click();
+  await expect(page.getByText('Bozza salvata nell’Admin.',{exact:false})).toBeVisible();
+  expect(isMarcoDocument(saved)).toBe(true);
+  expect(saved.citations?.Irrigazione).toEqual(history.proposals.Irrigazione.atoms);
+  expect(saved.evidence?.Irrigazione?.join(' ')).toContain('irrigazione regolare');
+  await page.reload();
+  await choose(page,'Irrigazione');
+  await expect(page.getByRole('textbox',{name:'Irrigazione',exact:true})).toHaveValue(history.proposals.Irrigazione.text);
+  expect([requests,responses]).toEqual([1,1]);
+  expect(calls.filter(action=>action==='marco_save')).toHaveLength(1);
+  expect(calls.some(action=>/shopify|sync_field|save_new_product/.test(action))).toBe(false);
+});
+
+test('Appunti di prova · scheda privata con etichetta distinta, senza generazione', async ({page}) => {
+  const {calls} = await simulate(page);
+  const notes = readFileSync(new URL('../../docs/release/editor-botanico-marco/c2/appunti-woodbridge.txt', import.meta.url), 'utf8').trim();
+  const name = "Hibiscus syriacus 'Woodbridge'";
+  const label = 'Prova privata Woodbridge C.2';
+  await page.goto('/admin/products/new');
+  await page.getByLabel('Nome botanico').fill(name);
+  await page.getByLabel('Etichetta interna della bozza').fill(label);
+  await page.getByLabel('Descrizione originale o appunti').fill(notes);
+  await page.getByRole('button',{name:'Salva bozza',exact:true}).click();
+  await expect(page.getByText('Bozza salvata nell’Admin.',{exact:false})).toBeVisible();
+  await page.reload();
+  await page.getByRole('button',{name:'Nome e appunti originali'}).click();
+  await expect(page.getByLabel('Nome botanico')).toHaveValue(name);
+  await expect(page.getByLabel('Etichetta interna della bozza')).toHaveValue(label);
+  await expect(page.getByLabel('Descrizione originale o appunti')).toHaveValue(notes);
+  expect(calls.filter(action=>action==='marco_save')).toHaveLength(1);
+  expect(calls.some(action=>/marco_generate|shopify|sync_field|save_new_product/.test(action))).toBe(false);
+});

@@ -5,6 +5,7 @@ import detailSource from '../../src/hooks/useProduct.ts?raw';
 // Isolated browser fixture, no route in the application build.
 import React from 'react';
 import yucca from '../tests/fixtures/pdp-yucca-gloriosa.json';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter} from 'react-router-dom';
 import {Pdp} from '../../src/components/storefront/Pdp';
@@ -52,4 +53,12 @@ if (mode === 'legacy' || mode === 'empty-html') {
   product.node.description = 'Prima riga.\nSeconda riga.';
   if (mode === 'empty-html') product.node.descriptionHtml = '<p> </p>';
 }
-createRoot(document.getElementById('root')!).render(<BrowserRouter><Pdp product={product} selectedVariant={null} setSelectedVariant={()=>{}} careInfoContent="Cura sintetica"/></BrowserRouter>);
+// ProductPayments needs the query context. Keep the fixture on the bundled payment data.
+const client = new QueryClient({defaultOptions:{queries:{enabled:false}}});
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={client}>
+    <BrowserRouter>
+      <Pdp product={product} selectedVariant={null} setSelectedVariant={()=>{}} careInfoContent="Cura sintetica"/>
+    </BrowserRouter>
+  </QueryClientProvider>
+);
