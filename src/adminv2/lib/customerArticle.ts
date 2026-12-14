@@ -227,6 +227,19 @@ export function unavailable(key: ArticleKey, ctx: SheetContext) {
   }
   return reasonUnavailable(isHeading(key) ? 'description' : key, ctx);
 }
+/** Describes the proposal; write authorization remains with the server. */
+export function articleFieldStatus(row: ArticleRow, ctx: SheetContext) {
+  const definition = row.key === 'curiosity' || isStructured(row.key)
+    ? ctx.definitions.find(field => field.key === (row.key === 'curiosity' ? 'curiosita' : row.key))
+    : sheetDefinition(isHeading(row.key) ? 'description' : row.key, ctx);
+  if (!definition) return 'UNSUPPORTED';
+  if (unavailable(row.key, ctx)) return 'PROTECTED';
+  if (!row.text.trim()) return 'MISSING';
+  if (row.origin === 'model') return 'GENERATED';
+  if (row.origin === 'derived') return 'EXTRACTED';
+  return 'SUGGESTED';
+}
+
 export function articleAssessment(rows: ArticleRow[], facts: string[]) {
   const analysis = analyzeFacts(facts);
   const sections = articleSections(rows);

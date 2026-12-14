@@ -22,6 +22,7 @@ import { explainAiRequestError } from '../lib/explainAiError';
 import {
   application,
   articleAssessment,
+  articleFieldStatus,
   type ArticleKey,
   type ArticleRow,
   articleRows,
@@ -242,7 +243,7 @@ export default function CustomerDraftEditor(
       <div className='mt-1 flex flex-wrap items-center gap-x-4'>
         <span className='text-xs text-muted-foreground'>
           {row.review === 'rejected' ? 'Scartata' : row.review === 'accepted' ? 'Accettata' : 'Da revisionare'} ·
-          {' '}{unavailable(row.key, ctx) ? 'PROTECTED · solo anteprima' : row.origin === 'model' ? 'GENERATED' : row.origin === 'derived' ? 'EXTRACTED' : 'SUGGESTED · manuale'}
+          {' '}{articleFieldStatus(row, ctx)}
         </span>
         <Button type='button' variant='link' disabled={!current || locked || !!edit}
           onClick={() => { if (proposal) { setProposal({...proposal,rows:rows.map(r=>r.key===row.key?{...r,review:'accepted'}:r)}); setRead(false); } }}>Accetta</Button>
@@ -599,7 +600,7 @@ export default function CustomerDraftEditor(
                   'Nessuno'}
               </p>
               <p>
-                Informazioni mancanti ·{' '}
+                MISSING · Informazioni mancanti ·{' '}
                 {[...absent.map(rowLabel), ...proposal.missing, ...assessment.missing.map((f) => f.text)].join(' / ') ||
                   'Nessuna'}
               </p>

@@ -1,6 +1,7 @@
 import { isMarcoPdpField } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import {catalogDraftKey, prepareMarcoDraftField} from '../lib/marcoCatalog';
+import WorkflowGuide from '../components/WorkflowGuide';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { isManualDraftCuriosity } from '../../../supabase/functions/_shared/admin-v2-field-policy';
 import { useAuth } from '@/hooks/useAuth';
@@ -111,13 +112,19 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
         confirm: reviewed || confirmed,
       }, {reviewed, sourceDraftId:source ?? undefined}),
   });
+  const [draftNeedsVerification, setDraftNeedsVerification] = useState(false);
   const send = useMutation({
-    mutationFn: (request: string | {action:string;operationId:string}) =>
+    onError: (error, action) => {
+      if (action === 'create_shopify_draft' && !(error instanceof AdminApiError && error.code === 'CANCELLED')) {
+        setDraftNeedsVerification(true);
+      }
+    },
+    mutationFn: (action: "create_shopify_draft" | "recover_shopify_draft") =>
       callCatalogCommand<{ result: { state: string }; nativeVerification?: {fieldKey:string;state:string}[]; metafieldVerification?: { fieldKey: string; namespace: string; key: string; type: string; value: string; state: 'VERIFIED' }[] }>({
-        action: typeof request==='string'?request:request.action,
-        operationId: typeof request==='string'?save.data?.result.operationId:request.operationId,
+        action,
+        operationId: save.data?.result.operationId,
         confirm: true,
-      },{reviewed:typeof request!=='string'}),
+      }),
   });
   const update = (change: Partial<ProductDraft> | ((previous: ProductDraft) => Partial<ProductDraft>)) => {
     setDraft(previous => {
@@ -198,7 +205,13 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
       <header>
         <Link to='/admin/products' className='text-sm underline'>Torna ai prodotti</Link>
         <h1 className='text-2xl font-semibold mt-2'>Nuovo prodotto</h1>
-        <p>Compila la scheda e controlla l’anteprima prima di salvare la bozza interna.</p>
+        {catalogue.data?.canSaveDraft && <WorkflowGuide action={save.data ?
+          <a className="underline" href="#esito-bozza">Controlla la bozza salvata</a> :
+          (!source || transferReady) && <a className="underline" href={step===1?'#anteprima-bozza':'#title'}>{step===1?'Controlla l’anteprima':'Vai ai dati prodotto'}</a>}>
+          {send.isError ? 'Verifica necessaria. Controlla la ricevuta della bozza salvata.' : send.data?.result.state === 'VERIFIED_DRAFT' ? 'Bozza Shopify verificata. Apri la scheda salvata per controllarla.' :
+            save.data ? (catalogue.data.canSendDraft ? 'Bozza salvata nell’Admin. Controlla il riepilogo prima di confermare la creazione DRAFT.' : 'Bozza salvata nell’Admin.') :
+            'Compila la nuova scheda e controlla l’anteprima prima di salvare la bozza interna.'}
+        </WorkflowGuide>}
       </header>
       {ordinary && source && revision > 0 && <MarcoCatalogTransfer id={source} productId={null} revision={revision} onAvailable={setTransferReady}
         definitionFor={k=>{const d=definitions.data?.definitions.find(f=>f.key===k);
@@ -348,7 +361,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
         </div>
         {step === 1 && (
           <>
-            <h2 className='font-semibold'>Anteprima della bozza interna</h2>
+            <h2 id='anteprima-bozza' tabIndex={-1} className='font-semibold'>Anteprima della bozza interna</h2>
             <p>Compilazione locale · fuori vendita</p>
             <DraftSummaryView draft={summary} />
             <Button type='button' disabled={preview.isPending} onClick={() => preview.mutate()}>
@@ -377,16 +390,6 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
             >
               Salva bozza nell’Admin
             </Button>
-            {!marcoEnabled && advanced && ordinary && catalogue.data?.canSaveDraft && catalogue.data.canSendDraft && <Button type="button" variant="shopify"
-              disabled={!confirmed || preview.data?.shopifySkuVerified!==true || save.isPending || send.isPending || locked}
-              onClick={async()=>{
-                if (!window.confirm('Salvare la scheda visualizzata e creare un solo prodotto Shopify in stato DRAFT, fuori vendita?')) return;
-                setLocked(true);
-                try {
-                  const local=await save.mutateAsync(true);
-                  await send.mutateAsync({action:'create_shopify_draft',operationId:local.result.operationId});
-                } catch { /* The two mutation states expose the completed stage and its recovery. */ }
-              }}>Salva e crea bozza Shopify</Button>}
             {!catalogue.data?.canSaveDraft && (
               <p>
                 Salvataggio non ancora abilitato per questo ambiente o account. Puoi compilare e
@@ -415,7 +418,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
         </div>
       )}
       {save.data && (
-        <section className='rounded-lg border p-4 space-y-3' aria-live='polite'>
+        <section id='esito-bozza' tabIndex={-1} className='rounded-lg border p-4 space-y-3' aria-live='polite'>
           <h2 className='font-semibold'>
             {OPERATION_LABELS[send.data?.result.state ?? save.data.result.state]}
           </h2>
@@ -439,7 +442,7 @@ function NewProductForm({source,revision}:{source:string|null;revision:number}) 
             {catalogue.data?.canSendDraft &&
               (ordinary || catalogue.data.approvedOperationId === save.data.result.operationId) && (
               <Button
-                variant='shopify' disabled={send.isPending || Boolean(send.data)}
+                variant='shopify' disabled={draftNeedsVerification || send.isPending || Boolean(send.data)}
                 onClick={() => {
                   if (window.confirm('Creare soltanto una bozza Shopify, senza pubblicarla?')) {
                     send.mutate('create_shopify_draft');
