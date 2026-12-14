@@ -1,3 +1,7 @@
+## 14 dicembre 2026 · Preflight Gemini C per Woodbridge
+
+**BLOCKED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** La policy operativa V1 non applica tetti botanici giornalieri o mensili. Alle 12:51 CET il titolare aveva entrambi i contatori di frequenza liberi e nessuna generazione in corso. Ultimo modello attestato dal gateway il 5 dicembre: `google/gemini-3-flash-preview`. Restano da verificare la configurazione corrente della Edge e la scelta tra due prodotti Woodbridge attivi. Zero prenotazioni e zero invii AI durante il controllo. [Verbale del preflight](release/editor-botanico-marco/PREFLIGHT-GEMINI-C-WOODBRIDGE-2026-12-14.md).
+
 ## 14 dicembre 2026 · Admin Marco integrato nella preview Lovable
 
 Preview `113d2578` → `71bb6f55`. Undici file Admin identici al candidato, auth preview conservata. Collaudi con fixture e verifica della sessione personale registrati separatamente. **ADMIN_MARCO_PREVIEW_READY · UAT_AUTH_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Storefront superato nella sandbox alle quattro larghezze. La suite storica simulata ha 36 esiti negativi e 19 casi non eseguiti. Le prove aggiornate del candidato coprono il workflow richiesto. [Esiti, capability e rollback](release/editor-botanico-marco/RIPRESA-2026-12-14.md#integrazione-in-preview-lovable--14-dicembre-2026).
