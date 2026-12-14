@@ -1,8 +1,25 @@
 # Marco · Come preparare una scheda botanica
 
-## Revisione V3 nel candidato GitHub
+## Editor V3 in preview · 14 dicembre 2026
 
-La preview `6c2809c` contiene la nuova navigazione delle bozze. Le funzioni V3 qui descritte sono disponibili nel candidato di laboratorio. Il collaudo personale è ancora aperto.
+[Bozze salvate](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/bozze-editoriali) · revisione `59d7096`. Il collaudo personale è aperto. Il backend C.2 è candidato e resta bloccato. **Non premere Genera in questa fase.**
+
+### Checklist per il titolare
+
+- [ ] Verificare che il responsabile tecnico abbia acquisito e validato il ripristino dell’Edge attiva. Autorizzare separatamente il rilascio, poi verificare il [verbale di esercizio](../release/editor-botanico-marco/ADMIN-UX-AI-V3.md#pacchetto-edge-e-ripristino).
+- [ ] Confermare correttezza, ambito, diritto di riuso e trasmissione al gateway delle 19 righe [proposte dal testo del vivaio](../release/editor-botanico-marco/c2/appunti-woodbridge.txt). Fino a conferma usarle solo per il controllo locale. Le fonti esterne restano fuori. Se una riga cambia, rivalidare frammenti, indici e riserva.
+- [ ] Verificare permessi Editor, modifica descrizione, bozze private, AI e limiti disponibili per la sessione scelta. Confermare che la generazione sia abilitata e che il budget giornaliero e mensile copra la richiesta. Se i consumi sono illeggibili, fermarsi. Autorizzare **una** prova solo dopo i controlli.
+
+### Checklist per Marco dopo le conferme
+
+1. Accedi con il tuo profilo autorizzato. Apri **Bozze salvate → Nuova scheda botanica**. L’indirizzo iniziale è `/admin/products/new`. Lascia chiusa la revisione 2 del prodotto reale.
+2. Inserisci prima **Nome botanico** con `Hibiscus syriacus 'Woodbridge'`. Imposta **Etichetta interna della bozza** su `Prova privata Woodbridge C.2`. Copia in **Descrizione originale o appunti** le sole righe approvate del TXT, inclusi i riferimenti tra parentesi quadre. Non aggiungere testi catalogo, dati commerciali, URL o altre istruzioni.
+3. Premi **Salva bozza**. Riapri la stessa bozza privata dall’archivio. In **Nome e appunti originali** verifica nome, etichetta, 19 righe e revisione. Il tecnico controlla sulla risposta di apertura il profilo C.2 e Flash. In caso di dubbi fermati qui.
+4. Solo con il via libera premi una volta **Genera scheda completa con AI**. Non ricaricare la pagina durante la richiesta. Se mancano chiavi, la risposta si interrompe o appare un errore, annota ora, revisione ed errore senza credenziali e fermati. Non usare **Rigenera campo**.
+5. Verifica le 20 sezioni e le quattro proposte SEO. Apri **Originale AI e fonti** e confronta gli indici con gli appunti. La fonte 17 deve corrispondere all’irrigazione, 18 alla concimazione. Non trasferire al testo i codici di fonte, non dedurre la fioritura dalla comparsa dei boccioli. Lascia vuoti i dati senza prove, inclusa la tossicità.
+6. Accetta o rifiuta i singoli campi, controlla avvisi e FAQ, quindi salva. Riapri per verificare i testi accettati e le prove conservate. Le proposte pendenti e le decisioni di sessione si perdono alla chiusura. Registra chiamate e consumi disponibili, senza inviare dati a Shopify o creare un DRAFT.
+
+### Uso ordinario
 
 1. Controlla nome, SKU, formato e revisione. Usa **Nome e appunti originali** per verificare le fonti. Le misure alla consegna appartengono all’esemplare. Lascia vuoti i dati che non puoi confermare.
 2. Per il collaudo senza consumo usa una proposta simulata oppure **Scrivi a mano**. La generazione completa consuma quota. Avviala solo dopo autorizzazione. **Rigenera campo** richiede conferma e consuma una richiesta distinta.

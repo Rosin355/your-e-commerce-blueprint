@@ -2,6 +2,88 @@
 
 14 dicembre 2026 · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%
 
+## Integrazione V3 · 14 dicembre 2026
+
+**MARCO_V3_PREVIEW_READY · Edge C.2 BLOCKED · BOTANICAL_TEST_CONTEXT PARTIAL · UAT_AUTH_PENDING**
+
+Lovable e GitHub sul branch `codex/navbar-categorie-footer` hanno confermato prima `6c2809c336e949649e5b0376869d7fab51ca003b` e poi `59d7096d7ea13cc4195a3e6b2246fc446eb5779e`. Il confronto Lovable e quello Git coincidono. Avanzamento diretto di un commit, +280/−165, limitato a questi percorsi in `src/adminv2`.
+
+| File | Scopo |
+|---|---|
+| components/MarcoBotanicalEditor.tsx | Stato della revisione e gestione proposte |
+| components/MarcoFieldReview.tsx | Campo singolo e motivi opzionali |
+| components/SourceWarningReview.tsx | Avvisi generali |
+| pages/ProductDetailPage.tsx | Contesto del prodotto nell’Admin |
+
+Origine `dd3c7536de48fe407c361efc1874d0cc4b98b198`, adattamento `159f5a81cfb50d40eca6d3d6942e8501baa7acde`. La classificazione facoltativa degli avvisi è tipizzata anche localmente. Compila con i tipi della preview. `src/adminv2` identico al candidato. Archivio, navigazione, permessi, database, funzioni, storefront e blob di autenticazione `a18aa5cbf743fb8e4584f3a8a851e77edc15eec2` invariati rispetto al parent. Nessun merge fra le due linee. Nessuna modifica a main.
+
+**Ripristino preview** · Rileggere la HEAD. Se necessario invertire solo `59d7096` sul ramo collegato, controllando eventuali modifiche successive nei quattro percorsi. In prova su indice temporaneo l’applicazione inversa del diff ha prodotto esattamente l’albero di `6c2809c`, navigazione inclusa. Nessun revert inviato.
+
+**Costi di questa fase** · Zero richieste all’agente Lovable e zero generazioni Gemini. Nessuna prenotazione AI, nessun credito di generazione richiesto. Nessuna scrittura sulla bozza reale, su Shopify o sul database. Nessun Publish, deploy Edge, ambiente nuovo o modifica di quote, grant e RLS. I consumi storici riportati sotto appartengono a prove precedenti.
+
+## Compatibilità e prove attuali
+
+- Typecheck e build Vite superati sulla composizione della preview e sul candidato. Avvisi su Browserslist, classi Tailwind e dimensione chunk. Test Node con rete disabilitata 93/93, Deno 7/7 con rete negata. Test Playwright `marco-botanico` e `workflow-guided` con flag editor attivo e risposte locali, 22/22 per ciascuna composizione. [Schermate della copia di preview](#prove-e-schermate) con dati sintetici. Nessuna prova personale attribuita a Marco.
+- Replay delle 24 chiavi della [trascrizione](../../../scripts/tests/fixtures/woodbridge-2026-12-14.json) con provider iniettato in `generateMarcoSheet` di ciascuna revisione. Vecchio contratto senza classificazione e con etichetta **Verifica del campo**, nuovo contratto con motivi tipizzati e `promptRevision`. In entrambi i casi una richiesta intercettata, nessuna sincronizzazione, accettazione di Irrigazione, salvataggio, validazione di documento e fonti, riapertura privata. La trascrizione rappresenta l’output osservato, non contiene la risposta HTTP integrale del servizio attivo. La compatibilità live con sessione staff resta da confermare.
+- Bozza nuova con appunti di prova, identità ed etichetta distinte, salvataggio e riapertura senza AI. Archivio, filtri, uscita con modifiche pendenti, storico, permessi, avviso generale deduplicato, evidenziazione locale, accettazione e rifiuto. A 390, 768 e 1280 px nessuno sforamento della pagina nelle prove dell’editor.
+- Storefront isolato con dati intercettati a 390, 768, 1280 e 1440 px. Home, recensioni, tastiera, PDP compresa variante lunga, rapporto 345:361, miniature, zoom, pagamenti, carrello, checkout simulato, accesso anonimo Admin, footer e cinque URL legali. Scorrimento laterale nullo nei controlli. Risorse esterne bloccate dal laboratorio e avviso React su una proprietà DOM, senza eccezioni pagina.
+- Suite aggiuntiva sul candidato `eb792e8` superata, 24/24 fra editor e PDP e 4/4 casi guidati di confronto Shopify simulato. Il supporto di prova isolato PDP falliva anche sulla baseline per assenza del provider React Query richiesto dai pagamenti. Ripristinato il contesto con query disabilitate nei soli test. I controlli di Dalia e Yucca ora aprono la scheda Coltivazione prima di verificare la guida. Nessuna modifica applicativa allo storefront.
+
+## Pacchetto Edge e ripristino
+
+[Archivio RC1](c2/candidate/product-admin-ai-1216b338ec00950968b24d63b9c0ca40672edefd.tar.gz) e [manifest](c2/candidate/product-admin-ai-1216b338ec00950968b24d63b9c0ca40672edefd.tar.json) dal commit `1216b338ec00950968b24d63b9c0ca40672edefd`. SHA-256 `d53c10c9db4dd175b5cae14195e2aa89ce109130fe0806f8220d6d7dcc91edf5`. [Riferimento Git precedente](c2/git-baseline/product-admin-ai-6c2809c336e949649e5b0376869d7fab51ca003b.tar.json) con SHA-256 archivio `af7e6a417c1dd450491bf76d79b99fd9b3c4f843b3242f6f744f2b740f742675`. Entrambi ricostruiti, estratti, confrontati file per file con Git e controllati con Deno e lock congelato. Ciascuno comprende 38 moduli, lock e configurazione del repository. Il secondo documenta la baseline Git. L’identità col codice attivo resta da dimostrare.
+
+```sh
+python3 scripts/package-admin-catalog-edge.py --function product-admin-ai 1216b338ec00950968b24d63b9c0ca40672edefd /tmp/og-c2-verifica
+node scripts/test-edge-function-packaging.mjs
+```
+
+Rispetto a `6c2809c` cambiano solo `_shared/admin-ai-evidence.ts`, `_shared/marco-sheet.ts`, `product-admin-ai/{index,marco-sheet,marco-workspace}.ts` sotto `supabase/functions`. Su 28 entry point locali esaminati ricorsivamente con `auditFunctionGraph`, solo `product-admin-ai` raggiunge i due moduli condivisi. `product-admin-api` ha 46 moduli e nessun import tra funzioni sorelle. Le verifiche coprono anche gli altri percorsi editoriali della stessa funzione. Lato client il modulo delle evidenze è usato da customerArticle, ArticleRevisionPanel, DraftSheetAssistant e CustomerDraftEditor, oltre ai tipi di adminApi ed EditorialDiagnostics. Il contratto Marco è usato da editor, archivio, avvisi e trasferimento catalogo. I due moduli condivisi in preview restano quelli precedenti.
+
+**Blocco operativo** · OPTIONS prima e dopo l’import, HTTP 200 in eu-central-2, `X-Admin-AI-Version: marco-botanical-e49f512-20261130-zero-budget`. Lo stesso identificatore compare con [ricevute diverse](rilascio-marco-shopify-20261203/VERBALE.md). Lettura e lista funzioni negate dal connettore, CLI 403. La vista Lovable disponibile non ha fornito il bundle attivo. Nessuna deduzione su versione, JWT o configurazione live dal solo marker.
+
+1. Prima di procedere, il gestore già autorizzato deve acquisire versione, identificatore, data, entry point, import map, impostazione JWT e archivio completo attivo. Se il progetto è gestito esclusivamente da Lovable Cloud richiedere l’esportazione al gestore Cloud. Con accesso di gestione già disponibile eseguire in una cartella vuota `supabase functions list --project-ref iekwvvihjwghosqdxrdi` e [download CLI](https://supabase.com/docs/reference/cli/supabase-functions-download) con `supabase functions download product-admin-ai --project-ref iekwvvihjwghosqdxrdi --use-api`. Non condividere token, file di ambiente o segreti.
+2. Verificare che la versione rimanga la stessa prima e dopo l’export. Conservare ricevuta e SHA-256 dei sorgenti e delle impostazioni non segrete, confrontare con i manifest, controllare import ed estrazione in isolamento. Se divergono preservare il bundle reale e riconciliare il delta prima di qualsiasi rilascio. Se incompleto o irreperibile mantenere il blocco.
+3. Solo dopo autorizzazione distinta e finestra concordata, distribuire nominativamente `product-admin-ai` con le dipendenze verificate, conservando configurazione e verifica JWT attuali. Il file TOML è di riferimento. Evitare applicazioni globali. Registrare la nuova ricevuta e scaricare di nuovo per confronto.
+4. Verificare OPTIONS con `marco-validator-v2-c2-rc1-20261214` e l’apertura privata autenticata. In Rete del browser leggere solo `editorRuntime` della risposta `marco_open`. Attesi `prompt="C.2"` e `geminiFlash=true`. `B`, `UAT`, modello diverso o valori assenti bloccano il test. Il controllo segnala l’override senza restituirne il contenuto. Non modifica permessi e non prenota quota. Verificare a parte limiti e sospensione.
+5. Se sorgenti, controllo accessi, contratti o salvataggio divergono, interrompere le prove. Ripristinare con autorizzazione soltanto il bundle attivo precedentemente acquisito con le relative impostazioni, poi verificare ricevuta, impronte, apertura e storico. Nessun ripristino dati. Cambiare la lettera del prompt da sola lascerebbe in uso il validatore V2.
+
+## Contesto privato e capienza
+
+[Appunti pronti per il controllo del vivaio](c2/appunti-woodbridge.txt) · [checklist del titolare e di Marco](../../editor-step1/GUIDA-MARCO.md) · [test di trasporto](../../../scripts/tests/marco-private-context.test.ts). **PARTIAL** finché il titolare non conferma le righe riutilizzabili e trasmissibili. Materiale per revisione locale. L’uso precedente degli appunti non attesta un’autorizzazione permanente. Nessun contenuto di terzi nel TXT, nessun invio al gateway. Il dossier di consultazione più avanti resta separato.
+
+Fonte interna OG, revisione 2 del 14 dicembre 2026, campo `notes` della [copia storica](../../../scripts/tests/fixtures/woodbridge-2026-12-14.json). Il codice A identifica l’indice originario a partire da zero. Ogni riga riporta l’ambito biologico e il riferimento. Le fonti esterne, i testi delle proposte, il formato commerciale, le promesse e la tossicità sono esclusi. La sigla nel testo è un riferimento per la revisione umana. Il parser conserva la stringa e non applica controlli formali di licenza o tassonomia.
+
+| Indici nuovi | Frammento originale | Contenuto |
+|---|---|---|
+| 0–1 | OG-R2-A01 | Specie e nome comune |
+| 2–6 | OG-R2-A02 | Identità e fiore della cultivar |
+| 7–8 | OG-R2-A09 | Uso della cultivar in giardino |
+| 9–11 | OG-R2-A10 | Fogliame della cultivar |
+| 12–15 | OG-R2-A11 | Luce e boccioli della cultivar, senza inferire date di apertura |
+| 16 | OG-R2-A12 | Rusticità della cultivar senza soglie precise |
+| 17–18 | OG-R2-A15 | Indicazioni del vivaio per la specie su acqua e concimazione |
+
+SHA-256 TXT `b174fc750dc7841539e89ba3bb67e30da6369a7e088f95201a8850f7143c522b`. Il percorso esistente accetta 12.000 caratteri e fino a 64 righe da 12 a 500 caratteri. Usare una frase per riga. Duplicati, righe spezzate o esclusioni possono alterare gli indici. Prova con nome esatto, etichetta separata, `factsFromText`, `analyzeFacts`, input C.2 e documento serializzato. 19 righe, 19 frammenti contro 18 storici, nessuna esclusione. Riscontro Irrigazione 17 e Dettagli del fiore 3–4. Modificare gli appunti richiede una nuova corrispondenza.
+
+La richiesta simulata completa con SEO e senza testo precedente ha limite tecnico di input 14.889 (byte serializzati più 1.024), riserva teorica 16.889 con output 2.000. Nessuna stima del saldo attuale. Il prompt pianifica tutte le 24 chiavi prima di scrivere. Prima una frase per campo tecnico documentato, poi fino a tre FAQ complete e quattro campi SEO, infine breve in due frasi e lunga in due paragrafi da 100–140 parole totali. Le lacune hanno testo e indici vuoti.
+
+Simulazione dimensionale con tutte le chiavi, tre coppie FAQ e 19 indici distinti. 483 parole sintetiche, 4.337 byte e circa 1.158 token. Caso esteso oltre le indicazioni, 1.047 parole, 8.147 byte e circa 2.175 token. Resta valido anche il precedente caso da 2.292. Rapporto storico 1.407 token ogni 5.271 byte, senza tokenizer remoto. Il test di carico usa riempitivi che non attestano qualità o supporto fattuale. Con `finish_reason=length` il test intercetta un solo invio e verifica lo stop. Nessun retry o incremento automatico. Il limite operativo può essere inferiore se imposto dalla prenotazione.
+
+## Proposta tecnica per una biblioteca riutilizzabile
+
+Progetto futuro, senza nuovi servizi, tabelle o migrazioni. Oggi il trasferimento resta manuale.
+
+1. Preparare file JSON versionati in Git per i soli fatti abilitati, con indice locale per genere, specie, eventuale ibrido e cultivar. Conservare nome originario e nome canonico. Normalizzare spazi, maiuscole e virgolette per la ricerca. Un sinonimo richiede una mappatura convalidata. In caso di ambiguità mostrare le identità candidate, nessuna scelta automatica.
+2. Associare a ogni fatto ID stabile, proprietà, valore, unità, ambito, organo, clima e fase, riferimento puntuale, data, attribuzione, versione, responsabile della verifica e scadenza. Registrare separatamente diritti di consultazione, riuso, invio al gateway e pubblicazione. Escludere per impostazione predefinita i diritti assenti, revocati o scaduti. Mantenere i materiali riservati fuori dal bundle del browser.
+3. Cercare per corrispondenza esatta i fatti approvati della cultivar, poi i fatti di specie applicabili marcati come tali. Mai ereditare valori da altre cultivar. Tenere dati di lotto e prezzi fuori dal contesto. Raggruppare per proprietà e condizioni omogenee. Scartare duplicati, isolare conflitti e mostrare le proprietà mancanti da chiedere al vivaio. Nessun completamento implicito di dati sensibili.
+4. Proporre la selezione a Marco con fonte e data. Dopo conferma del vivaio, comporre localmente le righe, simulare il parser, associare indice, ID e versione alla revisione e richiedere conferma esplicita. Conservare l’impronta dell’elenco approvato nel verbale versionato e i riferimenti negli appunti già supportati.
+5. Cache locale per identità, versione dell’indice e versione dei diritti, invalidata a ogni modifica, revoca o scadenza. Riesaminare i permessi prima di ogni invio. Ricerca e anteprima locali con zero inferenze. Al clic autorizzato una sola richiesta, stima preventiva sul payload finale, consuntivo dai token della ricevuta e dalle tariffe disponibili. Se manca il prezzo segnare costo sconosciuto. Niente richieste aggiuntive per le lacune.
+
+## Cronologia precedente alla V3 in preview
+
+I riferimenti seguenti a `6c2809c`, al candidato e ai consumi Lovable descrivono la fase precedente. Per l’esercizio fanno fede le sezioni sopra.
+
 | Stato | Perimetro verificato |
 |---|---|
 | ADMIN_DRAFT_PREVIEW_READY | Solo navigazione in [preview](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/bozze-editoriali). Il browser ospitato richiede accesso staff. UAT_AUTH_PENDING. |
@@ -80,6 +162,8 @@ Il prototipo conserva identità tassonomica, cultivar, SKU se necessario, propri
 
 ## Prove e schermate
 
+Le schermate sono state riacquisite sulla composizione di preview 59d7096. Cinque PNG coincidono byte per byte con le immagini precedenti. Aggiornata la testata a 768 px. Seguono i risultati storici del primo ciclo.
+
 - Typecheck e build Vite superati. Avvisi non bloccanti su Browserslist, classi Tailwind ambigue e chunk oltre 500 kB.
 - Preview `6c2809c` ricostruita da Git, 16/16 test browser con API simulate. Sessione ospitata ferma su **Accesso personale Online Garden**. Nessuna credenziale usata.
 - Candidato con rete esclusa nei test logici, 91/91 Node e 7/7 Deno. Il test del corpo di richiesta mantiene la firma B e verifica la firma C.2, modello, limite e singola prenotazione.
@@ -93,13 +177,3 @@ Il prototipo conserva identità tassonomica, cultivar, SKU se necessario, propri
 | 1280 | [Scheda](v3/scheda-1280.png) | [Editor](v3/editor-1280.png) |
 
 Immagini di laboratorio con Yucca e dati simulati. I conteggi nelle immagini non rappresentano Woodbridge. [Archivio desktop](bozze-2026-12-14/bozze-1280.png) e [mobile](bozze-2026-12-14/bozze-390.png).
-
-## Rilascio, collaudo cliente e rollback
-
-- [ ] In preview, accedere come personale autorizzato e verificare menu, Prodotti, ricerca nella pagina corrente, bozza privata e revisione esistente. Riaprire soltanto una scheda di prova concordata.
-- [ ] Dopo autorizzazione, rileggere HEAD e integrare selettivamente la UX e i tipi compatibili. Conservare auth, storefront e modifiche concorrenti. Ripetere confronto con l’Edge precedente.
-- [ ] Autorizzare separatamente il rilascio di product-admin-ai con i moduli condivisi. Rieseguire i test di regressione dei consumatori del validatore. Verificare la versione runtime C.2, il modello, l’assenza di un override UAT inatteso, quote e capienza. Nessuna migrazione prevista.
-- [ ] Prima di **una sola** generazione, il titolare approva i fatti e i diritti di riuso, conferma identità, revisione e disponibilità del budget per il testo finale. Preferire una bozza privata di collaudo separata, senza sovrascrivere Woodbridge. Un solo clic su Genera, nessuna rigenerazione o ripetizione automatica. Registrare esito, token, campi mancanti, citazioni e limiti SEO. Fermarsi in caso di errore o troncamento.
-- [ ] Marco verifica originale, modifiche, rifiuto, salvataggio, riapertura, storico, revisione e confronto sullo stesso prodotto di prova. Fermarsi prima dell’invio. [Guida operativa](../../editor-step1/GUIDA-MARCO.md).
-
-**Rollback preview** · Revert selettivo di `6c2809c` sui quattro file, con controllo del diff rispetto a `71bb6f5`. **Rollback frontend V3** · Annullare la sola integrazione di `de6f1f2` preservando navigazione e documenti. **Rollback Edge** · Solo se in futuro distribuito e previa autorizzazione, ripristinare il pacchetto della funzione in uso prima del rilascio, incluse le dipendenze condivise. Per ricostruire il candidato precedente annullare nell’ordine `1e89902`, `d258181`, `2389e45` sul ramo di rilascio, coordinando tipi e test con il frontend. Non annullare revisioni salvate, grant o dati. Nessun rollback operativo necessario oggi.

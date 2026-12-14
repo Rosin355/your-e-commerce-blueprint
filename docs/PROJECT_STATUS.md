@@ -1,3 +1,15 @@
+## 14 dicembre 2026 · Editor Marco V3 in preview e RC1 Edge
+
+**MARCO_V3_PREVIEW_READY · Edge C.2 BLOCKED · Contesto botanico PARTIAL · UAT_AUTH_PENDING**
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
+
+Lovable ha confermato il passaggio da `6c2809c` a `59d7096d7ea13cc4195a3e6b2246fc446eb5779e` con soli quattro file Admin V3. Ripristino selettivo provato su indice temporaneo. Storefront, archivio, auth e backend della preview invariati. Sul branch `codex/ripresa-admin-marco-20261214` restano l’adattamento `159f5a8`, il candidato `1216b338ec00950968b24d63b9c0ca40672edefd` e i test con pacchetti `eb792e8`.
+
+Build e typecheck verdi sulle due composizioni, Node 93/93, Deno 7/7, Playwright 22/22 per ciascun contratto e altri 28/28 controlli mirati. Admin a 390/768/1280 px e regressioni storefront fino a 1440 px in laboratorio. Nessuna nuova generazione, richiesta all’agente Lovable, scrittura Shopify o modifica alla bozza reale. Nessun deploy o Publish.
+
+Prima del rilascio acquisire il pacchetto della funzione distribuita e verificarne il ripristino. Il marker osservato è riutilizzato e l’export non è accessibile. Prima di ogni prova a pagamento occorrono conferma dei diritti sulle 19 righe, profilo C.2 e modello attestati, budget disponibile e autorizzazione esplicita. [Verbale, archivi, prove e rollback](release/editor-botanico-marco/ADMIN-UX-AI-V3.md) · [Checklist](editor-step1/GUIDA-MARCO.md).
+
 ## 14 dicembre 2026 · Navigazione in preview e candidato Admin V3
 
 **ADMIN_DRAFT_PREVIEW_READY · AI_VALIDATOR_V2_OFFLINE_READY · BOTANICAL_CONTEXT_PARTIAL · MARCO_EDITOR_UX_V3_READY**

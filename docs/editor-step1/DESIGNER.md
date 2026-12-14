@@ -1,6 +1,13 @@
-## 14 dicembre 2026 · Editor V3 implementato nel candidato
+## 14 dicembre 2026 · Editor V3 integrato nella preview
 
-La proposta descritta nella sezione storica seguente è stata autorizzata per il candidato. La preview `6c2809c` integra esclusivamente l’archivio. La UX `de6f1f2` conserva i componenti Admin e separa la proposta dal testo già in bozza.
+Lovable conferma `59d7096d7ea13cc4195a3e6b2246fc446eb5779e` sulla base `6c2809c`. Solo quattro file di interfaccia. Archivio, autenticazione, permessi, tema e storefront sono rimasti invariati. [Prove e schermate](../release/editor-botanico-marco/ADMIN-UX-AI-V3.md#prove-e-schermate) su copie locali, senza consumo AI. UAT personale aperta.
+
+Il frontend mostra **Verifica del campo** in assenza della classificazione V2, con motivazione e frase originale. Con il candidato C.2 usa il motivo specifico. L’avviso globale resta unico. Un avviso di formato non evidenzia l’intero testo come errore botanico. Le decisioni sono temporanee. Dopo il salvataggio delle modifiche accettate restano testo originale, indici e fonti. La presenza del nuovo editor non identifica il prompt in uso.
+
+- Controllare i filtri, la leggibilità delle fonti, **Accetta campo**, **Rifiuta proposta** e l’uscita con modifiche pendenti. A 390 e 768 px verificare precedente/successivo, a 1280 px la lista laterale.
+- Ripristino selettivo provato su indice temporaneo. Annullare la sola patch `59d7096` se necessario. [Procedura privata per il collaudo](GUIDA-MARCO.md). Nessuna nuova ricerca automatica o modifica di layout richiesta.
+
+## Caratteristiche della revisione V3
 
 - Testata con foto se già disponibile, SKU, formato, stato e revisione. Nessuna lettura aggiuntiva del catalogo per recuperare fotografie o varianti.
 - Un solo campo visibile. Elenco laterale da 1024 px, selettore e controlli precedente/successivo sotto tale soglia. Salvataggio in basso su telefono e in alto da 640 px.
