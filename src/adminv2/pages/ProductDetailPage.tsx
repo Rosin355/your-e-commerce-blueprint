@@ -2,6 +2,8 @@ import { MARCO_PDP_FIELDS, attributeRows, isMarcoPdpField } from '../../../supab
 import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/useAuth';
 import ExistingSheetAssistant from '../components/ExistingSheetAssistant';
 import AiErrorNotice from '../components/AiErrorNotice';
 import { isTechnicalProduct } from '../../../supabase/functions/_shared/admin-operational-core';
@@ -25,7 +27,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import type { AdminField } from '../lib/adminApi';
+import type { AdminField, ProductSummary } from '../lib/adminApi';
 import { isEditorValueSupported } from '../lib/fieldValueCodecs';
 import FieldCard from '../components/FieldCard';
 import {
@@ -53,6 +55,8 @@ export default function ProductDetailPage() {
 }
 
 function ProductEditor({ productId }: {productId: string | undefined}) {
+  const cache = useQueryClient();
+  const { user } = useAuth();
   const { data, isLoading, isError, error, refetch } = useProductDetail(productId);
   const { data: context } = useAdminContext();
   const [params]=useSearchParams();
@@ -144,7 +148,16 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         ? attributeRows(value)?.map(row => row.key + ': ' + row.value).join('\n') : value;
       return typeof text === 'string' && text.trim() ? [{label:field.label, text}] : [];
     });
-    return <MarcoBotanicalEditor catalogSources={catalogSources} key={product.productId} id={product.productId} productId={product.productId} title={title}
+    // Reuse the current account's catalogue cache. Never fetch extra data during review.
+    const summary = cache.getQueriesData<{items: ProductSummary[]}>({queryKey:['admin','products',user?.id]})
+      .flatMap(([,list]) => list?.items ?? []).find(item => item.productId === product.productId);
+    const images = allFields.find(f => f.key === 'image_urls')?.value;
+    const photo = summary?.mainImage ?? (Array.isArray(images) ? images[0] : undefined);
+    const formats = summary?.variants?.map(v => v.format).filter(Boolean).join(' · ');
+    const format = formats || allFields.find(f => ['format','formato'].includes(f.key))?.value;
+    return <MarcoBotanicalEditor sku={product.sku} format={typeof format === 'string' ? format : undefined}
+      photo={typeof photo === 'string' && /^(?:https:\/\/|\/(?!\/))/.test(photo) ? photo : undefined}
+      catalogSources={catalogSources} key={product.productId} id={product.productId} productId={product.productId} title={title}
       owner={context.roles.includes('admin')} canAi={context.canUseAi===true && long?.aiAllowed===true}
       management={'/admin/products/'+product.productId+'?gestione=1'}/>;
   }
