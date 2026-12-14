@@ -124,7 +124,7 @@ Deno.test('marco_generate: B originale, autorizzazione server C, prenotazione si
     const proposal = await run();
     assert.ok('trialPreview' in proposal && proposal.trialPreview);
     assert.deepEqual(Object.keys(proposal), ['trialPreview']);
-    await assert.rejects(() => run({ requestKey: crypto.randomUUID() }), /Limite AI/);
+    await assert.rejects(() => run({ requestKey: crypto.randomUUID() }), { code: 'MARCO_QUOTA' });
     assert.deepEqual([...reserved], [params.requestKey, ticket.requestKey]);
     assert.equal(bodies.length, 2);
     for (

@@ -10,6 +10,7 @@ import { callAiProvider } from '../../supabase/functions/product-admin-ai/provid
 import {
   application,
   articleAssessment,
+  articleFieldStatus,
   articleRows,
   articleSections,
   categoryMatches,
@@ -392,4 +393,15 @@ test('Scarta una sezione o un campo non persiste il valore e non cancella le alt
   assert.equal(articleSections(rows).some(s=>s.heading==='Fioritura'),false);
   assert.match(String(draft.change.description),/lineari/);
   assert.equal(draft.botanical.key_features,undefined);
+});
+
+test('La proposta distingue provenienza, valore mancante, destinazione protetta e mapping assente', () => {
+  const row = { key: 'Fioritura', origin: 'model', text: 'Fioritura estiva.', factIndices: [0] } as const;
+  const field = { ...row, factIndices: [...row.factIndices] };
+  assert.equal(articleFieldStatus(field, ctx), 'GENERATED');
+  assert.equal(articleFieldStatus({ ...field, origin: 'derived' }, ctx), 'EXTRACTED');
+  assert.equal(articleFieldStatus({ ...field, origin: 'manual' }, ctx), 'SUGGESTED');
+  assert.equal(articleFieldStatus({ ...field, text: '' }, ctx), 'MISSING');
+  assert.equal(articleFieldStatus(field, { ...ctx, editableKeys: [] }), 'PROTECTED');
+  assert.equal(articleFieldStatus(field, { ...ctx, definitions: [] }), 'UNSUPPORTED');
 });

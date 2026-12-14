@@ -8,7 +8,7 @@ test.skip(
   process.env.VITE_MARCO_EDITOR_ENABLED !== 'true',
   'Eseguire la build candidata con editor botanico abilitato.',
 );
-async function simulate(page: Page, trialPreviewOnly = false, owner=false, policyVersion=1) {
+async function simulate(page: Page, trialPreviewOnly = false, owner=false, policyVersion=1, editableFieldKeys = ['description']) {
   const calls: string[] = [];
   let row = null, limited = false;
   await page.addInitScript((userId) =>
@@ -38,8 +38,9 @@ async function simulate(page: Page, trialPreviewOnly = false, owner=false, polic
           ordinaryCatalog: true,
           canWrite: true,
           canUseAi: true,
-          editableFieldKeys: ['description'],
+          editableFieldKeys,
         });
+      case 'list_products': return reply({ items: [], nextCursor: null });
       case 'marco_costs':
         expect(owner).toBe(true);
         return reply({cutoff:new Date().toISOString(),report:{version:policyVersion,suspended:false,rows:[],
@@ -132,6 +133,14 @@ test('Marco genera, rivede una sezione, salva anche a quota esaurita e riapre la
   for (const [label, value] of manual) await page.getByLabel(label, {exact:true}).fill(value);
   await page.getByRole('button', { name: 'Genera scheda completa con AI' }).click();
   await expect(page.getByText('Proposte disponibili', { exact: false })).toBeVisible();
+  const proposal = page.getByRole('region',{name:'Proposta Irrigazione',exact:true});
+  const evidence = proposal.locator('details');
+  await expect(evidence).not.toHaveAttribute('open','');
+  await proposal.getByRole('textbox').fill('Appunto verificato prima del confronto.');
+  await evidence.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(evidence).toHaveAttribute('open','');
+  await expect(proposal.getByRole('textbox')).toHaveValue('Appunto verificato prima del confronto.');
   expect(await page.getByRole('heading', { level: 3 }).allTextContents()).toEqual(marcoHeadings);
   if (process.env.MARCO_PREVIEW) {
     await page.setViewportSize({ width: 1280, height: 960 });
@@ -147,16 +156,26 @@ test('Marco genera, rivede una sezione, salva anche a quota esaurita e riapre la
   for (const [label, value] of manual) await expect(page.getByLabel(label, {exact:true})).toHaveValue(value);
   await page.getByRole('region',{name:'Proposta Titolo SEO',exact:true}).getByRole('button',{name:'Rifiuta proposta'}).click();
   const slugProposal = page.getByRole('region',{name:'Proposta Slug SEO suggerito'});
+  await slugProposal.getByRole('textbox').fill('Slug non valido!');
+  await expect(slugProposal.getByRole('button',{name:'Accetta campo'})).toBeDisabled();
+  await slugProposal.locator('summary').click();
+  await expect(slugProposal.getByRole('button',{name:'Accetta campo'})).toBeDisabled();
   await slugProposal.getByRole('textbox').fill('yucca-revisionata');
   await slugProposal.getByRole('button',{name:'Accetta campo'}).click();
   const flower = page.getByRole('region', { name: 'Proposta Fioritura', exact:true });
   await expect(page.getByRole('textbox',{name:'Fioritura',exact:true})).toHaveValue('');
+  const before = fixture.calls.filter(action => action === 'marco_generate').length;
+  page.once('dialog', dialog => dialog.dismiss());
+  await flower.getByRole('button',{name:'Rigenera campo'}).click();
+  expect(fixture.calls.filter(action => action === 'marco_generate')).toHaveLength(before);
+  page.once('dialog', dialog => dialog.accept());
   await flower.getByRole('button',{name:'Rigenera campo'}).click();
   await flower.getByRole('textbox').fill('Fioritura verificata da Marco.');
   await flower.getByRole('button',{name:'Accetta campo'}).click();
   await expect(leaf).toHaveValue('Annotazione manuale di Marco.');
   await page.getByRole('region',{name:'Proposta Famiglia',exact:true}).getByRole('button',{name:'Rifiuta proposta'}).click();
   fixture.limit();
+  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('region', { name: 'Proposta Temperature', exact: true }).getByRole('button',{name:'Rigenera campo'}).click();
   await expect(page.getByRole('alert')).toContainText('Limite AI raggiunto');
   await page.getByRole('button', { name: 'Salva bozza', exact: true }).click();
@@ -190,7 +209,11 @@ test('prodotto esistente mantiene identità e fonte, modifica manuale senza AI',
   await page.getByRole('textbox', { name: 'Irrigazione', exact: true }).fill('Appunto da verificare.');
   await page.getByRole('button', { name: 'Salva bozza', exact: true }).click();
   await expect(page.getByText('Bozza salvata nell’Admin.', { exact: false })).toBeVisible();
-  expect(page.url()).toContain(id);
+  await expect(page.getByRole('complementary',{name:'Prossimo passo'})).toContainText('Revisiona i contenuti');
+  await page.getByRole('link',{name:'Continua alla scheda prodotto'}).click();
+  await expect(page).toHaveURL(new RegExp('/admin/products/'+id+'\\?catalogo=1$'));
+  await page.goBack();
+  await expect(page.getByRole('textbox',{name:'Irrigazione',exact:true})).toHaveValue('Appunto da verificare.');
   expect(fixture.calls).not.toContain('marco_generate');
   expect(fixture.calls).not.toContain('save_new_product');
 });
@@ -292,6 +315,7 @@ test('correzione, risoluzione motivata, storico e riapertura di avvisi indipende
   });
   await page.goto('/admin/products/new?bozza=40000000-0000-4000-8000-000000000022');
   const current=page.getByRole('region',{name:'Avvisi da verificare'});
+  await page.getByText('Verifica fonti e avvisi (2)',{exact:true}).click();
   await page.getByRole('textbox',{name:'Irrigazione',exact:true}).fill('Testo verificato da Marco.');
   const item=current.getByRole('listitem').filter({hasText:original.sourceWarnings[0]});
   await item.getByText('Risolvi con motivazione').click();
@@ -306,6 +330,7 @@ test('correzione, risoluzione motivata, storico e riapertura di avvisi indipende
   expect(document.generated).toEqual(original.generated);
   expect(document.texts.Irrigazione).toBe('Testo verificato da Marco.');
   await page.reload();
+  await page.getByText('Verifica fonti e avvisi (1)',{exact:true}).click();
   await expect(current).not.toContainText(original.sourceWarnings[0]);
   await expect(current).toContainText(original.sourceWarnings[1]);
   await page.getByText('Storico degli avvisi della generazione').click();
@@ -368,4 +393,24 @@ test('Yucca trasferisce le sole specifiche revisionate con grant per destinazion
   await expect(page.locator('[id=attributi_prodotto]').getByLabel('Valore 1',{exact:true})).toHaveValue('Valore rivisto');
   await expect(page.locator('[id=attributi_prodotto]').getByRole('checkbox')).not.toBeChecked();
   expect(fixture.calls.some(a=>/save_new_product|create_shopify_draft|sync_field|marco_generate/.test(a))).toBe(false);
+});
+
+test('Accesso alle bozze dal catalogo secondo il grant editoriale', async ({ browser }) => {
+  for (const granted of [true, false]) {
+    const page = await browser.newPage();
+    await simulate(page, false, false, 1, granted ? ['description'] : []);
+    await Promise.all([
+      page.waitForResponse(response => response.request().postData()?.includes('"get_admin_context"') === true),
+      page.goto('/admin/products'),
+    ]);
+    await expect(page.getByRole('heading', { name: 'Prodotti', exact: true })).toBeVisible();
+    const link = page.getByRole('link', { name: 'Bozze salvate' });
+    if (granted) {
+      await link.click();
+      await expect(page.getByRole('heading', { name: 'Bozze salvate' })).toBeVisible();
+    } else {
+      await expect(link).toHaveCount(0);
+    }
+    await page.close();
+  }
 });

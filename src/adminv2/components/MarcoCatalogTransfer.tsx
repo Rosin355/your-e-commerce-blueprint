@@ -168,7 +168,7 @@ export default function MarcoCatalogTransfer(
   }, [id, productId, destination, revision, onAvailable]);
   const fields = row ? marcoCatalogFields(row.document) : [];
   return (
-    <section className='space-y-2 rounded-lg border p-4' aria-label='Trasferimento scheda botanica'>
+    <section id='trasferimento-botanico' tabIndex={-1} className='space-y-2 rounded-lg border p-4' aria-label='Trasferimento scheda botanica'>
       <h2 className='font-semibold'>Campi della revisione botanica {revision}</h2>
       {linked && (
         <Link
