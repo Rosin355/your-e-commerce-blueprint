@@ -1,3 +1,4 @@
+import MarcoFieldReview, { fieldLabel, keywordError, type Decisions, type Filter, type FieldProposal, type Proposals } from './MarcoFieldReview';
 import { notifyOperation } from '../lib/operationFeedback';
 import { toast } from '@/components/ssntl/toast';
 import WorkflowGuide from './WorkflowGuide';
@@ -16,7 +17,7 @@ import {
   type MarcoHeading,
   marcoHeadings,
   type MarcoState,
-  allMarcoFields, type MarcoField, seoFields, seoKeys, isSeoField, validSlug, speciesName,
+  allMarcoFields, type MarcoField, seoFields, isSeoField, validSlug, speciesName,
   marcoVersion,
   stateLabels,
   type MarcoAssessment,
@@ -34,39 +35,7 @@ type OpenResult = {
 type Generated = Pick<
   MarcoDocument,
   'generated' | 'warnings' | 'sourceWarnings' | 'promptVersion' | 'citations' | 'evidence'
-> & { texts: Partial<Record<MarcoField, string>>; assessments: Partial<Record<MarcoField, MarcoAssessment>> };
-type FieldProposal = { original: string; edited: string; assessment: MarcoAssessment; atoms: number[]; sources: string[]; warnings: string; sourceWarnings: string[] };
-function ReviewField({ heading, field, onEdit, onAccept, onReject, onRegenerate }: {
-  heading: MarcoField;
-  field: FieldProposal;
-  onEdit: (value: string) => void;
-  onAccept: () => void;
-  onReject: () => void;
-  onRegenerate?: () => void;
-}) {
-  const label = isSeoField(heading) ? seoFields[heading].label : heading;
-  const max = isSeoField(heading) ? seoFields[heading].max : 8000;
-  const warningCount = field.assessment.issues.length + new Set(field.sourceWarnings).size +
-    (field.warnings && !field.assessment.issues.length ? 1 : 0);
-  return <section id={'proposta-'+allMarcoFields.indexOf(heading)} aria-label={'Proposta ' + label} className='space-y-2 rounded-md border p-3'>
-    <p>Proposta originale · <span className="rounded border px-2 py-0.5 text-xs">{field.assessment.status}</span></p>
-    <Textarea aria-label={'Modifica proposta ' + label} maxLength={max} value={field.edited}
-      onChange={e => onEdit(e.target.value)} />
-    <details>
-      <summary>Verifica fonti e avvisi ({warningCount})</summary>
-      <p className="whitespace-pre-line">{field.original}</p>
-      {field.assessment.issues.map((issue,i) => <p key={i}><mark>{issue.claim}</mark> — {issue.reason}</p>)}
-      {field.warnings && <p>{field.warnings}</p>}
-      {field.sourceWarnings.map((w,i) => <p key={i}>{w}</p>)}
-      {field.sources.map((source,i) => <p key={i}>Fonte {field.atoms[i]} · {source}</p>)}
-    </details>
-    {field.edited.length > max && <p>Riduci il testo a {max} caratteri prima di accettare.</p>}
-    {heading === 'seo_slug' && field.edited && !validSlug(field.edited) && <p>Usa minuscole, numeri e trattini singoli.</p>}
-    <Button disabled={!field.edited.trim() || field.edited.length > max || (heading === 'seo_slug' && !validSlug(field.edited))} onClick={onAccept}>Accetta campo</Button>
-    <Button variant='outline' onClick={onReject}>Rifiuta proposta</Button>
-    {onRegenerate && <Button variant='link' onClick={onRegenerate}>Rigenera campo</Button>}
-  </section>;
-}
+> & { promptRevision?: string; texts: Partial<Record<MarcoField, string>>; assessments: Partial<Record<MarcoField, MarcoAssessment>> };
 function plainOriginal(html: string) {
   const template = document.createElement('template');
   template.innerHTML = html.replace(/<\/(?:p|div|li|h[1-6])>/gi, '$&\n').replace(/<br\s*\/?>/gi, '\n');
@@ -74,13 +43,16 @@ function plainOriginal(html: string) {
 }
 const describeError = (e: unknown) =>
   e instanceof Error ? e.message : 'Operazione interrotta. I testi restano disponibili.';
-export default function MarcoBotanicalEditor({ id, productId, title, canAi, owner, management, catalogSources = [] }: {
+export default function MarcoBotanicalEditor({ id, productId, title, canAi, owner, management, sku, photo, format, catalogSources = [] }: {
   id: string;
   productId: string | null;
   title: string;
   canAi: boolean;
   owner: boolean;
   management: string;
+  sku?: string;
+  photo?: string;
+  format?: string;
   catalogSources?: {label:string; text:string}[];
 }) {
   const [doc, setDoc] = useState<MarcoDocument>(() => emptyMarcoDocument(title));
@@ -89,7 +61,21 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const [loaded, setLoaded] = useState(false), [reload, setReload] = useState(0);
   const [trial, setTrial] = useState<Generated>();
   const savedDocument=useRef(doc);
-  const [pending, setPending] = useState<Partial<Record<MarcoField, FieldProposal>>>({});
+  const [pending, setPending] = useState<Proposals>({});
+  const [decisions, setDecisions] = useState<Decisions>({});
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [promptRevision, setPromptRevision] = useState<string>();
+  const [selected, select] = useState<MarcoField>(marcoHeadings[0]);
+  const [filter, setFilter] = useState<Filter>('Tutti');
+  const hasPending = Object.keys(pending).length > 0;
+  function resetSession() {
+    setPending({});
+    setWarnings([]);
+    setDecisions({});
+    setPromptRevision(undefined);
+    setFilter('Tutti');
+    select(marcoHeadings[0]);
+  }
   const scope = useRef(0);
   const [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(''),
@@ -97,13 +83,12 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     [message, setMessage] = useState('');
   const [preview, setPreview] = useState(false), [showSheet, setShowSheet] = useState(false);
   const [inputsOpen, setInputsOpen] = useState(true);
-  const [editing, setEditing] = useState<MarcoHeading>();
   const running = useRef(false);
   useEffect(() => {
     let active = true;
     setLoaded(false);
     setTrial(undefined);
-    setPending({});
+    resetSession();
     setError('');
     callAdminAiApi<OpenResult>({ action: 'marco_open', id, productId }).then((res) => {
       if (!active) return;
@@ -128,16 +113,19 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   }, [id, productId, title, reload]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty) {
+      if (dirty || hasPending || busy) {
         e.preventDefault();
         e.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [dirty, hasPending, busy]);
   function change(next: MarcoDocument, restoring = false) {
-    if (next.botanicalName !== doc.botanicalName || next.name !== doc.name || next.notes !== doc.notes) setPending({});
+    if (next.botanicalName !== doc.botanicalName || next.name !== doc.name || next.notes !== doc.notes) {
+      if (!restoring && hasPending && !window.confirm('Cambiare le fonti scarta le proposte aperte. Continuare?')) return;
+      resetSession();
+    }
     if (!restoring && next.sourceWarningResolutions?.length && (next.texts !== doc.texts ||
       next.seo !== doc.seo || next.notes !== doc.notes || next.name !== doc.name ||
       next.botanicalName !== doc.botanicalName || next.generated !== doc.generated)) {
@@ -166,7 +154,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   }
   function generate(target?: MarcoHeading) {
     if (target && !window.confirm('Rigenerare questo campo con Gemini? La richiesta consuma quota AI.')) return;
-    if (!target && Object.keys(pending).length && !window.confirm('Sostituire le proposte ancora da valutare?')) return;
+    if (!target && Object.keys(pending).length && !window.confirm('Sostituire le proposte ancora da valutare? La richiesta consuma quota AI.')) return;
     const generationScope = scope.current;
     void perform(target ?? 'generation', async () => {
       await notifyOperation({action:'marco_generate',id,productId,target},async () => {
@@ -195,8 +183,19 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
           if (typeof generated !== 'string') throw new Error('Risposta incompleta. I testi precedenti sono conservati.');
           next[h] = { original: generated, edited: generated, assessment,
             atoms: result.citations?.[h] ?? [], sources: result.evidence?.[h] ?? [],
-            warnings: result.warnings[h] ?? '', sourceWarnings: result.sourceWarnings };
+            warnings: result.warnings[h] ?? '' };
         }
+        setWarnings([...new Set([...(target ? warnings : []), ...result.sourceWarnings])]);
+        setPromptRevision(result.promptRevision);
+        setDecisions(previous => {
+          if (!target) return {};
+          const keep = { ...previous };
+          delete keep[target];
+          return keep;
+        });
+        setFilter('Tutti');
+        select(target ?? marcoHeadings[0]);
+        setPreview(false);
         setPending(next);
         setShowSheet(true);
         setInputsOpen(false);
@@ -207,6 +206,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   }
   function dismiss(h: MarcoField, accepted = false) {
     toast.info(accepted ? "Proposta accettata nella compilazione" : "Proposta rifiutata", {id:"marco-proposta:"+h});
+    setDecisions(previous => ({...previous, [h]: accepted ? 'accepted' : 'rejected'}));
     setPending(previous => { const next = { ...previous }; delete next[h]; return next; });
   }
   function accept(h: MarcoField, field: FieldProposal) {
@@ -217,11 +217,17 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     change({ ...doc, ...value,
       generated: { ...doc.generated, [h]: field.original }, warnings: { ...doc.warnings, [h]: field.warnings },
       citations: { ...doc.citations, [h]: field.atoms }, evidence: { ...doc.evidence, [h]: field.sources },
-      sourceWarnings: field.sourceWarnings, promptVersion: marcoVersion });
+      sourceWarnings: [...new Set([...doc.sourceWarnings, ...warnings])], promptVersion: marcoVersion });
     dismiss(h,true);
     setMessage('Campo accettato nella bozza in lavorazione.');
   }
   function save(intent: 'edit' | 'review' | 'ready') {
+    if (keywordError(doc.seo.keyword)) {
+      setError('Correggi le parole chiave SEO. Sono ammesse fino a cinque espressioni distinte.');
+      setFilter('Tutti');
+      select('seo_keywords');
+      return;
+    }
     if (doc.seo.slug && !validSlug(doc.seo.slug)) {
       setError('Correggi lo slug SEO usando minuscole ASCII, cifre e trattini singoli.');
       return;
@@ -263,13 +269,13 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       if (!res.previous || res.row?.revision !== version) {
         throw new Error('La bozza è cambiata. Riaprila prima di recuperare una versione.');
       }
-      setPending({});
+      resetSession();
       change(res.previous, true);
       setPreview(false);
       setShowSheet(true);
     });
   }
-  const incomplete = allMarcoFields.filter(h => !(isSeoField(h) ? doc.seo[seoFields[h].key] : doc.texts[h])?.trim());
+  const globalWarnings = [...new Set([...doc.sourceWarnings, ...(hasPending ? warnings : [])])];
   const changedFields=allMarcoFields.filter(h=>isSeoField(h)
     ? doc.seo[seoFields[h].key]!==savedDocument.current.seo[seoFields[h].key]
     : doc.texts[h]!==savedDocument.current.texts[h]);
@@ -282,30 +288,35 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     if (busy || ((dirty || Object.keys(pending).length > 0) && !window.confirm('Uscire senza salvare le modifiche?'))) e.preventDefault();
   }
   return (
-    <div className='mx-auto max-w-3xl space-y-6'>
-      <nav aria-label='Catalogo' className='flex flex-wrap gap-5 text-sm underline'>
+    <div className='mx-auto max-w-5xl min-w-0 space-y-4 [overflow-wrap:anywhere]'>
+      <nav aria-label='Catalogo' className='flex flex-wrap gap-x-5 gap-y-2 text-sm underline'>
+        {productId && <Link to={'/admin/products/'+productId+'?catalogo=1'} onClick={leave}>Torna al prodotto</Link>}
         <Link to='/admin/products' onClick={leave}>Cerca un prodotto</Link>
         <Link to='/admin/bozze-editoriali' onClick={leave}>Bozze salvate</Link>
         <Link to={management} onClick={leave}>{owner ? 'Editor avanzato' : 'Gestione catalogo'}</Link>
       </nav>
-      <header>
+      <header className="flex items-center gap-3">
+        {photo && <img className="h-16 w-16 shrink-0 rounded-lg object-cover" alt="" src={photo} />}
+        <div className="min-w-0">
         <h1 className='text-2xl font-semibold'>
           {showSheet && doc.name ? doc.name : productId ? title : 'Nuova scheda botanica'}
         </h1>
+        {sku && <p className="text-sm">SKU {sku} · Formato {format || 'non disponibile'}</p>}
         <p className='mt-1 text-sm text-muted-foreground'>
-          {dirty ? 'Modifiche da salvare' : stateLabels[state]} · Bozza interna
+          {stateLabels[state]} · Bozza interna · Revisione {version}
         </p>
-        {dirty && <p role="status">Bozza non salvata · {changedFields.length ? changedFields.join(', ') : 'Nome, appunti o revisione editoriale'}</p>}
+        {dirty && <p role="status">Bozza non salvata · {changedFields.length ? changedFields.map(fieldLabel).join(', ') : 'Nome, appunti o revisione editoriale'}</p>}
+        </div>
       </header>
       {loaded && !trial && <WorkflowGuide action={!busy && (
-        firstProposal ? <a className="underline" href={'#proposta-'+allMarcoFields.indexOf(firstProposal)}>Rivedi la proposta</a> :
+        firstProposal ? <a className="underline" href="#marco-review" onClick={() => {setFilter('Tutti'); select(firstProposal);}}>Rivedi la proposta</a> :
         dirty && doc.name.trim() ? <a className="underline" href="#marco-save">Vai alle opzioni di salvataggio</a> :
         !dirty && version > 0 && (productId || canTransfer) ? <Link className="font-semibold underline" onClick={leave} to={catalogUrl}>
           {productId ? 'Continua alla scheda prodotto' : 'Continua alla compilazione della nuova bozza'}
         </Link> : version > 0 && hasTexts ? <a className="underline" href="#marco-save">Completa la revisione</a> :
         !showSheet ? <a className="underline" href="#marco-input">Vai alle informazioni botaniche</a> :
         <a className="underline" href="#marco-review">Vai ai testi della scheda</a>)}>
-        {!dirty && version > 0 && productId && 'Scheda salvata. Ora puoi continuare alla scheda prodotto. '}
+        {!dirty && !firstProposal && version > 0 && productId && 'Scheda salvata. Ora puoi continuare alla scheda prodotto. '}
         {firstProposal ? 'Accetta o rifiuta le proposte ancora aperte prima di uscire.' :
          dirty || !version ? 'Completa i testi e salva la bozza botanica.' :
          canTransfer ? 'La revisione è pronta per il trasferimento.' :
@@ -352,10 +363,15 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         </section>
       )}
       {loaded && !trial && (
-        <fieldset disabled={!!busy} className='space-y-7'>
+        <fieldset disabled={!!busy} className='flex min-w-0 flex-col gap-4 [&_button]:scroll-my-20 [&_textarea]:scroll-my-20'>
+          <div className="sticky bottom-0 z-10 order-last sm:order-first sm:bottom-auto sm:top-0 flex items-center justify-between gap-2 border-y bg-background px-2 py-2">
+            <span className="text-sm">{dirty ? 'Modifiche da salvare' : version ? 'Revisione ' + version : 'Nuova bozza'}</span>
+            <Button disabled={!doc.name.trim() || (!dirty && version > 0)} onClick={() => save('edit')}>Salva bozza</Button>
+          </div>
           {showSheet && (
             <Button
               variant='outline'
+              className='self-start'
               aria-expanded={inputsOpen}
               onClick={() => setInputsOpen(!inputsOpen)}
             >
@@ -407,118 +423,28 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
             </section>
           )}
           {showSheet && (
-            <section aria-labelledby='marco-review' className='space-y-4'>
-              <h2 id='marco-review' className='text-xl font-semibold'>Controlla e modifica</h2>
-              <div className='flex gap-2'>
-                <Button
-                  variant={preview ? 'default' : 'outline'}
-                  aria-pressed={preview}
-                  onClick={() => {
-                    setPreview(true);
-                    setEditing(undefined);
-                  }}
-                >
-                  Anteprima
-                </Button>
-                <Button
-                  variant={!preview ? 'default' : 'outline'}
-                  aria-pressed={!preview}
-                  onClick={() => setPreview(false)}
-                >
-                  Modifica testi
-                </Button>
-                <a href='#marco-save' className='my-auto ml-auto underline'>Vai al salvataggio</a>
+            <section aria-labelledby='marco-review' className='scroll-mt-20 space-y-4'>
+              <h2 className='scroll-mt-20 text-xl font-semibold' id='marco-review'>Controlla e modifica</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant={preview ? 'default' : 'outline'} aria-pressed={preview} onClick={() => setPreview(true)}>Anteprima</Button>
+                <Button variant={!preview ? 'default' : 'outline'} aria-pressed={!preview} onClick={() => setPreview(false)}>Modifica testi</Button>
+                <a href="#marco-save" className="text-sm underline">Revisione e storico</a>
               </div>
-              <details><summary>Campi da completare ({incomplete.length})</summary>
-                <ul>{incomplete.map(h=><li key={h}>{isSeoField(h)?seoFields[h].label:h}</li>)}</ul>
-              </details>
-              <SourceWarningReview warnings={doc.sourceWarnings} resolutions={doc.sourceWarningResolutions ?? []}
+              <SourceWarningReview warnings={globalWarnings} resolutions={doc.sourceWarningResolutions ?? []}
                 onResolve={(warning, reason) => {
-                  change({...doc, sourceWarningResolutions:[...(doc.sourceWarningResolutions ?? []), {warning, reason}]});
+                  change({...doc, sourceWarnings:globalWarnings, sourceWarningResolutions:[...(doc.sourceWarningResolutions ?? []), {warning, reason}]});
                   setMessage('Avviso risolto nella copia di lavoro. Salva la bozza per registrare la motivazione.');
                 }}/>
-              <nav aria-label="Sezioni della scheda" className="flex flex-wrap gap-4 underline">
-                <a href="#marco-testi">Testi</a><a href="#marco-botanica">Botanica</a><a href="#marco-seo">SEO</a>
-              </nav>
-              {marcoHeadings.map((h) => (
-                <section key={h} id={h===marcoHeadings[0]?'marco-testi':h===marcoHeadings[2]?'marco-botanica':undefined} aria-label={h} className='space-y-2 border-b py-3'>
-                  <h3 className='text-lg font-semibold'>{h}</h3>
-                  {pending[h] && <ReviewField heading={h} field={pending[h]}
-                    onEdit={edited => setPending({ ...pending, [h]: { ...pending[h]!, edited } })}
-                    onAccept={() => accept(h, pending[h]!)} onReject={() => dismiss(h)}
-                    onRegenerate={canAi ? () => generate(h) : undefined} />}
-                  {pending[h] && <p className='text-sm font-medium'>Testo attuale della bozza</p>}
-                  {doc.generated[h] && <details><summary>Originale AI e fonti</summary>
-                    <p className='whitespace-pre-line'>{doc.generated[h]}</p>
-                    <p>{doc.warnings[h]}</p>
-                    <details><summary>Dettagli avanzati · Fonti AI</summary>{doc.evidence?.[h]?.map((source, i) => <p key={i}>Fonte {doc.citations?.[h]?.[i]} · {source}</p>)}</details>
-                  </details>}
-                  {preview && editing !== h
-                    ? <p className='whitespace-pre-line break-words leading-relaxed'>{doc.texts[h]}</p>
-                    : (
-                      <Textarea
-                        aria-label={h}
-                        rows={h === marcoHeadings[1] ? 6 : 3}
-                        value={doc.texts[h] ?? ''}
-                        maxLength={8000}
-                        onChange={(e) => change({ ...doc, texts: { ...doc.texts, [h]: e.target.value } })}
-                      />
-                    )}
-                  {(!doc.texts[h]?.trim() || doc.warnings[h]) && (
-                    <p className='text-sm text-amber-900'>Informazione da verificare</p>
-                  )}
-                  {preview && (
-                    <Button
-                      variant='link'
-                      className='px-0'
-                      aria-label={'Modifica ' + h}
-                      onClick={() => setEditing(editing === h ? undefined : h)}
-                    >
-                      {editing === h ? 'Chiudi modifica' : 'Modifica'}
-                    </Button>
-                  )}
-                  {!pending[h] && (!preview || editing === h) && canAi && (
-                    <Button
-                      variant='link'
-                      className='px-0'
-                      disabled={!doc.notes.trim() || !doc.name.trim()}
-                      onClick={() => generate(h)}
-                    >
-                      Riscrivi con AI
-                    </Button>
-                  )}
-                </section>
-              ))}
-              <details id="marco-seo" open={seoKeys.some(h => pending[h]) || undefined}>
-                <summary className='cursor-pointer font-medium'>Anteprima nei motori di ricerca</summary>
-                <div className='mt-3 space-y-3'>
-                  {seoKeys.map(h => {
-                    const { key, label, max } = seoFields[h];
-                    const field = pending[h];
-                    return <section key={h}>
-                      <label className='block'>{label}
-                        <Input value={doc.seo[key] ?? ''} maxLength={max}
-                          onChange={e => change({ ...doc, seo: { ...doc.seo, [key]: e.target.value } })} />
-                      </label>
-                      {field && <ReviewField heading={h} field={field}
-                        onEdit={edited => setPending({ ...pending, [h]: { ...field, edited } })}
-                        onAccept={() => accept(h, field)} onReject={() => dismiss(h)} />}
-                      {doc.generated[h] && <details><summary>Originale AI e fonti · {label}</summary>
-                        <p>{doc.generated[h]}</p><p>{doc.warnings[h]}</p>
-                        <details><summary>Dettagli avanzati · Fonti AI</summary>{doc.evidence?.[h]?.map((source, i) => <p key={i}>Fonte {doc.citations?.[h]?.[i]} · {source}</p>)}</details>
-                      </details>}
-                    </section>;
-                  })}
-                </div>
-              </details>
+              <MarcoFieldReview doc={doc} pending={pending} decisions={decisions} change={change}
+                preview={preview} selected={selected} select={select} filter={filter} setFilter={setFilter}
+                onEdit={(h, edited) => setPending({...pending, [h]: {...pending[h]!, edited}})}
+                onDecision={(h, ok) => ok ? accept(h, pending[h]!) : dismiss(h)}
+                regenerate={canAi && doc.notes.trim() && speciesName(doc).trim() ? generate : undefined} />
             </section>
           )}
-          <section id='marco-save' tabIndex={-1} className='space-y-3'>
-            <h2 className='text-xl font-semibold'>Salva</h2>
+          <section id='marco-save' tabIndex={-1} className='scroll-mt-20 space-y-3'>
+            <h2 className='text-xl font-semibold'>Revisione</h2>
             <div className='flex flex-wrap gap-2'>
-              <Button disabled={!doc.name.trim() || (!dirty && version > 0)} onClick={() => save('edit')}>
-                Salva bozza
-              </Button>
               <Button
                 variant='outline'
                 disabled={!Object.values(doc.texts).some((t) => t?.trim())}
@@ -551,10 +477,11 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
           )}
         </fieldset>
       )}
-      {owner && loaded && doc.promptVersion && (
+      {owner && loaded && (doc.promptVersion || promptRevision) && (
         <details>
           <summary>Dettagli avanzati · Diagnostica editoriale</summary>
-          <p>Prompt {doc.promptVersion}</p>
+          <p>Formato bozza {doc.promptVersion ?? marcoVersion}</p>
+          {promptRevision && <p>Ultima richiesta della sessione · Prompt {promptRevision}</p>}
           <dl>
             {marcoHeadings.map((h) => (
               <div key={h}>

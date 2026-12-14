@@ -7,7 +7,7 @@ function OpenWarning({ warning, resolve }: { warning: string; resolve: (reason: 
   const [reason, setReason] = useState('');
   return (
     <li className='space-y-1'>
-      <p>{warning}</p>
+      <p>{warning.startsWith('Conflitto.') ? <strong>{warning}</strong> : warning}</p>
       <details>
         <summary>Risolvi con motivazione</summary>
         <label className='block'>
@@ -53,7 +53,7 @@ export default function SourceWarningReview({ warnings, resolutions, onResolve }
       <details>
         <summary>Storico degli avvisi della generazione</summary>
         <ul>
-          {[...new Set(warnings)].map((warning) => (
+          {[...new Set(warnings)].filter(w => decisions.has(w)).map((warning) => (
             <li key={warning}>
               {warning} ·{' '}
               {decisions.has(warning)
