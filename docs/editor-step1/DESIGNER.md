@@ -1,3 +1,9 @@
+## 14 dicembre 2026 · Archivio implementato e revisione proposta
+
+**Nel candidato** la voce con FilePenLine segue Prodotti nel menu Admin. Il pulsante secondario in Prodotti e la voce attiva dell’archivio portano alla stessa rotta. Il controllo a 390, 768 e 1280 px copre tastiera, ritorni, stato e numero di revisione. [Schermate e criteri](../release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md#navigazione-implementata-nel-candidato).
+
+**Da approvare** la revisione a campo singolo con elenco laterale su desktop e selettore su mobile. Separare le decisioni umane dalle valutazioni delle fonti. Mostrare una sola volta l’avviso globale e associare ogni rilievo locale alla frase interessata. Conservare il valore in bozza, la proposta modificabile, i dettagli richiudibili e la conferma prima di rigenerare. [Proposta UX e accettazione](../release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md#proposta-ux-da-approvare).
+
 ## Preview Admin Marco 71bb6f55 · 14 dicembre 2026
 
 La preview integra gli undici file Admin del candidato. Nel collaudo con fixture a 390 e 1280 px il percorso torna allo stesso prodotto e conserva la selezione vuota nel confronto Shopify. Storefront verificato a 390, 768, 1280 e 1440 px. Per l’accettazione annotare nella sessione personale i comandi effettivamente visibili, il campo scelto e il mantenimento della bozza dopo un conflitto. [Verbale di integrazione](../release/editor-botanico-marco/RIPRESA-2026-12-14.md#integrazione-in-preview-lovable--14-dicembre-2026).

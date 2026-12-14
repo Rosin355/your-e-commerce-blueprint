@@ -1,5 +1,14 @@
 # Marco · Come preparare una scheda botanica
 
+## Riprendere una bozza nel candidato del 14 dicembre
+
+1. Nel menu dell’Admin scegli **Bozze salvate**, subito dopo **Prodotti**. Nella pagina Prodotti trovi la stessa voce accanto a **Nuovo prodotto**.
+2. Cerca il nome o scegli lo stato. I filtri agiscono nella pagina corrente, ordinata dalla modifica più recente. Per cercare nelle altre pagine usa **Successive** e **Precedenti**.
+3. Controlla se è una revisione di prodotto in catalogo o una bozza privata per un nuovo prodotto. Verifica nome e numero di revisione, poi scegli **Continua modifica**. Ritrovi il testo dell’ultimo salvataggio e lo storico in **Descrizione precedente e versioni salvate**.
+4. Prima di uscire valuta le proposte aperte e salva il lavoro che vuoi conservare. Le proposte pendenti sono legate alla sessione. Usa **Bozze salvate** per tornare all’elenco o **Cerca un prodotto** per il catalogo.
+
+La riapertura legge i testi esistenti. La creazione di un DRAFT Shopify è un’operazione separata. Il menu segue le autorizzazioni di modifica della descrizione e le bozze private richiedono anche l’abilitazione ai nuovi prodotti. [Schermate del candidato e limiti dei dati](../release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md#navigazione-implementata-nel-candidato).
+
 ## Prova personale sulla preview 71bb6f55
 
 Apri la preview del progetto Online Garden dall’editor Lovable. Dopo l’accesso staff, chiedi al titolare di confermare che l’account abbia il ruolo **Editor** e il permesso di modifica della descrizione. Annota ID del prodotto e GID Shopify prima di aprire la relativa scheda botanica.

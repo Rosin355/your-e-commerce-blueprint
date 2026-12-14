@@ -1,3 +1,7 @@
+## 14 dicembre 2026 · Diagnosi Woodbridge e accesso alle bozze
+
+**HIBISCUS_AI_DIAGNOSTIC_READY · ADMIN_DRAFT_NAVIGATION_READY · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il titolare ha eseguito una generazione reale. La ricevuta e la replica offline corroborano il prompt C. Recuperati 24 campi, di cui sette vuoti per carenza di fatti pertinenti. Riprodotti il conflitto vaso/altezza e gli avvisi di polarità. Nessuna nuova generazione. Navigazione pronta sul candidato `a4544eb`, test diagnostici `6fee22e`. La revisione dell’editor, del prompt e del validatore richiede approvazione. [Analisi, screenshot e rollback](release/editor-botanico-marco/DIAGNOSI-HIBISCUS-2026-12-14.md).
+
 ## 14 dicembre 2026 · Selezione definitiva di Woodbridge e preflight Gemini C
 
 **CONFIG_UNVERIFIED · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Verificati revisione botanica 2, SKU e GID Shopify. Alle 16:14 CET il titolare disponeva dei permessi e dei contatori liberi. Pannello consumi aggiornato correttamente, con tariffe mancanti nelle sette ricevute mensili. In Lovable Cloud il selettore del prompt è presente, senza override modello o UAT visibili. Resta da attestare il solo valore C. [Verbale e procedura per il titolare](release/editor-botanico-marco/PREFLIGHT-GEMINI-C-WOODBRIDGE-2026-12-14.md).
