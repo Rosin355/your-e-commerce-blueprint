@@ -10,7 +10,11 @@ import {
 export type FieldProposal = {
   original: string;
   edited: string;
-  assessment: MarcoAssessment;
+  // The earlier Edge contract only carries claim and reason. Keep the
+  // optional V2 classification local so the UI ships without an Edge update.
+  assessment: Omit<MarcoAssessment, 'issues'> & {
+    issues: (MarcoAssessment['issues'][number] & {kind?: keyof typeof reasons})[];
+  };
   atoms: number[];
   sources: string[];
   warnings: string;
@@ -60,7 +64,7 @@ function Proposal({ h, field, edit, decide, regenerate }: {
     {!!assessment.issues.length && <div className="space-y-2 border-l-2 border-amber-500 pl-3 text-sm">
       <p className="font-medium">Da controllare nel testo originale</p>
       {assessment.issues.map(({claim, kind, reason}, i) => <p key={i}>
-        <strong>{reasons[kind ?? 'FIELD']}</strong> · {reason}
+        <strong>{kind && reasons[kind] || 'Verifica del campo'}</strong> · {reason}
         {kind !== 'FORMAT' && <mark className="mt-1 block bg-amber-50 text-amber-950">{claim}</mark>}
       </p>)}
     </div>}
