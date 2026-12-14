@@ -65,6 +65,9 @@ test('revisione pronta torna allo stesso prodotto, trasferisce solo testi approv
     }
   });
   await page.goto('/admin/products/' + id + '?botanica=1');
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    await page.getByLabel('Campo della scheda').selectOption('Irrigazione');
+  } else await page.getByRole('button', { name: /^Irrigazione / }).click();
   await page.getByRole('textbox', { name: 'Irrigazione', exact: true }).fill('Irrigazione approvata manualmente.');
   await page.getByRole('button', { name: 'Salva bozza', exact: true }).click();
   await expect(page.getByText('Bozza salvata nell’Admin.', { exact: false })).toBeVisible();

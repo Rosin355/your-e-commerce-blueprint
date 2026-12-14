@@ -8,6 +8,18 @@ test.skip(
   process.env.VITE_MARCO_EDITOR_ENABLED !== 'true',
   'Eseguire la build candidata con editor botanico abilitato.',
 );
+async function choose(page: Page, label: string) {
+  const selector = page.getByRole('combobox', {name:'Campo della scheda'});
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    await expect(selector).toBeVisible();
+    const value = await selector.locator('option').evaluateAll((options, text) =>
+      (options.find(o => o.textContent?.startsWith(text + ' ·')) as HTMLOptionElement)?.value, label);
+    expect(value).toBeTruthy();
+    await selector.selectOption(value);
+  } else {
+    await page.getByRole('navigation', {name:'Campi della scheda'}).getByRole('button', {name: new RegExp('^'+label+' ')}).click();
+  }
+}
 async function simulate(page: Page, trialPreviewOnly = false, owner=false, policyVersion=1, editableFieldKeys = ['description']) {
   const calls: string[] = [];
   let row = null, limited = false;
@@ -57,7 +69,8 @@ async function simulate(page: Page, trialPreviewOnly = false, owner=false, polic
           shopifyLive: { available: false },
           sections: [{
             key: 'content',
-            fields: [{ key: 'title', value: 'Yucca filamentosa', capabilities: {} }, {
+            fields: [{ key: 'title', value: 'Yucca filamentosa', capabilities: {} },
+              {key:'formato',value:'Vaso 19 cm',capabilities:{}}, {
               key: 'description',
               aiAllowed: true,
               capabilities: {},
@@ -126,14 +139,14 @@ test('Marco genera, rivede una sezione, salva anche a quota esaurita e riapre la
     'Foglie nastriformi con filamenti bianchi. I fiori sono penduli.',
   );
   await page.getByRole('button', {name:'Scrivi a mano'}).click();
-  await page.getByText('Anteprima nei motori di ricerca').click();
   const manual = [
     ['Titolo SEO', 'SEO manuale della bozza'], ['Descrizione SEO', 'Descrizione già approvata'],
     ['Keyword SEO', 'keyword manuale'], ['Slug SEO suggerito', 'slug-manuale'],
   ];
-  for (const [label, value] of manual) await page.getByLabel(label, {exact:true}).fill(value);
+  for (const [label, value] of manual) { await choose(page,label); await page.getByLabel(label, {exact:true}).fill(value); }
   await page.getByRole('button', { name: 'Genera scheda completa con AI' }).click();
   await expect(page.getByText('Proposte disponibili', { exact: false })).toBeVisible();
+  await choose(page,'Irrigazione');
   const proposal = page.getByRole('region',{name:'Proposta Irrigazione',exact:true});
   const evidence = proposal.locator('details');
   await expect(evidence).not.toHaveAttribute('open','');
@@ -142,7 +155,9 @@ test('Marco genera, rivede una sezione, salva anche a quota esaurita e riapre la
   await page.keyboard.press('Enter');
   await expect(evidence).toHaveAttribute('open','');
   await expect(proposal.getByRole('textbox')).toHaveValue('Appunto verificato prima del confronto.');
-  expect(await page.getByRole('heading', { level: 3 }).allTextContents()).toEqual(marcoHeadings);
+  await expect(page.getByRole('region', {name:/^Proposta /})).toHaveCount(1);
+  const fields = page.getByRole('navigation',{name:'Campi della scheda'}).getByRole('button');
+  expect((await fields.allInnerTexts()).slice(0,20).map(v=>v.split('\n')[0])).toEqual(marcoHeadings);
   if (process.env.MARCO_PREVIEW) {
     await page.setViewportSize({ width: 1280, height: 960 });
     await page.screenshot({ path: 'docs/release/editor-botanico-marco/anteprima-desktop.png' });
@@ -153,9 +168,12 @@ test('Marco genera, rivede una sezione, salva anche a quota esaurita e riapre la
   }
   await page.getByRole('button', { name: 'Modifica testi' }).click();
   const leaf = page.getByRole('textbox', { name: 'Tipologia foglia', exact: true });
+  await choose(page,'Tipologia foglia');
   await leaf.fill('Annotazione manuale di Marco.');
-  for (const [label, value] of manual) await expect(page.getByLabel(label, {exact:true})).toHaveValue(value);
+  for (const [label, value] of manual) { await choose(page,label); await expect(page.getByLabel(label, {exact:true})).toHaveValue(value); }
+  await choose(page,'Titolo SEO');
   await page.getByRole('region',{name:'Proposta Titolo SEO',exact:true}).getByRole('button',{name:'Rifiuta proposta'}).click();
+  await choose(page,'Slug SEO suggerito');
   const slugProposal = page.getByRole('region',{name:'Proposta Slug SEO suggerito'});
   await slugProposal.getByRole('textbox').fill('Slug non valido!');
   await expect(slugProposal.getByRole('button',{name:'Accetta campo'})).toBeDisabled();
@@ -164,6 +182,7 @@ test('Marco genera, rivede una sezione, salva anche a quota esaurita e riapre la
   await slugProposal.getByRole('textbox').fill('yucca-revisionata');
   await slugProposal.getByRole('button',{name:'Accetta campo'}).click();
   const flower = page.getByRole('region', { name: 'Proposta Fioritura', exact:true });
+  await choose(page,'Fioritura');
   await expect(page.getByRole('textbox',{name:'Fioritura',exact:true})).toHaveValue('');
   const before = fixture.calls.filter(action => action === 'marco_generate').length;
   page.once('dialog', dialog => dialog.dismiss());
@@ -173,29 +192,38 @@ test('Marco genera, rivede una sezione, salva anche a quota esaurita e riapre la
   await flower.getByRole('button',{name:'Rigenera campo'}).click();
   await flower.getByRole('textbox').fill('Fioritura verificata da Marco.');
   await flower.getByRole('button',{name:'Accetta campo'}).click();
+  await choose(page,'Tipologia foglia');
   await expect(leaf).toHaveValue('Annotazione manuale di Marco.');
+  await choose(page,'Famiglia');
   await page.getByRole('region',{name:'Proposta Famiglia',exact:true}).getByRole('button',{name:'Rifiuta proposta'}).click();
   fixture.limit();
   page.once('dialog', dialog => dialog.accept());
+  await choose(page,'Temperature');
   await page.getByRole('region', { name: 'Proposta Temperature', exact: true }).getByRole('button',{name:'Rigenera campo'}).click();
   await expect(page.getByRole('alert')).toContainText('Limite AI raggiunto');
   await page.getByRole('button', { name: 'Salva bozza', exact: true }).click();
   await expect(page.getByRole('status').last()).toContainText('Bozza salvata');
   await page.reload();
-  await page.getByText('Anteprima nei motori di ricerca').click();
-  await expect(page.getByLabel('Titolo SEO')).toHaveValue('SEO manuale della bozza');
+  await choose(page,'Titolo SEO');
+  await expect(page.getByLabel('Titolo SEO',{exact:true})).toHaveValue('SEO manuale della bozza');
+  await choose(page,'Fioritura');
   await expect(page.getByRole('textbox',{name:'Fioritura',exact:true})).toHaveValue('Fioritura verificata da Marco.');
+  await choose(page,'Famiglia');
   await expect(page.getByRole('textbox',{name:'Famiglia',exact:true})).toHaveValue('');
+  await choose(page,'Descrizione SEO');
   await expect(page.getByLabel('Descrizione SEO',{exact:true})).toHaveValue('Descrizione già approvata');
+  await choose(page,'Keyword SEO');
   await expect(page.getByLabel('Keyword SEO',{exact:true})).toHaveValue('keyword manuale');
+  await choose(page,'Slug SEO suggerito');
   await expect(page.getByLabel('Slug SEO suggerito',{exact:true})).toHaveValue('yucca-revisionata');
+  await choose(page,'Tipologia foglia');
   await expect(leaf).toHaveValue('Annotazione manuale di Marco.');
   page.once('dialog', (d) => d.dismiss());
   await page.getByRole('button', { name: 'Segna come revisionata' }).click();
   expect(fixture.calls.filter((a) => a === 'marco_save')).toHaveLength(1);
   page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: 'Segna come revisionata' }).click();
-  await expect(page.getByText('Revisionata · Bozza interna')).toBeVisible();
+  await expect(page.getByText(/Revisionata · Bozza interna/)).toBeVisible();
   expect(fixture.calls.filter((a) => a === 'marco_generate')).toHaveLength(3);
   expect(fixture.calls.some((a) => /sync_field|publish|shopify_draft|save_new_product/.test(a))).toBe(false);
 });
@@ -207,6 +235,7 @@ test('prodotto esistente mantiene identità e fonte, modifica manuale senza AI',
     'Foglie nastriformi e fiori penduli.',
   );
   await page.getByRole('button', { name: 'Scrivi a mano' }).click();
+  await choose(page,'Irrigazione');
   await page.getByRole('textbox', { name: 'Irrigazione', exact: true }).fill('Appunto da verificare.');
   await page.getByRole('button', { name: 'Salva bozza', exact: true }).click();
   await expect(page.getByText('Bozza salvata nell’Admin.', { exact: false })).toBeVisible();
@@ -214,6 +243,7 @@ test('prodotto esistente mantiene identità e fonte, modifica manuale senza AI',
   await page.getByRole('link',{name:'Continua alla scheda prodotto'}).click();
   await expect(page).toHaveURL(new RegExp('/admin/products/'+id+'\\?catalogo=1$'));
   await page.goBack();
+  await choose(page,'Irrigazione');
   await expect(page.getByRole('textbox',{name:'Irrigazione',exact:true})).toHaveValue('Appunto da verificare.');
   expect(fixture.calls).not.toContain('marco_generate');
   expect(fixture.calls).not.toContain('save_new_product');
@@ -225,18 +255,20 @@ test('il collaudo C mostra la proposta separatamente e conserva bozza e SEO manu
   await page.getByLabel('Nome botanico').fill('Yucca filamentosa');
   await page.getByLabel('Descrizione originale o appunti').fill('Fonti sintetiche del test browser.');
   await page.getByRole('button', {name:'Scrivi a mano'}).click();
+  await choose(page,'Irrigazione');
   await page.getByRole('textbox', {name:'Irrigazione',exact:true}).fill('Correzione manuale');
-  await page.getByText('Anteprima nei motori di ricerca').click();
-  await page.getByLabel('Titolo SEO').fill('SEO manuale');
+  await choose(page,'Titolo SEO');
+  await page.getByLabel('Titolo SEO',{exact:true}).fill('SEO manuale');
   page.on('dialog', dialog => dialog.accept());
   await page.getByRole('button', {name:'Genera scheda completa con AI'}).click();
   const view = page.getByRole('region', {name:'Collaudo editoriale C'});
   await expect(view.getByRole('heading', {level:3})).toHaveCount(24);
   await expect(page.getByRole('button', {name:'Salva bozza'})).toHaveCount(0);
   await page.getByRole('button', {name:'Chiudi il collaudo'}).click();
+  await choose(page,'Irrigazione');
   await expect(page.getByRole('textbox', {name:'Irrigazione',exact:true})).toHaveValue('Correzione manuale');
-  await page.getByText('Anteprima nei motori di ricerca').click();
-  await expect(page.getByLabel('Titolo SEO')).toHaveValue('SEO manuale');
+  await choose(page,'Titolo SEO');
+  await expect(page.getByLabel('Titolo SEO',{exact:true})).toHaveValue('SEO manuale');
   expect(fixture.calls.filter(a => a === 'marco_generate')).toHaveLength(1);
   expect(fixture.calls.some(a => /marco_save|publish|shopify|sync_field/.test(a))).toBe(false);
 });
@@ -317,6 +349,7 @@ test('correzione, risoluzione motivata, storico e riapertura di avvisi indipende
   await page.goto('/admin/products/new?bozza=40000000-0000-4000-8000-000000000022');
   const current=page.getByRole('region',{name:'Avvisi da verificare'});
   await page.getByText('Verifica fonti e avvisi (2)',{exact:true}).click();
+  await choose(page,'Irrigazione');
   await page.getByRole('textbox',{name:'Irrigazione',exact:true}).fill('Testo verificato da Marco.');
   const item=current.getByRole('listitem').filter({hasText:original.sourceWarnings[0]});
   await item.getByText('Risolvi con motivazione').click();
@@ -336,6 +369,7 @@ test('correzione, risoluzione motivata, storico e riapertura di avvisi indipende
   await expect(current).toContainText(original.sourceWarnings[1]);
   await page.getByText('Storico degli avvisi della generazione').click();
   await expect(page.getByText('Misura corretta dopo confronto con la fonte.',{exact:false})).toBeVisible();
+  await choose(page,'Irrigazione');
   await page.getByRole('textbox',{name:'Irrigazione',exact:true}).fill('Nuova revisione.');
   await expect(current.getByRole('listitem')).toHaveCount(2);
 });
@@ -480,6 +514,7 @@ for (const width of [390, 768, 1280]) {
         await resume.focus();
         await page.keyboard.press('Enter');
         await expect(page).toHaveURL(new RegExp(item.id));
+        await choose(page,'Irrigazione');
         await expect(page.getByRole('textbox',{name:'Irrigazione',exact:true})).toHaveValue('Testo già revisionato.');
         await page.getByText('Descrizione precedente e versioni salvate').click();
         await expect(page.getByRole('button',{name:'Recupera versione 1'})).toBeVisible();
@@ -492,4 +527,99 @@ for (const width of [390, 768, 1280]) {
       expect(calls.filter(action => /generate|save|create|sync|update|publish/.test(action))).toEqual([]);
     });
   }
+}
+
+for (const width of [390,768,1280]) {
+  test('Revisione singola, conteggi, conferme e storico · '+width, async ({page}) => {
+    await page.setViewportSize({width,height:width===390 ? 844 : 960});
+    const {calls} = await simulate(page);
+    const id = '40000000-0000-4000-8000-000000000022';
+    const warning = 'Conflitto. Verificare due misure discordanti.';
+    const doc = emptyMarcoDocument('Yucca filamentosa', 'Foglie nastriformi e fiori penduli.');
+    doc.texts.Irrigazione = 'Valore precedente.';
+    let current = structuredClone(doc), revision = 2, generated = 0;
+    await page.route('**/functions/v1/**', async route => {
+      const p = route.request().postDataJSON();
+      const reply = (result: object) => route.fulfill({ json:{ ok:true, ...result } });
+      if (p.action === 'marco_open') return reply({original:'', history:[{revision:1}],previous:p.revision?doc:undefined,
+        row:{document:current,revision,state:'review'}});
+      if (p.action === 'marco_save') {
+        expect(p.intent).toBe('edit');
+        current = p.document;
+        return reply({revision:++revision,state:'review'});
+      }
+      if (p.action !== 'marco_generate') return route.fallback();
+      generated++;
+      const result = {...texts, Famiglia:'', seo_title:'Yucca',seo_description:'Fiori penduli.',
+        seo_keywords:'yucca',seo_slug:'yucca-filamentosa'};
+      const assessments = Object.fromEntries(Object.keys(result).map(key=>[key, key === 'Irrigazione'
+        ? {status:'REVIEW_REQUIRED',issues:[{kind:'PARAPHRASE',claim:result.Irrigazione,reason:'Confrontare con la fonte.'}]}
+        : {status:!result[key]?'MISSING':'SUPPORTED',issues:[]}]));
+      return reply({proposal:{texts:result, generated:result,sourceWarnings:[warning,warning],warnings:{Irrigazione:'Confrontare con la fonte.'},
+        assessments, promptVersion:marcoVersion, promptRevision:'C.2'}});
+    });
+    await page.goto('/admin/products/'+id+'?botanica=1');
+    await expect(page.getByText(/SKU QA-YUCCA · Formato Vaso 19 cm/)).toBeVisible();
+    if (process.env.MARCO_V3) await page.screenshot({path:process.env.MARCO_V3+'/scheda-'+width+'.png',animations:'disabled'});
+    await page.getByRole('button',{name:'Nome e appunti originali'}).click();
+    expect(generated).toBe(0);
+    await page.getByRole('button',{name:'Genera scheda completa con AI'}).click();
+    await expect(page.getByText('Proposte aperte · 24')).toBeVisible();
+    await expect(page.getByText(warning,{exact:true})).toHaveCount(1);
+    if(width<1024) {
+      await page.getByRole('button',{name:'Successivo',exact:true}).click();
+      await expect(page.getByLabel('Campo della scheda')).toHaveValue(marcoHeadings[1]);
+      await page.getByRole('button',{name:'Precedente',exact:true}).click();
+    }
+    await choose(page,'Irrigazione');
+    await expect(page.locator('mark')).toHaveText(texts.Irrigazione);
+    await expect(page.getByRole('region',{name:'Proposta Irrigazione'})).not.toContainText(warning);
+    await expect(page.getByRole('button',{name:'Mancanti (10)'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Da verificare (1)'})).toBeVisible();
+    await page.evaluate(()=>document.getElementById('marco-review')?.scrollIntoView({behavior:'instant'}));
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const save = page.getByRole('button',{name:'Salva bozza',exact:true});
+    await expect(save).toBeInViewport();
+    if (process.env.MARCO_V3) {
+      await page.mouse.move(0,0);
+      await page.getByText('Proposta pronta per la revisione',{exact:true}).waitFor({state:'hidden',timeout:8500});
+      await page.screenshot({path:process.env.MARCO_V3+'/editor-'+width+'.png',animations:'disabled'});
+    }
+    await page.getByRole('textbox',{name:'Modifica proposta Irrigazione'}).fill('Testo verificato.');
+    await page.getByRole('button',{name:'Accetta campo'}).click();
+    await page.getByRole('button',{name:'Accettati (1)'}).click();
+    await expect(page.getByRole('textbox',{name:'Irrigazione',exact:true})).toHaveValue('Testo verificato.');
+    await page.getByRole('button',{name:'Mancanti (10)'}).click();
+    await choose(page,'Famiglia');
+    await page.getByRole('button',{name:'Rifiuta proposta'}).click();
+    await page.getByRole('button',{name:'Rifiutati (1)'}).click();
+    await expect(page.getByRole('heading',{name:'Famiglia'})).toBeVisible();
+    page.once('dialog',d=>d.dismiss());
+    await page.getByRole('link',{name:'Torna al prodotto'}).click();
+    await expect(page).toHaveURL(/botanica=1/);
+    await save.click();
+    await expect(page.getByText('Bozza salvata nell’Admin.',{exact:false})).toBeVisible();
+    expect(current.generated.Irrigazione).toBe(texts.Irrigazione);
+    expect(current.sourceWarnings).toEqual([warning]);
+    await page.reload();
+    await expect(page.getByRole('button',{name:'Accettati (0)'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Rifiutati (0)'})).toBeVisible();
+    await choose(page,'Irrigazione');
+    const value=page.getByRole('textbox',{name:'Irrigazione',exact:true});
+    await expect(value).toHaveValue('Testo verificato.');
+    await page.getByText('Descrizione precedente e versioni salvate').click();
+    const restore=page.getByRole('button',{name:'Recupera versione 1'});
+    page.on('dialog',d=>d.accept());
+    revision++;
+    await restore.click();
+    await expect(page.getByRole('alert')).toContainText('La bozza è cambiata');
+    await expect(value).toHaveValue('Testo verificato.');
+    revision--;
+    await restore.click();
+    await expect(page.getByText(/Bozza non salvata/)).toBeVisible();
+    await choose(page,'Irrigazione');
+    await expect(value).toHaveValue('Valore precedente.');
+    expect(generated).toBe(1);
+    expect(calls.filter(action=>/save|update|create|sync|publish/.test(action))).toEqual([]);
+  });
 }

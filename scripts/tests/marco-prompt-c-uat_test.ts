@@ -127,10 +127,14 @@ Deno.test('marco_generate: B originale, autorizzazione server C, prenotazione si
     await assert.rejects(() => run({ requestKey: crypto.randomUUID() }), { code: 'MARCO_QUOTA' });
     assert.deepEqual([...reserved], [params.requestKey, ticket.requestKey]);
     assert.equal(bodies.length, 2);
+    assert.ok(!bodies[0].includes('Contratto prioritario C.2'));
+    assert.ok(bodies[1].includes('Contratto prioritario C.2'));
+    assert.equal(JSON.parse(bodies[1]).max_tokens, 2000);
+    assert.equal(JSON.parse(bodies[1]).model, 'google/gemini-3-flash-preview');
     for (
       const [i, expected] of [
         '2fd61826c7753e0e25180b4058b4ea584101012a89d019c84c64b6d1f34df62a',
-        'c6314b36572aeb3fedd029a5d0990980aa22dd791b1de884235d224034fa6457',
+        'c29e89d497a9fc9a1d2fffcb2d931c37680dbdd752cfd9576b0759313c5d34dc',
       ].entries()
     ) {
       const digest = new Uint8Array(
