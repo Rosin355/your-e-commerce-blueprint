@@ -38,6 +38,7 @@ async function simulate(page: Page, trialPreviewOnly = false, owner=false, polic
           ordinaryCatalog: true,
           canWrite: true,
           canUseAi: true,
+          operationalCapabilities: {drafts: true},
           editableFieldKeys,
         });
       case 'list_products': return reply({ items: [], nextCursor: null });
@@ -51,7 +52,7 @@ async function simulate(page: Page, trialPreviewOnly = false, owner=false, polic
         return reply({ categories: [], canAuthorDraft: true, canSaveDraft: true });
       case 'get_product':
         return reply({
-          product: { productId: p.productId, entityType: 'simple', isActive: true },
+          product: { productId: p.productId, sku: 'QA-YUCCA', entityType: 'simple', isActive: true },
           history: [],
           shopifyLive: { available: false },
           sections: [{
@@ -404,13 +405,91 @@ test('Accesso alle bozze dal catalogo secondo il grant editoriale', async ({ bro
       page.goto('/admin/products'),
     ]);
     await expect(page.getByRole('heading', { name: 'Prodotti', exact: true })).toBeVisible();
-    const link = page.getByRole('link', { name: 'Bozze salvate' });
+    const link = page.getByRole('main').getByRole('link', { name: 'Bozze salvate' });
     if (granted) {
       await link.click();
       await expect(page.getByRole('heading', { name: 'Bozze salvate' })).toBeVisible();
+      await expect(page.getByText('Nessuna bozza in questa pagina.')).toBeVisible();
     } else {
       await expect(link).toHaveCount(0);
+      await expect(page.getByRole('navigation').getByRole('link',{name:'Bozze salvate'})).toHaveCount(0);
+      await page.goto('/admin/bozze-editoriali');
+      await expect(page.getByText('Accesso alle bozze non disponibile per questo account.')).toBeVisible();
     }
     await page.close();
   }
 });
+
+for (const width of [390, 768, 1280]) {
+  for (const owner of [false, true]) {
+    test('Archivio botanico · ' + width + (owner ? ' Admin' : ' Editor'), async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
+      const { calls } = await simulate(page, false, owner);
+      const linked = '40000000-0000-4000-8000-000000000022';
+      const privateId = '40000000-0000-4000-8000-000000000023';
+      const items = [
+        { id: linked, product_id: linked, name: 'Yucca filamentosa', state: 'review', revision: 3 },
+        { id: privateId, product_id: null, name: 'Lavanda officinale', state: 'incomplete', revision: 2 },
+      ];
+      const opened: string[] = [];
+      await page.route('**/functions/v1/product-admin-ai', async route => {
+        const input = route.request().postDataJSON();
+        if (input.action === 'marco_list') return route.fulfill({ json: { ok: true, items } });
+        if (input.action !== 'marco_open') return route.fallback();
+        const item = items.find(row => row.id === input.id)!;
+        expect(input.productId).toBe(item.product_id);
+        opened.push(item.id);
+        const document = emptyMarcoDocument(item.name);
+        document.texts.Irrigazione = 'Testo già revisionato.';
+        return route.fulfill({ json: {
+          ok: true, row: { ...item, document }, original: '', history: [{ revision: 1 }],
+        } });
+      });
+      const menu = page.getByRole('navigation', { name: 'Menu principale' });
+      const archive = menu.getByRole('link', { name: 'Bozze salvate' });
+      const main = page.getByRole('main');
+      const checkWidth = async () => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      };
+      const capture = async (name: string) => {
+        if (!owner && process.env.MARCO_SCREENSHOTS) {
+          await page.screenshot({animations: 'disabled', fullPage: true, path: process.env.MARCO_SCREENSHOTS + '/' + name + '-' + width + '.png'});
+        }
+      };
+      await page.goto('/admin/products');
+      await expect(main.getByRole('link', { name: 'Nuovo prodotto' })).toBeVisible();
+      await checkWidth();
+      await expect(main.getByText('Nessun prodotto trovato')).toBeVisible();
+      await expect(page.getByText('Ricerca prodotti in corso…')).toHaveCount(0);
+      await capture('prodotti');
+      await menu.getByRole('link', { name: 'Prodotti', exact: true }).focus();
+      await page.keyboard.press('Tab');
+      await expect(archive).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(archive).toHaveAttribute('aria-current', 'page');
+      await expect(main.getByRole('link', { name: /Continua modifica/ })).toHaveCount(2);
+      await checkWidth();
+      await capture('bozze');
+      await page.getByRole('searchbox').fill('lavanda');
+      await expect(page.getByRole('listitem').filter({hasText:'Yucca'})).toHaveCount(0);
+      await page.getByRole('searchbox').clear();
+      await page.getByLabel('Stato in questa pagina').selectOption('review');
+      await expect(main.getByText('Lavanda officinale')).toHaveCount(0);
+      for (const item of items) {
+        const resume = main.getByRole('link', { name: 'Continua modifica · ' + item.name });
+        await resume.focus();
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(new RegExp(item.id));
+        await expect(page.getByRole('textbox',{name:'Irrigazione',exact:true})).toHaveValue('Testo già revisionato.');
+        await page.getByText('Descrizione precedente e versioni salvate').click();
+        await expect(page.getByRole('button',{name:'Recupera versione 1'})).toBeVisible();
+        await main.getByRole('link',{name:'Bozze salvate'}).click();
+      }
+      await main.getByRole('link',{name:'Cerca un prodotto'}).click();
+      await main.getByRole('link',{name:'Bozze salvate'}).click();
+      await expect(main.getByText('Revisione di prodotto in catalogo')).toBeVisible();
+      expect(opened).toEqual([linked, privateId]);
+      expect(calls.filter(action => /generate|save|create|sync|update|publish/.test(action))).toEqual([]);
+    });
+  }
+}

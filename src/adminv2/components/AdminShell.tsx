@@ -5,6 +5,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BarChart3,
   Boxes,
+  FilePenLine,
   FolderTree,
   Leaf,
   LogOut,
@@ -18,12 +19,13 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdminContext, useArchiveAccess } from '../hooks/useAdminData';
-import { LEGACY_TOOLS_ENABLED, MARCO_EDITOR_ENABLED } from '../lib/flags';
+import { canOpenBotanicalDrafts, LEGACY_TOOLS_ENABLED, MARCO_EDITOR_ENABLED } from '../lib/flags';
 import { ADMIN_READ_ONLY_RELEASE, ADMIN_READ_ONLY_VERSION, READ_ONLY_RELEASE_NOTICE } from '../lib/readOnlyRelease';
 
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: BarChart3, end: true },
   { to: '/admin/products', label: 'Prodotti', icon: Boxes },
+  { to: '/admin/bozze-editoriali', label: 'Bozze salvate', icon: FilePenLine, drafts: true },
   { to: '/admin/imports', label: 'Importazioni', icon: Upload },
   { to: '/admin/categories', label: 'Categorie', icon: FolderTree },
   { to: '/admin/publications', label: 'Pubblicazioni', icon: Send },
@@ -36,7 +38,7 @@ export default function AdminShell() {
   const archiveAccess = useArchiveAccess();
   const location=useLocation();
   const simpleEditor=MARCO_EDITOR_ENABLED && context?.canWrite &&
-    (/^\/admin\/products\/[^/]+$/.test(location.pathname) || location.pathname==='/admin/bozze-editoriali') &&
+    /^\/admin\/products\/[^/]+$/.test(location.pathname) &&
     !new URLSearchParams(location.search).has('gestione');
   const roles = context?.roles ?? [];
   const isTechAdmin = roles.includes('tech_admin');
@@ -70,7 +72,7 @@ export default function AdminShell() {
 
         {!simpleEditor && <nav aria-label="Menu principale" className="mx-auto max-w-7xl px-2 pb-2">
           <ul className="flex flex-wrap gap-1">
-            {NAV.map(({ to, label, icon: Icon, end }) => (
+            {NAV.filter(item => !item.drafts || canOpenBotanicalDrafts(context)).map(({ to, label, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}

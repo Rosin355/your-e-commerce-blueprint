@@ -211,3 +211,35 @@ Deno.test('consumi, sospensione e impostazioni pilota sono riservati al titolare
   const response=await marcoWorkspace(req,{...auth,userId:marcoOwnerId,roles:['admin']},{action:'marco_costs'},db as unknown as Dependencies[3],null!);
   assert.ok('report' in response);assert.deepEqual(response.report,{rows:[]});
 });
+
+Deno.test('archivio: una bozza privata altrui è negata anche conoscendone la chiave', async () => {
+  const keys = ['PRODUCT_ADMIN_WRITES_ENABLED', 'PRODUCT_ADMIN_DRAFTS_ENABLED'];
+  const previous = keys.map(key => Deno.env.get(key));
+  const other = crypto.randomUUID();
+  try {
+    for (const key of keys) Deno.env.set(key, 'true');
+    const repo = { getProduct: async () => null };
+    const db = {
+      from(table: string) {
+        assert.equal(table, 'marco_editor_drafts');
+        const query = {
+          select: () => query,
+          eq: () => query,
+          maybeSingle: async () => ({ data: { product_id: null, created_by: other }, error: null }),
+        };
+        return query;
+      },
+    };
+    for (const roles of [['editor'], ['admin', 'editor']]) {
+      await assert.rejects(marcoWorkspace(req, { ...auth, roles } as AuthContext,
+        { action: 'marco_open', id, productId: null }, db as unknown as Dependencies[3],
+        repo as unknown as Dependencies[4]), { code: 'FORBIDDEN' });
+    }
+  } finally {
+    keys.forEach((key, index) => {
+      const value = previous[index];
+      if (value === undefined) Deno.env.delete(key);
+      else Deno.env.set(key, value);
+    });
+  }
+});
