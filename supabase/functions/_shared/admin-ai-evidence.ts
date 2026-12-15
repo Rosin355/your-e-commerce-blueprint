@@ -99,25 +99,47 @@ function measures(text: string) {
     /\b(uno|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|venti|cento)(?=\s+(?:metr|centimetr|millimetr))/g,
     (w) => quantities[w],
   );
-  return [...s.matchAll(/(\d+(?:[.,]\d+)?)\s*(millimetri|centimetri|metri|metro|mm|cm|mt|m)\b/g)].map((m) => {
-    const before = s.slice(0, m.index);
-    const organs = [
-      ...before.matchAll(
-        /\b(stel\w*|ass[ei] floreal\w*|infiorescenz\w*|pannocchi\w*|foglie?|fogliame|tronco|arbusto|pianta|altezza massima)\b/g,
-      ),
-    ];
-    const last = organs[organs.length - 1]?.[0] ?? '';
-    const subject = /^(stel|ass|infioresc|pannocchi)/.test(last)
-      ? 'floreale'
-      : /^fogli/.test(last)
-      ? 'foglia'
-      : last === 'tronco'
-      ? 'tronco'
-      : 'pianta';
+  // Expand the shared unit of an interval before comparing its bounds.
+  const expanded = s.replace(/(\d+(?:[.,]\d+)?)\s*([-–]|a)\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m|metri)\b/g, '$1 $4 $2 $3 $4');
+  const matches = [...expanded.matchAll(/(\d+(?:[.,]\d+)?)\s*(millimetri|centimetri|metri|metro|mm|cm|mt|m)\b/g)];
+  let previous = 0;
+  let subject = 'pianta', axis = 'altezza', stage = '', context = '';
+  return matches.map((m, index) => {
+    // Bind a number to its own label, including labels *after* the unit.
+    const before = expanded.slice(previous, m.index);
+    previous = m.index! + m[0].length;
+    const after = expanded.slice(previous, matches[index + 1]?.index);
+    const suffix = after.match(/^\s*(?:di |in )?(?:altezza|larghezza|diametro)(?: del(?:la)? (?:vaso|fiore|pianta))?/)?.[0] ?? '';
+    previous += suffix.length;
+    const label = before + suffix;
+    const last = [...label.matchAll(/\b(vaso|fior[ei]|coroll[ae]|stel\w*|ass[ei] floreal\w*|infiorescenz\w*|pannocchi\w*|fogli[ae]|fogliame|tronco|arbusto|pianta|esemplare)\b/g)].pop();
+    const organ = last?.[0] ?? '';
+    const dimension = [...label.matchAll(/\b(altezza|alt[oa]|larghezza|larg[oa]|ampiezza|diametro|raggiunge)\b/g)].pop()?.[0];
+    const pot = /(?:\bvaso(?:\s+(?:da|di|diametro|del|cm))*|ø)\s*[:=]?\s*$/.test(before) || /diametro del vaso/.test(label);
+    if (pot) subject = 'vaso';
+    else if (/^(fior|coroll)/.test(organ)) subject = 'fiore';
+    else if (/^(stel|ass|infioresc|pannocchi)/.test(organ)) subject = 'floreale';
+    else if (/^fogli/.test(organ)) subject = 'foglia';
+    else if (organ === 'tronco') subject = 'tronco';
+    else if (organ || dimension) subject = 'pianta';
+    if (dimension || organ || pot) {
+      axis = /^(larg|ampiezza)/.test(dimension ?? '') ? 'larghezza'
+        : dimension === 'diametro' || pot || (subject === 'fiore' && !dimension) ? 'diametro' : 'altezza';
+    }
+    const commercial = /\b(?:consegn\w*|vendita|commerciale|spedizion\w*|fornitura)\b/;
+    const adult = /\b(?:maturita|adult[oa]|massim[oa]|sviluppo completo)\b/;
+    const phase = label + (after.match(/^\s*(?:alla consegna|alla vendita|a maturita|da adult[oa])/)?.[0] ?? '');
+    if (adult.test(phase)) stage = 'adulta';
+    else if (commercial.test(phase) || pot) stage = 'commerciale';
+    else if (growthContext(phase) === 'giovane') stage = 'giovane';
+    // Growing conditions can change between measurements in the same sentence.
+    const condition = growthContext(label + (after.match(/^\s*in (?:piena terra|pieno campo|vaso)\b/)?.[0] ?? ''));
+    if (condition === 'piena terra' || condition === 'vaso') context = condition;
     return {
-      context: growthContext(s),
+      context, stage: subject === 'pianta' ? stage : '', axis, subject,
+      rangeEnd: index > 0 && /^\s*(?:[-–]|a|e(?=\s*$))\s*$/.test(before) &&
+        (before.trim() !== 'e' || /\b(?:tra|fra)\s+\d/.test(expanded.slice(0, m.index))),
       value: Math.round(Number(m[1].replace(',', '.')) * units[m[2]] * 1000) / 1000,
-      subject,
     };
   });
 }
@@ -134,7 +156,7 @@ export function analyzeFacts(rows: string[]): SourceFact[] {
   const facts: SourceFact[] = rows.flatMap((line, row) => clauses(line).map((text) => ({ row, text })))
     .map((fact, atom) => ({ ...fact, atom }));
   const names = new Set<string>();
-  const heights: { fact: SourceFact; value: number; context: string }[] = [];
+  const dimensions: { fact: SourceFact; key: string; min: number; max: number }[] = [];
   for (const fact of facts) {
     const s = normalize(fact.text);
     if (uncertain.test(s) || commercial.test(s) || /fusto a fiamma/.test(s)) {
@@ -145,25 +167,27 @@ export function analyzeFacts(rows: string[]): SourceFact[] {
       continue;
     }
     families(s).forEach((f) => names.add(f));
-    if (/\baltezza\b|\balt[oa]\b|\braggiunge\b/.test(s)) {
-      for (const m of measures(s).filter((m) => m.subject === 'pianta')) {
-        heights.push({ fact, value: m.value, context: m.context });
-      }
+    for (const m of measures(s)) {
+      if (m.subject === 'pianta' && !/\b(?:altezza|alt[oa]|larghezza|larg[oa]|ampiezza|raggiunge)\b/.test(s)) continue;
+      const key = [m.subject, m.axis, m.stage, m.context].join('|');
+      const prev = dimensions[dimensions.length - 1];
+      if (m.rangeEnd && prev?.fact === fact && prev.key === key) {
+        prev.max = Math.max(prev.min, m.value);
+        prev.min = Math.min(prev.min, m.value);
+      } else dimensions.push({ fact, key, min: m.value, max: m.value });
     }
   }
   for (const fact of facts) {
     if (fact.exclusion) continue;
     const s = normalize(fact.text);
     const familyConflict = names.size > 1 && families(s).length > 0;
-    const heightConflict = heights.some((a) =>
-      a.fact === fact &&
-      heights.some((b) => a.value !== b.value && (!a.context || !b.context || a.context === b.context))
-    );
-    if (familyConflict || heightConflict) {
+    const measureConflict = dimensions.some(a => a.fact === fact && dimensions.some(b =>
+      a.key === b.key && (a.min > b.max || b.min > a.max)));
+    if (familyConflict || measureConflict) {
       fact.exclusion = 'contradictory';
       fact.reason = familyConflict
-        ? 'Le fonti indicano famiglie diverse. Verifica la famiglia e correggi le informazioni.'
-        : 'Altezze della pianta apparentemente incompatibili. Specifica organo, condizioni o valore verificato.';
+        ? 'Conflitto. Le fonti indicano famiglie diverse. Verifica la famiglia e correggi le informazioni.'
+        : 'Conflitto. Misure incompatibili per lo stesso organo e contesto. Verifica le fonti.';
     }
   }
   return facts;
@@ -338,10 +362,10 @@ function hasClaim(s: string, term: string) {
   return new RegExp('\\b' + term + (exact.includes(term) ? '\\b' : '')).test(canonical);
 }
 function negativeObjects(s: string) {
-  return [...s.matchAll(/\b(?:senza|non|mai|priv[oaie] di|sprovvist[oaie] di|assenza di)\s+([^.,;!?]+)/g)]
+  return [...s.matchAll(/\b(?:senza|non|mai|priv[oaie] di|sprovvist[oaie] di|assenza di)\s+([^.,;:!?]+)/g)]
     .map((m) =>
       terms(
-        m[1].split(/\b(?:ma|mentre|tuttavia|invece)\b/)[0].replace(
+        m[1].split(/\b(?:ma|mentre|tuttavia|invece|ed? (?:richiede|necessita|basta|bastera|preferisce|tollera|gradisce|produce|presenta))\b/)[0].replace(
           /^(?:e |ha |presenta |necessita di |richiede |di |un |il )+/g,
           '',
         ),
@@ -401,7 +425,7 @@ function propertyError(sentence: string, sources: SourceFact[]) {
     if (
       !anchors.some((a) =>
         measures(a.text).some((x) =>
-          x.subject === m.subject && x.value === m.value && (!x.context || x.context === m.context)
+          x.subject === m.subject && x.axis === m.axis && x.stage === m.stage && x.value === m.value && x.context === m.context
         )
       )
     ) {
@@ -594,7 +618,7 @@ export function factCoverage(facts: SourceFact[], sections: EditorialSection[], 
     });
     const guarded = floralEvidence && protectedClaims.every((t) => !hasClaim(source, t) || hasClaim(material, t)) &&
       measures(source).every((m) =>
-        measures(material).some((c) => c.subject === m.subject && c.value === m.value && c.context === m.context)
+        measures(material).some((c) => c.subject === m.subject && c.axis === m.axis && c.stage === m.stage && c.value === m.value && c.context === m.context)
       ) &&
       (!absence.test(source) || absence.test(material) || /\bacaule\b/.test(material)) &&
       (!qualified.test(source) || qualified.test(material));
