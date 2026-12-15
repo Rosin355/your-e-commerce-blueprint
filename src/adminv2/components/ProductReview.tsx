@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { type AdminField, callAdminApi, callCatalogCommand, type ProductDetail } from '../lib/adminApi';
 import { normalizeEditorValue } from '../lib/fieldValueCodecs';
@@ -16,11 +16,13 @@ function equal(a: unknown, b: unknown) {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 export default function ProductReview(
-  { productId, title, live: identity, items, onDone, onRefresh, savedOnly = false }: {
+  { productId, title, live: identity, items, onDone, onRefresh, savedOnly = false, openRequest, blocked }: {
     productId: string;
     title: string;
     live: ProductDetail["shopifyLive"];
     savedOnly?: boolean;
+    openRequest?: number;
+    blocked?: boolean;
     items: Item[];
     onDone: (fieldKey: string) => void;
     onRefresh: () => Promise<unknown>;
@@ -34,8 +36,24 @@ export default function ProductReview(
   const reviewIdentity = useRef<string|null>(null);
   const submitting = useRef(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const handled = useRef(0);
+  useEffect(() => {
+    if (openRequest===undefined) return;
+    if (blocked || !identity.identityVerified || identity.productId!==reviewIdentity.current) {
+      setReview(undefined);
+      setSelected([]);
+    }
+    if (!openRequest || handled.current===openRequest) return;
+    handled.current = openRequest;
+    if (blocked || busy || review || !items.length || !identity.identityVerified || !identity.productId || error) return;
+    reviewIdentity.current = identity.productId;
+    setReview(items);
+    setSelected([]);
+    setDone([]);
+    setVerifiedSend(false);
+  },[openRequest,blocked,identity.productId,identity.identityVerified,busy,items,error,review]);
   async function submit() {
-    if (!review || submitting.current || error) return;
+    if (blocked || !review || submitting.current || error) return;
     submitting.current = true;
     setBusy(true);
     setDone([]);
@@ -120,11 +138,11 @@ export default function ProductReview(
       }
     }
   }
-  if (!items.length && !review && !done.length) return null;
+  if (!items.length && !review && !done.length && !error && openRequest===undefined) return null;
   return (
-    <section id={savedOnly?'invio-shopify':'revisione-catalogo'} tabIndex={-1} className='space-y-3 rounded-lg border p-4' aria-label={savedOnly ? 'Sincronizzazione prodotto' : 'Revisione modifiche'}>
-      <h2 className='font-semibold'>{savedOnly ? 'Aggiorna il prodotto su Shopify' : 'Modifiche preparate'}</h2>
-      {!review && !!items.length && (
+    <section id={savedOnly?'invio-shopify':'revisione-catalogo'} tabIndex={-1} className={openRequest!==undefined && !review && !done.length && !error ? 'scroll-mt-32' : 'scroll-mt-32 space-y-3 rounded-lg border p-4'} aria-label={savedOnly ? 'Sincronizzazione prodotto' : 'Revisione modifiche'}>
+      {(review || openRequest===undefined) && <h2 className='font-semibold'>{savedOnly ? 'Aggiorna il prodotto su Shopify' : 'Modifiche preparate'}</h2>}
+      {openRequest===undefined && !review && !!items.length && (
         <Button
           variant='editorial'
           onClick={() => {
@@ -180,7 +198,7 @@ export default function ProductReview(
             </Button>
             <Button
               variant='shopify'
-              disabled={busy || !!error || (review.every(i=>i.send) && !selected.length) ||
+              disabled={blocked || busy || !!error || (review.every(i=>i.send) && !selected.length) ||
                 !review.every((i) =>
                   items.some((v) => v.field.key === i.field.key && v.change.revision === i.change.revision)
                 )}

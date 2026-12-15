@@ -195,7 +195,7 @@ function DraftArchive({ privateDrafts }: { privateDrafts: boolean }) {
               </div>
               <Button asChild variant="outline" className="min-h-11">
                 <Link aria-label={'Continua modifica · ' + item.name}
-                  to={item.product_id ? '/admin/products/' + item.product_id + '?botanica=1' : '/admin/products/new?bozza=' + item.id}>
+                  to={item.product_id ? '/admin/products/' + item.product_id : '/admin/products/new?bozza=' + item.id}>
                   Continua modifica
                 </Link>
               </Button>

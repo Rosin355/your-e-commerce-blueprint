@@ -1,0 +1,227 @@
+import type { AdminField } from './adminApi';
+import type { MarcoDocument, MarcoField } from '../../../supabase/functions/_shared/marco-sheet';
+import { isSeoField, seoFields, validSlug } from '../../../supabase/functions/_shared/marco-sheet';
+import { parseFaqValue } from './fieldValueCodecs';
+import { attributeRows } from '../../../supabase/functions/_shared/marco-pdp-fields';
+import type { FieldProposal } from '../components/MarcoFieldReview';
+
+export interface EditorialGroup {
+  title: string;
+  fields: MarcoField[];
+  catalog: string[];
+}
+
+export const editorialGroups: EditorialGroup[] = [
+  { title: 'Descrizione breve', fields: ['Descrizione breve'], catalog: ['short_description'] },
+  { title: 'Descrizione estesa', fields: ['Descrizione lunga e dettagliata'], catalog: ['description'] },
+  {
+    title: 'Caratteristiche principali',
+    fields: ['Benefici', 'Curiosità'],
+    catalog: ['key_features', 'special_bullets', 'key_benefits', 'curiosita', 'conosci_meglio_la_tua_pianta'],
+  },
+  {
+    title: 'Specifiche botaniche',
+    fields: [
+      'Famiglia',
+      'Tipologia foglia',
+      'Dettagli del fiore',
+      'Misure massime',
+      'Temperature',
+      'Frutto (se presente)',
+      'Attira insetti',
+      'Tossicità',
+    ],
+    catalog: [
+      'attributi_prodotto',
+      'nome_botanico',
+      'nome_comune',
+      'famiglia',
+      'genere',
+      'specie',
+      'cultivar',
+      'portamento',
+      'esposizione',
+      'rusticita',
+    ],
+  },
+  {
+    title: 'Cura e manutenzione',
+    fields: ['Coltivazione', 'Irrigazione', 'Cura e manutenzione', 'Malattie e parassiti'],
+    catalog: [
+      'care_info',
+      'come_prendersene_cura',
+      'difficolta_di_coltivazione',
+      'terreno',
+      'irrigazione',
+      'concimazione',
+    ],
+  },
+  {
+    title: 'Calendario stagionale',
+    fields: ['Fioritura', 'Periodo di potatura'],
+    catalog: [
+      'periodo_di_fioritura',
+      'periodo_ottimale_di_potatura',
+      'periodo_di_messa_a_dimora',
+      'periodo_di_raccolta',
+    ],
+  },
+  { title: 'Origini e habitat', fields: ['Origine e habitat'], catalog: ['origini_e_habitat'] },
+  { title: 'Domande frequenti', fields: ['Domande frequenti (Q&A)'], catalog: ['faq'] },
+  {
+    title: 'SEO',
+    fields: ['seo_title', 'seo_description', 'seo_keywords', 'seo_slug'],
+    catalog: ['seo_title', 'seo_description'],
+  },
+];
+
+export function draftValue(doc: MarcoDocument, key: MarcoField) {
+  return (isSeoField(key) ? doc.seo[seoFields[key].key] : doc.texts[key]) ?? '';
+}
+export function editDraft(doc: MarcoDocument, key: MarcoField, text: string): MarcoDocument {
+  return isSeoField(key)
+    ? { ...doc, seo: { ...doc.seo, [seoFields[key].key]: text } }
+    : { ...doc, texts: { ...doc.texts, [key]: text } };
+}
+export function acceptFields(
+  doc: MarcoDocument,
+  pairs: [MarcoField, FieldProposal][],
+  warnings: string[],
+  promptVersion: string,
+) {
+  const next = pairs.reduce((copy, [key, proposal]) => ({
+    ...editDraft(copy, key, proposal.edited),
+    generated: { ...copy.generated, [key]: proposal.original },
+    warnings: { ...copy.warnings, [key]: proposal.warnings },
+    citations: { ...copy.citations, [key]: proposal.atoms },
+    evidence: { ...copy.evidence, [key]: proposal.sources },
+  }), doc);
+  return { ...next, sourceWarnings: [...new Set([...doc.sourceWarnings, ...warnings])], promptVersion };
+}
+export function canBatch(key: MarcoField, p: FieldProposal) {
+  if (
+    key === 'Tossicità' || p.assessment.status !== 'SUPPORTED' || p.assessment.issues.length ||
+    p.warnings || !p.original.trim() || p.original !== p.edited || !p.sources.length ||
+    !p.sources.every((s) => s.trim()) || p.sources.length !== p.atoms.length
+  ) return false;
+  if (key === 'seo_slug' && !validSlug(p.edited)) return false;
+  if (key === 'seo_keywords') {
+    const words = p.edited.toLowerCase().split(',').map((s) => s.trim());
+    if (words.length > 5 || words.includes('') || new Set(words).size !== words.length) return false;
+  }
+  return p.edited.length <= (isSeoField(key) ? seoFields[key].max : 8000);
+}
+
+function structuredText(key: string, value: unknown): string {
+  if (key === 'attributi_prodotto') {
+    return attributeRows(value)?.map((r) => r.key + ': ' + r.value).join('\n') ?? '';
+  }
+  if (key === 'faq') {
+    const parsed = parseFaqValue(value);
+    return parsed.kind === 'supported' ? parsed.items.map((p) => p.question + ' ' + p.answer).join('\n') : '';
+  }
+  if (Array.isArray(value)) return value.every((v) => typeof v === 'string') ? value.join('\n') : '';
+  return typeof value === 'string' ? value : '';
+}
+
+// Restrict source candidates to this product's authorised editorial fields.
+// No automatic inclusion in the confirmed facts sent to the model.
+export function catalogEvidence(
+  fields: AdminField[],
+  keys: string[],
+  verified: boolean,
+  plain: (s: string) => string,
+) {
+  const permitted = new Set(editorialGroups.flatMap((g) => g.catalog));
+  return fields.flatMap((f) => {
+    if (
+      !permitted.has(f.key) || !keys.includes(f.key) || !f.capabilities.canUpdate || f.locked ||
+      f.key.startsWith('seo_') || f.origin === 'ai' && f.reviewStatus !== 'approved'
+    ) return [];
+    const local = f.capabilities.currentValueExists;
+    const value = local ? f.value : verified ? f.shopifyLiveValue : null;
+    const text = plain(structuredText(f.key, value)).trim();
+    return text ? [{ key: f.key, label: f.label, text, origin: local ? 'Catalogo Admin' : 'Shopify' }] : [];
+  });
+}
+
+export function sourceNotes(notes: string, inputs: { label: string; text: string; origin: string }[]) {
+  const rows = new Set(notes.split('\n').map((s) => s.trim()).filter(Boolean));
+  for (const input of inputs) {
+    for (const line of input.text.split(/\n+/)) {
+      if (!line.trim() || rows.has(line.trim())) continue;
+      rows.add('[' + input.origin + ' · ' + input.label + '] ' + line.trim());
+    }
+  }
+  return [...rows].join('\n');
+}
+
+// Preserve unmentioned rows and labels in compound destinations.
+// Manual rich text stays visible in the before/after comparison.
+export function combineDestination(key: string, current: unknown, proposed: unknown): unknown {
+  if (key === 'description' && typeof current === 'string' && typeof proposed === 'string' && current.trim()) {
+    // Replace only generated chapter blocks. Preserve the existing introduction for partial edits.
+    const marker = /<p><strong>([^<]+)<\/strong><\/p>/g;
+    const sections = (html: string) => {
+      const matches = [...html.matchAll(marker)];
+      return {
+        intro: html.slice(0, matches[0]?.index ?? html.length),
+        blocks: matches.map((m, i) => ({
+          label: m[1],
+          html: html.slice(m.index, matches[i + 1]?.index ?? html.length),
+        })),
+      };
+    };
+    const old = sections(current), next = sections(proposed);
+    return (next.intro || old.intro) + old.blocks.filter((b) => !next.blocks.some((n) => n.label === b.label))
+      .map((b) => b.html).join('') +
+      next.blocks.map((b) => b.html).join('');
+  }
+  if (key === 'attributi_prodotto') {
+    const previous = attributeRows(current), next = attributeRows(proposed);
+    if (previous && next) {
+      return [
+        ...previous.filter((p) => !next.some((n) => n.key.trim().toLowerCase() === p.key.trim().toLowerCase())),
+        ...next,
+      ];
+    }
+  }
+  if (key === 'faq' && Array.isArray(proposed)) {
+    const previous = parseFaqValue(current);
+    if (previous.kind !== 'supported') return proposed;
+    return [
+      ...previous.items.filter((p) =>
+        !proposed.some((n) =>
+          typeof p?.question === 'string' && n.question.trim().toLowerCase() === p.question.trim().toLowerCase()
+        )
+      ),
+      ...proposed,
+    ];
+  }
+  if (
+    (key === 'key_features' || key === 'special_bullets' || key === 'key_benefits') &&
+    Array.isArray(current) && current.every((s) => typeof s === 'string') && Array.isArray(proposed)
+  ) {
+    return [
+      ...new Set([
+        ...current.filter((s) => !proposed.some((n) => n.includes(':') && n.split(':')[0] === s.split(':')[0])),
+        ...proposed,
+      ]),
+    ];
+  }
+  if (
+    ['come_prendersene_cura', 'conosci_meglio_la_tua_pianta'].includes(key) && typeof current === 'string' &&
+    typeof proposed === 'string'
+  ) {
+    const next = proposed.split('\n');
+    return [
+      ...new Set([
+        ...current.split('\n').filter((s) =>
+          s.trim() && !next.some((n) => n.includes(':') && n.split(':')[0] === s.split(':')[0])
+        ),
+        ...next,
+      ]),
+    ].join('\n');
+  }
+  return proposed;
+}
