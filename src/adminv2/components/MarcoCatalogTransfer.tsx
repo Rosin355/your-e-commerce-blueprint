@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { callAdminAiApi } from '../lib/adminApi';
+import { combineDestination } from '../lib/marcoWorkspace';
 import { marcoCatalogFields } from '../lib/marcoCatalog';
 import type { DraftRow } from './MarcoBotanicalEditor';
 
@@ -122,10 +123,11 @@ function TransferProposal({ name, original, current, definition, allowed, prepar
   );
 }
 export default function MarcoCatalogTransfer(
-  { id, productId, destination, revision, onAvailable, allowed, current, definitionFor, prepare }: {
+  { id, productId, destination, revision, workspace, onAvailable, allowed, current, definitionFor, prepare }: {
     id: string;
     productId: string | null;
     destination?: string;
+    workspace?: boolean;
     revision: number;
     onAvailable?: (ready: boolean) => void;
     allowed: (key: string) => boolean;
@@ -187,7 +189,7 @@ export default function MarcoCatalogTransfer(
             coppia successiva con una riga vuota e revisiona la scheda.
           </p>
         )}
-      {row && (
+      {row && !workspace && (
         <Link
           className='underline'
           to={productId
@@ -197,12 +199,12 @@ export default function MarcoCatalogTransfer(
           Modifica o rigenera nella scheda botanica
         </Link>
       )}
-      {fields.map(([key, value]) => (
+      {fields.filter(([key])=>!workspace || !key.startsWith('periodo_')).map(([key, value]) => (
         <TransferProposal
-          key={id + ':' + revision + ':' + key}
+          key={id + ':' + revision + ':' + key + (workspace ? ':'+JSON.stringify(current(key)) : '')}
           name={key}
           definition={definitionFor(key)}
-          original={value}
+          original={workspace ? combineDestination(key,current(key),value) : value}
           current={current(key)}
           allowed={allowed(key)}
           prepare={(v) => prepare(key, v)}

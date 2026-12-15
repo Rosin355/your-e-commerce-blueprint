@@ -38,7 +38,7 @@ export function keywordError(value: string) {
   return words.length > 5 || new Set(words).size !== words.length || words.includes('');
 }
 
-function Proposal({ h, field, edit, decide, regenerate }: {
+export function Proposal({ h, field, edit, decide, regenerate }: {
   h: MarcoField; field: FieldProposal; edit: (text: string) => void;
   decide: (accepted: boolean) => void; regenerate?: () => void;
 }) {

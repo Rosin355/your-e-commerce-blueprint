@@ -2,7 +2,9 @@ import { MARCO_PDP_FIELDS, attributeRows, isMarcoPdpField } from '../../../supab
 import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { catalogEvidence } from '../lib/marcoWorkspace';
+import { callAdminApi } from '../lib/adminApi';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import ExistingSheetAssistant from '../components/ExistingSheetAssistant';
 import AiErrorNotice from '../components/AiErrorNotice';
@@ -72,6 +74,22 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
   const rejectAi = useRejectAiSuggestion(productId);
   const acceptAi = useAcceptAiSuggestion(productId);
 
+  const assetRead=!!(marcoEnabled && user && productId && context?.ordinaryCatalog && context.canWrite &&
+    data?.product.productId===productId && data.product.isActive && data.product.entityType!=='variation' &&
+    data.shopifyLive.mapped && data.shopifyLive.identityVerified && !params.has('gestione') && !params.has('catalogo'));
+  const summary=cache.getQueriesData<{items: ProductSummary[]}>({queryKey:['admin','products',user?.id]})
+    .flatMap(([,list])=>list?.items??[]).find(item=>item.productId===productId);
+  const knownFormats=summary?.variants?.map(v=>v.format).filter(Boolean).join(' · ');
+  const formats=useQuery({
+    queryKey:['admin','get_product_formats',user?.id,productId], staleTime:60000,retry:false,
+    enabled:assetRead && !!context?.canRenameFormats && !knownFormats,
+    queryFn:()=>callAdminApi<{variants?:{format:string}[]}>({action:'get_product_formats',productId}),
+  });
+  const gallery=useQuery({
+    queryKey:['admin','get_product_gallery',user?.id,productId],staleTime:60000,retry:false,
+    enabled:assetRead && !!context?.canManageGallery && !summary?.mainImage,
+    queryFn:()=>callAdminApi<{images?:{url:string}[]}>({action:'get_product_gallery',productId}),
+  });
   if (isLoading) {
     return (
       <div className="space-y-3">
@@ -109,7 +127,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
   const simple = marcoEnabled && context?.ordinaryCatalog && catalogValues && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE;
   const calendar = (f: AdminField) => f.editorType === 'month_multiselect' || f.key.startsWith('periodo_');
   const groups = simple ? [
-    {name:'Testi', fields:allFields.filter(f=>['title','description','short_description','optimized_description'].includes(f.key))},
+    {name:'Testi', fields:allFields.filter(f=>['title','description','short_description','optimized_description','promo_text'].includes(f.key))},
     {name:'Botanica', fields:allFields.filter(f=>!calendar(f) && (f.group==='botanical' || isMarcoPdpField(f.key) || ['faq','key_features','key_benefits','special_bullets','curiosita','nome_botanico','nome_comune'].includes(f.key)))},
     {name:'SEO', fields:allFields.filter(f=>f.key.startsWith('seo_') || ['tags','handle'].includes(f.key))},
     {name:'Calendario', fields:allFields.filter(calendar)},
@@ -138,6 +156,17 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
     const id = product.productId + field.key;
     setPrepared(previous => ({ ...previous, [id]: {value, version, hash, revision:(previous[id]?.revision ?? 0) + 1} }));
   }
+  const images = allFields.find(f => f.key === 'image_urls');
+  const urls=images?.value ?? (shopifyLive.identityVerified ? images?.shopifyLiveValue : undefined);
+  const photo=summary?.mainImage || (Array.isArray(urls) ? urls[0] : undefined) ||
+    (assetRead && context?.canManageGallery ? gallery.data?.images?.[0]?.url : undefined);
+  const formatField=allFields.find(f=>['format','formato'].includes(f.key));
+  const format=knownFormats || (assetRead && context?.canRenameFormats &&
+    [...new Set(formats.data?.variants?.map(v=>v.format).filter(Boolean))].join(' · ')) ||
+    formatField?.value || (shopifyLive.identityVerified && formatField?.shopifyLiveValue);
+  const unified=!!(simple && context?.canWrite && context.editableFieldKeys?.includes('description') &&
+    product.isActive && product.entityType!=='variation' && !technical && !params.has('catalogo') &&
+    !params.has('gestione') && !params.has('scheda') && !params.has('revisione') && !params.has('botanica'));
   if (((!catalogValues && !params.has('catalogo')) || params.has('botanica')) && marcoEnabled && !params.has('gestione') && !ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog &&
     context.canWrite && context.editableFieldKeys?.includes('description') && product.isActive && product.entityType!=='variation') {
     const catalogSources = allFields.flatMap(field => {
@@ -148,13 +177,6 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         ? attributeRows(value)?.map(row => row.key + ': ' + row.value).join('\n') : value;
       return typeof text === 'string' && text.trim() ? [{label:field.label, text}] : [];
     });
-    // Reuse the current account's catalogue cache. Never fetch extra data during review.
-    const summary = cache.getQueriesData<{items: ProductSummary[]}>({queryKey:['admin','products',user?.id]})
-      .flatMap(([,list]) => list?.items ?? []).find(item => item.productId === product.productId);
-    const images = allFields.find(f => f.key === 'image_urls')?.value;
-    const photo = summary?.mainImage ?? (Array.isArray(images) ? images[0] : undefined);
-    const formats = summary?.variants?.map(v => v.format).filter(Boolean).join(' · ');
-    const format = formats || allFields.find(f => ['format','formato'].includes(f.key))?.value;
     return <MarcoBotanicalEditor sku={product.sku} format={typeof format === 'string' ? format : undefined}
       photo={typeof photo === 'string' && /^(?:https:\/\/|\/(?!\/))/.test(photo) ? photo : undefined}
       catalogSources={catalogSources} key={product.productId} id={product.productId} productId={product.productId} title={title}
@@ -174,7 +196,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
   const renderField = (field: AdminField) => (
     <FieldCard
       key={product.productId + field.key + (prepared[product.productId + field.key]?.revision ?? 0)}
-      simple={Boolean(simple && mainFields.has(field))}
+      simple={unified || Boolean(simple && mainFields.has(field))}
       prepared={prepared[product.productId + field.key]}
       onStage={context?.ordinaryCatalog && mainFields.has(field) ? (value,version,hash)=>prepareField(field,value,version,hash):undefined}
       onWorkingValue={mainFields.has(field)?(value,editing)=>workingValue(field.key,value,editing):undefined}
@@ -185,14 +207,57 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
       })}
       onCommand={command.mutateAsync}
       onSync={fieldSync.mutateAsync}
-      syncEnabled={!(simple && mainFields.has(field)) && !ADMIN_READ_ONLY_RELEASE && context?.canSync === true && (!context.ordinaryCatalog || shopifyLive.identityVerified === true) && field.shopifySyncAllowed === true}
+      syncEnabled={!unified && !(simple && mainFields.has(field)) && !ADMIN_READ_ONLY_RELEASE && context?.canSync === true && (!context.ordinaryCatalog || shopifyLive.identityVerified === true) && field.shopifySyncAllowed === true}
       onConflict={async () => { await refetch(); if (context?.canUseAi && !ADMIN_READ_ONLY_RELEASE) await aiSuggestions.refetch(); }}
-      aiSuggestion={aiSuggestions.data?.find((item) => item.fieldKey === field.key)}
-      onGenerateAi={context?.canUseAi && aiSuggestions.isSuccess ? async input => { await generateAi.mutateAsync(input); } : undefined}
+      aiSuggestion={unified ? undefined : aiSuggestions.data?.find((item) => item.fieldKey === field.key)}
+      onGenerateAi={!unified && context?.canUseAi && aiSuggestions.isSuccess ? async input => { await generateAi.mutateAsync(input); } : undefined}
       onRejectAi={async (suggestionId) => { await rejectAi.mutateAsync(suggestionId); }}
       onAcceptAi={async (input) => { await acceptAi.mutateAsync(input); }}
     />
   );
+  if (unified && context) {
+    const sources=catalogEvidence(allFields,context.editableFieldKeys??[],!!shopifyLive.identityVerified,html=>{
+      const template=document.createElement('template');
+      template.innerHTML=html.replace(/<\/(?:li|div|p|h[1-6])>|<br\s*\/?>/gi,'\n');
+      template.content.querySelectorAll('script,style').forEach(n=>n.remove());
+      return template.content.textContent??'';
+    });
+    const management='/admin/products/'+product.productId+'?gestione=1';
+    const available=[...mainFields].filter(f=>!['handle','tags','optimized_description'].includes(f.key));
+
+    const selected=available.flatMap(field=>{
+      const change=prepared[product.productId+field.key];
+      return change && !(field.key in working)?[{field,change,send:false}]:[];
+    });
+    const approved=savedFields.filter(item=>available.includes(item.field));
+    const id=product.productId;
+    return <MarcoBotanicalEditor key={id} id={id} productId={id} title={title}
+      owner={context.roles.includes('admin')} management={management}
+      canAi={!!context.canUseAi && long?.aiAllowed===true && !long.locked && !long.manualOnly}
+      workspace={{
+        title, sku:product.sku, management, sources, fields:available, renderField,
+        woodbridge:id==='295f278c-e74f-4305-a35b-e3f7aa259146' && product.sku==='OG_124436-02' &&
+          shopifyLive.identityVerified && shopifyLive.productId==='gid://shopify/Product/15357626253652',
+        photo:typeof photo==='string' && /^(?:https:\/\/|\/(?!\/))/.test(photo)?photo:undefined,
+        format:typeof format==='string'?format:undefined,
+        status:!shopifyLive.identityVerified?'Shopify da verificare':
+          shopifyLive.publicationStatus==='ACTIVE'?'Attivo su Shopify':shopifyLive.publicationStatus==='DRAFT'?'Bozza Shopify':siteState(shopifyLive),
+        updatedAt:product.updatedAt, editing:!!Object.keys(working).length || !!Object.keys(prepared).length,
+        commercial:<p>SKU {product.sku} · Prezzo {shopifyLive.price ?? 'non disponibile'} · {siteState(shopifyLive)}</p>,
+        transfer:revision=><MarcoCatalogTransfer workspace key={revision} id={id} productId={id} revision={revision}
+          definitionFor={k=>available.find(f=>f.key===k)}
+          allowed={k=>!(k in working) && (!isMarcoPdpField(k) || context.supportsMarcoPdpFields===true) &&
+            available.some(f=>f.key===k && f.capabilities.canUpdate && fieldWriteVersion(f)!==null &&
+              f.shopifySyncAllowed && isEditorValueSupported(f,f.value ?? f.shopifyLiveValue))}
+          current={k=>{const f=available.find(f=>f.key===k);return working[k] ?? prepared[id+k]?.value ?? f?.value ?? f?.shopifyLiveValue;}}
+          prepare={(k,v)=>{const f=available.find(f=>f.key===k);if(f)prepareField(f,v);}}/>,
+        prepared:<ProductReview productId={id} title={title} live={shopifyLive} items={selected} onRefresh={refetch}
+          onDone={key=>setPrepared(prev=>{const next={...prev};delete next[id+key];return next;})}/>,
+        syncCount:approved.length, canSync:verifiedSync,
+        sync:(request,blocked)=>verifiedSync && <ProductReview savedOnly openRequest={request} blocked={blocked} productId={id}
+          title={title} live={shopifyLive} items={approved} onDone={()=>{}} onRefresh={refetch}/>,
+      }}/>;
+  }
   return (
     <div className="space-y-5">
       <Link
