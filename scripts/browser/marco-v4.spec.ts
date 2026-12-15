@@ -60,7 +60,7 @@ async function setup(page: Page, ai = true) {
       case 'get_ai_suggestions':
         return reply({ suggestions: [] });
       case 'get_product_formats':
-        return reply({ variants: [{ format: 'Vaso 24 cm' }] });
+        return reply({ variants: [{ format: 'Default Title' }] });
       case 'get_product_gallery':
         return reply({ images: [{ url: '/images/navigation/arbusti.webp' }] });
       case 'get_product':
@@ -84,6 +84,16 @@ async function setup(page: Page, ai = true) {
           sections: [{
             key: 'content',
             fields: [
+              {
+                ...field,
+                key: 'attributi_prodotto',
+                label: 'Specifiche rapide',
+                editorType: 'json',
+                capabilities: {},
+                value: null,
+                shopifyLiveValue: [{ key: 'Diametro vaso', value: 'Vaso da 24 cm, già ben strutturato.' }],
+              },
+
               {
                 ...field,
                 key: 'title',

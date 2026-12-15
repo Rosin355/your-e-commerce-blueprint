@@ -2,7 +2,7 @@ import { MARCO_PDP_FIELDS, attributeRows, isMarcoPdpField } from '../../../supab
 import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
 import { useState } from 'react';
-import { catalogEvidence } from '../lib/marcoWorkspace';
+import { catalogEvidence, productFormat } from '../lib/marcoWorkspace';
 import { callAdminApi } from '../lib/adminApi';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
@@ -161,9 +161,12 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
   const photo=summary?.mainImage || (Array.isArray(urls) ? urls[0] : undefined) ||
     (assetRead && context?.canManageGallery ? gallery.data?.images?.[0]?.url : undefined);
   const formatField=allFields.find(f=>['format','formato'].includes(f.key));
-  const format=knownFormats || (assetRead && context?.canRenameFormats &&
-    [...new Set(formats.data?.variants?.map(v=>v.format).filter(Boolean))].join(' · ')) ||
-    formatField?.value || (shopifyLive.identityVerified && formatField?.shopifyLiveValue);
+  const attributes=allFields.find(f=>f.key==='attributi_prodotto');
+  const format=productFormat([
+    ...(summary?.variants?.map(v=>v.format) ?? []),
+    ...(assetRead && context?.canRenameFormats ? formats.data?.variants?.map(v=>v.format) ?? [] : []),
+  ],formatField?.value ?? (shopifyLive.identityVerified && formatField?.shopifyLiveValue),
+    (shopifyLive.identityVerified && attributes?.shopifyLiveValue) || attributes?.value);
   const unified=!!(simple && context?.canWrite && context.editableFieldKeys?.includes('description') &&
     product.isActive && product.entityType!=='variation' && !technical && !params.has('catalogo') &&
     !params.has('gestione') && !params.has('scheda') && !params.has('revisione') && !params.has('botanica'));

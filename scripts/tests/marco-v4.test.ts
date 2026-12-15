@@ -98,3 +98,12 @@ test('V4 · aggiornare un capitolo conserva introduzione, altri capitoli e righe
     'Famiglia: B',
   ]);
 });
+
+test('V4 · formato con opzione predefinita, fallback strutturato e ambiguità', async () => {
+  const { productFormat } = await import('../../src/adminv2/lib/marcoWorkspace.ts');
+  const rows = [{ key: 'Diametro vaso', value: 'Vaso da 24 cm, già ben strutturato.' }];
+  assert.equal(productFormat(['Default Title'], null, JSON.stringify(rows)), 'Vaso 24 cm');
+  assert.equal(productFormat(['20 cm', '25 cm'], null, rows), '20 cm · 25 cm');
+  assert.equal(productFormat([], null, [...rows, ...rows]), undefined);
+  assert.equal(productFormat([], null, [{ key: 'Altezza adulta', value: '24 cm' }]), undefined);
+});
