@@ -6,7 +6,7 @@
 
 Il titolare ha confermato il percorso Admin → Shopify → PDP per `custom.short_intro` di Woodbridge. **PASS** limitato a questo campo. Restano distinti il collaudo della versione pubblicata e l’accettazione della V4 da parte di Marco. La decisione del 15 dicembre consente ridistribuzioni di funzioni invariate e supera il precedente requisito di isolamento assoluto. Confermato il rischio residuo sul ripristino esatto. Per autorizzazioni, stato e prossimi passi prevale il [verbale V4](ADMIN-V4-AI-PRODUCT-WORKSPACE.md).
 
-La V4 ha sostituito la V3 in produzione con `0c8c8c9`. I cinque file C.2 sono sincronizzati. Il marker della funzione attiva è ancora quello precedente.
+**ADMIN_V4_LIVE · EDGE_C2_LIVE** · La V4 ha sostituito la V3 in produzione con `0c8c8c9`. Il 15 dicembre 2026 alle 12:01:38 UTC Lovable Cloud ha confermato HTTP 200 con `X-Admin-AI-Version: marco-validator-v2-c2-rc1-20261214`. Il rilascio infrastrutturale è completo. Gli impedimenti descritti nel verbale storico sono riferiti alla fase precedente.
 
 Il seguito è il verbale storico della V3 del 14 dicembre.
 

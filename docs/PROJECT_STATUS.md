@@ -1,14 +1,14 @@
 ## 15 dicembre 2026 · Admin Marco V4 in produzione
 
-**ADMIN_V4_LIVE · EDGE_C2_LIVE BLOCCATO · READY_FOR_OPERATIONAL_USE NON CONFERMATO**
+**ADMIN_V4_LIVE · EDGE_C2_LIVE · READY_FOR_OPERATIONAL_USE**
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
 
 Lovable ha pubblicato [`0c8c8c9`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0). Il frontend è identico alla preview approvata `9595698`. Il push ha integrato solo i cinque file Edge di `1216b33`. La cronologia mostra **Pubblicato** e i due domini servono il bundle V4 `index-Cc9HQR3b.js`.
 
-Il runtime `product-admin-ai` restituisce ancora `marco-botanical-e49f512-20261130-zero-budget`. Cloud riporta ultimo aggiornamento dieci giorni fa. Occorre la distribuzione della funzione già sincronizzata e la conferma del marker `marco-validator-v2-c2-rc1-20261214`. Nessuna nuova richiesta a pagamento, generazione Gemini o scrittura Shopify. Limite invariato a 2.000 token.
+Lovable Cloud ha confermato il rilascio di `product-admin-ai` il 15 dicembre 2026 alle 12:01:38 UTC. La risposta HTTP 200 con `X-Admin-AI-Version: marco-validator-v2-c2-rc1-20261214` chiude il precedente blocco del backend. Il rilascio infrastrutturale è completo. L’accettazione finale di Marco resta aperta. Limite di output invariato a 2.000 token.
 
-Il titolare ha verificato personalmente la sincronizzazione Admin → Shopify → PDP della descrizione breve `custom.short_intro` di Woodbridge, SKU `OG_124436-02`. **PASS** limitato a questo campo. Marco ha apprezzato la soluzione AI esistente. L’accettazione formale resta aperta.
+Il titolare ha verificato personalmente la sincronizzazione Admin → Shopify → PDP della descrizione breve `custom.short_intro` di Woodbridge, SKU `OG_124436-02`. **PASS** limitato a questo campo. Marco ha apprezzato la soluzione AI esistente.
 
 Il ramo di sviluppo contiene `59160ef` e `2ae24dc`. Lovable ha acquisito `c0b0f43` e la correzione `9595698347000c359208985acb018c9544e3c602`. Otto file sotto `src/adminv2` rispetto alla produzione `59d7096`. Build e typecheck superati anche con il contratto precedente. Test Node 104/104, Deno 7/7 e Playwright 38/38. Woodbridge verificato nella preview autenticata a 390, 768, 1280 e 1440 px con vaso da 24 cm, nove sezioni e zero overflow orizzontale. Nessuna chiamata Gemini, richiesta a pagamento Lovable o scrittura Shopify.
 

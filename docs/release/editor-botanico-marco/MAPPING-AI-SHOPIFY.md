@@ -4,7 +4,7 @@
 
 **PASS personale dichiarato dal titolare per la sola descrizione breve.** Il 15 dicembre il titolare ha osservato lo stesso nuovo valore nell’Admin, su Shopify e sulla PDP di Woodbridge. ID `295f278c-e74f-4305-a35b-e3f7aa259146`, GID `gid://shopify/Product/15357626253652`, SKU `OG_124436-02`. Nessuna prova di scrittura aggiuntiva. Nessuna estensione del PASS agli altri campi.
 
-La [V4 pubblicata](ADMIN-V4-AI-PRODUCT-WORKSPACE.md) alla revisione `0c8c8c9` mantiene queste destinazioni. La conferma del runtime C.2 resta aperta. Il Publish non ha trasferito dati a Shopify.
+La [V4 pubblicata](ADMIN-V4-AI-PRODUCT-WORKSPACE.md) alla revisione `0c8c8c9` mantiene queste destinazioni. Lovable Cloud ha confermato il backend C.2 il 15 dicembre 2026 alle 12:01:38 UTC. La chiusura infrastrutturale lascia invariati il perimetro del PASS e lo stato di accettazione di Marco. Nessun dato trasferito a Shopify con il rilascio.
 
 ## Come leggere la matrice
 

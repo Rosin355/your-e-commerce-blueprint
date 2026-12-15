@@ -4,7 +4,7 @@
 
 **Apri la V4 in produzione da [Prodotti](https://onlinegarden.it/admin/products) o [Bozze salvate](https://onlinegarden.it/admin/bozze-editoriali).**
 
-**Stato del 15 dicembre**. La nuova interfaccia è pubblicata. Il validatore AI C.2 è ancora in attesa di conferma sul server. Puoi lavorare manualmente sulle bozze. Per utilizzare C.2 attendi la conferma del gestore prima del punto 3.
+**Dal 15 dicembre 2026 la scheda V4 e il validatore C.2 sono attivi in produzione.** Lovable Cloud ha confermato il rilascio tecnico. L’accettazione finale della V4 da parte di Marco resta aperta.
 
 ### Come lavorare sulla scheda
 

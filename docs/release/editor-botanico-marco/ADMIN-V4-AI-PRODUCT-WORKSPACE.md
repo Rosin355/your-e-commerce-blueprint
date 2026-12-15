@@ -7,8 +7,9 @@
 | Componente | Esito | Riscontro |
 |---|---|---|
 | ADMIN_V4_LIVE | Confermato | Lovable mostra **Pubblicato** sulla revisione `0c8c8c9`. Nuovo bundle su entrambi i domini |
-| EDGE_C2_LIVE | Bloccato | Cinque sorgenti sincronizzati. Il runtime espone ancora il marker precedente |
-| READY_FOR_OPERATIONAL_USE | Non confermato | Manca la distribuzione effettiva di C.2 |
+| EDGE_C2_LIVE | Confermato | Lovable Cloud ha confermato il marker C.2 su `product-admin-ai` il 15 dicembre 2026 alle 12:01:38 UTC |
+| READY_FOR_OPERATIONAL_USE | Confermato sul piano infrastrutturale | Frontend V4 e backend C.2 in produzione sulla stessa revisione |
+| PENDING_CLIENT_ACCEPTANCE | Aperto | Accettazione finale di Marco ancora da acquisire. SAL 57,75% |
 | AI su singolo campo e scheda completa | Interfaccia pubblicata | Prove offline su 20 campi botanici e 4 SEO per la scheda completa. Nessuna generazione reale durante il rilascio |
 | Mappatura Shopify | Interfaccia pubblicata | Il PASS del titolare riguarda solo `custom.short_intro` nella versione precedente |
 
@@ -48,9 +49,9 @@ Il salvataggio botanico usa `marco_save` con versione attesa. Revisione e stato 
 
 ## Backend e consumi
 
-Il 15 dicembre dopo il Publish la richiesta `OPTIONS` a `product-admin-ai` ha restituito HTTP 200 con `X-Admin-AI-Version: marco-botanical-e49f512-20261130-zero-budget` anche senza cache. Il [monitor Cloud](https://lovable.dev/projects/95cad199-55fd-4870-9d5c-a2653edf88f5?view=more&subview=edge-functions) indica **Active** e ultimo aggiornamento dieci giorni fa. Il marker osservato non attesta C.2, né consente di dedurre modello, prompt o override. La causa interna della mancata distribuzione automatica non è visibile.
+**Conferma di Lovable Cloud del 15 dicembre 2026, ore 12:01:38 UTC**. La funzione `product-admin-ai` della revisione `0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0` ha restituito HTTP 200 con `X-Admin-AI-Version: marco-validator-v2-c2-rc1-20261214`. Il rilascio infrastrutturale è completo. La conferma riguarda la versione distribuita. L’accettazione finale di Marco resta separata.
 
-**Azione residua per il gestore Cloud**. Distribuire `product-admin-ai` dai sorgenti sincronizzati `0c8c8c9`, mantenendo le configurazioni, quindi verificare con `OPTIONS` che `X-Admin-AI-Version` restituisca `marco-validator-v2-c2-rc1-20261214`. Il pannello [Edge functions](https://docs.lovable.dev/features/edge-functions) consente il monitoraggio. Nella sessione disponibile manca un comando di deploy manuale della funzione. Nessun nuovo Publish richiesto.
+**Cronologia del 15 dicembre**. Nella verifica precedente delle 11:29:06 UTC, dopo il Publish, `OPTIONS` restituiva ancora HTTP 200 con `X-Admin-AI-Version: marco-botanical-e49f512-20261130-zero-budget` anche senza cache. Il [monitor Cloud](https://lovable.dev/projects/95cad199-55fd-4870-9d5c-a2653edf88f5?view=more&subview=edge-functions) indicava la funzione attiva con ultimo aggiornamento dieci giorni prima. Il blocco è stato chiuso con la successiva conferma di C.2.
 
 Limite di output invariato a 2.000 token. Stima precedente per 24 chiavi di circa 1.158 token nel caso ordinario e 2.175 nel caso esteso, con possibile troncamento. Restano i controlli sulle risposte incomplete senza ripetizioni automatiche. Nessuna generazione Gemini, richiesta a pagamento all’agente Lovable o scrittura Shopify durante il rilascio.
 

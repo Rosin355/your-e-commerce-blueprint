@@ -1,6 +1,6 @@
 ## 15 dicembre 2026 · Scheda prodotto unificata V4
 
-**ADMIN_V4_LIVE** · Lovable ha pubblicato `0c8c8c9`. Il frontend è identico alla preview approvata `9595698`. Il bundle pubblico è `index-Cc9HQR3b.js`. La distribuzione del validatore C.2 resta da confermare separatamente.
+**ADMIN_V4_LIVE · EDGE_C2_LIVE** · Lovable ha pubblicato `0c8c8c9`. Il frontend è identico alla preview approvata `9595698`. Il bundle pubblico è `index-Cc9HQR3b.js`. La conferma di Lovable Cloud del 15 dicembre 2026 alle 12:01:38 UTC completa il rilascio infrastrutturale di C.2. L’interfaccia resta invariata.
 
 La [scheda prodotto](https://onlinegarden.it/admin/products) presenta foto e identità, un’azione AI principale, la barra delle azioni in alto durante lo scorrimento e nove sezioni richiudibili. Font, colori, pulsanti e icone della libreria Admin sono rimasti quelli esistenti. La selezione delle proposte è esplicita, distinta dalla selezione per Shopify. L’editor V3 rimane accessibile dai collegamenti precedenti.
 
