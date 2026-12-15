@@ -32,3 +32,22 @@
 | Approvazione tecnica | Pin API/SSR/prerender/indice | Compatibilità completa e ADR costi/complessità/rollback; nessuna infrastruttura introdotta in questa fase. |
 
 **READY FOR PR locale ≠ pronto al lancio.** Nessun push, merge, PR, deploy o servizio live modificato. I gate precedenti rimangono aperti dove richiedono staging/decisioni del referente.
+
+## 15 dicembre 2026 — Backlog post Admin V4 (da pianificare, non autorizzato per implementazione)
+
+Richiesta del titolare: conservare traccia delle due attività per una fase successiva. Non sono stati eseguiti interventi applicativi. Nessuna variazione al SAL ufficiale.
+
+### OG-TODO-01 — Filtro Colore nel catalogo e selezione manuale Admin
+
+- Rimuovere dalla UI pubblica del catalogo la faccetta **Formato**, oggi composta da combinazioni di diametro vaso e altezza pianta; non rimuovere i dati commerciali, le opzioni delle varianti o il formato dalla PDP e dall’Admin.
+- Introdurre la faccetta **Colore** con pallini cromatici e nomi leggibili/accessibili, selezionabili anche da tastiera; supportare più colori ove appropriato. La scelta del cliente deve filtrare i prodotti effettivi del catalogo, con conteggi coerenti e compatibilità con gli altri filtri.
+- Nell’Admin prodotto consentire a Marco di assegnare manualmente uno o più colori da una palette predefinita tramite pallini. Chiarire prima dell’implementazione se la classificazione riguarda il fiore, il fogliame o entrambi; non confondere l’attributo editoriale con una variante commerciale acquistabile.
+- Proposta tecnica da verificare: riutilizzare eventuali metafield strutturati esistenti, definire una tassonomia stabile dei colori (valori normalizzati), mapping Admin → Shopify → catalogo e modalità di compilazione dei prodotti già presenti. Nessuna assegnazione AI automatica richiesta. Nessuna migrazione o scrittura autorizzata ora.
+- Criterio di accettazione futuro: un colore salvato e sincronizzato esplicitamente dall’Admin rende reperibile il prodotto mediante il filtro pubblico corrispondente; gli articoli non classificati restano accessibili senza filtro. Preservare SKU, prezzo, inventario, varianti, PDP e comportamento degli altri filtri.
+
+### OG-TODO-02 — Revisione tecnica e refactoring generale
+
+- Pianificare una revisione sistematica del codice dopo la fase Admin V4: individuare difetti, vulnerabilità, duplicazioni, codice obsoleto, complessità e opportunità di miglioramento, senza presupporre che esistano falle già accertate.
+- Ambiti proposti: React/TypeScript e componenti UI, catalogo/filtri e performance, Edge/API e contratti dati, autorizzazioni Admin, RLS e gestione segreti, sincronizzazione Shopify e idempotenza, AI/consumi, accessibilità e responsive, dipendenze, test e CI.
+- Prima produrre inventario e piano prioritizzato per rischio, impatto e costo; poi refactoring incrementale in commit separati con regressioni e rollback. Preservare le funzionalità live e il workflow approvato. Nessuna riscrittura indiscriminata.
+- Stato di entrambe le attività: **TODO / DEFERRED**, da avviare solo su richiesta esplicita. Nessun audit, deploy, Publish, migrazione, generazione AI o modifica Shopify nell’ambito di questa registrazione.
