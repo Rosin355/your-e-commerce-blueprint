@@ -2,6 +2,12 @@
 
 14 dicembre 2026 · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%
 
+## Aggiornamento del 15 dicembre 2026
+
+Il titolare ha confermato il percorso Admin → Shopify → PDP per `custom.short_intro` di Woodbridge. **PASS** limitato a questo campo. Restano distinti il collaudo della versione pubblicata e l’accettazione della V4 da parte di Marco. La decisione del 15 dicembre consente ridistribuzioni di funzioni invariate e supera il precedente requisito di isolamento assoluto. Confermato il rischio residuo sul ripristino esatto. Per autorizzazioni, stato e prossimi passi prevale il [verbale V4](ADMIN-V4-AI-PRODUCT-WORKSPACE.md).
+
+Il seguito è il verbale storico della V3 del 14 dicembre.
+
 ## Rilascio operativo · 14 dicembre 2026
 
 **ADMIN_V3_LIVE · EDGE_C2_DEPLOYED — BLOCKED · READY_FOR_SHOPIFY_UAT — BLOCKED**

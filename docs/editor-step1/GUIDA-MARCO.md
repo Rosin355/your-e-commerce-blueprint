@@ -1,5 +1,30 @@
 # Marco · Come preparare una scheda botanica
 
+## Scheda prodotto V4 · 15 dicembre 2026
+
+**Disponibile nella [preview riservata](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products). La produzione resta alla V3 fino al Publish.**
+
+### Come lavorare sulla scheda
+
+1. Apri **Prodotti** o **Bozze salvate**. Controlla foto, nome e SKU. Se trovi due piante simili, scegli quella collegata al prodotto esistente.
+2. In **Nome, appunti e fonti** controlla il nome botanico e la cultivar. Seleziona i dati del catalogo che hai verificato e scegli **Conferma e aggiungi agli appunti**. Integra i fatti del vivaio. Rileggi gli appunti prima di chiedere il testo.
+3. Per tutta la scheda scegli **Migliora tutta la scheda con AI**. Per un solo testo scegli **Migliora con AI** sulla riga. Se la sezione contiene più voci, indica il campo. Ogni generazione confermata consuma quota. Se fallisce, leggi il messaggio prima di decidere come procedere.
+4. Apri una sezione. Confronta il testo con le fonti, correggilo e scegli **Accetta campo** o **Rifiuta proposta**. Puoi selezionare più testi con riscontro e accettarli insieme. Per i dati incerti usa il controllo individuale. Chiudi le proposte vuote e lascia vuoto ciò che non puoi confermare. Imposta i mesi manualmente.
+5. Premi **Salva bozza** per conservare i testi accettati e le modifiche della scheda. Le proposte aperte restano solo nella sessione. In **Storico e dettagli della revisione** puoi recuperare una copia precedente. Salvala soltanto se desideri una nuova revisione.
+6. Dopo il controllo dei testi e degli avvisi scegli **Segna come revisionata**, poi **Pronta per sincronizzazione**. Apri i campi che vuoi trasferire e scegli **Prepara questo campo**. In **Rivedi modifiche** controlla la differenza e conferma il salvataggio interno.
+7. Premi **Aggiorna Shopify**. Verifica prodotto, valore attuale e nuovo valore. Spunta soltanto i campi da inviare. Nessuna casella è preselezionata. **Conferma invio dei campi selezionati** aggiorna il negozio e può modificare immediatamente ciò che vedono i clienti.
+8. Leggi la ricevuta e verifica la pagina del prodotto. Se la ricevuta manca, lo storico è cambiato o compare un errore, rileggi il prodotto prima di qualsiasi altro invio.
+
+**Per una semplice correzione senza AI** apri la sezione e scegli **Valori del catalogo e modifica diretta**. **Salva modifiche** registra il valore nel catalogo interno. La bozza botanica ha uno storico separato. Per inviare il valore approvato segui i punti 7 e 8.
+
+**Woodbridge** · Per il vaso da 24 cm verifica lo SKU `OG_124436-02`. La scheda [in preview](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146) ammette l’importazione facoltativa del [file originale di 19 righe](../release/editor-botanico-marco/c2/appunti-woodbridge.txt). L’importazione sostituisce gli appunti della copia di lavoro dopo conferma. La versione estesa da 29 righe resta esclusa. Il titolare ha già verificato la descrizione breve sul negozio e sulla pagina pubblica il 15 dicembre.
+
+[Funzioni disponibili e schermate](../release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md) · [Destinazioni dei campi](../release/editor-botanico-marco/MAPPING-AI-SHOPIFY.md)
+
+---
+
+Le istruzioni successive descrivono le versioni precedenti. Il collaudo della descrizione breve del 15 dicembre e le decisioni di rilascio V4 prevalgono sui precedenti stati di attesa.
+
 ## Collaudo del titolare nell’Admin pubblico · 14 dicembre 2026
 
 **Frontend V3 online · Prova Gemini C.2 sospesa · Sincronizzazione Shopify da eseguire personalmente**

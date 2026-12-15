@@ -1,3 +1,11 @@
+## 15 dicembre 2026 · Scheda prodotto unificata V4
+
+La preview `9595698` presenta foto e identità, un’azione AI principale, la barra delle azioni in alto durante lo scorrimento e nove sezioni richiudibili. Font, colori, pulsanti e icone della libreria Admin sono rimasti quelli esistenti. La selezione delle proposte è esplicita, distinta dalla selezione per Shopify. L’editor V3 rimane accessibile dai collegamenti precedenti.
+
+Verifiche locali a 390, 768, 1280 e 1440 px, tastiera e contenimento orizzontale. In preview autenticata controllati archivio, SKU, foto, stato e storico. Confermati in preview il diametro strutturato nelle fonti, «Vaso 24 cm» accanto allo SKU, nove sezioni e zero pixel di sforamento alle quattro larghezze. Il titolare ha confermato il percorso reale della descrizione breve il 15 dicembre. Nessuna accettazione formale di Marco per V4.
+
+[Schermate e stato del rilascio](../release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md) · [Guida operativa](GUIDA-MARCO.md)
+
 ## 14 dicembre 2026 · Admin V3 in produzione
 
 **ADMIN_V3_LIVE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
