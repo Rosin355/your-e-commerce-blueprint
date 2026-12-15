@@ -4,6 +4,8 @@
 
 **PASS personale dichiarato dal titolare per la sola descrizione breve.** Il 15 dicembre il titolare ha osservato lo stesso nuovo valore nell’Admin, su Shopify e sulla PDP di Woodbridge. ID `295f278c-e74f-4305-a35b-e3f7aa259146`, GID `gid://shopify/Product/15357626253652`, SKU `OG_124436-02`. Nessuna prova di scrittura aggiuntiva. Nessuna estensione del PASS agli altri campi.
 
+La [V4 pubblicata](ADMIN-V4-AI-PRODUCT-WORKSPACE.md) alla revisione `0c8c8c9` mantiene queste destinazioni. La conferma del runtime C.2 resta aperta. Il Publish non ha trasferito dati a Shopify.
+
 ## Come leggere la matrice
 
 **GENERABILE** identifica una proposta del contratto botanico, sempre privata fino a revisione. **DERIVABILE** identifica una proiezione deterministica di testi approvati. **MANUALE** richiede intervento editoriale. **PROTETTO** è escluso dalle modifiche AI. **NON SUPPORTATO** indica l’assenza di un campo autonomo nel contratto o di una destinazione scrivibile. Una voce generabile può alimentare un capitolo della descrizione estesa. Non implica un metafield autonomo o un permesso attivo.

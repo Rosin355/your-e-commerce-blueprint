@@ -2,7 +2,9 @@
 
 ## Scheda prodotto V4 · 15 dicembre 2026
 
-**Disponibile nella [preview riservata](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products). La produzione resta alla V3 fino al Publish.**
+**Apri la V4 in produzione da [Prodotti](https://onlinegarden.it/admin/products) o [Bozze salvate](https://onlinegarden.it/admin/bozze-editoriali).**
+
+**Stato del 15 dicembre**. La nuova interfaccia è pubblicata. Il validatore AI C.2 è ancora in attesa di conferma sul server. Puoi lavorare manualmente sulle bozze. Per utilizzare C.2 attendi la conferma del gestore prima del punto 3.
 
 ### Come lavorare sulla scheda
 
@@ -17,7 +19,7 @@
 
 **Per una semplice correzione senza AI** apri la sezione e scegli **Valori del catalogo e modifica diretta**. **Salva modifiche** registra il valore nel catalogo interno. La bozza botanica ha uno storico separato. Per inviare il valore approvato segui i punti 7 e 8.
 
-**Woodbridge** · Per il vaso da 24 cm verifica lo SKU `OG_124436-02`. La scheda [in preview](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146) ammette l’importazione facoltativa del [file originale di 19 righe](../release/editor-botanico-marco/c2/appunti-woodbridge.txt). L’importazione sostituisce gli appunti della copia di lavoro dopo conferma. La versione estesa da 29 righe resta esclusa. Il titolare ha già verificato la descrizione breve sul negozio e sulla pagina pubblica il 15 dicembre.
+**Woodbridge** · Per il vaso da 24 cm verifica lo SKU `OG_124436-02`. La scheda [in produzione](https://onlinegarden.it/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146) ammette l’importazione facoltativa del [file originale di 19 righe](../release/editor-botanico-marco/c2/appunti-woodbridge.txt). L’importazione sostituisce gli appunti della copia di lavoro dopo conferma. La versione estesa da 29 righe resta esclusa. Il titolare ha già verificato la descrizione breve sul negozio e sulla pagina pubblica il 15 dicembre.
 
 [Funzioni disponibili e schermate](../release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md) · [Destinazioni dei campi](../release/editor-botanico-marco/MAPPING-AI-SHOPIFY.md)
 

@@ -4,21 +4,22 @@
 
 ## Stato di rilascio
 
-| Stato | Implementato | Prove offline | Distribuzione | Operatività osservata |
-|---|---|---|---|---|
-| ADMIN_V4_UX_READY | Sì | PASS | Preview | Apertura autenticata, archivio, storico e fonti visibili |
-| AI_SINGLE_FIELD_OPERATIONAL | Sì, 20 campi botanici | PASS | Interfaccia in preview | Non attestata con una generazione reale |
-| AI_FULL_SHEET_ENABLED | Sì, 20 voci e 4 SEO | PASS | Interfaccia in preview | Pulsante abilitato sulla scheda reale, nessun invio al modello |
-| AI_SHOPIFY_MAPPING_READY | Sì, entro le destinazioni ammesse | PASS | Preview | PASS del titolare solo su `custom.short_intro` nella versione pubblicata |
-| EDGE_C2_LIVE | RC1 disponibile | PASS | BLOCKED | Marker precedente |
-| ADMIN_V4_LIVE | Sì | PASS | BLOCKED | Produzione V3 |
+| Componente | Esito | Riscontro |
+|---|---|---|
+| ADMIN_V4_LIVE | Confermato | Lovable mostra **Pubblicato** sulla revisione `0c8c8c9`. Nuovo bundle su entrambi i domini |
+| EDGE_C2_LIVE | Bloccato | Cinque sorgenti sincronizzati. Il runtime espone ancora il marker precedente |
+| READY_FOR_OPERATIONAL_USE | Non confermato | Manca la distribuzione effettiva di C.2 |
+| AI su singolo campo e scheda completa | Interfaccia pubblicata | Prove offline su 20 campi botanici e 4 SEO per la scheda completa. Nessuna generazione reale durante il rilascio |
+| Mappatura Shopify | Interfaccia pubblicata | Il PASS del titolare riguarda solo `custom.short_intro` nella versione precedente |
 
 ## Versioni e perimetro
 
 - GitHub `codex/ripresa-admin-marco-20261214` dalla base `6bd7947cf5f8af589372d5a89139cb6e3b09f479`. Implementazione `59160efa719c7394cac53f6c2101b35c70bec23b`, correzione formato `2ae24dc59bec15e49f12dc4d8f76edcb5717f09d`.
 - [Lovable](https://lovable.dev/projects/95cad199-55fd-4870-9d5c-a2653edf88f5) su `codex/navbar-categorie-footer`. Integrazione selettiva `c0b0f434d6cf10c280f742f870f94161345c8d98` e correzione `9595698347000c359208985acb018c9544e3c602`. Verifiche Git e Lovable sul delta, otto file Admin. Albero `src/adminv2` identico al candidato. Test e documenti sul ramo di sviluppo.
-- Ultima pubblicazione confermata `59d7096d7ea13cc4195a3e6b2246fc446eb5779e`, deployment V3 `e565535c-5373-5a57-88fc-456a32f6eada`. Bundle `index-QGcQKjn_.js` osservato sul dominio pubblico e su Lovable. Nessun deployment ID V4. L’indicatore di progetto già pubblicato si riferisce anche alla V3.
-- Nessun delta su storefront, account clienti, pagamenti, autenticazione, configurazioni o funzioni nel branch collegato. Nessuna modifica a DNS, database, grant, ruoli, JWT, RLS, quote, checkout o segreti.
+- Dopo l’autorizzazione esplicita, alle 12:20:59 italiane risultavano zero generazioni aperte o attive. Il push diretto ha prodotto [`0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0). Lovable ha acquisito la stessa revisione con stato `completed`. Prima del Publish sono stati confrontati i delta Git e Lovable rispetto a `9595698`. I soli cinque file modificati coincidono con il [pacchetto C.2](ADMIN-UX-AI-V3.md#pacchetto-edge-e-ripristino) di `1216b338ec00950968b24d63b9c0ca40672edefd`.
+- Sotto `supabase/functions/` sono cambiati `_shared/admin-ai-evidence.ts`, `_shared/marco-sheet.ts`, `product-admin-ai/index.ts`, `product-admin-ai/marco-sheet.ts` e `product-admin-ai/marco-workspace.ts`. Nessun altro delta. Gli alberi Git `src` e `public` coincidono con la V4 approvata, rispettivamente `65f6347120168f444cb9fedac40b058a41a41ac2` e `33aa54e6a0394b7e9da6494e64e032fb88892b10`. Configurazioni e lock invariati.
+- Un solo Publish, deployment `9928b4ce-1914-5e83-bd77-715fbfaba106`. La cronologia Lovable mostra **Pubblicato** per «Integra i cinque file di product-admin-ai C.2 RC1 preservando Admin V4» del 15 dicembre alle 12:21. [Online Garden](https://onlinegarden.it) e [dominio Lovable](https://ecom-blueprint-gen.lovable.app) servono `index-Cc9HQR3b.js` con `ProductDetailPage-DEbk53Ku.js` e `admin-operational-core-Cv5pv_UH.js`. Rilevate su entrambi le diciture «Migliora tutta la scheda con AI» e «Chiudi proposte vuote». Il precedente bundle V3 era `index-QGcQKjn_.js`.
+- Nessun intervento su database, segreti, autenticazione, ruoli, grant, RLS, quote, DNS, checkout o configurazione Shopify. Nessuna ripetizione del collaudo manuale.
 
 ## Uso e confini dei dati
 
@@ -47,15 +48,15 @@ Il salvataggio botanico usa `marco_save` con versione attesa. Revisione e stato 
 
 ## Backend e consumi
 
-Candidato C.2 `1216b338ec00950968b24d63b9c0ca40672edefd`, verificati 38 moduli, lock e configurazione del [pacchetto](ADMIN-UX-AI-V3.md#pacchetto-edge-e-ripristino). Attesi `MARCO_EDITOR_PROMPT=C`, `google/gemini-3-flash-preview`, marker `marco-validator-v2-c2-rc1-20261214`. OPTIONS ha restituito HTTP 200 con `marco-botanical-e49f512-20261130-zero-budget`. Il marker osservato non identifica univocamente prompt, modello o configurazione UAT. Nessuna attestazione di C.2 in esercizio.
+Il 15 dicembre dopo il Publish la richiesta `OPTIONS` a `product-admin-ai` ha restituito HTTP 200 con `X-Admin-AI-Version: marco-botanical-e49f512-20261130-zero-budget` anche senza cache. Il [monitor Cloud](https://lovable.dev/projects/95cad199-55fd-4870-9d5c-a2653edf88f5?view=more&subview=edge-functions) indica **Active** e ultimo aggiornamento dieci giorni fa. Il marker osservato non attesta C.2, né consente di dedurre modello, prompt o override. La causa interna della mancata distribuzione automatica non è visibile.
 
-Il test dimensionale per 24 chiavi stima circa 1.158 token nel caso ordinario e 2.175 nel caso esteso. Il limite operativo resta 2.000. Una proposta di 2.500 token coprirebbe il caso esteso con margine, subordinata a decisione esplicita e valutazione delle quote. Costo incrementale non determinabile con i dati disponibili. Conservati il controllo del troncamento e il rifiuto delle risposte incomplete senza retry. Nessuna generazione Gemini, nessun credito di sviluppo per messaggi all’agente Lovable e nessuna scrittura Shopify in questa attività.
+**Azione residua per il gestore Cloud**. Distribuire `product-admin-ai` dai sorgenti sincronizzati `0c8c8c9`, mantenendo le configurazioni, quindi verificare con `OPTIONS` che `X-Admin-AI-Version` restituisca `marco-validator-v2-c2-rc1-20261214`. Il pannello [Edge functions](https://docs.lovable.dev/features/edge-functions) consente il monitoraggio. Nella sessione disponibile manca un comando di deploy manuale della funzione. Nessun nuovo Publish richiesto.
 
-## Impedimenti e ripristino
+Limite di output invariato a 2.000 token. Stima precedente per 24 chiavi di circa 1.158 token nel caso ordinario e 2.175 nel caso esteso, con possibile troncamento. Restano i controlli sulle risposte incomplete senza ripetizioni automatiche. Nessuna generazione Gemini, richiesta a pagamento all’agente Lovable o scrittura Shopify durante il rilascio.
 
-Il titolare consente il normale rilascio GitHub/Lovable anche se la piattaforma ridistribuisce funzioni invariate, con codice e configurazioni preservati. Accetta il rischio residuo sul backup Edge. Ripristino esatto non verificato. Nessuna nuova esportazione, richiesta al supporto o richiesta a pagamento.
+## Ripristino
 
-1. La revisione automatica ha respinto il push dei cinque sorgenti Edge perché l’autorizzazione riconosciuta copriva la precedente richiesta Lovable e non il push capace di attivare deploy automatici. Occorre la conferma esplicita per applicare esclusivamente il [delta RC1](ADMIN-UX-AI-V3.md#pacchetto-edge-e-ripristino) al ramo collegato. Prima del push ricontrollare la HEAD e l’assenza di generazioni in corso. Verificare poi marker e `editorRuntime` senza eseguire generazioni.
-2. La revisione automatica ha respinto il Publish per il suo impatto sull’hosting di produzione. Occorre autorizzare il Publish Lovable della revisione V4 comprensiva del formato. In alternativa il titolare può usare **Publish** nel progetto sulla revisione indicata e attendere lo stato pubblicato. Nessun tentativo di aggirare i rifiuti.
+Il titolare ha autorizzato il normale automatismo GitHub/Lovable anche in caso di ridistribuzione di funzioni invariate e ha accettato il rischio residuo sul bundle Edge precedente. Un ripristino esatto del runtime non è garantito.
 
-Per annullare la preview dopo autorizzazione rileggere la HEAD e invertire solo i due commit frontend, prima `9595698` poi `c0b0f43`. Conservare le eventuali modifiche successive. Controllare il delta rispetto a `59d7096` prima di pubblicare. Nessun rollback necessario in produzione in questa fase. Nessun ripristino dati.
+- Frontend precedente V3 `59d7096d7ea13cc4195a3e6b2246fc446eb5779e`, deployment `e565535c-5373-5a57-88fc-456a32f6eada`. Solo su autorizzazione, rileggere la HEAD e invertire selettivamente `9595698` e poi `c0b0f43`, conservando il backend e gli eventuali aggiornamenti successivi. Controllare il delta prima del Publish.
+- Per ritirare i soli sorgenti Edge, previa autorizzazione invertire esclusivamente il delta dei cinque file di `0c8c8c9` rispetto a `9595698`. Verificare sempre il marker del runtime dopo l’eventuale ridistribuzione. Nessun ripristino eseguito.

@@ -1,14 +1,18 @@
-## 15 dicembre 2026 · Admin Marco V4 in preview
+## 15 dicembre 2026 · Admin Marco V4 in produzione
 
-**ADMIN_V4_UX_READY · ADMIN_V4_LIVE BLOCKED · EDGE_C2_LIVE BLOCKED**
+**ADMIN_V4_LIVE · EDGE_C2_LIVE BLOCCATO · READY_FOR_OPERATIONAL_USE NON CONFERMATO**
 
 **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
+
+Lovable ha pubblicato [`0c8c8c9`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0). Il frontend è identico alla preview approvata `9595698`. Il push ha integrato solo i cinque file Edge di `1216b33`. La cronologia mostra **Pubblicato** e i due domini servono il bundle V4 `index-Cc9HQR3b.js`.
+
+Il runtime `product-admin-ai` restituisce ancora `marco-botanical-e49f512-20261130-zero-budget`. Cloud riporta ultimo aggiornamento dieci giorni fa. Occorre la distribuzione della funzione già sincronizzata e la conferma del marker `marco-validator-v2-c2-rc1-20261214`. Nessuna nuova richiesta a pagamento, generazione Gemini o scrittura Shopify. Limite invariato a 2.000 token.
 
 Il titolare ha verificato personalmente la sincronizzazione Admin → Shopify → PDP della descrizione breve `custom.short_intro` di Woodbridge, SKU `OG_124436-02`. **PASS** limitato a questo campo. Marco ha apprezzato la soluzione AI esistente. L’accettazione formale resta aperta.
 
 Il ramo di sviluppo contiene `59160ef` e `2ae24dc`. Lovable ha acquisito `c0b0f43` e la correzione `9595698347000c359208985acb018c9544e3c602`. Otto file sotto `src/adminv2` rispetto alla produzione `59d7096`. Build e typecheck superati anche con il contratto precedente. Test Node 104/104, Deno 7/7 e Playwright 38/38. Woodbridge verificato nella preview autenticata a 390, 768, 1280 e 1440 px con vaso da 24 cm, nove sezioni e zero overflow orizzontale. Nessuna chiamata Gemini, richiesta a pagamento Lovable o scrittura Shopify.
 
-La revisione automatica ha respinto il push dei cinque sorgenti Edge e il Publish del frontend. Il titolare consente le ridistribuzioni di funzioni invariate e accetta il rischio sul ripristino esatto. Nessun ulteriore export o contatto con il supporto. C.2 resta candidato, produzione V3. [Verbale V4](release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md) · [Guida](editor-step1/GUIDA-MARCO.md) · [Matrice](release/editor-botanico-marco/MAPPING-AI-SHOPIFY.md)
+[Verbale V4](release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md) · [Guida](editor-step1/GUIDA-MARCO.md) · [Matrice](release/editor-botanico-marco/MAPPING-AI-SHOPIFY.md)
 
 ## 14 dicembre 2026 · Rilascio pubblico Admin Marco V3
 
