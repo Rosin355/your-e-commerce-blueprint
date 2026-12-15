@@ -225,3 +225,19 @@ export function combineDestination(key: string, current: unknown, proposed: unkn
   }
   return proposed;
 }
+
+// Read only structured commercial fields. Never infer a pot from a product name.
+export function productFormat(options: unknown[], explicit: unknown, attributes: unknown) {
+  const valid = (value: unknown): value is string =>
+    typeof value === 'string' && !!value.trim() && !/^default title$/i.test(value.trim());
+  const variants = [...new Set(options.filter(valid).map((v) => v.trim()))];
+  if (variants.length) return variants.join(' · ');
+  if (valid(explicit)) return explicit.trim();
+  const pots = attributeRows(attributes)?.filter((row) =>
+    /^(diametro (del )?vaso|vaso|formato|misura vaso)$/i.test(row.key.trim()) && valid(row.value)
+  );
+  if (pots?.length !== 1) return undefined;
+  const pot = pots[0], text = pot.value.trim();
+  const diameter = /^(?:vaso\s*(?:da\s*)?)?(?:[Øø]\s*)?(\d{1,3}(?:[.,]\d+)?\s*cm)(?:\s*[,.;]|$)/i.exec(text);
+  return diameter && /vaso/i.test(pot.key + ' ' + text) ? 'Vaso ' + diameter[1] : text;
+}
