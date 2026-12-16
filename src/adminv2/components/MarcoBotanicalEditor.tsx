@@ -1,6 +1,6 @@
 import { sameValue } from '../lib/marcoSync';
 import MarcoProductWorkspace, { type WorkspaceCatalog } from './MarcoProductWorkspace';
-import { acceptFields } from '../lib/marcoWorkspace';
+import { acceptFields, commercialName } from '../lib/marcoWorkspace';
 import MarcoFieldReview, { fieldLabel, keywordError, type Decisions, type Filter, type FieldProposal, type Proposals } from './MarcoFieldReview';
 import { notifyOperation } from '../lib/operationFeedback';
 import { toast } from '@/components/ssntl/toast';
@@ -67,6 +67,8 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const [runtime,setRuntime]=useState<OpenResult['editorRuntime']>();
   const [trial, setTrial] = useState<Generated>();
   const savedDocument=useRef(doc);
+  const [structuredName,setStructuredName] = useState('');
+  const [aiError,setAiError] = useState(false);
   const [pending, setPending] = useState<Proposals>({});
   const [decisions, setDecisions] = useState<Decisions>({});
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -103,7 +105,10 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       setRuntime(res.editorRuntime);
       setOriginal(notes);
       setHistory(res.history);
-      savedDocument.current=res.row?.document ?? emptyMarcoDocument(res.botanicalName || workspace?.sources.find(s=>s.key==='nome_botanico')?.text || (workspace ? '' : title), workspace ? '' : notes);
+      const botanical = res.botanicalName || workspace?.sources.find(s=>s.key==='nome_botanico')?.text || '';
+      const initialName = workspace && commercialName(botanical) ? '' : botanical;
+      setStructuredName(initialName);
+      savedDocument.current=res.row?.document ?? emptyMarcoDocument(initialName || (workspace ? '' : title), workspace ? '' : notes);
       setDoc(savedDocument.current);
       setVersion(res.row?.revision ?? 0);
       setState(res.row?.state ?? 'incomplete');
@@ -152,7 +157,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   }, [unified, operating, exitWarning]);
   function change(next: MarcoDocument, restoring = false) {
     if (next.botanicalName !== doc.botanicalName || next.name !== doc.name || next.notes !== doc.notes) {
-      if (!restoring && hasPending && !window.confirm('Cambiare le fonti scarta le proposte aperte. Continuare?')) return;
+      if (!restoring && hasPending && !window.confirm('Cambiare le fonti scarta le proposte aperte. Continuare?')) return false;
       resetSession();
     }
     if (!restoring && next.sourceWarningResolutions?.length && (next.texts !== doc.texts ||
@@ -164,11 +169,13 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     setDoc(next);
     setMessage('');
     setError('');
+    return true;
   }
   async function perform(kind: string, fn: () => Promise<void>) {
     if (running.current) return;
     running.current = true;
     setBusy(kind);
+    setAiError(kind==='generation' || marcoHeadings.some(key=>key===kind));
     setMessage('');
     setError('');
     try {
@@ -183,9 +190,9 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   function generate(target?: MarcoHeading) {
     if (running.current || !canAi) return;
     if (target && !window.confirm(workspace
-      ? 'Confermi gli appunti per '+target+'? Verrà sostituita solo la proposta di questo campo con una richiesta AI a consumo.'
+      ? 'Migliorare '+target+'? Verrà sostituita solo la proposta di questo campo con una richiesta AI a consumo.'
       : 'Rigenerare questo campo con Gemini? La richiesta consuma quota AI.')) return;
-    if (workspace && !target && !Object.keys(pending).length && !window.confirm('Confermi il nome e gli appunti per questa pianta? Una richiesta AI a consumo, senza salvare né inviare a Shopify.')) return;
+    if (workspace && !target && !Object.keys(pending).length && !window.confirm('Generare le proposte per tutta la scheda? Una richiesta AI a consumo, senza salvare né inviare a Shopify.')) return;
     if (!target && Object.keys(pending).length && !window.confirm('Sostituire le proposte ancora da valutare? La richiesta consuma quota AI.')) return;
     const generationScope = scope.current;
     void perform(target ?? 'generation', async () => {
@@ -347,7 +354,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         setMessage('');
         setError('');
       }}
-      dirty={dirty} error={error} message={message} warnings={globalWarnings}
+      dirty={dirty} error={error} message={message} warnings={globalWarnings} structuredName={structuredName} aiError={aiError}
       pending={pending} decisions={decisions} change={change} generate={generate} save={save} restore={restore}
       canAi={canAi && runtime?.prompt!=='UAT'} prompt={promptRevision ?? runtime?.prompt}
       discardBlanks={keys=>setPending(prev=>{

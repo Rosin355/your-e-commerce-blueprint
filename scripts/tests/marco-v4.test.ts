@@ -12,7 +12,7 @@ import {
   catalogEvidence,
   combineDestination,
   editorialGroups,
-  sourceNotes,
+  sourceNotes, recordedSourcesCurrent, commercialName, titleSuggestion,
 } from '../../src/adminv2/lib/marcoWorkspace.ts';
 import { marcoSyncItems } from '../../src/adminv2/lib/marcoSync.ts';
 import type { AdminContext, AdminField } from '../../src/adminv2/lib/adminApi';
@@ -172,4 +172,41 @@ test('V4 · il primo valore richiede versione zero esplicita, grant e baseline',
   field.expectedUpdateVersion=0;
   assert.equal(plan()[0].change.version,0);
   assert.equal(plan()[0].change.hash,'baseline');
+});
+
+test('Preparazione · suggerimento prudente, senza il formato commerciale',()=>{
+  assert.equal(titleSuggestion('Hydrangea Paniculata Mega Mindy - Ortensia'),"Hydrangea paniculata 'Mega Mindy'");
+  for(const name of ['Mix di rose','Hydrangea Paniculata - Ibisco','Offerta estiva','Ortensia OG_118838',
+    'Hydrangea paniculata 25 cm','Hydrangea paniculata + Rosa','Vaso grande in offerta']) {
+    assert.equal(titleSuggestion(name),'');
+  }
+  for(const name of ['OG_118838','Hibiscus Ø18','Vaso grande','Altezza pianta','Prezzo in offerta']) {
+    assert.equal(commercialName(name),true);
+  }
+});
+test('Preparazione · deduplica fra appunti e fonti senza riscrivere il testo del vivaio',()=>{
+  const existing='  Irrigare al mattino.  \n\nTenere in ombra.';
+  const source={label:'Descrizione',origin:'Catalogo Admin',text:'irrigare  al mattino.\nFoglie verdi.'};
+  const notes=sourceNotes(existing,[source,{...source,label:'Altra fonte'}]);
+  assert.equal(notes,existing+'\n[Catalogo Admin · Descrizione] Foglie verdi.');
+  assert.equal(sourceNotes(notes,[source]),notes);
+});
+test('Preparazione · raccomandazioni solo per descrizioni approvate e coerenti',()=>{
+  const field={key:'description',label:'Descrizione',value:'Fiori bianchi.',shopifyLiveValue:'Fiori bianchi.',
+    syncState:'SYNCED',origin:'manual',reviewStatus:'approved',capabilities:{currentValueExists:true,canUpdate:true}} as AdminField;
+  const rec=(f:AdminField,verified=true)=>catalogEvidence([f],['description'],verified,s=>s)[0]?.recommended;
+  assert.equal(rec(field),true);
+  assert.equal(rec(field,false),false);
+  assert.equal(rec({...field,origin:'ai'}),false);
+  assert.equal(rec({...field,publishBlocked:true}),false);
+  assert.equal(rec({...field,shopifyLiveValue:'Fiori rosa.'}),false);
+});
+
+test('Preparazione · alla riapertura una fonte cambiata o rimossa richiede una nuova conferma',()=>{
+  const source={label:'Descrizione breve',origin:'Catalogo Admin',text:'Fiori bianchi.'};
+  const notes=sourceNotes('Appunto manuale.',[source]);
+  assert.ok(recordedSourcesCurrent(notes,[source]));
+  assert.ok(!recordedSourcesCurrent(notes,[{...source,text:'Fiori rosa.'}]));
+  assert.ok(!recordedSourcesCurrent(notes,[]));
+  assert.ok(recordedSourcesCurrent('Appunto manuale.',[]));
 });

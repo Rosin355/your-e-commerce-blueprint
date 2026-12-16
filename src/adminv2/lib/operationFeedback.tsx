@@ -42,7 +42,7 @@ export function operationError(cause: unknown) {
   return 'Operazione non confermata. Controlla la connessione e i dettagli della scheda.';
 }
 
-export async function notifyOperation<T>(body: Record<string,unknown>, run: () => Promise<T>, options: { explicit?: boolean } = {}): Promise<T> {
+export async function notifyOperation<T>(body: Record<string,unknown>, run: () => Promise<T>, options: { explicit?: boolean; inline?: boolean } = {}): Promise<T> {
   const action = String(body.action);
   if (!Object.prototype.hasOwnProperty.call(operations,action)) return run();
   const [loading,success] = operations[action as keyof typeof operations];
@@ -61,8 +61,10 @@ export async function notifyOperation<T>(body: Record<string,unknown>, run: () =
     return request;
   }
   const token = Symbol();
-  pending.set(token,loading);
-  refreshActivity();
+  if (!options.inline) {
+    pending.set(token,loading);
+    refreshActivity();
+  }
   try {
     const result = await run();
     const response = result as {ok?:boolean;result?:{code?:string;state?:string;syncState?:string}};
@@ -72,6 +74,8 @@ export async function notifyOperation<T>(body: Record<string,unknown>, run: () =
       ['create_shopify_draft','recover_shopify_draft'].includes(action) && response?.result?.state !== 'VERIFIED_DRAFT') {
       throw Object.assign(new Error('Verifica necessaria. Rileggi la stessa operazione.'),{code:'NEEDS_RECONCILIATION'});
     }
+    // Inline multi-field feedback replaces only the toast, never the receipt checks above.
+    if (options.inline) return result;
     if (response?.result?.code === 'NO_CHANGE') {
       toast.info('Il valore era già aggiornato',{id});
       return result;
@@ -82,11 +86,12 @@ export async function notifyOperation<T>(body: Record<string,unknown>, run: () =
       action==='sync_field' ? 'Il campo approvato è stato verificato su Shopify.' : undefined});
     return result;
   } catch (error) {
+    if (options.inline) throw error;
     if (error && typeof error === 'object' && (('code' in error && error.code === 'CANCELLED') || ('name' in error && error.name === 'AbortError'))) throw error;
     const uncertainShopify = ['sync_field','create_shopify_draft','recover_shopify_draft'].includes(action) &&
       !['FORBIDDEN','UNAUTHENTICATED','VERSION_CONFLICT','STATE_DRIFT','BLOCK_SYNC'].includes(String((error as {code?:string})?.code));
     const message = uncertainShopify ? 'Verifica necessaria. Controlla la ricevuta e rileggi lo stesso prodotto.' : operationError(error);
     toast.error(message.startsWith('Verifica necessaria')?'Verifica necessaria':'Operazione non riuscita',{id,description:message});
     throw error;
-  } finally { pending.delete(token); refreshActivity(); }
+  } finally { if (pending.delete(token)) refreshActivity(); }
 }

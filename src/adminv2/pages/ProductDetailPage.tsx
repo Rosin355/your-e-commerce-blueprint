@@ -246,6 +246,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         format:typeof format==='string'?format:undefined,
         status:!shopifyLive.identityVerified?'Shopify da verificare':
           shopifyLive.publicationStatus==='ACTIVE'?'Attivo su Shopify':shopifyLive.publicationStatus==='DRAFT'?'Bozza Shopify':siteState(shopifyLive),
+        editingKeys:available.filter(f=>f.key in working || prepared[id+f.key]).map(f=>f.key),
         updatedAt:product.updatedAt, editing:!!Object.keys(working).length || !!Object.keys(prepared).length,
         commercial:<p>SKU {product.sku} · Prezzo {shopifyLive.price ?? 'non disponibile'} · {siteState(shopifyLive)}</p>,
         transfer:revision=><MarcoCatalogTransfer workspace key={revision} id={id} productId={id} revision={revision}

@@ -1,11 +1,18 @@
 import { expect, type Page, test } from '@playwright/test';
 import { allMarcoFields, emptyMarcoDocument, marcoVersion } from '../../supabase/functions/_shared/marco-sheet';
 const id = 'f668f1bb-e9d4-4d53-a448-7a5129f91ddc', gid = 'gid://shopify/Product/16064564724052';
-type Scenario = 'palm'|'rose'|'partial'|'conflict'|'drift'|'forbidden'|'transition'|'warnings'|'gid'|'readback'|'saveError';
+const ten = {
+  description:'Descrizione estesa',short_description:'Descrizione breve',key_benefits:'Punti di forza',
+  key_features:'Caratteristiche principali',special_bullets:'Altri punti utili',care_info:'Informazioni di cura',
+  come_prendersene_cura:'Come prendersene cura',conosci_meglio_la_tua_pianta:'Conosci meglio la tua pianta',
+  attributi_prodotto:'Specifiche rapide',origini_e_habitat:'Origini e habitat',
+};
+type Scenario = 'ten'|'hydrangea'|'structured'|'ambiguous'|'palm'|'rose'|'partial'|'conflict'|'drift'|'forbidden'|'transition'|'warnings'|'gid'|'readback'|'saveError';
 async function setup(page: Page, ai = true, scenario?: Scenario) {
   const palm = scenario === 'palm';
-  const productName = palm ? 'Chamaedorea Elegans' : scenario ? 'Rosa Maizner Fastnacht' : 'Ibisco da giardino';
-  const sku = palm ? 'OG_147243' : scenario ? 'OG_999567' : 'OG-SIM-024';
+  const hydrangea = scenario==='hydrangea';
+  const productName = scenario==='ambiguous' ? 'Pianta in offerta - Ø 19' : scenario==='structured' ? 'Hydrangea paniculata' : hydrangea ? 'Hydrangea Paniculata Mega Mindy - Ortensia' : palm ? 'Chamaedorea Elegans' : scenario ? 'Rosa Maizner Fastnacht' : 'Ibisco da giardino';
+  const sku = hydrangea ? 'OG_118838' : palm ? 'OG_147243' : scenario ? 'OG_999567' : 'OG-SIM-024';
   const calendar = 'periodo_di_fioritura';
   const messages: string[] = [];
   const writes: string[] = [];
@@ -33,6 +40,22 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
       revision = 3;
       state = scenario === 'transition' ? 'review' : 'ready';
       if (scenario === 'warnings') document.sourceWarnings = ['Fonte da controllare'];
+    }
+  }
+  let readback = false, release: (()=>void)|undefined;
+  if (hydrangea) {
+    document=emptyMarcoDocument('', 'In estate richiede irrigazione regolare.');
+    state='incomplete';
+    live.description=local.description='<p>Un arbusto da fiore.</p><p>Fioritura estiva abbondante.</p>';
+  }
+  if (scenario==='ten') {
+    document=emptyMarcoDocument(productName,'In estate richiede irrigazione regolare.');
+    for (const [key,label] of Object.entries(ten)) {
+      versions[key]=1;
+      const shape = (s:string)=>key==='attributi_prodotto'?[{key:'Foglie',value:s}]:
+        ['key_benefits','key_features','special_bullets'].includes(key)?[s]:s;
+      local[key]=shape(label+' aggiornato');
+      live[key]=shape(label+' precedente');
     }
   }
   const calls: string[] = [];
@@ -87,7 +110,7 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
           canSync: scenario !== 'forbidden',
           canUseAi: ai,
           supportsMarcoPdpFields: true,
-          editableFieldKeys: ['description', 'short_description', calendar, 'curiosita'],
+          editableFieldKeys: scenario==='ten'?Object.keys(ten):['description', 'short_description', calendar, 'curiosita'],
           canRenameFormats: true,
           canManageGallery: true,
         });
@@ -98,6 +121,10 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
       case 'get_product_gallery':
         return reply({ images: [{ url: '/images/navigation/arbusti.webp' }] });
       case 'get_product':
+        if (readback) {
+          readback=false;
+          await new Promise<void>(resolve=>{release=resolve;});
+        }
         return reply({
           product: {
             productId: id,
@@ -112,12 +139,21 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
             identityVerified: true,
             productId: drift && scenario==='gid' ? gid+'9' : gid,
             publicationStatus: 'ACTIVE',
-            siteVisible: true,
+            siteVisible: true, handle:'rosa-di-prova',
           },
           history: [],
           sections: [{
             key: 'content',
-            fields: [
+            fields: scenario==='ten' ? [
+              {...field,key:'title',label:'Titolo',value:productName,capabilities:{currentValueExists:true}},
+              ...Object.entries(ten).map(([key,label])=>({
+                ...field,key,label,value:local[key],shopifyLiveValue:live[key],version:versions[key],
+                editorType:key==='attributi_prodotto'?'json':Array.isArray(local[key])?'multiselect':'textarea',
+                dataType:key==='attributi_prodotto'?'json':Array.isArray(local[key])?'array':'text',
+                shopifyDestination:'custom.'+key,shopifyBaselineHash:'hash-'+key,
+                syncState:local[key]===live[key]?'SYNCED':'PENDING_SYNC',
+              })),
+            ] : [
               {
                 ...field,
                 key: 'attributi_prodotto',
@@ -169,7 +205,8 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
         });
       case 'marco_open':
         return reply({
-          row: { document, revision: drift && scenario==='conflict' ? revision+1 : revision, state },
+          botanicalName: scenario==='structured' ? 'Hydrangea macrophylla' : '',
+          row: scenario==='ambiguous'||scenario==='structured' ? null : { document, revision: drift && scenario==='conflict' ? revision+1 : revision, state },
           original: '',
           history: [{ revision: 1, state: 'review' }],
           ...(ai ? { editorRuntime: { prompt: 'C.2', geminiFlash: true } } : {}),
@@ -235,6 +272,7 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
             return reply({result:{version:++versions[key]}});
           }
           if (scenario==='partial' && key==='description') return r.fulfill({json:{ok:true,result:{}}});
+          if (scenario==='ten') readback=true;
           if (scenario!=='readback') live[key]=local[key];
           return reply({result:{syncState:'SYNCED'}});
         }
@@ -250,7 +288,8 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
   });
   await page.goto('/admin/products/' + id);
   await expect(page.getByRole('heading', { name: productName })).toBeVisible();
-  return { calls, errors, messages, writes, intents, changeRemote:()=>{drift=true;}, saved:()=>document };
+  return { calls, errors, messages, writes, intents, waiting:()=>!!release,
+    resume:()=>{const fn=release;release=undefined;fn?.();}, changeRemote:()=>{drift=true;}, saved:()=>document };
 }
 test.describe.configure({ mode: 'parallel' });
 for (const width of [390, 768, 1280, 1440]) {
@@ -271,11 +310,11 @@ for (const width of [390, 768, 1280, 1440]) {
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
       ).toBeLessThanOrEqual(0);
     await noOverflow();
-    await page.getByText(/Nome, appunti e fonti/).click();
+    await page.getByText(/Informazioni di partenza per l’AI/).click();
     await page.getByRole('checkbox', { name: /Descrizione estesa/ }).check();
-    await page.getByText(/Conferma e aggiungi/).click();
-    await expect(page.getByLabel('Appunti del vivaio e fatti confermati')).toHaveValue(/Fioritura estiva/);
-    await page.getByText(/Nome, appunti e fonti/).click();
+    await page.getByText(/Conferma informazioni/).click();
+    await expect(page.getByLabel('Appunti del vivaio')).toHaveValue(/Fioritura estiva/);
+    await page.getByText(/Informazioni di partenza per l’AI/).click();
     await page.getByRole('button', { name: /Migliora tutta/ }).click();
     await expect(page.getByRole('region', { name: 'Riepilogo proposte' })).toContainText('2 proposte disponibili');
     expect(calls.filter((s) => s === 'marco_generate')).toHaveLength(1);
@@ -383,7 +422,7 @@ test('Rosa · Admin, revisione 3 pronta, due campi verificati, doppio clic e cal
   await box.getByText('Seleziona tutti i campi idonei').click();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
   await confirmSend(page).evaluate((b:HTMLButtonElement)=>{b.click(); b.click();});
-  await expect(box).toContainText('Prodotto aggiornato su Shopify · Campi sincronizzati e verificati: 2');
+  await expect(box).toContainText('2 di 2 campi sincronizzati e verificati.');
   expect(f.writes).toEqual(['update_field:short_description','sync_field:short_description','update_field:description','sync_field:description']);
   expect(f.intents).toEqual([]);
   expect(f.errors).toEqual([]);
@@ -403,7 +442,7 @@ test('Editor · salvataggio, transizioni esplicite e un solo campo dalla stessa 
   await panel(page).getByLabel(/Ho verificato tutta/).check();
   expect(f.intents).toEqual(['edit']);
   await confirmSend(page).click();
-  await expect(panel(page)).toContainText('Campi sincronizzati e verificati: 1');
+  await expect(panel(page)).toContainText('1 di 1 campo sincronizzato e verificato.');
   expect(f.intents).toEqual(['edit','review','ready']);
   expect(f.writes).toEqual(['update_field:short_description','sync_field:short_description']);
   await expect(page).toHaveURL('/admin/products/'+id);
@@ -415,16 +454,18 @@ test('Esito parziale · primo verificato, secondo incerto, mesi manuali non invi
   await shopify(page).click();
   await panel(page).getByText('Seleziona tutti i campi idonei').click();
   await confirmSend(page).click();
-  await expect(panel(page)).toContainText('Campi aggiornati e verificati su Shopify: 1');
-  await expect(panel(page)).toContainText('Esito incerto su Shopify: Descrizione estesa');
-  await expect(panel(page)).toContainText('Non aggiornati su Shopify: Fioritura');
-  await expect(confirmSend(page)).toBeDisabled();
+  await expect(panel(page)).toContainText('1 di 3 campi sincronizzati e verificati.');
+  await expect(panel(page).locator('[data-phase=uncertain]')).toContainText('Descrizione estesa');
+  await expect(panel(page).locator('[data-phase=failed]')).toContainText('Fioritura');
+  await expect(panel(page)).not.toContainText('100%');
+  await expect(confirmSend(page)).toHaveCount(0);
+  await capture(page,'parziale',true);
   await panel(page).getByText('Chiudi riepilogo').click();
   await shopify(page).click();
   await expect(panel(page).getByLabel('Invia Descrizione breve')).toHaveCount(0);
   await panel(page).getByLabel('Invia Fioritura').check();
   await confirmSend(page).click();
-  await expect(panel(page)).toContainText('Campi sincronizzati e verificati: 1');
+  await expect(panel(page)).toContainText('1 di 1 campo sincronizzato e verificato.');
   expect(f.writes.filter(k=>k.startsWith('sync_field'))).toEqual(['sync_field:short_description','sync_field:description','sync_field:periodo_di_fioritura']);
   expect(f.intents).toEqual([]);
 });
@@ -435,7 +476,7 @@ for(const scenario of ['conflict','drift','gid'] as const) {
     await panel(page).getByText('Seleziona tutti i campi idonei').click();
     f.changeRemote();
     await confirmSend(page).click();
-    await expect(panel(page)).toContainText('Non aggiornati su Shopify');
+    await expect(panel(page)).toContainText('Non aggiornato');
     expect(f.writes).toEqual([]);
     expect(f.intents).toEqual([]);
   });
@@ -445,7 +486,9 @@ test('Nessuna conferma di successo con ricevuta positiva ma rilettura diversa',a
   await shopify(page).click();
   await panel(page).getByLabel('Invia Descrizione breve').check();
   await confirmSend(page).click();
-  await expect(panel(page)).toContainText('Esito incerto su Shopify: Descrizione breve');
+  await expect(panel(page).locator('[data-phase=uncertain]')).toContainText('Descrizione breve');
+  await expect(panel(page)).not.toContainText('100%');
+  await expect(panel(page).locator('[data-phase=verified]')).toHaveCount(0);
   await expect(panel(page)).not.toContainText('Prodotto aggiornato su Shopify');
   await expect(page.getByText('Sincronizzazione completata',{exact:true})).toHaveCount(0);
   expect(f.writes).toEqual(['update_field:short_description','sync_field:short_description']);
@@ -483,5 +526,112 @@ for(const scenario of ['forbidden','warnings'] as const){
     const f=await setup(page,false,scenario);
     await expect(shopify(page)).toBeDisabled();
     expect(f.writes).toEqual([]);
+  });
+}
+
+async function capture(page:Page,name:string,review=false) {
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+  if (!process.env.V4_UI_SHOTS) return;
+  const path = process.env.V4_UI_SHOTS+'/'+name+'-'+page.viewportSize()!.width+'.png';
+  if (review) await panel(page).screenshot({path,animations:'disabled'});
+  else await page.screenshot({path,animations:'disabled',fullPage:true});
+}
+
+for (const width of [390,768,1280,1440]) {
+  test('Hydrangea · conferma unica, due descrizioni e appunti '+width,async({page})=>{
+    await page.setViewportSize({width,height:width===390?844:980});
+    const f=await setup(page,true,'hydrangea');
+    const name=page.getByLabel('Nome botanico e cultivar');
+    const generate=page.getByRole('button',{name:/Migliora tutta/});
+    await expect(generate).toBeDisabled();
+    await expect(name).toBeVisible();
+    await expect(name).toHaveValue("Hydrangea paniculata 'Mega Mindy'");
+    await expect(page.getByText(/Suggerimento dal titolo/)).toBeVisible();
+    await expect(page.getByRole('checkbox',{checked:true})).toHaveCount(0);
+    const quick=page.getByRole('button',{name:'Seleziona le informazioni consigliate'});
+    await quick.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('checkbox',{checked:true})).toHaveCount(2);
+    const short=page.getByRole('checkbox',{name:/Descrizione breve/});
+    await short.uncheck();
+    await expect(short).not.toBeChecked();
+    await short.check();
+    await capture(page,'informazioni');
+    await page.getByRole('button',{name:'Conferma informazioni'}).click();
+    await expect(generate).toBeEnabled();
+    await expect(generate).toBeFocused();
+    await expect(page.getByRole('list',{name:'Fasi di lavoro'})).toContainText('Non avviata');
+    await expect(page.locator('button[aria-controls^=group-]')).toHaveCount(9);
+    await capture(page,'sezioni');
+    await page.getByText(/Informazioni di partenza per l’AI/).click();
+    const notes=page.getByLabel('Appunti del vivaio');
+    const text=await notes.inputValue();
+    expect(text.startsWith('In estate richiede irrigazione regolare.')).toBe(true);
+    expect(text.split('Un arbusto da fiore.')).toHaveLength(2);
+    expect(text).toContain('Fioritura estiva abbondante.');
+    await notes.fill(text+'\nUna nuova informazione del vivaio.');
+    await expect(generate).toBeDisabled();
+    await page.getByRole('button',{name:'Conferma informazioni'}).click();
+    await page.getByText(/Informazioni di partenza per l’AI/).click();
+    await name.fill('Hydrangea paniculata');
+    await expect(generate).toBeDisabled();
+    expect(f.calls.filter(c=>/generate|save|sync|update/.test(c))).toEqual([]);
+    expect(f.errors).toEqual([]);
+  });
+
+  test('Dieci riletture controllate · '+width,async({page})=>{
+    await page.setViewportSize({width,height:width===390?844:980});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const f=await setup(page,false,'ten');
+    await shopify(page).click();
+    const box=panel(page);
+    await expect(box).toContainText('Campi modificati: 10');
+    await box.getByText('Seleziona tutti i campi idonei').click();
+    await confirmSend(page).click();
+    const bar=box.getByRole('progressbar');
+    for(let n=0;n<10;n++){
+      await expect.poll(f.waiting).toBe(true);
+      await expect(bar).toHaveAttribute('aria-valuemax','10');
+      await expect(bar).toHaveAttribute('aria-valuenow',String(n));
+      await expect(box.getByText(n*10+'%',{exact:true})).toBeVisible();
+      await expect(box.locator('[data-phase=verified]')).toHaveCount(n);
+      await expect(box.locator('[data-phase=checking]')).toHaveCount(1);
+      await expect(box.locator('[data-phase=waiting]')).toHaveCount(9-n);
+      await expect(box).not.toContainText('100%');
+      await expect(page.getByText('Sincronizzazione completata',{exact:true})).toHaveCount(0);
+      if (n===4) await capture(page,'avanzamento',true);
+      f.resume();
+    }
+    await expect(box).toContainText('10 di 10 campi sincronizzati e verificati.');
+    await expect(box).toContainText('100%');
+    await expect(box.locator('[data-phase=verified]')).toHaveCount(10);
+    await expect(box.getByRole('link')).toHaveAttribute('href','/products/rosa-di-prova');
+    await expect(page.getByText('Sincronizzazione completata',{exact:true})).toHaveCount(0);
+    await capture(page,'ricevuta',true);
+    await box.getByText('Chiudi riepilogo').click();
+    await expect(page.getByRole('list',{name:'Fasi di lavoro'}).locator('li').last()).toContainText('Completato');
+    expect(f.writes).toEqual(Object.keys(ten).map(k=>'sync_field:'+k));
+    expect(f.errors).toEqual([]);
+  });
+}
+
+for (const scenario of ['structured','ambiguous'] as const) {
+  test('Identità da confermare · '+scenario, async({page})=>{
+    const f=await setup(page,true,scenario);
+    const input=page.getByLabel('Nome botanico e cultivar');
+    await expect(input).toBeVisible();
+    await expect(input).toHaveValue(scenario==='structured'?'Hydrangea macrophylla':'');
+    const generate=page.getByRole('button',{name:/Migliora tutta/});
+    await expect(generate).toBeDisabled();
+    if (scenario==='ambiguous') await input.fill('Hibiscus syriacus');
+    const notes=page.getByLabel('Appunti del vivaio');
+    await notes.fill('a'.repeat(501));
+    const confirm=page.getByRole('button',{name:'Conferma informazioni'});
+    await expect(confirm).toBeDisabled();
+    await notes.fill('In estate richiede irrigazione regolare.');
+    await confirm.click();
+    await expect(generate).toBeEnabled();
+    expect(f.calls.filter(c=>/generate|save|sync|update/.test(c))).toEqual([]);
   });
 }

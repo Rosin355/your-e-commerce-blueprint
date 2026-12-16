@@ -284,9 +284,10 @@ async function invokeWithAdminSession<T>(
 export async function callAdminApi<T = unknown>(
   body: Record<string, unknown>,
   signal?: AbortSignal,
+  feedback: {inline?:boolean} = {},
 ): Promise<T> {
   if (body.action === 'upload_catalog_image') return invokeAdminApi<T>(body,signal);
-  return notifyOperation(body,() => invokeAdminApi<T>(body,signal));
+  return notifyOperation(body,() => invokeAdminApi<T>(body,signal), feedback);
 }
 
 function invokeAdminApi<T>(body: Record<string,unknown>, signal?: AbortSignal) {
@@ -298,14 +299,14 @@ function invokeAdminApi<T>(body: Record<string,unknown>, signal?: AbortSignal) {
 const catalogRequests = new Map<string, string>();
 export async function callCatalogCommand<T = unknown>(
   body: Record<string, unknown>,
-  options: {reviewed?:boolean; sourceDraftId?:string; verifyReadback?:()=>Promise<void>} = {},
+  options: {reviewed?:boolean; sourceDraftId?:string; inline?:boolean; verifyReadback?:()=>Promise<void>} = {},
 ): Promise<T> {
   // Keep the operation pending until the workspace has checked the remote value.
   return notifyOperation(body, async () => {
     const result = await executeCatalogCommand<T>(body, options);
     await options.verifyReadback?.();
     return result;
-  });
+  }, {inline: options.inline});
 }
 
 async function executeCatalogCommand<T>(body: Record<string,unknown>, options: {reviewed?:boolean; sourceDraftId?:string}) {
@@ -335,7 +336,7 @@ async function executeCatalogCommand<T>(body: Record<string,unknown>, options: {
   }
 }
 
-export async function callAdminAiApi<T = unknown>(body: Record<string, unknown>): Promise<T> {
+export async function callAdminAiApi<T = unknown>(body: Record<string, unknown>, feedback: {inline?:boolean} = {}): Promise<T> {
   if (ADMIN_READ_ONLY_RELEASE) throw new AdminApiError('WRITES_DISABLED', READ_ONLY_RELEASE_NOTICE);
   if (MARCO_EDITOR_ENABLED && body.action === 'suggest_confirmed_field') {
     const url = new URL(window.location.href);
@@ -344,7 +345,7 @@ export async function callAdminAiApi<T = unknown>(body: Record<string, unknown>)
   }
   const invoke = () => invokeWithAdminSession<T>('product-admin-ai',body);
   if (body.action === 'marco_generate' || body.action === 'suggest_confirmed_field') return invoke();
-  return notifyOperation(body,invoke);
+  return notifyOperation(body,invoke,feedback);
 }
 
 export async function getAiSuggestions(productId: string) {

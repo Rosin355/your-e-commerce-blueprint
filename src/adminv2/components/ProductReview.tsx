@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ShopifyProgress, { type SyncProgress } from './ShopifyProgress';
 import { Button } from '@/components/ui/button';
 import type { DraftRow } from './MarcoBotanicalEditor';
 import { eligibleField, matchesLive, sameValue } from '../lib/marcoSync';
@@ -12,6 +13,8 @@ export type StagedField = { value: unknown; version: number | null; hash?: strin
 interface UnifiedReview {
   row: DraftRow;
   sku: string;
+  progress?: SyncProgress;
+  onProgress: (run?: SyncProgress) => void;
   onRevision: (row: Pick<DraftRow, 'revision' | 'state'>) => void;
   onSending: (active: boolean) => void;
 }
@@ -33,7 +36,7 @@ async function verifyRevision(productId: string, snapshot: DraftRow) {
 }
 
 // The confirmation applies to the whole saved revision. Never advance on a catalog-only send.
-async function advanceRevision(productId: string, flow: UnifiedReview) {
+async function advanceRevision(productId: string, flow: UnifiedReview, inline: boolean) {
   let snapshot = flow.row;
   await verifyRevision(productId, snapshot);
   for (const intent of ['review', 'ready'] as const) {
@@ -41,7 +44,7 @@ async function advanceRevision(productId: string, flow: UnifiedReview) {
     const { revision, state } = await callAdminAiApi<Pick<DraftRow,'revision'|'state'>>({
       action:'marco_save', id:productId, productId, document:snapshot.document,
       version:snapshot.revision, intent, confirm:true,
-    });
+    }, {inline});
     if (revision !== snapshot.revision + 1 || state !== (intent === 'review' ? 'reviewed' : 'ready')) {
       throw new Error('Passaggio editoriale non confermato. Rileggi la revisione.');
     }
@@ -71,7 +74,6 @@ export default function ProductReview(
   const [review, setReview] = useState<ReviewItem[]>();
   const [snapshot, setSnapshot] = useState<DraftRow>();
   const [confirmed, setConfirmed] = useState(false);
-  const [verifiedCount, setVerifiedCount] = useState(0);
   const [verifiedSend,setVerifiedSend] = useState(false);
   const reviewIdentity = useRef<string|null>(null);
   const submitting = useRef(false);
@@ -89,7 +91,7 @@ export default function ProductReview(
     reviewIdentity.current = identity.productId;
     setSnapshot(unified?.row);
     setConfirmed(false);
-    setVerifiedCount(0);
+    unified?.onProgress(undefined);
     setReview(items);
     setSelected([]);
     setDone([]);
@@ -109,8 +111,16 @@ export default function ProductReview(
     unified?.onSending(true);
     onSaving?.(true);
     setDone([]);
+    // Freeze the selection before the first request. Never derive progress from refreshed props.
+    const fields = chosen.map(({field})=>({key:field.key,label:field.label}));
+    const inline = !!unified && fields.length > 1;
+    let completed = 0;
+    function progress(phase: SyncProgress['phase']) {
+      unified?.onProgress({fields, verified:completed, phase});
+    }
+    progress('preparing');
     async function readProduct() {
-      const detail = await callAdminApi<ProductDetail>({ action: 'get_product', productId });
+      const detail = await callAdminApi<ProductDetail>({ action: 'get_product', productId }, undefined, {inline});
       const {product, shopifyLive: live} = detail;
       if (product.productId !== productId || (unified && (product.sku !== unified.sku ||
         !product.isActive || product.entityType === 'variation' || !live.mapped || !live.available ||
@@ -137,11 +147,10 @@ export default function ProductReview(
     let activeField = '';
     let verifyingShopify = false;
     let sent = false;
-    let completed = 0;
     try {
       let current = unified ? await readProduct() : undefined;
       if (current) for (const item of chosen) checkField(item, current);
-      const ready = unified && transfer ? await advanceRevision(productId, unified) : undefined;
+      const ready = unified && transfer ? await advanceRevision(productId, unified, inline) : undefined;
       for (const item of chosen) {
         const { field, change, send } = item;
         activeField = field.label;
@@ -158,6 +167,7 @@ export default function ProductReview(
         } else {
           const normalized = normalizeEditorValue(before, change.value);
           if (normalized.ok === false) throw new Error(normalized.message);
+          progress('saving');
           const receipt = await callCatalogCommand<{result?:{version?:number}}>({
             action: 'update_field',
             productId,
@@ -165,7 +175,7 @@ export default function ProductReview(
             value: normalized.value,
             expectedVersion: change.version,
             expectedShopifyHash: change.hash,
-          }, { reviewed: true });
+          }, { reviewed: true, inline });
           const refreshed = await readProduct();
           const updated = refreshed.fields.find(f => f.key === field.key);
           if (!updated || !sameValue(updated.value, normalized.value) ||
@@ -184,6 +194,7 @@ export default function ProductReview(
           ) throw new Error('Shopify è cambiato dopo il salvataggio di ' + field.label + '.');
           if (ready && item.botanical) await verifyRevision(productId, ready);
           verifyingShopify = true;
+          progress('sending');
           await callCatalogCommand({
             action: 'sync_field',
             productId,
@@ -191,8 +202,9 @@ export default function ProductReview(
             expectedVersion: saved.version,
             expectedShopifyHash: change.hash,
           }, {
-            reviewed: true,
+            reviewed: true, inline,
             verifyReadback: unified ? async () => {
+              progress('checking');
               current = await readProduct();
               const readback = current.fields.find(f => f.key === field.key);
               if (!readback || readback.shopifyDestination !== field.shopifyDestination ||
@@ -206,23 +218,21 @@ export default function ProductReview(
         completed++;
         verifyingShopify = false;
         sent ||= send;
-        setDone(
+        if (unified) progress(completed===fields.length ? 'success' : 'preparing');
+        else setDone(
           (old) => [...old, field.label + (send ? ' · aggiornamento verificato' : ' · salvato in Admin')],
         );
         onDone(field.key);
       }
       setVerifiedSend(sent);
-      if (unified) setVerifiedCount(completed);
       setReview(undefined);
     } catch (e) {
       const code = (e as {code?:string})?.code ?? '';
       const uncertain = verifyingShopify && !['FORBIDDEN','UNAUTHENTICATED','BLOCK_SYNC','STATE_DRIFT'].includes(code);
-      const remaining = chosen.slice(completed + (uncertain ? 1 : 0));
+      progress(uncertain ? 'uncertain' : 'failed');
       setError([
-        activeField, e instanceof Error ? e.message : 'Operazione interrotta.',
-        unified && 'Campi aggiornati e verificati su Shopify: ' + completed + '.',
-        uncertain && 'Esito incerto su Shopify: ' + activeField + '.',
-        unified && remaining.length && 'Non aggiornati su Shopify: ' + remaining.map(i=>i.field.label).join(', ') + '.',
+        activeField && activeField+' ·', e instanceof Error ? e.message : 'Operazione interrotta.',
+        !unified && uncertain && 'Esito incerto su Shopify: ' + activeField + '.',
         'Controlla lo storico e rileggi i valori prima di proseguire.',
       ].filter(Boolean).join(' '));
     } finally {
@@ -235,6 +245,22 @@ export default function ProductReview(
         onSaving?.(false);
       }
     }
+  }
+  if (unified?.progress) {
+    const href = identity.siteVisible && identity.handle && identity.identityVerified &&
+      identity.productId===reviewIdentity.current ? '/products/'+encodeURIComponent(identity.handle) : undefined;
+    return <section id="invio-shopify" aria-label="Sincronizzazione prodotto">
+      <ShopifyProgress run={unified.progress} title={title} error={error} href={href}
+        close={()=>{
+          if (submitting.current) return;
+          setReview(undefined);
+          setSelected([]);
+          setError('');
+          setVerifiedSend(false);
+          unified.onProgress(undefined);
+          document.getElementById('marco-sync')?.focus();
+        }}/>
+    </section>;
   }
   if (!items.length && !review && !done.length && !error && openRequest===undefined) return null;
   return (
@@ -327,7 +353,6 @@ export default function ProductReview(
           </div>
         </>
       )}
-      {verifiedSend && !blocked && !!verifiedCount && <p role="status">Prodotto aggiornato su Shopify · Campi sincronizzati e verificati: {verifiedCount}</p>}
       {verifiedSend && identity.siteVisible && identity.handle && identity.identityVerified &&
         identity.productId === reviewIdentity.current && <a className="underline" href={'/products/'+encodeURIComponent(identity.handle)}>Apri la pagina prodotto per verificare le modifiche</a>}
       {error && (unified ? <div role="alert" className="rounded border border-destructive p-3 text-sm">

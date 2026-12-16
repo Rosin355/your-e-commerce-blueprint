@@ -141,19 +141,68 @@ export function catalogEvidence(
     const local = f.capabilities.currentValueExists;
     const value = local ? f.value : verified ? f.shopifyLiveValue : null;
     const text = plain(structuredText(f.key, value)).trim();
-    return text ? [{ key: f.key, label: f.label, text, origin: local ? 'Catalogo Admin' : 'Shopify' }] : [];
+    const live = plain(structuredText(f.key, f.shopifyLiveValue)).trim();
+    const recommended = ['short_description', 'description'].includes(f.key) && verified &&
+      f.origin !== 'ai' && f.reviewStatus === 'approved' && !f.publishBlocked && !f.capabilities.isLocked &&
+      f.syncState === 'SYNCED' && text === live;
+    const origin = f.origin === 'ai' ? 'Catalogo Admin · AI da verificare' : local ? 'Catalogo Admin' : 'Shopify';
+    return text ? [{ key: f.key, label: f.label, text, origin, recommended }] : [];
   });
 }
 
+// A commercial title is never an identification. Only suggest unambiguous forms.
+export function titleSuggestion(title: string) {
+  // Limit unquoted names to known pairs. Unknown combinations require manual entry.
+  const aliases: Record<string,string> = {
+    'hydrangea paniculata':'ortensia', 'hibiscus syriacus':'ibisco',
+    'yucca gloriosa':'yucca', 'chamaedorea elegans':'palma',
+  };
+  const match = title.trim().match(/^([a-z]+ [a-z]+)(?:\s+(['‘’][\p{L} -]+['’]|Mega Mindy))?(?:\s+[-–—]\s+([a-z]+))?$/iu);
+  if (!match) return '';
+  const [, binomial, cultivar, common] = match;
+  const pair = binomial.toLowerCase();
+  if (!aliases[pair] || (common && common.toLowerCase() !== aliases[pair])) return '';
+  const variety = cultivar?.replace(/['‘’]/g,'').trim();
+  if (cultivar && (!variety || commercialName(variety) ||
+    (!/^['‘’]/.test(cultivar) && pair !== 'hydrangea paniculata'))) return '';
+  return pair[0].toUpperCase()+pair.slice(1)+(variety ? " '"+variety+"'" : '');
+}
+
+export function commercialName(name: string) {
+  return /[0-9Ø⌀€%]|(?:^|\s)(?:SKU|OG_|vaso|diametro|altezza|confezione|offerta|sconto|promo\w*|vendita|cm|mm|litri|mix)\b|\s[-–—]\s|[/|+]/iu.test(name);
+}
+
+const normalized = (s: string) => s.trim().replace(/^\[[^\]]+ · [^\]]+\]\s*/, '')
+  .replace(/\s+/g,' ').toLocaleLowerCase('it');
+
+// The stored source labels let us detect stale imports across sessions without
+// a new database field. A manual note is never interpreted as an imported row.
+export function recordedSourcesCurrent(notes: string, sources: {origin:string; label:string; text:string}[]) {
+  const lines = notes.split('\n');
+  const imports = lines.filter(s=>/^\[(Catalogo Admin|Shopify|Archivio) · /.test(s));
+  if (!imports.length) return true;
+  const rows = new Set(lines.map(normalized));
+  return imports.every(line => sources.some(s=>{
+    const prefix = '['+s.origin+' · '+s.label+'] ';
+    if (!line.startsWith(prefix)) return false;
+    const values = s.text.split('\n').map(normalized).filter(Boolean);
+    return values.includes(normalized(line)) && values.every(value=>rows.has(value));
+  }));
+}
+
 export function sourceNotes(notes: string, inputs: { label: string; text: string; origin: string }[]) {
-  const rows = new Set(notes.split('\n').map((s) => s.trim()).filter(Boolean));
+  const seen = new Set(notes.split('\n').map(normalized));
+  const rows = [];
   for (const input of inputs) {
     for (const line of input.text.split(/\n+/)) {
-      if (!line.trim() || rows.has(line.trim())) continue;
-      rows.add('[' + input.origin + ' · ' + input.label + '] ' + line.trim());
+      const key = normalized(line);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      const prefix = input.label ? '[' + input.origin + ' · ' + input.label + '] ' : '';
+      rows.push(prefix + line.trim());
     }
   }
-  return [...rows].join('\n');
+  return rows.length ? notes + (notes && !notes.endsWith('\n') ? '\n' : '') + rows.join('\n') : notes;
 }
 
 // Preserve unmentioned rows and labels in compound destinations.
