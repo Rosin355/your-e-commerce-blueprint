@@ -1,3 +1,5 @@
+import { canonicalColor, editableColorRow, isColorKey, knownColor, manualColorDefinition, namedColorEditor, sendableColor } from './admin-plant-colors.ts';
+import { verifyCatalogIdentity } from './admin-catalog-identity.ts';
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 import type { AuthContext } from "./admin-v2-types.ts";
 import { payloadHash, writesEnabled } from "./admin-v2-commands.ts";
@@ -20,7 +22,7 @@ import {
   getFieldDefinition,
   getProduct,
 } from "./admin-v2-queries-deferred.ts";
-import { readExactShopifyTarget, shopifySyncEnabled } from "./admin-v2-shopify-field-sync.ts";
+import { colorBaselineHash, readExactShopifyTarget, shopifySyncEnabled } from "./admin-v2-shopify-field-sync.ts";
 import { resolveShopifyTarget } from "./admin-v2-field-policy.ts";
 
 export async function loadCatalogGrant(db: SupabaseClient, auth: AuthContext) {
@@ -40,6 +42,10 @@ export async function loadCatalogGrant(db: SupabaseClient, auth: AuthContext) {
       fieldKeys: data.field_keys,
     }
     : NO_CATALOG_GRANT;
+  const grant = auth.catalogGrant;
+  if (grant.fieldKeys.some(isColorKey) && !await namedColorEditor(auth)) {
+    auth.catalogGrant = { ...grant, fieldKeys: grant.fieldKeys.filter(key => !isColorKey(key)) };
+  }
 }
 function demandCommand(auth: AuthContext, p: Record<string, unknown>) {
   const capability = CATALOG_MUTATIONS[String(p.action)];
@@ -48,7 +54,11 @@ function demandCommand(auth: AuthContext, p: Record<string, unknown>) {
     capability,
     typeof p.fieldKey === "string" ? p.fieldKey : undefined,
   );
-  if (p.action === 'sync_field' && isEditorialList(p.fieldKey)) demand(shopifySyncEnabled(), 'Sincronizzazione Shopify temporaneamente disabilitata.');
+  if (isColorKey(p.fieldKey)) {
+    demand(p.action === 'update_field' || p.action === 'sync_field', 'Azione colore non consentita.');
+    if (p.action === 'update_field') demand(canonicalColor(p.value), 'Selezione colori non valida.');
+  }
+  if (p.action === 'sync_field' && (isEditorialList(p.fieldKey) || isColorKey(p.fieldKey))) demand(shopifySyncEnabled(), 'Sincronizzazione Shopify temporaneamente disabilitata.');
   demand(writesEnabled(), "Modifiche temporaneamente disabilitate.");
 }
 export async function catalogSnapshot(
@@ -104,21 +114,31 @@ export async function catalogSnapshot(
         version: value.version,
       }
       : null;
-    if (action !== "sync_field" && !(action === "update_field" && !value)) return { internal };
+    const color = isColorKey(p.fieldKey);
+    if (!color && action !== "sync_field" && !(action === "update_field" && !value)) return { internal };
     const def = await getFieldDefinition(db, p.fieldKey);
     const target = def && resolveShopifyTarget(def);
-    if (!target && action === 'update_field') return { internal };
+    if (color) {
+      demand(def && manualColorDefinition(def) && product.entity_type !== 'variation' &&
+        (!value || (value.sku === product.sku && editableColorRow(value))) &&
+        (action !== 'sync_field' || (value && sendableColor(value))), 'Definizione o valore colore non disponibile.');
+    }
+    if (!color && !target && action === 'update_field') return { internal };
     const mapping = await getExactShopifyProductMapping(db, product.sku);
     demand(
       target && mapping?.shopify_product_id,
       "Campo o mapping Shopify non disponibile.",
     );
+    if (color) await verifyCatalogIdentity(db, product, mapping.shopify_product_id);
     const remote = await readExactShopifyTarget({
       productId: mapping.shopify_product_id,
       sku: product.sku,
       target,
     });
-    const hash = await payloadHash({ value: remote.value });
+    if (color) demand(knownColor(remote.value), 'Valore Shopify fuori palette. Nessuna modifica.');
+    const hash = color
+      ? await colorBaselineHash(mapping.shopify_product_id, product.sku, p.fieldKey, remote.metafield)
+      : await payloadHash({ value: remote.value });
     demand(
       p.expectedShopifyHash === hash,
       "Shopify è cambiato rispetto alla scheda: ricarica e confronta prima di sincronizzare.",
@@ -126,6 +146,7 @@ export async function catalogSnapshot(
     return {
       ...(action === 'sync_field' && isEditorialList(p.fieldKey) ? { syncRevision: editorialListSyncRevision(p.fieldKey), listContract: remote.editorialDefinition, compareDigest: remote.metafield?.compareDigest ?? null } : {}),
       internal,
+      ...(color ? { compareDigest: remote.metafield?.compareDigest ?? null, sku: product.sku } : {}),
       remoteValue: remote.value,
       shopifyProductId: mapping.shopify_product_id,
     };
@@ -137,7 +158,7 @@ export function freshListSyncApproval(command: Record<string, unknown>, snapshot
 }
 
 async function demandNoUnresolvedListSync(db: SupabaseClient, auth: AuthContext, command: Record<string, unknown>, target: string, exceptId?: string) {
-  if (command.action !== 'sync_field' || !isEditorialList(command.fieldKey)) return;
+  if (command.action !== 'sync_field' || !(isEditorialList(command.fieldKey) || isColorKey(command.fieldKey))) return;
   const { data: unresolved, error } = await db.from('admin_catalog_approvals').select('id,command')
     .eq('actor', auth.userId).eq('target', target).eq('action', 'sync_field').in('state', ['IN_FLIGHT', 'REVIEW_REQUIRED']);
   demand(!error && !(unresolved ?? []).some((row: {id: string; command: Record<string, unknown>}) => row.id !== exceptId && row.command?.fieldKey === command.fieldKey),

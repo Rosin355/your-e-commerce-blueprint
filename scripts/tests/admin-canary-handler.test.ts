@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -22,7 +23,8 @@ const draft = { title: 'Bozza sintetica', sku: 'QA-DRAFT-ONLY', description: 'Fi
   variants: [{ sku: 'QA-DRAFT-ONLY', price: '10.00', compareAtPrice: null, option: 'Unico' }] };
 
 // Execute the real HTTP entrypoint and local module graph. All I/O is synthetic and closed.
-function load(options: { marco?: boolean; anonymous?: boolean; scope?: unknown; status?: string; sku?: string; role?: string; roles?: string[]; master?: boolean; mapping?: string; opKey?: string; opState?: string; endpoint?: string; catalog?: boolean; fullMode?: boolean; assets?: boolean; imageAssigned?:boolean; commerce?: boolean; publishable?: boolean; indexed?: boolean; media?: boolean; ai?: { grant: boolean; reserved?: boolean; output?: unknown; descriptionOutput?: unknown; http?: number; maxLength?: number; batch?: boolean; fields?: string[]; optIns?: string[]; tagsAi?: boolean; badReservation?: boolean; reservationError?: string } } = {}) {
+type ColorFixture = { key: 'colore_fiore'|'colore_foglia'; profile: 'OWNER'|'EDITOR'|'other'; remote?: string; badRead?: boolean };
+function load(options: { color?: ColorFixture; marco?: boolean; anonymous?: boolean; scope?: unknown; status?: string; sku?: string; role?: string; roles?: string[]; master?: boolean; mapping?: string; opKey?: string; opState?: string; endpoint?: string; catalog?: boolean; fullMode?: boolean; assets?: boolean; imageAssigned?:boolean; commerce?: boolean; publishable?: boolean; indexed?: boolean; media?: boolean; ai?: { grant: boolean; reserved?: boolean; output?: unknown; descriptionOutput?: unknown; http?: number; maxLength?: number; batch?: boolean; fields?: string[]; optIns?: string[]; tagsAi?: boolean; badReservation?: boolean; reservationError?: string } } = {}) {
   let handler!: (request: Request) => Promise<Response>;
   const calls = { rpc: 0, shopifyMutations: 0, statusReads: 0, events: 0, uploads: 0 };
   const traces: string[] = [];
@@ -56,6 +58,14 @@ function load(options: { marco?: boolean; anonymous?: boolean; scope?: unknown; 
   if(options.assets) media.push({id:requestKey,actor,state:'READY',shopify_file_gid:newFile,alt:newAlt});
   const approvals: Record<string, unknown>[] = [];
   const grant = { enabled: options.catalog === true, capabilities: ['edit','sync','drafts','prices','publish','images','categories'], field_keys: ['title'] };
+  const color = options.color;
+  let remote = color?.remote ?? null;
+  let local: Record<string,unknown> | null = null;
+  if (color) {
+    grant.field_keys.push(color.key);
+    Object.assign(definition, { key:color.key, field_group:'botanical', manual_only:true, publishable:true,
+      shopify_mapping:{type:'metafield', namespace:'custom', key:color.key} });
+  }
   if (options.assets) grant.field_keys.push('product_gallery','product_formats');
   if (options.ai) {
     env.LOVABLE_API_KEY = 'synthetic-only';
@@ -69,6 +79,7 @@ function load(options: { marco?: boolean; anonymous?: boolean; scope?: unknown; 
           {...definition, key:'seo_title',editor_type:'text'}, {...definition,key:'seo_description',editor_type:'textarea'},
           {...definition,key:'tags',editor_type:'multiselect',data_type:'json',shopify_mapping:{type:'core',field:'tags'},ai_allowed:options.ai.tagsAi === true},
         ] : [])] :
+        table === 'product_current_values' && color ? (local ? [local] : []) :
         table === 'product_current_values' ? [{ product_id: productId, field_key: 'title', value_text: 'Prima', version: 1, review_status: 'approved' }] :
         table === 'product_sync_csv_products' ? { sku: product.sku, shopify_product_id: options.mapping ?? 'gid://shopify/Product/123' } :
         table === 'admin_product_operations' ? [{ id: operationId, actor, request_key: options.opKey ?? requestKey, product_id: productId, state: options.opState ?? 'LOCAL_DRAFT', payload: draft }] : null;
@@ -93,6 +104,22 @@ function load(options: { marco?: boolean; anonymous?: boolean; scope?: unknown; 
       if (options.ai && name === 'reserve_confirmed_ai_request') {
         assert.equal(parameters.p_actor, actor); calls.rpc++; return {data:options.ai.reserved !== false,error:null};
       }
+      if (color && name==='admin_update_product_field') {
+        assert.equal(parameters.p_expected_version,local?.version ?? 0);
+        const version=Number(parameters.p_expected_version)+1;
+        local={sku:product.sku,product_id:productId,field_key:color.key,value_text:parameters.p_value,version,
+          is_locked:false,publish_blocked:false,value_origin:'manual',review_status:'approved',publish_state:'pending_publish'};
+        calls.rpc++;
+        return {data:{ok:true,version},error:null};
+      }
+      if (color && name==='admin_complete_product_field_sync') {
+        assert.ok(local);
+        local.publish_state=parameters.p_success?'published':'failed';
+        local.shopify_verified_value=parameters.p_verified_value;
+        if(parameters.p_success) local.shopify_verified_at=new Date().toISOString();
+        calls.events++;
+        return {data:{ok:parameters.p_success,version:local.version,code:parameters.p_success?'SYNCED':parameters.p_error_code},error:null};
+      }
       if (name === 'admin_claim_catalog_approval') { const row = approvals.find(a => a.id === parameters.p_id && a.actor === parameters.p_actor && a.payload_hash === parameters.p_hash && a.state === 'PENDING'); if (row) row.state = 'IN_FLIGHT'; return { data: !!row, error: null }; } assert.equal(name, 'admin_update_product_field'); calls.rpc++; calls.events++;
       return { data: { ok: true, code: 'APPLIED', version: 2 }, error: null }; },
   };
@@ -100,7 +127,13 @@ function load(options: { marco?: boolean; anonymous?: boolean; scope?: unknown; 
   function module(file: string): Record<string, unknown> {
     if (cache.has(file)) return cache.get(file)!;
     const exports = {}; cache.set(file, exports);
-    const compiled = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+    let source=readFileSync(file,'utf8');
+    // Keep the real pin comparison. Use the synthetic identity for the chosen role only.
+    if(color && color.profile!=='other' && file.endsWith('/admin-plant-colors.ts')) {
+      const pin=createHash('sha256').update(actor).digest('hex');
+      source=source.replace(new RegExp("const "+color.profile+" = '[a-f0-9]{64}'"), "const "+color.profile+" = '"+pin+"'");
+    }
+    const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
     const require = (id: string): unknown => {
       if (id === 'npm:@supabase/supabase-js@2/cors') return { corsHeaders: {} };
       if (options.anonymous && id === 'https://esm.sh/@supabase/supabase-js@2.49.8') {
@@ -112,6 +145,21 @@ function load(options: { marco?: boolean; anonymous?: boolean; scope?: unknown; 
       };
       if (id.endsWith('/shopify-admin-client.ts')) {
         const graphql = async (query: string, vars: Record<string, unknown> = {}) => {
+          if(color && query.includes('AdminShortIntro')) {
+            const field={namespace:'custom',key:color.key,type:'single_line_text_field'};
+            assert.equal(vars.key,color.key);assert.equal(vars.namespace,'custom');
+            return {product:{id:commerceProduct.id,metafield:remote===null ? null : {...field,compareDigest:'digest',value:remote}},
+              metafieldDefinitions:{nodes:[{...field,type:{name:field.type},access:{storefront:'PUBLIC_READ'}}]}};
+          }
+          if(color && query.includes('mutation AdminV2MetafieldUpdate')) {
+            const fields=vars.metafields as Record<string,unknown>[];
+            assert.equal(fields.length,1);
+            assert.deepEqual({...fields[0]},{namespace:'custom',key:color.key,type:'single_line_text_field',
+              ownerId:commerceProduct.id,value:local?.value_text,compareDigest:remote===null?null:'digest'});
+            calls.shopifyMutations++;
+            remote=color.badRead?'Bordeaux':String(fields[0].value);
+            return {metafieldsSet:{userErrors:[]}};
+          }
           if(options.assets && query.includes('EditorProductAssets')) return {product:{...commerceProduct,
             options:[structuredClone(assetOption)],media:{nodes:structuredClone(assetImages),pageInfo:{hasNextPage:false}},
             variants:{nodes:commerceProduct.variants.nodes.map(v=>({...v,selectedOptions:[{name:'Formato',value:assetOption.optionValues[0].name}],
@@ -134,7 +182,7 @@ function load(options: { marco?: boolean; anonymous?: boolean; scope?: unknown; 
           if (options.media && query.includes('AdminStage')) { calls.shopifyMutations++; return {stagedUploadsCreate:{stagedTargets:[{url:'https://storage.googleapis.com/synthetic-upload',resourceUrl:'https://storage.googleapis.com/synthetic-resource',parameters:[]}],userErrors:[]}}; }
           if (options.media && query.includes('AdminFile')) { calls.shopifyMutations++; return {fileCreate:{files:[{id:'gid://shopify/MediaImage/789'}],userErrors:[]}}; }
           if (options.media && query.includes('AdminMedia')) return {node:{id:'gid://shopify/MediaImage/789',fileStatus:'READY',image:{url:'https://cdn.shopify.com/fixture.png',width:16,height:16}}};
-          if (options.commerce && query.includes('AdminFamilyIdentity')) return {
+          if ((options.commerce || color) && query.includes('AdminFamilyIdentity')) return {
             productVariants: { nodes: [{sku: commerceProduct.variants.nodes[0].sku, product: {id: commerceProduct.id}}], pageInfo: {hasNextPage: false} },
           };
           if (options.publishable && query.includes('DeliveryShipping')) return {
@@ -596,4 +644,80 @@ test('editor botanico: handler autenticato, master, ruolo, permesso budget e rol
     const response=await s.request({action:'marco_budget'});
     assert.equal(response.status,expected);assert.equal(s.providerRequests.length,0);assert.equal(s.calls.shopifyMutations,0);
   }
+});
+
+function colorCommand(color:ColorFixture, value:string, expectedVersion=0, action='update_field') {
+  return { action, fieldKey:color.key, productId, expectedVersion,
+    ...(action==='update_field'?{value}:{}), idempotencyKey:crypto.randomUUID(),
+    expectedShopifyHash:createHash('sha256').update(JSON.stringify({compareDigest:color.remote?'digest':null,key:color.key,
+      productId:'gid://shopify/Product/123',sku:'QA-DRAFT-ONLY',value:color.remote??null})).digest('hex') };
+}
+
+async function applyColor(s:ReturnType<typeof load>,command:ReturnType<typeof colorCommand>) {
+  const prepared=await s.request({action:'prepare_catalog_approval',command,confirm:true});
+  const body=await prepared.json();
+  assert.equal(prepared.status,200,JSON.stringify(body));
+  return s.request({...command,approvalId:body.approvalId,confirm:true});
+}
+
+for(const color of [
+  {key:'colore_fiore',profile:'EDITOR'},
+  {key:'colore_foglia',profile:'OWNER',remote:'Verde'},
+] as ColorFixture[]) {
+  test('OG-TODO-01 handler · '+color.profile+' · crea, rilegge, modifica, sincronizza '+color.key,async()=>{
+    const s=load({catalog:true,roles:color.profile==='OWNER'?['admin','editor']:['editor'],color});
+    const read=async()=>{
+      const res=await s.request({action:'get_product',productId});
+      const json=await res.json();
+      assert.equal(res.status,200,JSON.stringify(json));
+      assert.equal(json.shopifyLive.identityVerified,true);
+      return json.sections.flatMap((section:{fields:unknown[]})=>section.fields)[0];
+    };
+    const first=await read();
+    assert.equal(first.expectedUpdateVersion,0);
+    assert.equal(first.shopifyBaselineHash,colorCommand(color,'').expectedShopifyHash);
+    assert.equal(first.aiAllowed,false);
+    assert.equal(first.shopifySyncAllowed,true);
+    const save=await applyColor(s,colorCommand(color,'Bianco, Rosa'));
+    assert.equal(save.status,200,await save.text());
+    const reopened=await read();
+    assert.equal(reopened.syncState,'PENDING_SYNC');
+    assert.equal(reopened.value,'Bianco, Rosa');assert.equal(reopened.reviewStatus,'approved');
+    const edit=await applyColor(s,colorCommand(color,'Viola, Blu',1));
+    assert.equal(edit.status,200,await edit.text());
+    assert.equal(s.calls.shopifyMutations,0);
+    const send=await applyColor(s,colorCommand(color,'',2,'sync_field'));
+    assert.equal(send.status,200,await send.text());
+    const after=await read();
+    assert.equal(after.shopifyLiveValue,'Viola, Blu');assert.equal(after.syncState,'SYNCED');
+    assert.equal(s.calls.rpc,2);assert.equal(s.calls.events,1);assert.equal(s.calls.shopifyMutations,1);
+    assert.equal(s.providerRequests.length,0);
+  });
+}
+
+test('OG-TODO-01 handler · diniego per identità, ruolo, grant, hash, SKU, palette e storico',async()=>{
+  for (const mode of ['other','role','grant','hash','sku','palette','history']) {
+    const color:ColorFixture={key:'colore_fiore',profile:mode==='other'?'other':mode==='role'?'OWNER':'EDITOR',
+      remote:mode==='history'?'rosso porpora':undefined};
+    const s=load({catalog:true,roles:mode==='other'?['admin','editor']:['editor'],color,sku:mode==='sku'?'WRONG':undefined});
+    if(mode==='grant') s.grant.field_keys=['title'];
+    const command=colorCommand(color,mode==='palette'?'Nero':'Rosa');
+    if(mode==='hash') command.expectedShopifyHash='stale';
+    const prep=await s.request({action:'prepare_catalog_approval',command,confirm:true});
+    assert.notEqual(prep.status,200,mode);
+    assert.equal(s.calls.rpc+s.calls.shopifyMutations,0,mode);
+    assert.equal(s.approvals.length,0,mode);
+  }
+});
+
+test('OG-TODO-01 handler · rilettura discordante, ricevuta di errore senza secondo invio',async()=>{
+  const color:ColorFixture={key:'colore_foglia',profile:'EDITOR',badRead:true};
+  const s=load({catalog:true,roles:['editor'],color});
+  assert.equal((await applyColor(s,colorCommand(color,'Verde'))).status,200);
+  const send=await applyColor(s,colorCommand(color,'',1,'sync_field'));
+  assert.notEqual(send.status,200);
+  assert.match(await send.text(),/SYNC_VERIFY_FAILED/);
+  const retry=await s.request({action:'prepare_catalog_approval',command:colorCommand({...color,remote:'Bordeaux'},'',1,'sync_field'),confirm:true});
+  assert.notEqual(retry.status,200);
+  assert.equal(s.calls.shopifyMutations,1);assert.equal(s.calls.events,1);
 });

@@ -1,4 +1,5 @@
 // Fase 2B — Capability field-by-field calcolate esclusivamente sul server.
+import { editableColorRow, isColorKey, manualColorDefinition } from '../_shared/admin-plant-colors.ts';
 import { isManualDraftCuriosity } from "./field-policy.ts";
 import {
   canManageLockedManualValues,
@@ -80,6 +81,14 @@ function writeGate(
   context: CapabilityContext,
 ): FieldCapabilityReason {
   if (!context.writesEnabled) return "writes_disabled";
+  if (isColorKey(def.key)) {
+    if (entityType === 'variation') return 'not_applicable';
+    if (!context.productActive) return 'product_inactive';
+    if (context.writeMode !== 'full' || !context.roles.includes('editor') ||
+        !context.scopedFieldKeys?.includes(def.key) || !context.scopedActions?.includes('update_field')) return 'role_forbidden';
+    if (!manualColorDefinition(def)) return 'definition_readonly';
+    if (row && !editableColorRow(row)) return 'current_value_locked';
+  }
   if (context.scopedFieldKeys && !context.scopedFieldKeys.includes(def.key)) {
     return context.writeMode === "canary" ? "canary_field_not_allowed" : "role_forbidden";
   }
@@ -106,11 +115,11 @@ export function calculateFieldCapabilities(
   const applicable = appliesToEntity(def.applies_to, entityType);
   const baseReason = writeGate(def, row, entityType, context);
   const locked = row?.is_locked === true;
-  const legacyReview = row?.review_status === "legacy_unverified";
+  const legacyReview = !isColorKey(def.key) && row?.review_status === "legacy_unverified";
   const manualAdmin = def.manual_only &&
     canManageLockedManualValues(context.roles);
-  const clientMissingCreate = (!def.manual_only || isManualDraftCuriosity(def)) &&
-    isClientCreatableMissingFieldKey(def.key);
+  const clientMissingCreate = manualColorDefinition(def) ||
+    ((!def.manual_only || isManualDraftCuriosity(def)) && isClientCreatableMissingFieldKey(def.key));
 
   const updateReason = context.scopedActions && !context.scopedActions.includes("update_field") ? "role_forbidden" : baseReason !== "allowed"
     ? baseReason

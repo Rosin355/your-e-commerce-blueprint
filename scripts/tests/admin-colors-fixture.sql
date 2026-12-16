@@ -1,0 +1,17 @@
+CREATE SCHEMA auth;
+CREATE TABLE auth.users(id uuid PRIMARY KEY, deleted_at timestamptz, banned_until timestamptz);
+CREATE TABLE public.user_roles(user_id uuid, role text);
+CREATE TABLE public.admin_catalog_capabilities(user_id uuid PRIMARY KEY, enabled boolean, capabilities text[], field_keys text[]);
+CREATE TABLE public.marco_editor_budget(id boolean, ai_policy_version int, ai_editor_id uuid);
+CREATE TABLE public.product_field_definitions(key text PRIMARY KEY, field_group text, manual_only boolean,ai_allowed boolean,editable boolean,visible boolean,publishable boolean,editor_type text,data_type text,applies_to text,shopify_mapping jsonb,protected_on_reimport boolean,required boolean);
+CREATE TABLE public.products(id uuid PRIMARY KEY,sku text,entity_type text,is_active boolean,parent_product_id uuid);
+CREATE TABLE public.product_current_values(id uuid DEFAULT gen_random_uuid(), product_id uuid, sku text, parent_sku text, entity_type text,field_key text,value_text text,value_number numeric,value_json jsonb,origin text,source_batch_id uuid,source_snapshot_id uuid,is_locked boolean,publish_state text,value_origin text,review_status text,publish_blocked boolean,protected_on_reimport boolean,reviewed_by uuid,reviewed_at timestamptz,updated_by uuid,version int,updated_at timestamptz,published_at timestamptz,shopify_verified_value jsonb,shopify_verified_at timestamptz,shopify_sync_error_code text,shopify_sync_error_message text, UNIQUE(product_id,field_key));
+CREATE TABLE public.product_field_history(sku text,entity_type text,field_key text,previous_value jsonb,new_value jsonb,change_type text,actor uuid,actor_label text,product_id uuid,previous_origin text,new_origin text,previous_review_status text,new_review_status text,previous_version int,new_version int,request_key text);
+CREATE TABLE public.product_admin_command_log(actor uuid,idempotency_key text,action text,payload_hash text,product_id uuid,field_key text,result_json jsonb, UNIQUE(actor,idempotency_key));
+INSERT INTO auth.users(id) SELECT ('10000000-0000-4000-8000-00000000000'||i)::uuid FROM generate_series(1,3) i;
+INSERT INTO public.user_roles SELECT id,'editor' FROM auth.users;
+INSERT INTO public.user_roles SELECT id,'admin' FROM auth.users WHERE id::text NOT LIKE '%2';
+INSERT INTO public.marco_editor_budget SELECT true,1,id FROM auth.users WHERE id::text LIKE '%2';
+INSERT INTO public.admin_catalog_capabilities SELECT id,true,ARRAY['edit','sync'],ARRAY['title','description'] FROM auth.users;
+INSERT INTO public.product_field_definitions SELECT k,'botanical',true,false,true,true,true,'text','text','both',jsonb_build_object('type','metafield','key',k,'namespace','custom'),true,false FROM unnest(ARRAY['colore_fiore','colore_foglia']) AS k;
+INSERT INTO public.products SELECT ('20000000-0000-4000-8000-00000000000'||i)::uuid,'QA-'||i,CASE WHEN i=2 THEN 'variation' ELSE 'simple' END,true,null FROM generate_series(1,3) i;

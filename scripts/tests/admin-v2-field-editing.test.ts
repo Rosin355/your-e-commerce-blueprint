@@ -126,13 +126,15 @@ test('i cinque campi manuali golden restano protetti e senza capability AI', () 
       def({ key, manual_only: true, ai_allowed: false, protected_on_reimport: true }),
       row({ field_key: key, protected_on_reimport: false, is_locked: true }),
       'variable',
-      writable,
+      { ...writable, productActive: true },
     );
     assert.equal(capabilities.manualOnly, true, key);
     assert.equal(capabilities.protectedOnReimport, true, key);
     assert.equal(capabilities.aiAllowed, false, key);
-    assert.equal(capabilities.canUpdate, true, key);
-    assert.equal(capabilities.updateBlockReason, 'allowed', key);
+    // A generic Admin cannot bypass the named color grant or a protected row.
+    const color = key === 'colore_fiore' || key === 'colore_foglia';
+    assert.equal(capabilities.canUpdate, !color, key);
+    assert.equal(capabilities.updateBlockReason, color ? 'role_forbidden' : 'allowed', key);
   }
 });
 
