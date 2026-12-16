@@ -1,8 +1,12 @@
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
+**ADMIN_COLOR_PERMISSIONS_READY · COLOR_BACKEND_READY · COLOR_SQL_READY** · [Candidato e piano di rilascio](release/og-todo-01/README.md) [`648ab48`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/648ab48970cd237fe18bd53b8a480e1a0ec2fbab). I due account autorizzati sono stati identificati. Modifica sul branch dedicato con 7 file Edge, transazione SQL controllata e rollback. I permessi reali e la preview restano invariati. Sono ancora da autorizzare deploy di product-admin-api, transazione SQL, prova reale circoscritta e Publish separato.
+
+135 test Node, 4 HTTP e 6 browser superati. Superati anche il collaudo PostgreSQL isolato con concorrenza e rollback, Deno check, typecheck e build. Restano 4 rilievi Deno lint già presenti. Nessuna generazione AI o scrittura Shopify.
+
 **Priorità operativa prima della revisione massiva.** Lovable ha completato la [preview `f0c8298`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/f0c829891b3a1427d2cbe36697c9a64e1009a0c8). [Catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) · [Admin](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products) · [Verbale, screenshot e rollback](release/og-todo-01/README.md).
 
-- **ADMIN_COLOR_READY** per la UI e il collaudo con fixture. La modifica reale resta bloccata. Nessuno dei due profili abilitati ha le chiavi colore e la creazione iniziale richiede l’allineamento di Edge e funzione SQL.
+- **ADMIN_COLOR_READY** per la UI e il collaudo con fixture. La modifica reale resta in attesa del rilascio Edge e SQL.
 - **SHOPIFY_COLOR_MAPPING_READY** per le due definizioni esistenti, verificate in lettura e con il serializzatore. Nessun invio reale.
 - **STOREFRONT_COLOR_FILTER_READY** in preview. 1.347 prodotti visibili, un prodotto con «Bianco». Nessuna riclassificazione automatica.
 

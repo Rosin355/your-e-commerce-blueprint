@@ -4,7 +4,68 @@
 
 **Esito** · Candidato frontend in [preview catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) e [preview Admin](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products), con accesso Lovable. La modifica reale dei colori per Marco è bloccata. Non iniziare la classificazione massiva finché il primo salvataggio e la sincronizzazione non sono abilitati e verificati su un prodotto autorizzato.
 
-## Revisioni e confini
+## 16 dicembre 2026 · Backend e autorizzazioni pronti per il rilascio controllato
+
+**ADMIN_COLOR_PERMISSIONS_READY · COLOR_BACKEND_READY · COLOR_SQL_READY** indicano un candidato verificato in isolamento. Nessun permesso è stato attivato. La preview Lovable resta su `f0c829891b3a1427d2cbe36697c9a64e1009a0c8`, la produzione di riferimento su `8ca62a16807abcba5bc264f2624419d87e9c2b55`. I controlli e le ricevute V4 esistenti accettano il nuovo contratto senza modifiche frontend.
+
+**Commit candidato** [`648ab48`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/648ab48970cd237fe18bd53b8a480e1a0ec2fbab) · `648ab48970cd237fe18bd53b8a480e1a0ec2fbab` · branch `codex/og-todo-01-colori-admin-v4`.
+
+### Verifiche in lettura
+
+- L’UUID del titolare coincide con l’identificativo già fissato nella RPC. Quello di Marco coincide con l’Editor nominativo della configurazione operativa con versione della policy 1. Entrambi gli account Auth risultano attivi. Il titolare è Admin ed Editor con 23 chiavi, Marco Editor con 28. Entrambi hanno già `edit` e `sync`. Nessuno ha le due chiavi colore. Restano protette le tre righe storiche bloccate.
+- Le impronte SHA-256 degli identificativi limitano la selezione ai due account verificati. L’Edge filtra le chiavi del grant caricato lato server. La transazione richiede due corrispondenze distinte e aggiunge esattamente due chiavi a ciascun array. Nessun nuovo ruolo, ampliamento su altri campi, intervento sulle quote, modifica RLS o concessione di EXECUTE.
+- Corpo installato di `public.admin_update_product_field(uuid,text,uuid,text,jsonb,integer,text,text,text)` con MD5 `e128c5e43154ee9bcad2438f74452ece`, coincidente con il dossier. MD5 atteso dopo l’applicazione `45acd2b6a1dbe4f410959b0cf5a672cb`. Sono impronte di controllo delle versioni. Il candidato usa il DDL installato e inserisce due blocchi mirati, uno prima del percorso di creazione e uno dopo il lock della riga esistente. Rifiuta una base diversa. Firma, attributi, ACL, concorrenza, storico e log delle operazioni restano sul percorso attuale.
+- La RPC per le ricevute `admin_complete_product_field_sync` ha già il controllo di sincronizzazione per Editor autorizzati. MD5 `f42013804f8bc26dc2d2046ed973701b`. Entrambe le RPC risultano eseguibili da `service_role` e chiuse ad `anon` e `authenticated`. Il trigger attivo `trg_pcv_mark_pending_shopify_sync` imposta `pending_publish` dopo la modifica manuale. Questi oggetti restano invariati.
+
+### Delta applicativo
+
+Solo sette file in `supabase/functions`. La linea dedicata conserva anche test e script SQL di riferimento, esclusi dalle migrazioni automatiche.
+
+| File | Funzione |
+| --- | --- |
+| `_shared/admin-plant-colors.ts` | Impronte dei due profili, 11 colori, rappresentazione canonica e protezioni dei dati esistenti |
+| `_shared/admin-catalog-policy.ts` | Due chiavi aggiunte al perimetro di modifica e sincronizzazione |
+| `_shared/admin-catalog-approvals.ts` | Grant effettivo, conferma, verifica SKU e famiglia, confronto remoto anche alla modifica successiva, blocco delle ripetizioni incerte |
+| `_shared/admin-v2-validation.ts` | Validazione server, prima scrittura a versione zero, rifiuto di cancellazioni, lock e dati storici fuori palette |
+| `product-admin-api/capabilities.ts` | Modifica solo per prodotto attivo e ambito esplicito, con `manual_only=true` e `ai_allowed=false` |
+| `product-admin-api/index.ts` | Controlli del comando, hash opaco e ammissione alla sincronizzazione |
+| `_shared/admin-v2-shopify-field-sync.ts` | Verifica definizione, tipo e accesso, confronto atomico, rilettura e ricevuta |
+
+La conferma di **Salva bozza** approva il valore manuale nel catalogo interno. **Aggiorna Shopify** richiede una conferma distinta. L’hash del colore include GID, SKU, chiave, valore e `compareDigest`. La scrittura condizionale di un campo assente usa `compareDigest: null`. Per un campo presente serve il digest corrente. Nessuna conversione automatica del pregresso. Nessun intervento su `product-admin-ai`, varianti o definizioni Shopify.
+
+### Collaudo del candidato
+
+| Prova | Risultato |
+| --- | --- |
+| Node offline | 135 superate, incluse tutte le 2.047 combinazioni non vuote della palette e i casi non canonici |
+| HTTP sul vero handler con Auth, database e Shopify simulati | 4 superate. Titolare ed Editor, creazione, modifica, riapertura, invio dei due campi, vincoli nominativi, hash, SKU, rifiuto dello storico e rilettura discordante |
+| Playwright locale | 6 superate a 390 e 1280 px per i colori, inclusi profilo non abilitato, conflitto e risultato parziale |
+| PostgreSQL 16.15 isolato | Applicazione, mancata corrispondenza di un profilo, rifiuto della seconda applicazione, creazione, replay, modifica, concorrenza su due connessioni, lock, storico, ricevute, log, rollback e conservazione di un permesso aggiunto dopo l’applicazione |
+| Deno check, TypeScript, build V4 | Superati. Vite segnala bundle oltre 500 kB |
+| Deno lint | 4 rilievi preesistenti rispetto ai 5 sulla stessa base. Due import URL e due import inutilizzati. Nessun nuovo rilievo |
+
+Il test PostgreSQL verifica prima le impronte del corpo di partenza e del risultato. Poi sostituisce le identità con UUID sintetici e adegua le relative impronte soltanto nella copia di prova. Usa uno schema minimo locale, le due RPC e la funzione trigger esportate in lettura. Non prova RLS in produzione. Per ripetere il collaudo, fornire fuori dal repository tre file di solo DDL da `pg_get_functiondef` nell’ordine indicato. Lo script avvia un cluster temporaneo su socket privato senza TCP.
+
+```sh
+python3 scripts/tests/admin-colors-postgres.py "$DDL_UPDATE" "$DDL_SYNC" "$DDL_TRIGGER"
+deno check --no-lock supabase/functions/product-admin-api/index.ts
+node --require ./ci/offline-network.cjs --import tsx --test --test-name-pattern=OG-TODO-01 scripts/tests/admin-canary-handler.test.ts
+VITE_MARCO_EDITOR_ENABLED=true npm run test:editor-browser -- marco-v4.spec.ts -g 'Colori V4'
+```
+
+### Rilascio da autorizzare
+
+1. Ricontrollare SHA, ACL, identificativi, definizioni e impronte. Conservare il DDL e i due elenchi di chiavi iniziali in un archivio operativo riservato. In caso di differenze fermarsi e riconciliare il delta.
+2. Autorizzare l’import dei soli sette file del commit candidato e il deploy nominativo di **product-admin-api** con le sue dipendenze condivise. Nessun merge integrale, nessuna richiesta all’agente Lovable e nessun rilascio di Gemini C.2. Prima dell’attivazione SQL i due campi devono restare disabilitati.
+3. Autorizzare una sola transazione [colori-apply.sql](colori-apply.sql) sul database del progetto. Leggere nuovamente le due chiavi per profilo, i permessi invariati, l’MD5 finale e i lock. Verificare in preview la disponibilità per i due profili e il diniego per gli altri. Riaprire le schede per rigenerare gli hash.
+4. Autorizzare separatamente il collaudo su un singolo prodotto identificato, con i valori concordati. Salvare, riaprire, verificare gli unici due campi in riepilogo, confermare l’invio reale, controllare ricevute e rilettura in Admin, Shopify e filtro del catalogo. In caso di errore parziale sospendere gli invii e riconciliare il campo interessato.
+5. Solo dopo l’accettazione e un consenso distinto al Publish, verificare la revisione frontend da pubblicare. Nessuna revisione massiva prima del collaudo reale di Marco.
+
+### Rollback del backend
+
+Sospendere gli invii e riconciliare operazioni pendenti. Se la transazione non è stata applicata, ripristinare soltanto il pacchetto precedente di `product-admin-api`. Altrimenti usare prima [colori-rollback.sql](colori-rollback.sql) con autorizzazione. La transazione controlla l’MD5 candidato, rimuove le due sole chiavi dai due profili e ripristina il corpo originario controllandone l’impronta. Una divergenza interrompe il ripristino. Ridistribuire poi il solo pacchetto Edge precedente preservando le configurazioni. Verificare i permessi e la sola lettura. Lo storico e i dati salvati rimangono disponibili. Un’eventuale rettifica di valori già inviati a Shopify richiede una decisione separata.
+
+## Revisioni e confini della fase frontend
 
 - Produzione [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55). La cronologia di rilascio corrisponde agli asset pubblici della home e dell’Admin. Il 16 dicembre alle 13:55 UTC gli asset erano ancora `index-BN31myH-.js` e `admin-operational-core-Cl0_r7Nj.js`, con avanzamento Shopify, fasi e preparazione delle informazioni AI.
 - Branch `codex/og-todo-01-colori-admin-v4` con [applicazione e test](https://github.com/Rosin355/your-e-commerce-blueprint/commit/ba4a137314d951f3f57799a4381f826bbfffdabf) e [correzione di spaziatura](https://github.com/Rosin355/your-e-commerce-blueprint/commit/6eab3cd2ac2b8b4d654c23a6fdd2e470b32c7359). I test e il verbale restano sul branch dedicato.
@@ -33,7 +94,7 @@ Tra 1.347 prodotti visibili risultano due valori fiore e due valori foglia. Solo
 - Catalogo · Il filtro Formato è stato rimosso dalla sola UI del catalogo. Almeno un colore selezionato deve comparire in almeno uno dei due campi. Ricerca, disponibilità e prezzo restringono il perimetro dei conteggi. L’ordinamento e la paginazione agiscono sui risultati. Senza selezione tutti i prodotti restano reperibili. Solo i colori presenti sono proposti, mantenendo deselezionabili quelli attivi anche a zero.
 - Categorie · Prime schede subito disponibili, pagine successive lette per cursore in background con deduplicazione per ID. Conteggi completi prima dell’attivazione del filtro. Il caricamento completo aumenta le richieste nelle categorie grandi. Un errore di rete consente di riprovare senza presentare conteggi parziali.
 
-## Cosa manca per l’uso reale di Marco
+## Rilievi iniziali della fase frontend, prima del candidato backend
 
 1. Il registro `product_field_definitions` contiene già le due definizioni botaniche editabili e pubblicabili. In `admin_catalog_capabilities` nessuno dei due profili catalogo abilitati include le due chiavi in `field_keys`. Anche `CLIENT_FIELD_KEYS` in `_shared/admin-catalog-policy.ts` le esclude. Il solo grant non risolve il blocco.
 2. Per abilitare la prima compilazione serve autorizzare separatamente un intervento su `product-admin-api`. Limitare la policy di modifica e sincronizzazione alle due chiavi per i profili autorizzati. Allineare `capabilities.ts` e `_shared/admin-v2-validation.ts` alla creazione manuale con versione iniziale zero, mapping esatto e controllo dei colori lato server. Tenere disabilitati i percorsi AI.
@@ -61,6 +122,6 @@ Le 11 schermate sono acquisizioni Playwright con dati simulati del candidato fin
 | Catalogo | [390](screenshots/catalogo-390.png) | [1280](screenshots/catalogo-1280.png) | [768](screenshots/catalogo-768.png) · [1440](screenshots/catalogo-1440.png) |
 | Categoria | [390](screenshots/categoria-390.png) | [1280](screenshots/categoria-1280.png) | — |
 
-## Rollback
+## Rollback della sola interfaccia
 
 Sulla linea preview invertire prima `f0c8298` e poi `3810101` con commit di revert. Preservare eventuali interventi successivi e confrontare gli 11 file con `8ca62a1`. Nessun ripristino dati, grant o Edge. La produzione è rimasta sulla revisione precedente. Biblioteca botanica e refactoring generale rimangono sviluppi futuri.

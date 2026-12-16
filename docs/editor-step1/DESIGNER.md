@@ -1,5 +1,7 @@
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
+**Aggiornamento operativo** · Il candidato backend [`648ab48`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/648ab48970cd237fe18bd53b8a480e1a0ec2fbab) riutilizza interfaccia, pulsanti e ricevute esistenti. Versione 0 per il primo valore, approvazione manuale interna dopo conferma e invio distinto. L’impronta remota resta opaca al frontend. Non ricostruirla nel browser. Nessun invio disponibile in caso di identità incerta, lock o dato fuori palette. Il backend non è stato distribuito.
+
 [Preview `f0c8298`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/f0c829891b3a1427d2cbe36697c9a64e1009a0c8) · [Verbale con viste desktop e mobile](../release/og-todo-01/README.md). Candidato in preview, produzione ferma a `8ca62a1`.
 
 La sezione **Colori della pianta** usa due gruppi di checkbox native con nome, pallino, spunta a contrasto e focus da tastiera. La palette condivisa è Bianco, Rosa, Rosso, Viola, Blu, Giallo, Arancione, Verde, Bordeaux, Argento e Crema. La sola lettura indica il motivo. Restano distinti i valori nell’Admin e su Shopify. Riepilogo, avanzamento e ricevute V4 sono riutilizzati.

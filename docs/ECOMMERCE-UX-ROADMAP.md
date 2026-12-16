@@ -37,7 +37,7 @@
 
 **Priorità operativa prima della revisione massiva di Marco.** La [preview del catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) integra la selezione manuale separata di fioritura e fogliame nell’Admin e un unico filtro Colore nel catalogo. Il formato resta disponibile come dato commerciale. [Stato, mapping e prove](release/og-todo-01/README.md).
 
-Per avviare la revisione occorrono l’abilitazione specifica delle due chiavi in Edge, nella funzione SQL e nei profili nominativi, poi la verifica reale autorizzata su un prodotto. Il refactoring OG-TODO-02 resta rinviato.
+Il candidato [`648ab48`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/648ab48970cd237fe18bd53b8a480e1a0ec2fbab) completa la preparazione di API, modifica SQL e permessi nominativi. Resta da autorizzare l’attivazione di questi elementi e il collaudo reale su un solo prodotto prima della revisione massiva. Il refactoring OG-TODO-02 resta rinviato.
 
 **Evoluzione futura · Biblioteca botanica.** Valutare una raccolta consultabile di riferimenti botanici con fonti e revisioni. Nessuna implementazione, tabella o automazione in questa fase.
 
