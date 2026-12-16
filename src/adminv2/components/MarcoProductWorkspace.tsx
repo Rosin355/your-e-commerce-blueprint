@@ -1,3 +1,6 @@
+import PlantColorSection from './PlantColorSection';
+import type { ColorForm } from './usePlantColors';
+import { isPlantColor } from '../../lib/plantColors';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -54,6 +57,7 @@ export interface WorkspaceCatalog {
   status: string;
   updatedAt: string;
   fields: AdminField[];
+  colorFields: AdminField[];
   renderField: (field: AdminField) => ReactNode;
   sources: { key: string; label: string; text: string; origin: string; recommended?: boolean }[];
   commercial: ReactNode;
@@ -73,6 +77,7 @@ export interface WorkspaceCatalog {
 }
 type Props = {
   catalog: WorkspaceCatalog;
+  colors: ColorForm;
   structuredName: string;
   aiError: boolean;
   doc: MarcoDocument;
@@ -304,7 +309,7 @@ export default function MarcoProductWorkspace(p: Props) {
   const items = c.canSync && !changed && !c.editing && !unresolved
     ? marcoSyncItems(c.fields, c.context, c.approved, row) : [];
   const groupedKeys = new Set(editorialGroups.flatMap((g) => g.catalog));
-  const extra = c.fields.filter((f) => !groupedKeys.has(f.key));
+  const extra = c.fields.filter((f) => !groupedKeys.has(f.key) && !isPlantColor(f.key));
   const toggle = (i: number) => setExpanded((old) => old.includes(i) ? old.filter((n) => n !== i) : [...old, i]);
   function improve(i: number, key: MarcoHeading) {
     setExpanded((old) => old.includes(i) ? old : [...old, i]);
@@ -357,7 +362,7 @@ export default function MarcoProductWorkspace(p: Props) {
           </p>
           <div className='flex flex-wrap items-center gap-2 text-xs'>
             <span className='rounded-full bg-secondary px-2 py-1 text-primary'>{c.status}</span>
-            <span>{dirty ? 'Modifiche da salvare' : stateLabels[state]}{version > 0 && ' · Rev. ' + version}</span>
+            <span>{dirty || p.colors.dirty ? 'Modifiche da salvare' : stateLabels[state]}{version > 0 && ' · Rev. ' + version}</span>
           </div>
         </div>
       </header>
@@ -410,7 +415,7 @@ export default function MarcoProductWorkspace(p: Props) {
           {changed
             ? openKeys.some(k=>!emptyKeys.includes(k)) ? 'Completa le decisioni aperte e salva la bozza prima dell’invio.' : 'Salva la bozza prima dell’invio.'
             : c.editing
-            ? 'Completa le modifiche nel catalogo prima dell’invio.'
+            ? p.colors.dirty ? 'Salva i colori nella bozza prima dell’invio.' : 'Completa le modifiche nel catalogo prima dell’invio.'
             : !c.canSync
             ? 'Invio non disponibile per il profilo o il prodotto corrente.'
             : unresolved
@@ -423,7 +428,7 @@ export default function MarcoProductWorkspace(p: Props) {
           <Button
             variant='outline'
             className='flex-1 gap-1 px-2 text-xs sm:text-sm'
-            disabled={!!busy || !doc.name.trim() || (!dirty && version > 0)}
+            disabled={!!busy || p.colors.invalid || (!p.colors.dirty && (!doc.name.trim() || (!dirty && version > 0)))}
             onClick={() => save('edit')}
           >
             <Save size={16} />Salva bozza
@@ -454,6 +459,7 @@ export default function MarcoProductWorkspace(p: Props) {
         )}
         {p.error && <p role='alert' className='rounded-lg border border-destructive p-3 text-sm'>{p.error}</p>}
         {p.message && <p role='status' className='text-sm text-primary'>{p.message}</p>}
+        <PlantColorSection catalog={c} form={p.colors}/>
         <SourceWarningReview
           warnings={p.warnings}
           resolutions={doc.sourceWarningResolutions ?? []}

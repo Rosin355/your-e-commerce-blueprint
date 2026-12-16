@@ -1,7 +1,9 @@
+import { PlantColors } from '@/components/PlantColors';
+import { colorCounts, matchesColors, type PlantColor } from '@/lib/plantColors';
 import { useStorefrontSeo } from "@/hooks/useStorefrontSeo";
 import { CatalogProductCard } from "@/components/storefront/CatalogProductCard";
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
@@ -18,53 +20,51 @@ const CollectionPage = () => {
   const [collection, setCollection] = useState<ShopifyCollectionMeta | null>(null);
   const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [loading, setLoading] = useState(true);
-  const [pageCursor, setPageCursor] = useState<{ handle: string; after: string | null }>({ handle, after: null });
-  const cursor = pageCursor.handle === handle ? pageCursor.after : null;
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const pagination = useRef({ handle, seen: new Set<string>() });
+  const [selected,setSelected] = useState<PlantColor[]>([]);
+  const [visible,setVisible] = useState(60);
+  const [attempt,setAttempt] = useState(0);
   const [notFound, setNotFound] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
-    setPageCursor(current => current.handle === handle ? current : { handle, after: null });
     setLoading(true);
-    if (pagination.current.handle !== handle || !cursor) pagination.current = { handle, seen: new Set<string>() };
-    if (!cursor) { setProducts([]); setCollection(null); setNextCursor(null); }
+    setProducts([]);
+    setCollection(null);
+    setSelected([]);
+    setVisible(60);
     setNotFound(false);
     setApiError(null);
-    fetchCollectionByHandle(handle, 60, cursor, controller.signal)
-      .then((res) => {
+    async function load() {
+      const byId = new Map<string,ShopifyProduct>();
+      const seen = new Set<string>();
+      let cursor: string|null = null;
+      do {
+        const res = await fetchCollectionByHandle(handle,60,cursor,controller.signal);
         if (!active) return;
         if (!res.collection) {
+          if (cursor) throw new Error('Collezione cambiata durante la lettura');
           setNotFound(true);
-          setCollection(null);
-          setProducts([]);
-        } else {
-          if (res.nextCursor) {
-            if (pagination.current.seen.has(res.nextCursor)) throw new Error('Cursore collezione ripetuto');
-            pagination.current.seen.add(res.nextCursor);
-          }
-          setCollection(res.collection);
-          setProducts(previous => cursor ? [...previous, ...res.products.filter(product => !previous.some(item => item.node.id === product.node.id))] : res.products);
-          setNextCursor(res.nextCursor);
+          return;
         }
-      })
-      .catch((err) => {
-        console.error(err);
-        if (active) {
-          setApiError(err instanceof Error ? err.message : String(err));
-        }
-      })
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [handle, cursor, attempt]);
+        if (!cursor) setCollection(res.collection);
+        for (const product of res.products) byId.set(product.node.id,product);
+        // Keep the first cards visible while completing the colour counts.
+        if (!cursor || !res.nextCursor) setProducts([...byId.values()]);
+        cursor=res.nextCursor;
+        if (cursor && seen.has(cursor)) throw new Error('Cursore collezione ripetuto');
+        if (cursor) seen.add(cursor);
+      } while (cursor);
+    }
+    load().catch(err=>{
+      if (active) setApiError(err instanceof Error ? err.message : String(err));
+    }).finally(()=>{if(active) setLoading(false);});
+    return () => {active=false;controller.abort();};
+  }, [handle,attempt]);
 
+  const counts=useMemo(()=>colorCounts(products),[products]);
+  const filtered=useMemo(()=>products.filter(p=>matchesColors(p,selected)),[products,selected]);
   const title = collection?.title || handle.replace(/-/g, " ");
   const description = collection?.description || "";
 
@@ -112,11 +112,11 @@ const CollectionPage = () => {
             )}
           </header>
 
-          {loading && !collection ? (
+          {loading && !products.length ? (
             <div role="status" className="flex items-center justify-center py-20"><span className="sr-only">Caricamento collezione</span>
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
-          ) : apiError && !collection ? (
+          ) : apiError && !products.length ? (
             <div role="alert" className="border border-border bg-card p-6 text-center">
               <h2 className="text-lg font-semibold">Impossibile caricare la collezione</h2>
               <p className="my-3 text-muted-foreground">Controlla la connessione e riprova.</p>
@@ -155,16 +155,23 @@ const CollectionPage = () => {
             </div>
           ) : (
             <>
+            {!loading && !apiError && counts.size>0 && (
+              <fieldset className="mb-6 min-w-0 border-b pb-5">
+                <legend className="mb-2 text-sm font-semibold">Colore</legend>
+                <PlantColors layout="row" counts={counts} selected={selected}
+                  onChange={values=>{setSelected(values);setVisible(60);}}/>
+                {selected.length>0 && <button className="mt-3 text-sm underline" onClick={()=>{setSelected([]);setVisible(60);}}>Rimuovi filtro colore</button>}
+              </fieldset>
+            )}
             <div className="grid grid-cols-2 gap-x-3 sm:gap-x-5 gap-y-8 pb-8 md:grid-cols-3 lg:grid-cols-4">
-              {products.map((product, index) => <CatalogProductCard key={product.node.id} product={product} eager={index < 4} />)}
+              {filtered.slice(0,visible).map((product, index) => <CatalogProductCard key={product.node.id} product={product} eager={index < 4} />)}
             </div>
             <div className="flex flex-col items-center gap-3 pb-16">
-              <p role="status" className="text-sm text-muted-foreground">{products.length} prodotti caricati</p>
-              {apiError && <p role="alert" className="text-sm text-destructive">Impossibile caricare altri prodotti. La selezione già caricata è ancora disponibile.</p>}
-              {nextCursor && <Button variant="outline" disabled={loading} onClick={() => {
-                if (apiError) setAttempt(value => value + 1);
-                else setPageCursor({ handle, after: nextCursor });
-              }}>{loading ? "Caricamento…" : apiError ? "Riprova" : "Carica altri prodotti"}</Button>}
+              <p role="status" className="text-sm text-muted-foreground">{loading ? 'Caricamento della collezione…' :
+                apiError ? 'Risultati parziali' : Math.min(visible,filtered.length)+' di '+filtered.length+' prodotti'}</p>
+              {apiError && <p role="alert" className="text-sm text-destructive">Caricamento incompleto. Filtro colore temporaneamente non disponibile.</p>}
+              {apiError ? <Button variant="outline" onClick={()=>setAttempt(n=>n+1)}>Riprova</Button> :
+                visible<filtered.length && <Button variant="outline" onClick={()=>setVisible(n=>n+60)}>Carica altri prodotti</Button>}
             </div>
             </>
           )}

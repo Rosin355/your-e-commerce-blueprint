@@ -1,3 +1,4 @@
+import { isPlantColor, readColors } from '../../lib/plantColors';
 import { hashKey } from '@tanstack/react-query';
 import { isMarcoPdpField } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import {
@@ -17,7 +18,14 @@ export function sameValue(a: unknown, b: unknown) {
   return hashKey([a]) === hashKey([b]);
 }
 
+export function validColorTarget(f:AdminField) {
+  return isPlantColor(f.key) && f.manualOnly && !f.aiAllowed && f.dataType==='text' && f.editorType==='text' &&
+    f.shopifyDestination==='custom.'+f.key && f.shopifySyncSupported && f.appliesTo!=='variant';
+}
+
 export function eligibleField(f: AdminField) {
+  if (isPlantColor(f.key) && (f.origin !== 'manual' || !validColorTarget(f) || readColors(f.value).unknown.length ||
+    readColors(f.shopifyLiveValue).unknown.length)) return false;
   return fieldWriteVersion(f) !== null && !f.locked && !f.capabilities.isLocked &&
     !f.publishBlocked && f.publishable !== false && f.shopifySyncAllowed === true &&
     f.shopifySyncSupported === true && !!f.shopifyDestination && !!f.shopifyBaselineHash &&
@@ -69,6 +77,7 @@ export function marcoSyncItems(
       if (value !== undefined && sameValue(value, field.value)) items.push(manual);
       continue;
     }
+    if (isPlantColor(key)) continue;
     if (field.syncState === 'PENDING_SYNC' || (field.origin === 'ai' && field.reviewStatus !== 'approved')) continue;
     const proposal = projected.get(key);
     if (!proposal || isSeasonalField(key) || key.startsWith('periodo_') || field.manualOnly ||

@@ -278,6 +278,8 @@ export const STOREFRONT_CATALOG_PAGE_QUERY = `
       edges { node {
         id title description handle availableForSale
         productType tags vendor publishedAt
+        flowerColor: metafield(namespace: "custom", key: "colore_fiore") { value type }
+        leafColor: metafield(namespace: "custom", key: "colore_foglia") { value type }
         collections(first: 50) { edges { node { handle title } } }
         priceRange { minVariantPrice { amount currencyCode } maxVariantPrice { amount currencyCode } }
         images(first: 1) { edges { node { url altText } } }
@@ -376,6 +378,8 @@ const COLLECTION_QUERY = `
             title
             description
             handle
+            flowerColor: metafield(namespace: "custom", key: "colore_fiore") { value type }
+            leafColor: metafield(namespace: "custom", key: "colore_foglia") { value type }
             priceRange { minVariantPrice { amount currencyCode } maxVariantPrice { amount currencyCode } }
             images(first: 1) { edges { node { url altText } } }
             variants(first: 1) {
