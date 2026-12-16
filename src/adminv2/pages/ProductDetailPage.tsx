@@ -67,6 +67,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
     setWorking(previous=>{const next={...previous}; if(editing)next[key]=value;else delete next[key];return next;});
   }
   const [prepared, setPrepared] = useState<Record<string,{value: unknown; version: number | null; hash?: string; revision:number}>>({});
+  const [savingPrepared, setSavingPrepared] = useState(false);
   const command = useFieldCommand(productId);
   const fieldSync = useFieldSync(productId);
   const aiSuggestions = useAiSuggestions(productId, context?.canUseAi === true);
@@ -254,11 +255,10 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
               f.shopifySyncAllowed && isEditorValueSupported(f,f.value ?? f.shopifyLiveValue))}
           current={k=>{const f=available.find(f=>f.key===k);return working[k] ?? prepared[id+k]?.value ?? f?.value ?? f?.shopifyLiveValue;}}
           prepare={(k,v)=>{const f=available.find(f=>f.key===k);if(f)prepareField(f,v);}}/>,
-        prepared:<ProductReview productId={id} title={title} live={shopifyLive} items={selected} onRefresh={refetch}
+        prepared:<ProductReview onSaving={setSavingPrepared} productId={id} title={title} live={shopifyLive} items={selected} onRefresh={refetch}
           onDone={key=>setPrepared(prev=>{const next={...prev};delete next[id+key];return next;})}/>,
-        syncCount:approved.length, canSync:verifiedSync,
-        sync:(request,blocked)=>verifiedSync && <ProductReview savedOnly openRequest={request} blocked={blocked} productId={id}
-          title={title} live={shopifyLive} items={approved} onDone={()=>{}} onRefresh={refetch}/>,
+        productId:id, live:shopifyLive, context, approved, refresh:refetch, saving:command.isPending || savingPrepared,
+        canSync:verifiedSync && shopifyLive.available && shopifyLive.mapped && product.productId===productId,
       }}/>;
   }
   return (

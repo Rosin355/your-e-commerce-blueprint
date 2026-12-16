@@ -14,7 +14,8 @@ import {
   editorialGroups,
   sourceNotes,
 } from '../../src/adminv2/lib/marcoWorkspace.ts';
-import type { AdminField } from '../../src/adminv2/lib/adminApi';
+import { marcoSyncItems } from '../../src/adminv2/lib/marcoSync.ts';
+import type { AdminContext, AdminField } from '../../src/adminv2/lib/adminApi';
 import type { FieldProposal } from '../../src/adminv2/components/MarcoFieldReview';
 
 test('V4 · tutte le chiavi del contratto sono presenti una sola volta', () => {
@@ -106,4 +107,69 @@ test('V4 · formato con opzione predefinita, fallback strutturato e ambiguità',
   assert.equal(productFormat(['20 cm', '25 cm'], null, rows), '20 cm · 25 cm');
   assert.equal(productFormat([], null, [...rows, ...rows]), undefined);
   assert.equal(productFormat([], null, [{ key: 'Altezza adulta', value: '24 cm' }]), undefined);
+});
+
+function syncFixture() {
+  const document = emptyMarcoDocument('Rosa Maizner Fastnacht');
+  document.texts['Descrizione breve'] = 'Rosa profumata.';
+  document.texts.Fioritura = 'Luglio';
+  const context = {
+    canSync:true,canWrite:true,ordinaryCatalog:true,editableFieldKeys:['short_description','periodo_di_fioritura'],
+  } as AdminContext;
+  const field = {
+    key:'short_description', editorType:'textarea', dataType:'text', value:'Testo precedente.',
+    version:3, reviewStatus:'approved', shopifyBaselineHash:'baseline', shopifyDestination:'custom.short_intro',
+    shopifyLiveValue:'Testo precedente.', shopifySyncAllowed:true, shopifySyncSupported:true,
+    syncState:'SYNCED', capabilities:{canUpdate:true,currentValueExists:true},
+  } as AdminField;
+  const row = {revision:3,state:'ready' as const,document};
+  return {context,field,row,plan:()=>marcoSyncItems([field],context,[],row)};
+}
+
+test('V4 · proiezione usa solo i valori editoriali salvati, rispetta permessi e protezioni',()=>{
+  const {context,field,row,plan}=syncFixture();
+  assert.equal(plan()[0].change.value,'Rosa profumata.');
+  for(const patch of [
+    {locked:true},{manualOnly:true},{publishBlocked:true},{publishable:false},
+    {shopifySyncSupported:false},{shopifySyncAllowed:false},{shopifyDestination:null},
+    {expectedUpdateVersion:4},{shopifyBaselineHash:''},{syncState:'SYNC_ERROR' as const},
+    {capabilities:{...field.capabilities,canUpdate:false}},
+    {shopifyLiveValue:'Rosa profumata.'},
+  ]) assert.deepEqual(marcoSyncItems([{...field,...patch}],context,[],row),[]);
+  for(const patch of [{canWrite:false},{canSync:false},{ordinaryCatalog:false},{editableFieldKeys:[]}])
+    assert.deepEqual(marcoSyncItems([field],{...context,...patch},[],row),[]);
+  row.document.generated['Descrizione breve']='Proposta scartata';
+  for(const invalid of ['','   ','<p>HTML</p>','x'.repeat(321)]){
+    row.document.texts['Descrizione breve']=invalid;
+    assert.deepEqual(plan(),[]);
+  }
+});
+
+test('V4 · calendario manuale, CSV equivalente escluso e mesi ancora assenti inviabili',()=>{
+  const {context,field,row}=syncFixture();
+  Object.assign(field,{key:'periodo_di_fioritura',shopifyDestination:'custom.periodo_di_fioritura',
+    editorType:'month_multiselect',value:['Maggio','Giugno'],manualOnly:true,syncState:'PENDING_SYNC'});
+  const manual={field,send:true,change:{value:field.value,version:3,revision:3,hash:field.shopifyBaselineHash}};
+  const plan=()=>marcoSyncItems([field],context,[manual],row);
+  for (const live of ['Giugno, Maggio',['Giugno','Maggio'],'["Maggio","Giugno"]']) {
+    field.shopifyLiveValue=live;
+    assert.deepEqual(plan(),[]);
+  }
+  for(const live of [null,[],['Marzo']]){
+    field.shopifyLiveValue=live;
+    assert.deepEqual(plan()[0].change.value,['Maggio','Giugno']);
+  }
+  field.syncState='SYNCED';
+  assert.deepEqual(marcoSyncItems([field],context,[],row),[]);
+});
+
+test('V4 · il primo valore richiede versione zero esplicita, grant e baseline',()=>{
+  const {field,plan}=syncFixture();
+  field.capabilities.currentValueExists=false;
+  field.version=null;
+  field.value=null;
+  assert.deepEqual(plan(),[]);
+  field.expectedUpdateVersion=0;
+  assert.equal(plan()[0].change.version,0);
+  assert.equal(plan()[0].change.hash,'baseline');
 });
