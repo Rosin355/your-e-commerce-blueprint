@@ -1,3 +1,13 @@
+## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
+
+**Priorità operativa prima della revisione massiva.** Lovable ha completato la [preview `f0c8298`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/f0c829891b3a1427d2cbe36697c9a64e1009a0c8). [Catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) · [Admin](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products) · [Verbale, screenshot e rollback](release/og-todo-01/README.md).
+
+- **ADMIN_COLOR_READY** per la UI e il collaudo con fixture. La modifica reale resta bloccata. Nessuno dei due profili abilitati ha le chiavi colore e la creazione iniziale richiede l’allineamento di Edge e funzione SQL.
+- **SHOPIFY_COLOR_MAPPING_READY** per le due definizioni esistenti, verificate in lettura e con il serializzatore. Nessun invio reale.
+- **STOREFRONT_COLOR_FILTER_READY** in preview. 1.347 prodotti visibili, un prodotto con «Bianco». Nessuna riclassificazione automatica.
+
+Typecheck, build, 94 test Node e 41 prove browser superati. Produzione invariata su `8ca62a1`. Nessun Publish, deploy Edge o cambio dei permessi. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**.
+
 ## 16 dicembre 2026 · Rifinitura Admin V4 in produzione
 
 Il titolare ha approvato la rifinitura. Lovable ha pubblicato [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) su [Online Garden](https://onlinegarden.it/admin/products) il 16 dicembre 2026. La cronologia mostra **Pubblicato** per la revisione approvata e il pannello del dominio indica **Il tuo sito web è aggiornato**. Deployment `1f1e75b2-1442-5bc8-ab48-b4bbd70e0e20`.

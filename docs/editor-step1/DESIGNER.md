@@ -1,3 +1,11 @@
+## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
+
+[Preview `f0c8298`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/f0c829891b3a1427d2cbe36697c9a64e1009a0c8) · [Verbale con viste desktop e mobile](../release/og-todo-01/README.md). Candidato in preview, produzione ferma a `8ca62a1`.
+
+La sezione **Colori della pianta** usa due gruppi di checkbox native con nome, pallino, spunta a contrasto e focus da tastiera. La palette condivisa è Bianco, Rosa, Rosso, Viola, Blu, Giallo, Arancione, Verde, Bordeaux, Argento e Crema. La sola lettura indica il motivo. Restano distinti i valori nell’Admin e su Shopify. Riepilogo, avanzamento e ricevute V4 sono riutilizzati.
+
+Il catalogo presenta solo colori disponibili o già selezionati con conteggio per prodotto. In mobile la scelta si conferma con **Applica**. Le categorie mostrano i colori disponibili al termine della lettura delle pagine. Nessuna modifica alle varianti o alla PDP. Il percorso autorizzato è simulato finché non si abilitano i due campi. Biblioteca botanica rinviata.
+
 ## 16 dicembre 2026 · Rifinitura Admin V4 in produzione
 
 Revisione pubblicata [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55). Il riferimento per il rollback è la produzione [`0c8c8c9`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0). L’accettazione finale di Marco resta aperta. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**.

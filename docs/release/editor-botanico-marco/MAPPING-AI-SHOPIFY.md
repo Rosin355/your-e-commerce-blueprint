@@ -1,5 +1,20 @@
 # Matrice AI, Admin, Shopify e pagina prodotto
 
+## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
+
+| Campo manuale Admin | Metafield Shopify PRODUCT | Lettura Storefront | Uso |
+| --- | --- | --- | --- |
+| Colore della fioritura · `colore_fiore` | `custom.colore_fiore` | `flowerColor` | Catalogo e categoria |
+| Colore del fogliame · `colore_foglia` | `custom.colore_foglia` | `leafColor` | Catalogo e categoria |
+
+Entrambe le definizioni sono `single_line_text_field`, con accesso Storefront `PUBLIC_READ` e senza convalide aggiuntive. Il registro Admin usa testo, `manual_only=true`, `ai_allowed=false`. Si scrive un solo valore testuale per campo, ad esempio `Bianco, Rosa`, deduplicato nell’ordine della palette. Il lettore ignora maiuscole e spazi esterni e riconosce i separatori virgola, punto e virgola e barra verticale. Il confronto richiede un nome intero. I testi storici fuori palette sono protetti. Nessuna deduzione da nome, descrizione, AI o variante.
+
+`shopify.flower-color` e `shopify.foliage-color` sono liste di riferimenti a metaoggetti di definizioni diverse. Restano separati. Nessun doppio invio, nuovo metafield o nuova tabella. I colori sono dati di prodotto e il filtro usa l’unione dei due campi. Un prodotto conta una sola volta per colore. La PDP e il formato acquistabile restano invariati.
+
+Le bozze dei colori usano `update_field` con conferma e rilettura. L’invio separato richiede origine manuale, approvazione, permessi, destinazione corretta e verifica per campo. La prima creazione e le autorizzazioni operative sono ancora bloccate. [Prove con fixture e verifica in lettura](../og-todo-01/README.md).
+
+## Matrice V4 del 15 dicembre
+
 15 dicembre 2026 · Online Garden · Admin Marco V4
 
 **PASS personale dichiarato dal titolare per la sola descrizione breve.** Il 15 dicembre il titolare ha osservato lo stesso nuovo valore nell’Admin, su Shopify e sulla PDP di Woodbridge. ID `295f278c-e74f-4305-a35b-e3f7aa259146`, GID `gid://shopify/Product/15357626253652`, SKU `OG_124436-02`. Nessuna prova di scrittura aggiuntiva. Nessuna estensione del PASS agli altri campi.

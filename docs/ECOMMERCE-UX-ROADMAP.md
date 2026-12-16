@@ -33,7 +33,15 @@
 
 **READY FOR PR locale ≠ pronto al lancio.** Nessun push, merge, PR, deploy o servizio live modificato. I gate precedenti rimangono aperti dove richiedono staging/decisioni del referente.
 
-## 15 dicembre 2026 — Backlog post Admin V4 (da pianificare, non autorizzato per implementazione)
+## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
+
+**Priorità operativa prima della revisione massiva di Marco.** La [preview del catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) integra la selezione manuale separata di fioritura e fogliame nell’Admin e un unico filtro Colore nel catalogo. Il formato resta disponibile come dato commerciale. [Stato, mapping e prove](release/og-todo-01/README.md).
+
+Per avviare la revisione occorrono l’abilitazione specifica delle due chiavi in Edge, nella funzione SQL e nei profili nominativi, poi la verifica reale autorizzata su un prodotto. Il refactoring OG-TODO-02 resta rinviato.
+
+**Evoluzione futura · Biblioteca botanica.** Valutare una raccolta consultabile di riferimenti botanici con fonti e revisioni. Nessuna implementazione, tabella o automazione in questa fase.
+
+## 15 dicembre 2026 · Backlog storico prima della promozione di OG-TODO-01
 
 Richiesta del titolare: conservare traccia delle due attività per una fase successiva. Non sono stati eseguiti interventi applicativi. Nessuna variazione al SAL ufficiale.
 
@@ -50,4 +58,4 @@ Richiesta del titolare: conservare traccia delle due attività per una fase succ
 - Pianificare una revisione sistematica del codice dopo la fase Admin V4: individuare difetti, vulnerabilità, duplicazioni, codice obsoleto, complessità e opportunità di miglioramento, senza presupporre che esistano falle già accertate.
 - Ambiti proposti: React/TypeScript e componenti UI, catalogo/filtri e performance, Edge/API e contratti dati, autorizzazioni Admin, RLS e gestione segreti, sincronizzazione Shopify e idempotenza, AI/consumi, accessibilità e responsive, dipendenze, test e CI.
 - Prima produrre inventario e piano prioritizzato per rischio, impatto e costo; poi refactoring incrementale in commit separati con regressioni e rollback. Preservare le funzionalità live e il workflow approvato. Nessuna riscrittura indiscriminata.
-- Stato di entrambe le attività: **TODO / DEFERRED**, da avviare solo su richiesta esplicita. Nessun audit, deploy, Publish, migrazione, generazione AI o modifica Shopify nell’ambito di questa registrazione.
+- Stato storico delle due attività al 15 dicembre 2026 · **TODO / DEFERRED**, da avviare solo su richiesta esplicita. Nessun audit, deploy, Publish, migrazione, generazione AI o modifica Shopify nell’ambito di questa registrazione.

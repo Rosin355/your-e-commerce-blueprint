@@ -1,5 +1,17 @@
 # Marco · Come preparare una scheda botanica
 
+## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
+
+**Stato della preview** · I due campi sono in sola lettura per i profili attuali. Attendi l’abilitazione prima di iniziare la revisione massiva. I passaggi seguenti sono stati verificati con un profilo simulato autorizzato.
+
+1. Apri un prodotto esistente e la sezione **Colori della pianta**. Scegli separatamente **Colore della fioritura** e **Colore del fogliame**. Puoi indicare più colori per parte. Il segno di spunta conferma la selezione. Se non conosci un colore, lascia il campo invariato.
+2. Controlla i valori Admin e Shopify. **Annulla selezione** scarta la modifica in corso. Per sostituire un colore scegli prima il nuovo. La cancellazione completa di un valore salvato non è prevista. Se il valore è storico o protetto, chiedi una verifica puntuale.
+3. Premi **Salva bozza** e controlla i campi nella conferma. I colori si salvano nel catalogo interno separatamente dalla revisione dei testi. Riapri il prodotto per controllarli. Nessun invio automatico a Shopify.
+4. Solo dopo l’autorizzazione all’invio, apri **Aggiorna Shopify**, verifica il prodotto e tutti i campi proposti, poi conferma. Attendi la ricevuta per ciascun campo. In caso di esito parziale controlla lo storico e riapri la scheda prima di riprovare il solo campo rimasto.
+5. A sincronizzazione verificata, ricarica il catalogo e seleziona il colore. Un prodotto può comparire per il fiore, il fogliame o entrambi. Senza filtro rimangono visibili anche i prodotti da classificare.
+
+[Schermate e limiti della preview](../release/og-todo-01/README.md)
+
 ## 16 dicembre 2026 · Rifinitura Admin V4 in produzione
 
 Revisione pubblicata [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55). Il riferimento tecnico per il rollback è la versione precedente [`0c8c8c9`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0). L’accettazione finale di Marco resta aperta. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**.
