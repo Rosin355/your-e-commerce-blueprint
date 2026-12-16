@@ -1,3 +1,13 @@
+## 16 dicembre 2026 · Hotfix Admin V4 in preview
+
+**ADMIN_V4_SAVE_FIX_READY · ADMIN_V4_UNIFIED_SHOPIFY_SYNC_READY**
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
+
+Il [candidato `892f612`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/892f6121af98dd5c9df7d9b16a02c5a832b7061c) distingue la bozza salvata dalle proposte di sessione. Il riepilogo unico comprende la revisione botanica e le modifiche idonee già salvate nel catalogo, inclusi i mesi manuali. [Preview Lovable](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products) `d31229e`, sette file Admin rispetto a `0c8c8c9`. Produzione invariata, nessun Publish.
+
+Build e typecheck superati. Fixture locali con 72 test Node, 6 Deno e 50 Playwright superati. Nessuna generazione Gemini reale, scrittura Shopify o modifica dei prodotti del titolare. [Verbale](release/editor-botanico-marco/HOTFIX-V4-SALVATAGGIO-SYNC-2026-12-15.md) · [Guida Marco](editor-step1/GUIDA-MARCO.md)
+
 ## 15 dicembre 2026 · Admin Marco V4 in produzione
 
 **ADMIN_V4_LIVE · EDGE_C2_LIVE · READY_FOR_OPERATIONAL_USE**

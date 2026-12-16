@@ -1,6 +1,18 @@
 # Marco · Come preparare una scheda botanica
 
-## Scheda prodotto V4 · 15 dicembre 2026
+## Anteprima V4 del 16 dicembre · Salvataggio e invio dalla scheda prodotto
+
+Il nuovo percorso è in [anteprima Lovable](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products). La sezione successiva descrive la produzione del 15 dicembre. **La preview non è un negozio di prova.** Per controllare il riepilogo fermati prima della conferma di invio.
+
+1. Controlla nome, SKU e fonti. Dopo la generazione, confronta i testi con gli appunti. Accetta, correggi o rifiuta ogni proposta. Con **Chiudi proposte vuote** mantieni i valori già presenti senza chiedere altri testi all’AI.
+2. Scegli **Salva bozza**. I testi accettati restano nella revisione privata. Se esci mentre ci sono ancora proposte da valutare, perderai solo quelle e le eventuali modifiche non salvate indicate nell’avviso. Risolvi gli avvisi sulle fonti prima di procedere.
+3. Per il calendario imposta manualmente i mesi nella sezione e scegli **Salva modifiche**. I mesi invariati non compaiono nell’invio.
+4. Scegli **Aggiorna Shopify**. Controlla il prodotto, le destinazioni e le differenze tra i valori attuali e quelli proposti. La selezione è inizialmente vuota. Spunta le righe desiderate oppure usa **Seleziona tutti i campi idonei**.
+5. Se richiesto, conferma di aver revisionato l’intera scheda e di volerla contrassegnare come pronta. Se hai ancora dubbi, chiudi il riepilogo e correggi i testi. Non devi preparare manualmente ogni campo.
+6. Solo per un invio autorizzato, **Conferma aggiornamento Shopify** salva nel catalogo le modifiche selezionate e le invia una alla volta. Un prodotto attivo può cambiare subito sul sito.
+7. Attendi **Prodotto aggiornato su Shopify** e controlla il numero di campi verificati. In caso di interruzione, leggi le ricevute e ricontrolla i valori prima di procedere. Non reinviare campi già verificati o con esito ancora incerto.
+
+## Scheda prodotto V4 in produzione · 15 dicembre 2026
 
 **Apri la V4 in produzione da [Prodotti](https://onlinegarden.it/admin/products) o [Bozze salvate](https://onlinegarden.it/admin/bozze-editoriali).**
 

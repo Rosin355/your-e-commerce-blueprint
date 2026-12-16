@@ -1,6 +1,40 @@
 # Admin V4 — correzione prioritaria del salvataggio e invio Shopify
 
-15 dicembre 2026 · OPEN / HOTFIX DA IMPLEMENTARE · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+16 dicembre 2026 · **ADMIN_V4_SAVE_FIX_READY · ADMIN_V4_UNIFIED_SHOPIFY_SYNC_READY** · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
+## Candidato in anteprima
+
+- Produzione di riferimento `0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0`. Il dominio onlinegarden.it serve ancora `index-Cc9HQR3b.js`. Backend C.2 e validatore invariati.
+- [Codice e fixture](https://github.com/Rosin355/your-e-commerce-blueprint/commit/892f6121af98dd5c9df7d9b16a02c5a832b7061c) su `codex/ripresa-admin-marco-20261214`. Test in `scripts/browser/marco-v4.spec.ts` e `scripts/tests/marco-v4.test.ts`.
+- [Delta preview](https://github.com/Rosin355/your-e-commerce-blueprint/commit/d31229e94f0952c849ac16fdfe4e1fd79a1a6467) su `codex/navbar-categorie-footer`. Lovable ha completato la sincronizzazione di `d31229e94f0952c849ac16fdfe4e1fd79a1a6467`, figlio diretto della produzione. Git e Lovable confermano sette file sotto `src/adminv2`. Test e documenti restano sul ramo dedicato.
+- Nessun Publish, deploy Edge, intervento sul database, richiesta a pagamento all’agente Lovable, generazione Gemini o scrittura Shopify. La verifica del candidato usa API simulate. Nessun collaudo operativo sulle schede reali.
+
+## Comportamento verificato
+
+**Salvataggio.** `MarcoBotanicalEditor.tsx` confronta la copia con il documento confermato da `marco_save`. Una risposta in conflitto lascia la copia modificabile e protetta. Gli avvisi distinguono modifiche editoriali, modifiche del catalogo, proposte temporanee e operazioni in corso. I dati vuoti non causano un falso avviso di perdita. Il browser gestisce il testo nativo di `beforeunload`. `FieldCard.tsx` riconosce il ripristino dei mesi iniziali.
+
+**Riepilogo.** `ProductDetailPage.tsx` e `MarcoProductWorkspace.tsx` uniscono i campi salvati e autorizzati del catalogo alla proiezione della revisione persistita tramite `lib/marcoSync.ts`. Le proposte di sessione non sono sorgenti del trasferimento. I valori manuali già in attesa di invio hanno precedenza sulla proiezione concorrente. I mesi provengono esclusivamente dal catalogo. Non si inviano cancellazioni. Le destinazioni provengono dal server.
+
+**Conferma.** `ProductReview.tsx` riusa `marco_open`, `marco_save` e il flusso `prepare_catalog_approval` → `update_field` ove necessario → `sync_field`, con approvazione server per ciascun comando. La selezione parte vuota. Se la scheda non è pronta, l’operatore deve confermare la revisione complessiva e il passaggio a pronta. L’invio dei soli campi catalogo non effettua transizioni. Prima delle scritture si controllano identità, GID, revisione, versioni, destinazioni e hash di riferimento.
+
+**Ricevute.** `lib/adminApi.ts` attende la rilettura richiesta dal riepilogo prima di notificare il successo. L’invio è sequenziale. Al primo errore si arresta e distingue i campi verificati, quelli non aggiornati e gli esiti incerti. I passaggi già completati possono restare salvati in Admin. Nessun nuovo tentativo automatico.
+
+## Controlli del 16 dicembre
+
+| Controllo | Esito |
+|---|---|
+| Typecheck e build Vite sulla base pubblicata con il delta Admin | Superati. Avvisi non bloccanti su classi Tailwind e dimensioni dei bundle |
+| Node con rete disabilitata | 72/72. Proiezioni, tipi, campi protetti, grant, mesi equivalenti e creazione con versione zero |
+| Deno senza rete | 6/6 sul contratto del workspace |
+| Playwright locale | 50/50. Admin, Editor, archivio, storico, trasferimento precedente, PDP e scheda V4 a 390, 768, 1280 e 1440 px |
+
+Le fixture riproducono il caso Chamaedorea con 18 accettate, 5 mancanti e una proposta da verificare, e Rosa con revisione 3 pronta. Verificati anche la selezione parziale, il doppio clic, il cambio di GID, hash o revisione, la risposta incompleta e la discordanza tra ricevuta e rilettura. La sincronizzazione effettiva su un negozio reale resta fuori dal collaudo.
+
+## Ripristino selettivo
+
+In caso di ritiro, verificare la HEAD del ramo Lovable e invertire solo `d31229e`, preservando eventuali commit successivi. Non occorre ripristinare dati o funzioni. L’anteprima resta separata dalla produzione fino all’approvazione.
+
+## Registrazione iniziale del 15 dicembre 2026
 
 ## Segnalazioni del titolare
 
@@ -23,4 +57,4 @@
 4. Aggiornare stato e ricevute dopo successo; non mostrare "Il prodotto non è pubblicato" per prodotti Shopify attivi quando si salva solo una bozza editoriale.
 5. Test automatici mirati con fixture; non modificare le schede reali, non effettuare nuove chiamate AI, non fare scritture Shopify di prova. Preservare frontend pubblico e C.2. Aggiornare guida Marco, designer, PROJECT_STATUS e verbale V4 al completamento.
 
-Questo documento registra il difetto, non attesta una correzione. Nessun codice, backend, Shopify o produzione modificati da questa registrazione.
+La registrazione iniziale del 15 dicembre descriveva i difetti prima della correzione. Per l’esito fa fede il verbale del 16 dicembre.

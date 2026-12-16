@@ -2,7 +2,11 @@
 
 15 dicembre 2026 · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%
 
-## Stato di rilascio
+## 16 dicembre 2026 · Candidato in preview
+
+La [correzione di salvataggio e sincronizzazione](HOTFIX-V4-SALVATAGGIO-SYNC-2026-12-15.md) è in preview alla revisione `d31229e`. Il flusso principale prosegue direttamente da **Salva bozza** ad **Aggiorna Shopify**. Le transizioni richieste dalla revisione sono confermate esplicitamente nel riepilogo. La scheda rimane aperta e mostra l’esito di ogni campo. Il percorso di preparazione singola resta disponibile. Il verbale seguente descrive la produzione `0c8c8c9`, invariata fino all’approvazione del candidato.
+
+## Stato di rilascio del 15 dicembre
 
 | Componente | Esito | Riscontro |
 |---|---|---|

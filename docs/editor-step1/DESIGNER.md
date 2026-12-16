@@ -1,3 +1,9 @@
+## 16 dicembre 2026 · Hotfix V4 in preview
+
+La barra azioni, le nove sezioni e lo stile della scheda restano invariati. **Salva bozza** conferma la persistenza interna senza indicare che un articolo attivo sia fuori vendita. L’avviso di uscita distingue le proposte temporanee dai testi salvati. Il browser può mostrare un avviso generico alla chiusura della scheda.
+
+**Aggiorna Shopify** apre il riepilogo nella stessa pagina. Nessuna preselezione. Il confronto include valori attuali e proposti, eventuale conferma editoriale e ricevute per campo. Il trasferimento manuale resta facoltativo. [Guida Marco](GUIDA-MARCO.md) · [Verbale dell’hotfix](../release/editor-botanico-marco/HOTFIX-V4-SALVATAGGIO-SYNC-2026-12-15.md).
+
 ## 15 dicembre 2026 · Scheda prodotto unificata V4
 
 **ADMIN_V4_LIVE · EDGE_C2_LIVE** · Lovable ha pubblicato `0c8c8c9`. Il frontend è identico alla preview approvata `9595698`. Il bundle pubblico è `index-Cc9HQR3b.js`. La conferma di Lovable Cloud del 15 dicembre 2026 alle 12:01:38 UTC completa il rilascio infrastrutturale di C.2. L’interfaccia resta invariata.
