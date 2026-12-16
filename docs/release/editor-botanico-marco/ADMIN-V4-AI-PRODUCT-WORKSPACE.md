@@ -1,5 +1,28 @@
 # Admin Marco V4 · AI Product Workspace
 
+## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+
+[Sorgenti e test `3784f01`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/3784f018e895013f2036d2923ce68bb0295dfc8e) · [Preview `8ca62a1`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) · **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
+
+### Evidenze della preview
+
+Schermate Playwright locali con lo stesso codice Admin della preview, catalogo simulato e rete esterna bloccata. La scheda Hydrangea riproduce il problema del nome mancante. La rosa è un esempio per il test di sincronizzazione. Le immagini non attestano un nuovo invio del titolare.
+
+| Vista | 390 px | 768 px | 1280 px | 1440 px |
+|---|---|---|---|---|
+| Informazioni e fonti | [390](v4/ux-2026-12-16/informazioni-390.png) | [768](v4/ux-2026-12-16/informazioni-768.png) | [1280](v4/ux-2026-12-16/informazioni-1280.png) | [1440](v4/ux-2026-12-16/informazioni-1440.png) |
+| Sezioni e fasi | [390](v4/ux-2026-12-16/sezioni-390.png) | [768](v4/ux-2026-12-16/sezioni-768.png) | [1280](v4/ux-2026-12-16/sezioni-1280.png) | [1440](v4/ux-2026-12-16/sezioni-1440.png) |
+| Rilettura al 40% | [390](v4/ux-2026-12-16/avanzamento-390.png) | [768](v4/ux-2026-12-16/avanzamento-768.png) | [1280](v4/ux-2026-12-16/avanzamento-1280.png) | [1440](v4/ux-2026-12-16/avanzamento-1440.png) |
+| Ricevuta al 100% | [390](v4/ux-2026-12-16/ricevuta-390.png) | [768](v4/ux-2026-12-16/ricevuta-768.png) | [1280](v4/ux-2026-12-16/ricevuta-1280.png) | [1440](v4/ux-2026-12-16/ricevuta-1440.png) |
+
+[Interruzione dopo un campo verificato su tre](v4/ux-2026-12-16/parziale-1280.png) · [Guida operativa](../../editor-step1/GUIDA-MARCO.md) · [Verbale tecnico](HOTFIX-V4-SALVATAGGIO-SYNC-2026-12-15.md)
+
+La conferma importa solo fonti selezionate fra quelle autorizzate. La scelta rapida richiede descrizioni approvate, allineate alla lettura Shopify e senza origine AI. I dati strutturati hanno precedenza sul titolo. Il suggerimento da titolo usa un insieme prudente di nomi riconosciuti. In caso di dubbio si compila a mano. Il confronto delle righe importate usa le etichette conservate negli appunti. Il testo libero resta sotto il controllo di Marco. Restano i limiti di 12.000 caratteri e di 64 righe elaborate da 12 a 500 caratteri. Confermare le informazioni non invoca il modello.
+
+### Stato e accettazione
+
+Il progresso riguarda la selezione corrente. L’operatore può inviare un sottoinsieme e vedere il 100% per quel gruppo pur avendo altre differenze da sincronizzare. La fase generale tiene conto dei campi ancora idonei. L’accettazione dell’interfaccia da parte di Marco resta aperta.
+
 15 dicembre 2026 · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%
 
 ## 16 dicembre 2026 · Candidato in preview

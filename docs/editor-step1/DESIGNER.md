@@ -1,3 +1,13 @@
+## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+
+[Sorgenti e test `3784f01`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/3784f018e895013f2036d2923ce68bb0295dfc8e) · [Preview `8ca62a1`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) · [Confronta le 17 schermate](../release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md)
+
+- Quattro fasi su una riga desktop e due colonne compatte su mobile. Cerchio neutro per una fase da completare, blu per il lavoro in corso, verde per l’esito verificato e ambra per l’attenzione. Icone Lucide e testo sempre insieme.
+- Le nove sezioni distinguono contenuti del catalogo, proposte e decisioni da revisionare, modifiche locali, bozza persistita, invio pendente e verifica Shopify. La fase di revisione richiede uno stato editoriale salvato e nessuna modifica o decisione bloccante. La verifica del nome e delle fonti resta separata.
+- Preparazione aperta quando necessaria. Nome modificabile, selezione rapida e conferma con conteggio precedono l’elenco. Il focus passa all’azione AI dopo la conferma. Il percorso manuale resta accessibile.
+- La barra Shopify usa `role="progressbar"`, totale e valore verificato. Il riepilogo resta disponibile fino alla chiusura. Animazioni leggere solo se il dispositivo consente il movimento.
+- Tre passaggi di verifica visiva a 390 e 1280 px. La conferma è stata spostata sopra gli appunti facoltativi. Durante la revisione manuale la generazione facoltativa indica **Non avviata**. Nessun altro rilievo materiale al controllo conclusivo. Il controllo statico di finitura riporta zero errori e quattro avvisi sui simboli AI già in uso e sullo stato vuoto della pagina prodotto.
+
 ## 16 dicembre 2026 · Hotfix V4 in preview
 
 La barra azioni, le nove sezioni e lo stile della scheda restano invariati. **Salva bozza** conferma la persistenza interna senza indicare che un articolo attivo sia fuori vendita. L’avviso di uscita distingue le proposte temporanee dai testi salvati. Il browser può mostrare un avviso generico alla chiusura della scheda.

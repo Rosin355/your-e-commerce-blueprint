@@ -1,3 +1,17 @@
+## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+
+**ADMIN_V4_SYNC_PROGRESS_READY · ADMIN_V4_VISUAL_STATES_READY · ADMIN_V4_AI_PREPARATION_READY**
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
+
+[Sorgenti e test `3784f01`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/3784f018e895013f2036d2923ce68bb0295dfc8e) · [Preview `8ca62a1`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) · [Apri l’Admin in anteprima](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products)
+
+Il pannello Shopify conta solo i campi con ricevuta e rilettura confermate. La scheda distingue le quattro fasi, lascia facoltativa la generazione e apre le informazioni mancanti. Il riscontro del titolare sui dieci campi resta quello registrato in [`a8ae9bf`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/a8ae9bf7d129a47c996ac0776418f8f96c20719a).
+
+Lovable ha completato la sincronizzazione di `8ca62a16807abcba5bc264f2624419d87e9c2b55`. Il confronto con `d31229e94f0952c849ac16fdfe4e1fd79a1a6467` contiene solo otto file Admin. Typecheck e build superati, 76 test Node e 27 prove Playwright con dati simulati superati. Nessun Publish, deploy Edge, intervento sul backend C.2, generazione Gemini reale o scrittura Shopify.
+
+[Guida Marco](editor-step1/GUIDA-MARCO.md) · [Schermate](release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md) · [Verifiche e ripristino](release/editor-botanico-marco/HOTFIX-V4-SALVATAGGIO-SYNC-2026-12-15.md)
+
 ## 16 dicembre 2026 · Hotfix Admin V4 in preview
 
 **ADMIN_V4_SAVE_FIX_READY · ADMIN_V4_UNIFIED_SHOPIFY_SYNC_READY**

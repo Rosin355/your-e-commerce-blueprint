@@ -1,5 +1,28 @@
 # Admin V4 — correzione prioritaria del salvataggio e invio Shopify
 
+## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+
+**ADMIN_V4_SYNC_PROGRESS_READY · ADMIN_V4_VISUAL_STATES_READY · ADMIN_V4_AI_PREPARATION_READY**
+
+- Base della preview [`d31229e94f0952c849ac16fdfe4e1fd79a1a6467`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/d31229e94f0952c849ac16fdfe4e1fd79a1a6467).
+- Ramo `codex/ripresa-admin-marco-20261214` con [codice e fixture `3784f018e895013f2036d2923ce68bb0295dfc8e`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/3784f018e895013f2036d2923ce68bb0295dfc8e).
+- Ramo collegato `codex/navbar-categorie-footer` con [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55), figlio diretto della base. Lovable indica `completed`. Git e Lovable concordano sugli otto file sotto `src/adminv2`. Albero Admin comune `40727278b6d5db38e17892b4f9f5640e89da823f`.
+- Nessun Publish, deploy Edge o messaggio a pagamento. C.2 `marco-validator-v2-c2-rc1-20261214`, prompt, modello, quote, permessi, database, storefront e checkout invariati.
+
+### Avanzamento e arresto
+
+`ProductReview` congela chiavi e nomi alla conferma. La percentuale è la parte intera di 100 × verificati / selezionati. Un campo avanza solo dopo la ricevuta positiva e la rilettura prevista dal flusso esistente. `ShopifyProgress` mostra preparazione, attesa, eventuale salvataggio interno, sincronizzazione, rilettura ed esito. Durante gli invii multipli il pannello sostituisce le notifiche ripetute. I controlli delle ricevute e le notifiche singole restano attivi. Primo errore, arresto senza tentativi automatici. Nessun timer governa la percentuale.
+
+### Prove con API simulate
+
+- Typecheck e build di produzione completati. Vite segnala bundle oltre 500 kB. ESLint mirato sugli otto file applicativi con zero errori e tre avvisi in `MarcoBotanicalEditor.tsx` su Fast Refresh e dipendenze degli effetti.
+- 76/76 test Node con rete disabilitata. Suite `marco-v4`, `marco-catalog-transfer`, `admin-v2-field-editing`, `admin-client-safe-sync` e `admin-missing-field-create`.
+- 27/27 prove Chromium in `scripts/browser/marco-v4.spec.ts`. Dieci riletture trattenute e rilasciate una alla volta, da zero a dieci spunte. Ricevuta senza riscontro, valori discordanti, primo esito incerto, doppio clic, conflitti, hash, GID, permessi, invio singolo, calendario e percorso manuale. Nessuna chiamata Gemini reale o scrittura Shopify.
+- Hydrangea, priorità del nome strutturato, titolo ambiguo, selezione e deselezione, conservazione degli appunti, righe duplicate o troppo lunghe, riconferma e generazione simulata per scheda e singolo campo. Tastiera e assenza di overflow nelle viste provate a 390, 768, 1280 e 1440 px. [Schermate](ADMIN-V4-AI-PRODUCT-WORKSPACE.md).
+- Il riscontro del titolare sui dieci campi documentato in `a8ae9bf` precede questa rifinitura. Il collaudo delle modifiche usa esclusivamente fixture. Resta **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**.
+
+**Ripristino selettivo.** Sul ramo di preview annullare il solo commit `8ca62a16807abcba5bc264f2624419d87e9c2b55` con `git revert`, riconciliando eventuali modifiche successive. Verificare che il delta riguardi solo gli otto file Admin e sincronizzare tramite GitHub. Nessun reset, intervento Shopify o ripristino del backend.
+
 16 dicembre 2026 · **ADMIN_V4_SAVE_FIX_READY · ADMIN_V4_UNIFIED_SHOPIFY_SYNC_READY** · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
 
 ## Candidato in anteprima
@@ -63,11 +86,11 @@ La registrazione iniziale del 15 dicembre descriveva i difetti prima della corre
 
 Il titolare riferisce che la sincronizzazione funziona. Gli screenshot mostrano la ricevuta "Prodotto aggiornato su Shopify · Campi sincronizzati e verificati: 10" con le destinazioni editoriali: descrizione estesa, descrizione breve, punti di forza, caratteristiche principali, altri punti utili, informazioni di cura, come prendersene cura, conosci meglio la tua pianta, specifiche rapide, origini e habitat. Il prodotto associato alla ricevuta non è identificabile dagli screenshot. È evidenza del riscontro operativo riferito dal titolare, non di una nuova lettura indipendente di Shopify, di tutti i mapping o dell'accettazione formale di Marco. Non dedurre il Publish o la revisione live dalla sola ricevuta.
 
-### Rifinitura UX richiesta (da implementare)
+### Richiesta iniziale di rifinitura UX · storico
 
 - Avanzamento della sincronizzazione multipla: totale immutabile dei campi selezionati da inviare, percentuale basata sulle riletture Shopify confermate, stati per campo in attesa/in corso/verificato/non aggiornato/esito incerto, preparazione e riconciliazione distinte. Mai simulare progressi o dichiarare 100% prima della verifica di tutti i campi. Un solo riepilogo di avanzamento al posto di notifiche ripetute; successo, esiti parziali e collegamento PDP. Preservare protezione doppio invio, ricevute, versioni, hash e gestione errori.
 - Riepiloghi e sezioni: mantenere design system V4; icone e stati accessibili corrispondenti a dati effettivi (da compilare, da revisionare, salvato, da sincronizzare, sincronizzato). Distinguere bozza salvata da invio Shopify e da accettazione editoriale; nessun tick di verifica su un mero campo non vuoto.
 - Preparazione AI: screenshot Hydrangea Paniculata Mega Mindy, SKU OG_118838, mostra CTA bloccata per nome botanico mancante e pannello Nome, appunti e fonti chiuso. Nel candidato d31229e, evidenceError e Sources di MarcoProductWorkspace richiedono nome e appunti; selezione e aggiunta delle fonti sono azioni distinte. Rendere esplicito il percorso: usa nome botanico esistente quando disponibile; in mancanza, suggerimento modificabile non verificato o input manuale in primo piano. Proporre descrizione breve ed estesa e altri dati pertinenti insieme, con una sola conferma consapevole del loro riuso, senza preselezionare dati controversi né equiparare catalogo a fonte indipendente. Deduplicare e rispettare i limiti esistenti, preservare appunti e fonti già confermati. Nessuna chiamata AI in preparazione. Riutilizzare le protezioni e i contratti esistenti.
 - Perimetro: rifinitura frontend Admin V4, nessuna riscrittura del motore C.2 o del flusso di sync, nessun intervento sul filtro Colore o sul refactoring differito. Aggiornare guida Marco, designer, PROJECT_STATUS e verbale al completamento. Nessuna nuova generazione, scrittura Shopify o pubblicazione nell'ambito della registrazione.
 
-SAL ufficiale invariato (57,75%) e PENDING_CLIENT_ACCEPTANCE. Stato UX: TODO / OPEN.
+Richiesta implementata nella preview `8ca62a1`. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

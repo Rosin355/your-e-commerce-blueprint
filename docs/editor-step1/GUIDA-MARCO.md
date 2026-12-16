@@ -1,5 +1,20 @@
 # Marco · Come preparare una scheda botanica
 
+## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+
+[Apri i prodotti in preview](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products) · [Schermate di esempio](../release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md)
+
+**La preview può operare sul negozio reale.** Per una verifica visiva fermati al confronto, prima di confermare l’invio.
+
+1. Controlla foto, titolo e SKU. Se mancano dati, **Informazioni di partenza per l’AI** si apre da sola. Per l’ortensia `OG_118838`, verifica il suggerimento *Hydrangea paniculata 'Mega Mindy'* sul cartellino del vivaio. Correggilo se necessario. Se il nome non è chiaro, scrivilo a mano senza misure o codici.
+2. Leggi le fonti. Quando disponibile, **Seleziona le informazioni consigliate** seleziona le descrizioni pertinenti. Puoi togliere o aggiungere singole fonti e inserire appunti del vivaio. Verifica anche i testi già scritti con AI. Per usare solo gli appunti, lascia vuote le caselle.
+3. Premi **Conferma informazioni** una volta. Confermi l’identità e aggiungi agli appunti i testi selezionati senza duplicare le righe. Se cambi nome o dati, ricontrollali. Quando il pannello indica **Confermate** puoi procedere direttamente.
+4. Per lavorare a mano, apri una delle nove sezioni. Per generare proposte scegli **Migliora tutta la scheda con AI** oppure **Migliora con AI** sul campo. Solo la conferma della richiesta a consumo avvia la generazione. Controlla le proposte e salva la bozza. **Salvato nell’Admin** indica che puoi riaprirla. Verifica separatamente le decisioni editoriali ancora aperte.
+5. Con **Aggiorna Shopify** confronta i valori e seleziona i campi. Per un invio autorizzato conferma e attendi la ricevuta. A 4 su 10 la barra indica 40%. Solo la spunta verde nel riepilogo conferma il valore riletto. Alla fine puoi usare **Visualizza prodotto sul sito** se la pagina è visibile.
+6. Se compare **Esito incerto**, annota il campo, controlla lo storico e rileggi il prodotto prima di decidere come procedere. I campi verificati restano tali. Quelli successivi sono indicati come **Non aggiornato**. Evita di ripetere l’intero invio.
+
+La procedura seguente dettaglia il salvataggio unificato. Le schermate del 15 dicembre restano il riferimento storico della produzione.
+
 ## Anteprima V4 del 16 dicembre · Salvataggio e invio dalla scheda prodotto
 
 Il nuovo percorso è in [anteprima Lovable](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products). La sezione successiva descrive la produzione del 15 dicembre. **La preview non è un negozio di prova.** Per controllare il riepilogo fermati prima della conferma di invio.
