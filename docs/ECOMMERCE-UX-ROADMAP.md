@@ -37,6 +37,10 @@
 
 **Priorità operativa prima della revisione massiva di Marco.** La [preview del catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) integra la selezione manuale separata di fioritura e fogliame nell’Admin e un unico filtro Colore nel catalogo. Il formato resta disponibile come dato commerciale. [Stato, mapping e prove](release/og-todo-01/README.md).
 
+**IMPORT COMPLETATO · ATTIVAZIONE IN ATTESA** · Lovable ha importato i sette file di `648ab48` in `9f6a3a2`. Resta da autorizzare il consumo di crediti dell’agente Lovable per il percorso nativo di deploy e migrazione. Finché il deploy di `product-admin-api` non è confermato, la transazione SQL rimane sospesa. Nessun Publish o invio Shopify. [Verbale tecnico](release/og-todo-01/README.md). Il collaudo commerciale su un unico prodotto e il Publish restano separati e richiedono due ulteriori autorizzazioni. OG-TODO-02 rinviato.
+
+### Cronologia precedente al nuovo mandato del titolare
+
 Il candidato [`648ab48`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/648ab48970cd237fe18bd53b8a480e1a0ec2fbab) completa la preparazione di API, modifica SQL e permessi nominativi. **BLOCKED al preflight del 16 dicembre, 14:34 UTC.** L’attivazione tecnica è autorizzata a condizione di verificare la versione attiva, il pacchetto ripristinabile e il deploy selettivo di product-admin-api. Accesso di gestione negato. Nessuna modifica al servizio. Il collaudo commerciale resta separato. Il refactoring OG-TODO-02 resta rinviato.
 
 **Evoluzione futura · Biblioteca botanica.** Valutare una raccolta consultabile di riferimenti botanici con fonti e revisioni. Nessuna implementazione, tabella o automazione in questa fase.

@@ -1,5 +1,11 @@
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
+**IMPORT COMPLETATO · ATTIVAZIONE IN ATTESA** · Lovable ha importato i sette file di `648ab48` in `9f6a3a2`. Resta da autorizzare il consumo di crediti dell’agente Lovable per il percorso nativo di deploy e migrazione. Finché il deploy di `product-admin-api` non è confermato, la transazione SQL rimane sospesa. Nessun Publish o invio Shopify. [Verbale tecnico](release/og-todo-01/README.md).
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
+
+### Cronologia precedente al nuovo mandato del titolare
+
 **BLOCKED · 16 dicembre 2026, 14:34:50 UTC (15:34:50 a Roma).** Preflight concluso prima dell’import. Lovable Cloud indica la funzione attiva, senza una versione ripristinabile verificabile. L’accesso di gestione Supabase è stato negato (HTTP 403). La produzione resta su `8ca62a1`, la preview su `f0c8298`. Nessun deploy, attivazione SQL, grant, Publish o invio Shopify. [Verbale e condizioni per la ripresa](release/og-todo-01/README.md).
 
 **ADMIN_COLOR_PERMISSIONS_READY · COLOR_BACKEND_READY · COLOR_SQL_READY** · [Candidato e piano di rilascio](release/og-todo-01/README.md) [`648ab48`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/648ab48970cd237fe18bd53b8a480e1a0ec2fbab). I due account autorizzati sono stati identificati. Modifica sul branch dedicato con 7 file Edge, transazione SQL controllata e rollback. I permessi reali e la preview restano invariati. Il deploy selettivo e l’SQL sono autorizzati solo a preflight superato. Prova commerciale e Publish restano esclusi.

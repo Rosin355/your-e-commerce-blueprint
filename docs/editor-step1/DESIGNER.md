@@ -1,5 +1,9 @@
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
+**IMPORT COMPLETATO · ATTIVAZIONE IN ATTESA** · Lovable ha importato i sette file di `648ab48` in `9f6a3a2`. Resta da autorizzare il consumo di crediti dell’agente Lovable per il percorso nativo di deploy e migrazione. Finché il deploy di `product-admin-api` non è confermato, la transazione SQL rimane sospesa. Nessun Publish o invio Shopify. [Verbale tecnico](../release/og-todo-01/README.md). Nessun cambiamento grafico. **Colori ancora in sola lettura.** Attendi la conferma tecnica e l’autorizzazione al collaudo prima di salvare o inviare colori. Non avviare la classificazione massiva. Dopo l’abilitazione riapri la scheda prima di selezionare i colori. Se un campo rimane protetto conserva il testo originale. Se il confronto cambia, ricarica il prodotto e verifica la differenza prima di confermare. Un invio da verificare richiede la riconciliazione della ricevuta prima di un altro tentativo.
+
+### Cronologia precedente al nuovo mandato del titolare
+
 **Preflight del 16 dicembre, 14:34 UTC · BLOCKED.** Versione Edge e ripristino selettivo non verificabili. Anteprima invariata su `f0c8298` e nessun cambio dei permessi. La sola lettura resta attesa. [Verbale](../release/og-todo-01/README.md).
 
 **Aggiornamento operativo** · Il candidato backend [`648ab48`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/648ab48970cd237fe18bd53b8a480e1a0ec2fbab) riutilizza interfaccia, pulsanti e ricevute esistenti. Versione 0 per il primo valore, approvazione manuale interna dopo conferma e invio distinto. L’impronta remota resta opaca al frontend. Non ricostruirla nel browser. Nessun invio disponibile in caso di identità incerta, lock o dato fuori palette. Il backend non è stato distribuito.

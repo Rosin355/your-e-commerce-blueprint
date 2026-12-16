@@ -2,6 +2,34 @@
 
 16 dicembre 2026 · Priorità operativa prima della revisione massiva · **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
 
+## 16 dicembre 2026 · Ripresa dopo la decisione del titolare
+
+**IMPORT COMPLETATO · ATTIVAZIONE IN ATTESA** · Lovable ha importato i sette file di `648ab48` in `9f6a3a2`. Resta da autorizzare il consumo di crediti dell’agente Lovable per il percorso nativo di deploy e migrazione. Finché il deploy di `product-admin-api` non è confermato, la transazione SQL rimane sospesa. Nessun Publish o invio Shopify.
+
+### Perimetro e compatibilità
+
+Il titolare ha accettato il rischio residuo di ricostruire il pacchetto da Git senza un backup certificato del runtime. La decisione supera il vincolo di esportazione e di isolamento assoluto del primo [verbale](https://github.com/Rosin355/your-e-commerce-blueprint/commit/75856ff054408711787c3c79818c655c3f234f3f). Rimangono esclusi il deploy indiscriminato di funzioni divergenti, le modifiche a Gemini C.2, il Publish e il collaudo commerciale.
+
+- Alle 16:28 UTC import selettivo su `codex/navbar-categorie-footer` da `648ab48970cd237fe18bd53b8a480e1a0ec2fbab` con genitore `f0c829891b3a1427d2cbe36697c9a64e1009a0c8`. [Diff verificato anche su Lovable](https://github.com/Rosin355/your-e-commerce-blueprint/commit/9f6a3a2f07275c9dcfc47aaa568d1811c3e8a90c) di sette file. Import `completed`. Nessun delta frontend, configurazione o codice diretto di `product-admin-ai`. Produzione frontend di riferimento `8ca62a16807abcba5bc264f2624419d87e9c2b55`.
+- Verifica differenziale locale con Deno tra base e candidato. Esiti identici per 216 decisioni di `catalogAiAllowed`, modalità di accesso e controllo dei 24 campi precedenti con payload di esempio. Nessuna ripetizione della suite da 145 prove. `loadCatalogGrant` limita solo le due chiavi colore e `catalogMode` conserva la logica precedente. `catalogAllowed` ammette per i colori solo modifica e sincronizzazione. Le regole di validazione aggiunte riguardano le due chiavi. Invariati elenco AI editoriale, esclusioni manuali, registro SEO e tag, prompt, modello, validatore C.2, budget e quote.
+- Il registro effettivo conferma entrambe le definizioni `manual_only=true`, `ai_allowed=false`, mapping diretto `custom`. Anche simulando flag permissivi le due chiavi restano escluse da `MANUAL_AI_DENYLIST`. Nessuna generazione Gemini o scrittura Shopify.
+
+### Esecuzione e riscontri
+
+Il pannello Cloud dopo l’import indica ancora 297 deployment di `product-admin-api` con ultimo aggiornamento 11 giorni prima. Il contatore non certifica la versione. L’import completato non attesta la distribuzione Edge. L’operazione Lovable di Publish frontend rimane esclusa.
+
+Alle 16:30:27 UTC la RPC aveva MD5 `e128c5e43154ee9bcad2438f74452ece`. Titolare e Marco attivi con 23 e 28 chiavi rispettivamente, entrambe le chiavi colore assenti. Nessun altro profilo nel registro dei grant catalogo. ACL delle due RPC confermate, RLS attiva su quattro tabelle, trigger abilitato e tre valori storici bloccati. Gli script conservano le impronte del primo verbale.
+
+Il connettore richiede il percorso di migrazione Lovable perché il progetto contiene `drizzle/migrations`. Prima del rilascio serve risolvere il vincolo precedente sulle richieste a consumo dell’agente. Nessuna richiesta a consumo inviata, nessuna transazione tentata. Dopo il deploy nominativo, rileggere autorizzazioni e baseline prima dell’unica applicazione prevista di [colori-apply.sql](colori-apply.sql).
+
+### Ripristino selettivo
+
+Sospendere gli invii e riconciliare operazioni pendenti. Se la RPC ha MD5 finale e i grant corrispondono, usare [colori-rollback.sql](colori-rollback.sql) solo previa autorizzazione, verificando il ritorno a 23 e 28 chiavi e all’MD5 iniziale. Se lo stato è incerto, leggere prima RPC e grant senza ripetere la scrittura. Se SQL è rimasto alla base, saltare il rollback dati. Per il codice invertire solo il delta dei sette file di `9f6a3a2` rispetto a `f0c8298` preservando modifiche successive. Ridistribuire nominativamente `product-admin-api` solo se necessario e autorizzato. Il sorgente Git non garantisce identità con il vecchio bundle. Nessun ripristino globale.
+
+Il collaudo commerciale su un solo prodotto e il Publish richiedono due decisioni successive distinte. Nessuna revisione massiva prima dell’accettazione.
+
+## Cronologia · Condizioni precedenti superate dalla decisione del titolare
+
 **Esito** · Candidato frontend in [preview catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) e [preview Admin](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products), con accesso Lovable. La modifica reale dei colori per Marco è bloccata. Non iniziare la classificazione massiva finché il primo salvataggio e la sincronizzazione non sono abilitati e verificati su un prodotto autorizzato.
 
 ## Attivazione controllata del 16 dicembre 2026 · BLOCKED
@@ -17,7 +45,7 @@ Verifiche in sola lettura dalle 14:29:33 alle 14:34:50 UTC (15:29:33–15:34:50 
 - Lovable Cloud → Database → Manage → Edge functions → `product-admin-api` mostra **Active**, ultimo aggiornamento «11 giorni fa», 297 deployment e 5 invocazioni riuscite su 5 nell’ora consultata. Il contatore non identifica la versione. Il log esaminato espone l’ID della funzione senza ID di deployment o impronta del pacchetto. **View code** apre il file del progetto. Il marker sorgente `admin-editor-v3-20261130` è uguale nella base e nel candidato.
 - L’elenco progetti del connettore Supabase esclude il riferimento Lovable Cloud. Lettura delle funzioni negata dal connettore e dalla CLI 2.106.0 (HTTP 403). Sorgente Git disponibile a `f0c8298`, con tree `a9b73a4389732a6d9fefa1bd73f3b4f364d99a5e` per la funzione e `1c22716b11796b0fa5a57eafae801451d757f3c3` per i moduli condivisi. Impossibile attestarne la corrispondenza con il pacchetto installato e la sua configurazione.
 
-### Condizioni per riprendere
+### Condizioni originarie per riprendere (superate)
 
 Recuperare dal gestore Lovable Cloud l’identificativo della versione attiva e il pacchetto ripristinabile di `product-admin-api` con dipendenze, entry point, import map e configurazione JWT, oppure un punto di ripristino selettivo equivalente. Occorre un percorso nativo che consenta il deploy della sola funzione. `product-admin-ai` importa direttamente `admin-catalog-approvals.ts`, `admin-catalog-policy.ts` e `admin-v2-validation.ts`. Un push automatico dei moduli condivisi al ramo collegato non garantisce il perimetro autorizzato. Escluso anche il ripristino globale del progetto.
 
@@ -72,7 +100,7 @@ node --require ./ci/offline-network.cjs --import tsx --test --test-name-pattern=
 VITE_MARCO_EDITOR_ENABLED=true npm run test:editor-browser -- marco-v4.spec.ts -g 'Colori V4'
 ```
 
-### Sequenza di rilascio subordinata al preflight
+### Sequenza originaria di rilascio (storico)
 
 1. Ricontrollare SHA, ACL, identificativi, definizioni e impronte. Conservare il DDL e i due elenchi di chiavi iniziali in un archivio operativo riservato. In caso di differenze fermarsi e riconciliare il delta.
 2. Dopo il superamento del preflight eseguire l’import dei soli sette file del commit candidato e il deploy nominativo di **product-admin-api** con le sue dipendenze condivise. Nessun merge integrale, nessuna richiesta all’agente Lovable e nessun rilascio di Gemini C.2. Prima dell’attivazione SQL i due campi devono restare disabilitati.

@@ -2,9 +2,9 @@
 
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
-**Attivazione sospesa al 16 dicembre, ore 15:34 italiane.** I colori non sono stati abilitati né per il titolare né per Marco. Non iniziare la classificazione massiva. Le istruzioni seguenti si applicano dopo la conferma del rilascio tecnico.
+**Colori ancora in sola lettura.** Attendi la conferma tecnica e l’autorizzazione al collaudo prima di salvare o inviare colori. Non avviare la classificazione massiva. Dopo l’abilitazione riapri la scheda prima di selezionare i colori. Se un campo rimane protetto conserva il testo originale. Se il confronto cambia, ricarica il prodotto e verifica la differenza prima di confermare. Un invio da verificare richiede la riconciliazione della ricevuta prima di un altro tentativo.
 
-**Stato della preview** · I due campi sono in sola lettura per i profili attuali. Attendi l’abilitazione prima di iniziare la revisione massiva. Il backend è stato collaudato con profili simulati del titolare e di Marco. Dopo l’attivazione riapri la scheda prima di selezionare i colori. Se un campo rimane protetto conserva il testo originale. Se il confronto cambia, ricarica il prodotto e verifica la differenza prima di confermare. Un invio da verificare richiede la riconciliazione della ricevuta prima di un altro tentativo.
+**Cronologia** · Alle 15:34 italiane la prima verifica aveva sospeso il rilascio. Il titolare ha successivamente accettato il rischio di ripristino da sorgente Git. [Stato tecnico](../release/og-todo-01/README.md).
 
 1. Apri un prodotto esistente e la sezione **Colori della pianta**. Scegli separatamente **Colore della fioritura** e **Colore del fogliame**. Puoi indicare più colori per parte. Il segno di spunta conferma la selezione. Se non conosci un colore, lascia il campo invariato.
 2. Controlla i valori Admin e Shopify. **Annulla selezione** scarta la modifica in corso. Per sostituire un colore scegli prima il nuovo. La cancellazione completa di un valore salvato non è prevista. Se il valore è storico o protetto, chiedi una verifica puntuale.
