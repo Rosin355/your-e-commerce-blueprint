@@ -1,10 +1,12 @@
 # Marco · Come preparare una scheda botanica
 
-## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+## 16 dicembre 2026 · Rifinitura Admin V4 in produzione
 
-[Apri i prodotti in preview](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products) · [Schermate di esempio](../release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md)
+Revisione pubblicata [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55). Il riferimento tecnico per il rollback è la versione precedente [`0c8c8c9`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0). L’accettazione finale di Marco resta aperta. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**.
 
-**La preview può operare sul negozio reale.** Per una verifica visiva fermati al confronto, prima di confermare l’invio.
+[Apri i prodotti in produzione](https://onlinegarden.it/admin/products) · [Schermate di esempio](../release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md)
+
+**Stai operando sul negozio reale.** Per una verifica visiva fermati al confronto, prima di confermare l’invio.
 
 1. Controlla foto, titolo e SKU. Se mancano dati, **Informazioni di partenza per l’AI** si apre da sola. Per l’ortensia `OG_118838`, verifica il suggerimento *Hydrangea paniculata 'Mega Mindy'* sul cartellino del vivaio. Correggilo se necessario. Se il nome non è chiaro, scrivilo a mano senza misure o codici.
 2. Leggi le fonti. Quando disponibile, **Seleziona le informazioni consigliate** seleziona le descrizioni pertinenti. Puoi togliere o aggiungere singole fonti e inserire appunti del vivaio. Verifica anche i testi già scritti con AI. Per usare solo gli appunti, lascia vuote le caselle.
@@ -15,9 +17,9 @@
 
 La procedura seguente dettaglia il salvataggio unificato. Le schermate del 15 dicembre restano il riferimento storico della produzione.
 
-## Anteprima V4 del 16 dicembre · Salvataggio e invio dalla scheda prodotto
+## Salvataggio e invio dalla scheda prodotto
 
-Il nuovo percorso è in [anteprima Lovable](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products). La sezione successiva descrive la produzione del 15 dicembre. **La preview non è un negozio di prova.** Per controllare il riepilogo fermati prima della conferma di invio.
+Il percorso unificato è disponibile in produzione dal 16 dicembre. Per controllare il riepilogo fermati prima della conferma di invio.
 
 1. Controlla nome, SKU e fonti. Dopo la generazione, confronta i testi con gli appunti. Accetta, correggi o rifiuta ogni proposta. Con **Chiudi proposte vuote** mantieni i valori già presenti senza chiedere altri testi all’AI.
 2. Scegli **Salva bozza**. I testi accettati restano nella revisione privata. Se esci mentre ci sono ancora proposte da valutare, perderai solo quelle e le eventuali modifiche non salvate indicate nell’avviso. Risolvi gli avvisi sulle fonti prima di procedere.
@@ -27,7 +29,7 @@ Il nuovo percorso è in [anteprima Lovable](https://id-preview--95cad199-55fd-48
 6. Solo per un invio autorizzato, **Conferma aggiornamento Shopify** salva nel catalogo le modifiche selezionate e le invia una alla volta. Un prodotto attivo può cambiare subito sul sito.
 7. Attendi **Prodotto aggiornato su Shopify** e controlla il numero di campi verificati. In caso di interruzione, leggi le ricevute e ricontrolla i valori prima di procedere. Non reinviare campi già verificati o con esito ancora incerto.
 
-## Scheda prodotto V4 in produzione · 15 dicembre 2026
+## Archivio · Versione precedente del 15 dicembre 2026
 
 **Apri la V4 in produzione da [Prodotti](https://onlinegarden.it/admin/products) o [Bozze salvate](https://onlinegarden.it/admin/bozze-editoriali).**
 

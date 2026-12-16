@@ -1,4 +1,18 @@
-## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+## 16 dicembre 2026 · Rifinitura Admin V4 in produzione
+
+Il titolare ha approvato la rifinitura. Lovable ha pubblicato [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) su [Online Garden](https://onlinegarden.it/admin/products) il 16 dicembre 2026. La cronologia mostra **Pubblicato** per la revisione approvata e il pannello del dominio indica **Il tuo sito web è aggiornato**. Deployment `1f1e75b2-1442-5bc8-ab48-b4bbd70e0e20`.
+
+**ADMIN_V4_SYNC_PROGRESS_LIVE · ADMIN_V4_VISUAL_STATES_LIVE · ADMIN_V4_AI_PREPARATION_LIVE**
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**. L’accettazione operativa finale di Marco resta aperta.
+
+Alle 11:33:31 UTC la homepage e `/admin/products` restituivano HTTP 200 con `index-BN31myH-.js` al posto di `index-Cc9HQR3b.js`. Nel modulo pubblico `admin-operational-core-Cl0_r7Nj.js` sono presenti l’avanzamento Shopify, le fasi di lavoro e la selezione delle informazioni consigliate.
+
+La verifica del rilascio ha riguardato la SHA, lo stato in Lovable e i file distribuiti. I 103 test già superati in anteprima restano il riferimento. Nessuna nuova esecuzione dei test, generazione Gemini, richiesta a pagamento all’agente Lovable o scrittura Shopify. Nessun deploy Edge né modifica a database, autorizzazioni, quote o storefront. Il backend C.2 e il flusso di sincronizzazione restano quelli approvati.
+
+Per il ripristino del frontend fare riferimento alla precedente produzione [`0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0), deployment `9928b4ce-1914-5e83-bd77-715fbfaba106`. Per ritirare solo la rifinitura e conservare l’hotfix di salvataggio, il riferimento è [`d31229e`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/d31229e94f0952c849ac16fdfe4e1fd79a1a6467). Qualsiasi ripristino richiede autorizzazione separata.
+
+## Storico del 16 dicembre · Anteprima della rifinitura
 
 **ADMIN_V4_SYNC_PROGRESS_READY · ADMIN_V4_VISUAL_STATES_READY · ADMIN_V4_AI_PREPARATION_READY**
 

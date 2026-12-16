@@ -1,6 +1,24 @@
 # Admin V4 — correzione prioritaria del salvataggio e invio Shopify
 
-## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+## 16 dicembre 2026 · Rifinitura Admin V4 in produzione
+
+Il titolare ha approvato la rifinitura. Lovable ha pubblicato [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) su [Online Garden](https://onlinegarden.it/admin/products) il 16 dicembre 2026. La cronologia mostra **Pubblicato** per la revisione approvata e il pannello del dominio indica **Il tuo sito web è aggiornato**. Deployment `1f1e75b2-1442-5bc8-ab48-b4bbd70e0e20`.
+
+**ADMIN_V4_SYNC_PROGRESS_LIVE · ADMIN_V4_VISUAL_STATES_LIVE · ADMIN_V4_AI_PREPARATION_LIVE**
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**. L’accettazione operativa finale di Marco resta aperta.
+
+Alle 11:33:31 UTC la homepage e `/admin/products` restituivano HTTP 200 con `index-BN31myH-.js` al posto di `index-Cc9HQR3b.js`. Nel modulo pubblico `admin-operational-core-Cl0_r7Nj.js` sono presenti l’avanzamento Shopify, le fasi di lavoro e la selezione delle informazioni consigliate.
+
+La verifica del rilascio ha riguardato la SHA, lo stato in Lovable e i file distribuiti. I 103 test già superati in anteprima restano il riferimento. Nessuna nuova esecuzione dei test, generazione Gemini, richiesta a pagamento all’agente Lovable o scrittura Shopify. Nessun deploy Edge né modifica a database, autorizzazioni, quote o storefront. Il backend C.2 e il flusso di sincronizzazione restano quelli approvati.
+
+Il pannello di pubblicazione segnala due avvisi di sicurezza e il database alla dimensione minima. Nessun intervento su questi elementi durante il rilascio.
+
+### Rollback
+
+Per il ripristino del frontend fare riferimento alla precedente produzione [`0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0), deployment `9928b4ce-1914-5e83-bd77-715fbfaba106`. Per ritirare solo la rifinitura e conservare l’hotfix di salvataggio, il riferimento è [`d31229e`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/d31229e94f0952c849ac16fdfe4e1fd79a1a6467). Qualsiasi ripristino richiede autorizzazione separata. Il ripristino selettivo descritto sotto riguarda il codice in preview. Il passaggio in produzione richiederebbe un ulteriore Publish autorizzato.
+
+## Storico del 16 dicembre · Rifinitura in anteprima
 
 **ADMIN_V4_SYNC_PROGRESS_READY · ADMIN_V4_VISUAL_STATES_READY · ADMIN_V4_AI_PREPARATION_READY**
 
@@ -25,9 +43,9 @@
 
 16 dicembre 2026 · **ADMIN_V4_SAVE_FIX_READY · ADMIN_V4_UNIFIED_SHOPIFY_SYNC_READY** · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
 
-## Candidato in anteprima
+## Storico · Hotfix iniziale in anteprima
 
-- Produzione di riferimento `0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0`. Il dominio onlinegarden.it serve ancora `index-Cc9HQR3b.js`. Backend C.2 e validatore invariati.
+- Produzione di riferimento `0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0`. Al momento della verifica iniziale onlinegarden.it serviva `index-Cc9HQR3b.js`. Backend C.2 e validatore invariati.
 - [Codice e fixture](https://github.com/Rosin355/your-e-commerce-blueprint/commit/892f6121af98dd5c9df7d9b16a02c5a832b7061c) su `codex/ripresa-admin-marco-20261214`. Test in `scripts/browser/marco-v4.spec.ts` e `scripts/tests/marco-v4.test.ts`.
 - [Delta preview](https://github.com/Rosin355/your-e-commerce-blueprint/commit/d31229e94f0952c849ac16fdfe4e1fd79a1a6467) su `codex/navbar-categorie-footer`. Lovable ha completato la sincronizzazione di `d31229e94f0952c849ac16fdfe4e1fd79a1a6467`, figlio diretto della produzione. Git e Lovable confermano sette file sotto `src/adminv2`. Test e documenti restano sul ramo dedicato.
 - Nessun Publish, deploy Edge, intervento sul database, richiesta a pagamento all’agente Lovable, generazione Gemini o scrittura Shopify. La verifica del candidato usa API simulate. Nessun collaudo operativo sulle schede reali.
@@ -93,4 +111,4 @@ Il titolare riferisce che la sincronizzazione funziona. Gli screenshot mostrano 
 - Preparazione AI: screenshot Hydrangea Paniculata Mega Mindy, SKU OG_118838, mostra CTA bloccata per nome botanico mancante e pannello Nome, appunti e fonti chiuso. Nel candidato d31229e, evidenceError e Sources di MarcoProductWorkspace richiedono nome e appunti; selezione e aggiunta delle fonti sono azioni distinte. Rendere esplicito il percorso: usa nome botanico esistente quando disponibile; in mancanza, suggerimento modificabile non verificato o input manuale in primo piano. Proporre descrizione breve ed estesa e altri dati pertinenti insieme, con una sola conferma consapevole del loro riuso, senza preselezionare dati controversi né equiparare catalogo a fonte indipendente. Deduplicare e rispettare i limiti esistenti, preservare appunti e fonti già confermati. Nessuna chiamata AI in preparazione. Riutilizzare le protezioni e i contratti esistenti.
 - Perimetro: rifinitura frontend Admin V4, nessuna riscrittura del motore C.2 o del flusso di sync, nessun intervento sul filtro Colore o sul refactoring differito. Aggiornare guida Marco, designer, PROJECT_STATUS e verbale al completamento. Nessuna nuova generazione, scrittura Shopify o pubblicazione nell'ambito della registrazione.
 
-Richiesta implementata nella preview `8ca62a1`. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+Richiesta implementata e pubblicata il 16 dicembre con `8ca62a1`. PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.

@@ -1,10 +1,20 @@
 # Admin Marco V4 · AI Product Workspace
 
-## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+## 16 dicembre 2026 · Rifinitura Admin V4 in produzione
+
+Il titolare ha approvato la rifinitura. Lovable ha pubblicato [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) su [Online Garden](https://onlinegarden.it/admin/products) il 16 dicembre 2026. La cronologia mostra **Pubblicato** per la revisione approvata e il pannello del dominio indica **Il tuo sito web è aggiornato**. Deployment `1f1e75b2-1442-5bc8-ab48-b4bbd70e0e20`.
+
+**ADMIN_V4_SYNC_PROGRESS_LIVE · ADMIN_V4_VISUAL_STATES_LIVE · ADMIN_V4_AI_PREPARATION_LIVE**
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**. L’accettazione operativa finale di Marco resta aperta.
+
+Alle 11:33:31 UTC la homepage e `/admin/products` restituivano HTTP 200 con `index-BN31myH-.js` al posto di `index-Cc9HQR3b.js`. Nel modulo pubblico `admin-operational-core-Cl0_r7Nj.js` sono presenti l’avanzamento Shopify, le fasi di lavoro e la selezione delle informazioni consigliate.
+
+Per il ripristino del frontend fare riferimento alla precedente produzione [`0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0), deployment `9928b4ce-1914-5e83-bd77-715fbfaba106`. Per ritirare solo la rifinitura e conservare l’hotfix di salvataggio, il riferimento è [`d31229e`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/d31229e94f0952c849ac16fdfe4e1fd79a1a6467). Qualsiasi ripristino richiede autorizzazione separata.
 
 [Sorgenti e test `3784f01`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/3784f018e895013f2036d2923ce68bb0295dfc8e) · [Preview `8ca62a1`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) · **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
 
-### Evidenze della preview
+### Schermate del collaudo precedente al rilascio
 
 Schermate Playwright locali con lo stesso codice Admin della preview, catalogo simulato e rete esterna bloccata. La scheda Hydrangea riproduce il problema del nome mancante. La rosa è un esempio per il test di sincronizzazione. Le immagini non attestano un nuovo invio del titolare.
 
@@ -23,11 +33,9 @@ La conferma importa solo fonti selezionate fra quelle autorizzate. La scelta rap
 
 Il progresso riguarda la selezione corrente. L’operatore può inviare un sottoinsieme e vedere il 100% per quel gruppo pur avendo altre differenze da sincronizzare. La fase generale tiene conto dei campi ancora idonei. L’accettazione dell’interfaccia da parte di Marco resta aperta.
 
-15 dicembre 2026 · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%
+## Storico del 16 dicembre · Candidato in preview
 
-## 16 dicembre 2026 · Candidato in preview
-
-La [correzione di salvataggio e sincronizzazione](HOTFIX-V4-SALVATAGGIO-SYNC-2026-12-15.md) è in preview alla revisione `d31229e`. Il flusso principale prosegue direttamente da **Salva bozza** ad **Aggiorna Shopify**. Le transizioni richieste dalla revisione sono confermate esplicitamente nel riepilogo. La scheda rimane aperta e mostra l’esito di ogni campo. Il percorso di preparazione singola resta disponibile. Il verbale seguente descrive la produzione `0c8c8c9`, invariata fino all’approvazione del candidato.
+La [correzione di salvataggio e sincronizzazione](HOTFIX-V4-SALVATAGGIO-SYNC-2026-12-15.md) è stata integrata in preview con `d31229e` e pubblicata con `8ca62a1`. Il flusso principale prosegue direttamente da **Salva bozza** ad **Aggiorna Shopify**. Le transizioni richieste dalla revisione sono confermate esplicitamente nel riepilogo. La scheda rimane aperta e mostra l’esito di ogni campo. Il percorso di preparazione singola resta disponibile. Il verbale seguente descrive la produzione precedente `0c8c8c9`.
 
 ## Stato di rilascio del 15 dicembre
 

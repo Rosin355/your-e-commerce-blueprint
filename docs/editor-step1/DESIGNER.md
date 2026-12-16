@@ -1,4 +1,8 @@
-## 16 dicembre 2026 · Rifinitura Admin V4 in anteprima
+## 16 dicembre 2026 · Rifinitura Admin V4 in produzione
+
+Revisione pubblicata [`8ca62a16807abcba5bc264f2624419d87e9c2b55`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55). Il riferimento per il rollback è la produzione [`0c8c8c9`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/0c8c8c9beb09a902dfcb3c7b9b665234ce2e90d0). L’accettazione finale di Marco resta aperta. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**.
+
+**ADMIN_V4_SYNC_PROGRESS_LIVE · ADMIN_V4_VISUAL_STATES_LIVE · ADMIN_V4_AI_PREPARATION_LIVE**
 
 [Sorgenti e test `3784f01`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/3784f018e895013f2036d2923ce68bb0295dfc8e) · [Preview `8ca62a1`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) · [Confronta le 17 schermate](../release/editor-botanico-marco/ADMIN-V4-AI-PRODUCT-WORKSPACE.md)
 
@@ -8,7 +12,7 @@
 - La barra Shopify usa `role="progressbar"`, totale e valore verificato. Il riepilogo resta disponibile fino alla chiusura. Animazioni leggere solo se il dispositivo consente il movimento.
 - Tre passaggi di verifica visiva a 390 e 1280 px. La conferma è stata spostata sopra gli appunti facoltativi. Durante la revisione manuale la generazione facoltativa indica **Non avviata**. Nessun altro rilievo materiale al controllo conclusivo. Il controllo statico di finitura riporta zero errori e quattro avvisi sui simboli AI già in uso e sullo stato vuoto della pagina prodotto.
 
-## 16 dicembre 2026 · Hotfix V4 in preview
+## Storico del 16 dicembre · Hotfix V4 in preview
 
 La barra azioni, le nove sezioni e lo stile della scheda restano invariati. **Salva bozza** conferma la persistenza interna senza indicare che un articolo attivo sia fuori vendita. L’avviso di uscita distingue le proposte temporanee dai testi salvati. Il browser può mostrare un avviso generico alla chiusura della scheda.
 
