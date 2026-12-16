@@ -2,7 +2,42 @@
 
 16 dicembre 2026 · Priorità operativa prima della revisione massiva · **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**
 
-## 16 dicembre 2026 · Ripresa dopo la decisione del titolare
+## 16 dicembre 2026 · Rilascio in produzione completato
+
+**COLOR_BACKEND_LIVE · COLOR_PERMISSIONS_LIVE · COLOR_SQL_LIVE · SHOPIFY_COLOR_SYNC_VERIFIED · ADMIN_COLOR_LIVE · STOREFRONT_COLOR_FILTER_LIVE · MARCO_OPERATIONAL**
+
+Il titolare ha autorizzato l’uso dei crediti Lovable, il deploy, la migrazione, il collaudo su un solo prodotto e il Publish. Le sospensioni precedenti restano nella cronologia. L’accettazione formale resta aperta. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+### Registro di rilascio
+
+Orari del 16 dicembre in UTC. In Italia si aggiunge un’ora.
+
+| Operazione | Riscontro |
+| --- | --- |
+| Edge · 17:17:02–17:17:14 | Lovable Cloud ha confermato il deploy nominativo di `product-admin-api` da [`9f6a3a2f07275c9dcfc47aaa568d1811c3e8a90c`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/9f6a3a2f07275c9dcfc47aaa568d1811c3e8a90c). Il comando di deploy include solo questa funzione. Nessun deploy richiesto per `product-admin-ai`. |
+| Database · entro le 17:20:26 | Migrazione [0034](https://github.com/Rosin355/your-e-commerce-blueprint/blob/9f3ca6211e62f1f4195d82caa5cb6f0c27610024/drizzle/migrations/0034_og_todo_01_colori.sql) applicata una volta. La prima richiesta ha eseguito solo letture. Lovable gestisce la transazione, quindi sono state omesse unicamente le istruzioni esterne `BEGIN;` e `COMMIT;` di [colori-apply.sql](colori-apply.sql). Confronto del testo registrato positivo, inclusi i due `SET LOCAL` e i controlli interni. |
+| Verifica indipendente · 17:20:52 | MD5 di `public.admin_update_product_field` da `e128c5e43154ee9bcad2438f74452ece` a `45acd2b6a1dbe4f410959b0cf5a672cb`. RPC ricevute invariata a `f42013804f8bc26dc2d2046ed973701b`. ACL, attributi RPC, policy e RLS delle quattro tabelle controllate invariati. Trigger di sincronizzazione attivo e tre valori storici bloccati preservati. |
+| Shopify · 17:25:07 e 17:25:13 | Due ricevute verificate, nell’ordine fioritura e fogliame. Entrambi i valori sono manuali, versione 1, `approved`, `published`, senza errore di sincronizzazione. |
+| Publish · riscontro sul dominio dalle 17:26:32 | [`9f3ca6211e62f1f4195d82caa5cb6f0c27610024`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/9f3ca6211e62f1f4195d82caa5cb6f0c27610024) · deployment `2e943666-817a-547e-a243-35570a3ac129`. Cronologia Lovable con «Applicato colori-apply.sql» contrassegnato **Pubblicato**. Solo tre file di registrazione migrazione in più rispetto a `9f6a3a2`. Sorgenti frontend identici a `f0c8298`. Home e Admin servono `index-DG7Le4YT.js`, con `admin-operational-core-CyPPAhsz.js` e `PlantColors-Ds2cDcnR.js`. |
+
+**Consumo agente Lovable** · 0,8 crediti per il deploy, 1,0 per il controllo della transazione e 1,2 per la migrazione con verifica. Totale 3,0 crediti secondo le tre ricevute `cost_credits`. Il totale riguarda l’agente e non include costi ordinari di hosting. Nessuna generazione Gemini. Nessuna variazione a prompt C.2, modello, budget, quote, autenticazione, checkout o ruoli.
+
+### Autorizzazioni e collaudo reale
+
+Le sole due righe dei grant catalogo corrispondono alle impronte nominative verificate. Titolare Admin ed Editor da 23 a 25 chiavi, Marco Editor da 28 a 30. Aggiunte solo `colore_fiore` e `colore_foglia` in coda. Tolte le due nuove chiavi, coincidono le impronte delle liste precedenti. Nessuna variazione alle altre capability. Entrambi i profili sono attivi, con `description`, `edit` e `sync`. Il controllo locale del codice distribuito con i ruoli, i grant e le definizioni rilevati conferma prima compilazione, modifica e sincronizzazione per entrambi, AI esclusa. Nessuna impersonificazione o prova personale di Marco.
+
+1. Dal profilo del titolare nella preview collegata al backend reale, apertura del [Woodbridge da 24 cm](https://onlinegarden.it/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146). Verificati SKU `OG_124436-02`, GID `gid://shopify/Product/15357626253652`, stato attivo e assenza iniziale dei due valori in Admin e Shopify. La [scheda RHS](https://www.rhs.org.uk/plants/91031/hibiscus-syriacus-woodbridge/details) conferma rosa e rosso per i fiori e verde per le foglie.
+2. **Salva bozza**, riapertura dello stesso prodotto e verifica delle tre spunte. Due valori in attesa di sincronizzazione, ancora vuoti su Shopify. Riepilogo inizialmente con zero campi selezionati. Invio esplicito solo di `custom.colore_fiore` = `Rosa, Rosso` e `custom.colore_foglia` = `Verde`. Avanzamento fino al 100%, 2 su 2 verificati.
+3. Rilettura indipendente Shopify Admin dei due metafield `single_line_text_field`. Invariati SKU, variante `55507140804948`, prezzo di 21,00 €, giacenza 20, titolo, descrizione, handle e stato. Nessun altro prodotto modificato. In produzione, dopo il Publish, riapertura in sola lettura della [scheda Admin](https://onlinegarden.it/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146) con 11 opzioni abilitate per ciascun gruppo e due stati «Verificato su Shopify».
+4. [Catalogo pubblico](https://onlinegarden.it/collections/all) con 1.194 disponibili e 153 esauriti al controllo. Rosa, Rosso e Verde presi singolarmente mostrano solo il [Woodbridge da 24 cm](https://onlinegarden.it/products/hibiscus-syriacus-woodbridge-ibisco-rosa-carminio-vaso-24cm). Rosso e Verde insieme restituiscono un solo risultato. Bianco e Verde mostrano anche Abelia Grandiflora Compacta. Bianco da solo esclude Woodbridge. Togliendo tutti i filtri tornano anche i prodotti senza colore.
+
+### Ripristino se necessario
+
+Sospendere gli invii e riconciliare le ricevute. Per ripristinare la UI usare il frontend [`8ca62a1`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/8ca62a16807abcba5bc264f2624419d87e9c2b55) senza ripristino globale. Per il database registrare una nuova migrazione inversa a partire da [colori-rollback.sql](colori-rollback.sql), con transazione gestita dallo strumento e controlli di impronta. Attesi 23 e 28 campi e MD5 iniziale. Non rieseguire la 0034. Per l’Edge invertire soltanto i sette file di `9f6a3a2` rispetto a [`f0c8298`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/f0c829891b3a1427d2cbe36697c9a64e1009a0c8) e ridistribuire nominativamente `product-admin-api`. Rimane il rischio accettato di ricostruzione da Git senza un bundle precedente certificato. Il rollback non annulla le ricevute o i due metafield reali. Un’eventuale rettifica commerciale va valutata separatamente.
+
+## Cronologia · Import e primo blocco, superati dal rilascio
+
+### 16 dicembre 2026 · Ripresa dopo la decisione del titolare
 
 **IMPORT COMPLETATO · ATTIVAZIONE IN ATTESA** · Lovable ha importato i sette file di `648ab48` in `9f6a3a2`. Resta da autorizzare il consumo di crediti dell’agente Lovable per il percorso nativo di deploy e migrazione. Finché il deploy di `product-admin-api` non è confermato, la transazione SQL rimane sospesa. Nessun Publish o invio Shopify.
 

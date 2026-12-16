@@ -35,9 +35,11 @@
 
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
-**Priorità operativa prima della revisione massiva di Marco.** La [preview del catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) integra la selezione manuale separata di fioritura e fogliame nell’Admin e un unico filtro Colore nel catalogo. Il formato resta disponibile come dato commerciale. [Stato, mapping e prove](release/og-todo-01/README.md).
+**Priorità operativa prima della revisione massiva di Marco.** Il [catalogo in produzione](https://onlinegarden.it/collections/all) integra la selezione manuale separata di fioritura e fogliame nell’Admin e un unico filtro Colore nel catalogo. Il formato resta disponibile come dato commerciale. [Stato, mapping e prove](release/og-todo-01/README.md).
 
-**IMPORT COMPLETATO · ATTIVAZIONE IN ATTESA** · Lovable ha importato i sette file di `648ab48` in `9f6a3a2`. Resta da autorizzare il consumo di crediti dell’agente Lovable per il percorso nativo di deploy e migrazione. Finché il deploy di `product-admin-api` non è confermato, la transazione SQL rimane sospesa. Nessun Publish o invio Shopify. [Verbale tecnico](release/og-todo-01/README.md). Il collaudo commerciale su un unico prodotto e il Publish restano separati e richiedono due ulteriori autorizzazioni. OG-TODO-02 rinviato.
+**MARCO_OPERATIONAL · Rilascio tecnico completato il 16 dicembre 2026.** [Admin V4](https://onlinegarden.it/admin/products) e [filtro Colore](https://onlinegarden.it/collections/all) attivi. Edge `product-admin-api` da `9f6a3a2`, migrazione 0034 e frontend pubblicato [`9f3ca62`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/9f3ca6211e62f1f4195d82caa5cb6f0c27610024). Titolare con 25 chiavi, Marco con 30. Collaudo reale del titolare su Woodbridge da 24 cm con due ricevute Shopify verificate. Consumo agente Lovable di 3,0 crediti. Accettazione formale distinta dal rilascio. [Verbale, verifiche e rollback](release/og-todo-01/README.md). OG-TODO-02 e biblioteca botanica rinviati. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+[Verbale storico dell’import in attesa di autorizzazione](https://github.com/Rosin355/your-e-commerce-blueprint/blob/f801be92414ecf48097b8cc437b71b9336f14bd7/docs/ECOMMERCE-UX-ROADMAP.md). Il mandato definitivo del titolare ha superato quel blocco.
 
 ### Cronologia precedente al nuovo mandato del titolare
 

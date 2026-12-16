@@ -1,6 +1,10 @@
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
-**IMPORT COMPLETATO · ATTIVAZIONE IN ATTESA** · Lovable ha importato i sette file di `648ab48` in `9f6a3a2`. Resta da autorizzare il consumo di crediti dell’agente Lovable per il percorso nativo di deploy e migrazione. Finché il deploy di `product-admin-api` non è confermato, la transazione SQL rimane sospesa. Nessun Publish o invio Shopify. [Verbale tecnico](../release/og-todo-01/README.md). Nessun cambiamento grafico. **Colori ancora in sola lettura.** Attendi la conferma tecnica e l’autorizzazione al collaudo prima di salvare o inviare colori. Non avviare la classificazione massiva. Dopo l’abilitazione riapri la scheda prima di selezionare i colori. Se un campo rimane protetto conserva il testo originale. Se il confronto cambia, ricarica il prodotto e verifica la differenza prima di confermare. Un invio da verificare richiede la riconciliazione della ricevuta prima di un altro tentativo.
+**MARCO_OPERATIONAL · Rilascio tecnico completato il 16 dicembre 2026.** [Admin V4](https://onlinegarden.it/admin/products) e [filtro Colore](https://onlinegarden.it/collections/all) attivi. Edge `product-admin-api` da `9f6a3a2`, migrazione 0034 e frontend pubblicato [`9f3ca62`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/9f3ca6211e62f1f4195d82caa5cb6f0c27610024). Titolare con 25 chiavi, Marco con 30. Collaudo reale del titolare su Woodbridge da 24 cm con due ricevute Shopify verificate. Consumo agente Lovable di 3,0 crediti. Accettazione formale distinta dal rilascio. [Verbale, verifiche e rollback](../release/og-todo-01/README.md).
+
+Il controllo in produzione conferma due gruppi attivi da 11 colori, selezione multipla, salvataggio separato e stato «Verificato su Shopify» per entrambi i campi. Nel catalogo il conteggio considera ciascun prodotto una volta anche se corrispondono più colori. Nessuna ulteriore modifica grafica. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+[Verbale storico dell’import in attesa di autorizzazione](https://github.com/Rosin355/your-e-commerce-blueprint/blob/f801be92414ecf48097b8cc437b71b9336f14bd7/docs/editor-step1/DESIGNER.md). Il mandato definitivo del titolare ha superato quel blocco.
 
 ### Cronologia precedente al nuovo mandato del titolare
 

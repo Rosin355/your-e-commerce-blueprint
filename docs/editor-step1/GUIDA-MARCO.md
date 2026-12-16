@@ -2,14 +2,18 @@
 
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
-**Colori ancora in sola lettura.** Attendi la conferma tecnica e l’autorizzazione al collaudo prima di salvare o inviare colori. Non avviare la classificazione massiva. Dopo l’abilitazione riapri la scheda prima di selezionare i colori. Se un campo rimane protetto conserva il testo originale. Se il confronto cambia, ricarica il prodotto e verifica la differenza prima di confermare. Un invio da verificare richiede la riconciliazione della ricevuta prima di un altro tentativo.
+**Colori attivi in produzione per Marco e per il titolare.** Apri il prodotto dal [catalogo Admin](https://onlinegarden.it/admin/products) nella vista ordinaria V4. Se la scheda era già aperta prima del rilascio, ricaricala. La sezione colori è nella scheda prodotto. La scheda botanica privata resta separata.
+
+**Esempio già verificato** · [Ibisco Woodbridge in vaso da 24 cm](https://onlinegarden.it/admin/products/295f278c-e74f-4305-a35b-e3f7aa259146) con fioritura Rosa e Rosso, fogliame Verde. I due campi risultano già sincronizzati. Puoi controllarli senza inviarli nuovamente e trovare il prodotto con ciascuno dei tre colori nel [catalogo pubblico](https://onlinegarden.it/collections/all).
+
+**Riferimento tecnico** · Edge `9f6a3a2`, migrazione 0034 e frontend `9f3ca62` del 16 dicembre 2026. Agente Lovable 3,0 crediti. Collaudo eseguito dal profilo del titolare. L’accettazione personale di Marco rimane aperta. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
 
 **Cronologia** · Alle 15:34 italiane la prima verifica aveva sospeso il rilascio. Il titolare ha successivamente accettato il rischio di ripristino da sorgente Git. [Stato tecnico](../release/og-todo-01/README.md).
 
 1. Apri un prodotto esistente e la sezione **Colori della pianta**. Scegli separatamente **Colore della fioritura** e **Colore del fogliame**. Puoi indicare più colori per parte. Il segno di spunta conferma la selezione. Se non conosci un colore, lascia il campo invariato.
 2. Controlla i valori Admin e Shopify. **Annulla selezione** scarta la modifica in corso. Per sostituire un colore scegli prima il nuovo. La cancellazione completa di un valore salvato non è prevista. Se il valore è storico o protetto, chiedi una verifica puntuale.
 3. Premi **Salva bozza** e controlla i campi nella conferma. I colori si salvano nel catalogo interno separatamente dalla revisione dei testi. Riapri il prodotto per controllarli. Nessun invio automatico a Shopify.
-4. Solo dopo l’autorizzazione all’invio, apri **Aggiorna Shopify**, verifica il prodotto e tutti i campi proposti, poi conferma. Attendi la ricevuta per ciascun campo. In caso di esito parziale controlla lo storico e riapri la scheda prima di riprovare il solo campo rimasto.
+4. Quando i colori sono corretti, apri **Aggiorna Shopify**, verifica il prodotto, seleziona solo i campi da inviare e premi **Conferma aggiornamento Shopify**. Attendi la ricevuta per ciascun campo. In caso di esito parziale controlla lo storico e riapri la scheda prima di riprovare il solo campo rimasto.
 5. A sincronizzazione verificata, ricarica il catalogo e seleziona il colore. Un prodotto può comparire per il fiore, il fogliame o entrambi. Senza filtro rimangono visibili anche i prodotti da classificare.
 
 [Schermate e limiti della preview](../release/og-todo-01/README.md)
