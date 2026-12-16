@@ -4,7 +4,26 @@
 
 **Esito** · Candidato frontend in [preview catalogo](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/collections/all) e [preview Admin](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products), con accesso Lovable. La modifica reale dei colori per Marco è bloccata. Non iniziare la classificazione massiva finché il primo salvataggio e la sincronizzazione non sono abilitati e verificati su un prodotto autorizzato.
 
-## 16 dicembre 2026 · Backend e autorizzazioni pronti per il rilascio controllato
+## Attivazione controllata del 16 dicembre 2026 · BLOCKED
+
+Verifiche in sola lettura dalle 14:29:33 alle 14:34:50 UTC (15:29:33–15:34:50 in Italia). L’autorizzazione copre il deploy della sola `product-admin-api` e la successiva applicazione unica di `colori-apply.sql` a preflight superato. **Stop in fase 1.** Nessun import nel progetto Lovable, nessun deploy, nessuna transazione SQL tentata. Nessun rollback necessario. Nessuna modifica a prodotti, ruoli, segreti, impostazioni, budget, autenticazione o Gemini C.2. Nessun utilizzo dell’agente a pagamento.
+
+### Riscontri
+
+- Lovable contrassegna come pubblicato «Admin V4 in preview · avanzamento Shopify, stati editoriali e fonti», commit `8ca62a16807abcba5bc264f2624419d87e9c2b55`. Home e Admin restituiscono `index-BN31myH-.js` e il modulo `admin-operational-core-Cl0_r7Nj.js` contiene i riferimenti operativi attesi. I due successivi commit colore risultano non pubblicati. Preview `f0c829891b3a1427d2cbe36697c9a64e1009a0c8` con stato `completed`. Nessuna differenza sotto `supabase/` fra questi riferimenti.
+- Branch candidato a `ea9ee80c5cc56280d65db9294a7484bea4bb998c` prima del verbale. Confermati i 7 file backend di `648ab48970cd237fe18bd53b8a480e1a0ec2fbab`. I due script coincidono byte per byte con le copie collaudate. SHA-256 di [attivazione](colori-apply.sql) `99f98c6d6e440cd23103c05b6526473d8e244fd4080fd27dfab9c58e2bdc917a` e [rollback](colori-rollback.sql) `3553ff99ed4e693d2dc8e35b04c44c0ecdda3026a6af34463c8bc7719bbae6ca`.
+- Verificate le due identità tramite le impronte del candidato. Titolare attivo con Admin ed Editor e 23 campi, Marco attivo con Editor e 28 campi. Entrambi hanno `edit` e `sync`. Nessuna chiave colore attiva per alcun profilo abilitato. Due definizioni compatibili, tre righe storiche bloccate.
+- Corpo installato della RPC di aggiornamento uguale a quello di preflight, MD5 `e128c5e43154ee9bcad2438f74452ece`, riconfermato alla chiusura. RPC ricevute `f42013804f8bc26dc2d2046ed973701b`. ACL delle due funzioni coerenti con il dossier. RLS attiva su grant, valori correnti, storico e registro comandi. Trigger di sincronizzazione attivo.
+- Lovable Cloud → Database → Manage → Edge functions → `product-admin-api` mostra **Active**, ultimo aggiornamento «11 giorni fa», 297 deployment e 5 invocazioni riuscite su 5 nell’ora consultata. Il contatore non identifica la versione. Il log esaminato espone l’ID della funzione senza ID di deployment o impronta del pacchetto. **View code** apre il file del progetto. Il marker sorgente `admin-editor-v3-20261130` è uguale nella base e nel candidato.
+- L’elenco progetti del connettore Supabase esclude il riferimento Lovable Cloud. Lettura delle funzioni negata dal connettore e dalla CLI 2.106.0 (HTTP 403). Sorgente Git disponibile a `f0c8298`, con tree `a9b73a4389732a6d9fefa1bd73f3b4f364d99a5e` per la funzione e `1c22716b11796b0fa5a57eafae801451d757f3c3` per i moduli condivisi. Impossibile attestarne la corrispondenza con il pacchetto installato e la sua configurazione.
+
+### Condizioni per riprendere
+
+Recuperare dal gestore Lovable Cloud l’identificativo della versione attiva e il pacchetto ripristinabile di `product-admin-api` con dipendenze, entry point, import map e configurazione JWT, oppure un punto di ripristino selettivo equivalente. Occorre un percorso nativo che consenta il deploy della sola funzione. `product-admin-ai` importa direttamente `admin-catalog-approvals.ts`, `admin-catalog-policy.ts` e `admin-v2-validation.ts`. Un push automatico dei moduli condivisi al ramo collegato non garantisce il perimetro autorizzato. Escluso anche il ripristino globale del progetto.
+
+Alla ripresa aggiornare il preflight e verificare prima il deploy nominativo. Solo a esito positivo applicare una volta la transazione. Se l’esito SQL è incerto leggere impronta e grant prima di qualsiasi altra azione. Le verifiche reali dei selettori sui profili autorizzati e sugli altri restano pendenti. Collaudo commerciale e Publish richiedono due decisioni successive distinte.
+
+## 16 dicembre 2026 · Preparazione del candidato prima del preflight
 
 **ADMIN_COLOR_PERMISSIONS_READY · COLOR_BACKEND_READY · COLOR_SQL_READY** indicano un candidato verificato in isolamento. Nessun permesso è stato attivato. La preview Lovable resta su `f0c829891b3a1427d2cbe36697c9a64e1009a0c8`, la produzione di riferimento su `8ca62a16807abcba5bc264f2624419d87e9c2b55`. I controlli e le ricevute V4 esistenti accettano il nuovo contratto senza modifiche frontend.
 
@@ -53,11 +72,11 @@ node --require ./ci/offline-network.cjs --import tsx --test --test-name-pattern=
 VITE_MARCO_EDITOR_ENABLED=true npm run test:editor-browser -- marco-v4.spec.ts -g 'Colori V4'
 ```
 
-### Rilascio da autorizzare
+### Sequenza di rilascio subordinata al preflight
 
 1. Ricontrollare SHA, ACL, identificativi, definizioni e impronte. Conservare il DDL e i due elenchi di chiavi iniziali in un archivio operativo riservato. In caso di differenze fermarsi e riconciliare il delta.
-2. Autorizzare l’import dei soli sette file del commit candidato e il deploy nominativo di **product-admin-api** con le sue dipendenze condivise. Nessun merge integrale, nessuna richiesta all’agente Lovable e nessun rilascio di Gemini C.2. Prima dell’attivazione SQL i due campi devono restare disabilitati.
-3. Autorizzare una sola transazione [colori-apply.sql](colori-apply.sql) sul database del progetto. Leggere nuovamente le due chiavi per profilo, i permessi invariati, l’MD5 finale e i lock. Verificare in preview la disponibilità per i due profili e il diniego per gli altri. Riaprire le schede per rigenerare gli hash.
+2. Dopo il superamento del preflight eseguire l’import dei soli sette file del commit candidato e il deploy nominativo di **product-admin-api** con le sue dipendenze condivise. Nessun merge integrale, nessuna richiesta all’agente Lovable e nessun rilascio di Gemini C.2. Prima dell’attivazione SQL i due campi devono restare disabilitati.
+3. Solo dopo aver attestato il deploy eseguire una sola transazione [colori-apply.sql](colori-apply.sql) sul database del progetto. Leggere nuovamente le due chiavi per profilo, i permessi invariati, l’MD5 finale e i lock. Verificare in preview la disponibilità per i due profili e il diniego per gli altri. Riaprire le schede per rigenerare gli hash.
 4. Autorizzare separatamente il collaudo su un singolo prodotto identificato, con i valori concordati. Salvare, riaprire, verificare gli unici due campi in riepilogo, confermare l’invio reale, controllare ricevute e rilettura in Admin, Shopify e filtro del catalogo. In caso di errore parziale sospendere gli invii e riconciliare il campo interessato.
 5. Solo dopo l’accettazione e un consenso distinto al Publish, verificare la revisione frontend da pubblicare. Nessuna revisione massiva prima del collaudo reale di Marco.
 

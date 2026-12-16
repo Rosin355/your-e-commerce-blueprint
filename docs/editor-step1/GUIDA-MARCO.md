@@ -2,6 +2,8 @@
 
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
+**Attivazione sospesa al 16 dicembre, ore 15:34 italiane.** I colori non sono stati abilitati né per il titolare né per Marco. Non iniziare la classificazione massiva. Le istruzioni seguenti si applicano dopo la conferma del rilascio tecnico.
+
 **Stato della preview** · I due campi sono in sola lettura per i profili attuali. Attendi l’abilitazione prima di iniziare la revisione massiva. Il backend è stato collaudato con profili simulati del titolare e di Marco. Dopo l’attivazione riapri la scheda prima di selezionare i colori. Se un campo rimane protetto conserva il testo originale. Se il confronto cambia, ricarica il prodotto e verifica la differenza prima di confermare. Un invio da verificare richiede la riconciliazione della ricevuta prima di un altro tentativo.
 
 1. Apri un prodotto esistente e la sezione **Colori della pianta**. Scegli separatamente **Colore della fioritura** e **Colore del fogliame**. Puoi indicare più colori per parte. Il segno di spunta conferma la selezione. Se non conosci un colore, lascia il campo invariato.
