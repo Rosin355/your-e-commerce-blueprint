@@ -1,3 +1,4 @@
+import { usePlantColors } from './usePlantColors';
 import { sameValue } from '../lib/marcoSync';
 import MarcoProductWorkspace, { type WorkspaceCatalog } from './MarcoProductWorkspace';
 import { acceptFields, commercialName } from '../lib/marcoWorkspace';
@@ -60,6 +61,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   format?: string;
   catalogSources?: {label:string; text:string}[];
 }) {
+  const colors=usePlantColors(workspace);
   const [doc, setDoc] = useState<MarcoDocument>(() => emptyMarcoDocument(title));
   const [version, setVersion] = useState(0), [state, setState] = useState<MarcoState>('incomplete');
   const [original, setOriginal] = useState(''), [history, setHistory] = useState<OpenResult['history']>([]);
@@ -126,7 +128,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const operating = !!busy || !!workspace?.saving;
   const exitWarning = [
     dirty && 'Uscire senza salvare le modifiche editoriali?',
-    workspace?.editing && 'Le modifiche al catalogo non salvate andranno perse uscendo.',
+    (workspace?.editing || colors.dirty) && 'Le modifiche al catalogo non salvate andranno perse uscendo.',
     temporary && (!dirty && version > 0
       ? 'I testi accettati sono stati salvati. Rimangono proposte AI da revisionare che andranno perse uscendo.'
       : 'Le proposte AI ancora da revisionare andranno perse uscendo.'),
@@ -275,6 +277,15 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     setMessage('');
   }
   function save(intent: 'edit' | 'review' | 'ready') {
+    const saveColors = workspace && !trial && intent==='edit' && colors.dirty;
+    if (saveColors && !dirty) {
+      if (!colors.confirmSave()) return;
+      void perform('save', async()=>{
+        await colors.save();
+        setMessage('Colori salvati nell’Admin. Nessun invio a Shopify.');
+      });
+      return;
+    }
     if (!speciesName(doc).trim() || !doc.name.trim()) {
       setError('Inserisci il nome botanico prima del salvataggio.'); return;
     }
@@ -295,6 +306,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
           : 'Confermi che questa revisione è pronta per una futura sincronizzazione?',
       )
     ) return;
+    if (saveColors && !colors.confirmSave()) return;
     void perform('save', async () => {
       const res = await callAdminAiApi<{ revision: number; state: MarcoState }>({
         action: 'marco_save',
@@ -310,6 +322,10 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       }
       savedDocument.current = doc;
       recordRevision({revision: res.revision, state: res.state});
+      if (saveColors) {
+        try { await colors.save(); }
+        catch (e) { throw Error('Bozza botanica salvata. Colori da controllare. '+describeError(e)); }
+      }
       setMessage('Bozza salvata nell’Admin. Le modifiche non sono ancora state inviate a Shopify.');
     });
   }
@@ -346,7 +362,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       <Link to="?catalogo=1" className="underline">Apri il catalogo</Link></div> : <p role="status">Apertura della bozza…</p>;
     const existing = original && !workspace.sources.some(s=>s.key==='description' || s.text===original)
       ? [{key:'original',label:'Descrizione iniziale',origin:'Archivio',text:original}] : [];
-    return <MarcoProductWorkspace catalog={{...workspace,sources:[...workspace.sources,...existing]}} doc={doc} saved={savedDocument.current} version={version}
+    return <MarcoProductWorkspace colors={colors} catalog={{...workspace,editing:workspace.editing || colors.dirty,sources:[...workspace.sources,...existing]}} doc={doc} saved={savedDocument.current} version={version}
       state={state} history={history} busy={busy || (workspace.saving ? 'catalog' : '')}
       onRevision={recordRevision} onSending={active=>{
         running.current=active;

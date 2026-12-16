@@ -1,3 +1,5 @@
+import { PlantColors } from '@/components/PlantColors';
+import { colorCounts, matchesColors, type PlantColor } from '@/lib/plantColors';
 import { formatMoney } from "@/lib/storefront-money";
 import { useStorefrontSeo } from "@/hooks/useStorefrontSeo";
 import { CatalogProductCard } from "@/components/storefront/CatalogProductCard";
@@ -33,41 +35,15 @@ const sortOptions: Array<{ key: SortKey; label: string }> = [
 
 const INITIAL_VISIBLE = 9;
 const LOAD_MORE_STEP = 6;
-const COLOR_LIMIT = 8;
-
-const colorSwatchMap: Record<string, string> = {
-  verde: "#4a7a4a",
-  "verde chiaro": "#7ba77b",
-  "verde scuro": "#2f5a33",
-  bianco: "#f5f2ea",
-  rosso: "#c44536",
-  rosa: "#e8a1b0",
-  viola: "#8b5fbf",
-  giallo: "#e3c35a",
-  arancione: "#d98b3f",
-  arancio: "#d98b3f",
-  nero: "#222",
-  blu: "#3c5a85",
-  azzurro: "#6fa3c7",
-  beige: "#d9c3a0",
-  lilla: "#b797cf",
-  fucsia: "#c64373",
-  marrone: "#8a5a3b",
-  oro: "#caa450",
-  argento: "#b8b8b8",
-};
-
 interface FilterState {
   availability: Array<"in" | "out">;
-  size: string[];
-  color: string[];
+  color: PlantColor[];
   priceMin: string;
   priceMax: string;
 }
 
 const defaultFilters: FilterState = {
   availability: [],
-  size: [],
   color: [],
   priceMin: "",
   priceMax: "",
@@ -75,11 +51,6 @@ const defaultFilters: FilterState = {
 
 const productIsInStock = (product: CatalogProduct) =>
   product.node.availableForSale;
-
-const readProductOptionValues = (product: CatalogProduct, matcher: RegExp) => {
-  const option = product.node.options.find((opt) => matcher.test(opt.name));
-  return option?.values ?? [];
-};
 
 const sortProducts = (products: CatalogProduct[], sort: SortKey): CatalogProduct[] => {
   const list = [...products];
@@ -120,7 +91,7 @@ const AllProducts = () => {
   const searchQuery = (searchParams.get("q") ?? "").trim();
   useStorefrontSeo({
     title: searchQuery ? `Ricerca: ${searchQuery} | Online Garden` : 'Tutti i prodotti | Online Garden',
-    description: 'Esplora il catalogo Online Garden e filtra i prodotti per disponibilità, formato, colore e prezzo.',
+    description: 'Esplora il catalogo Online Garden e filtra i prodotti per disponibilità, colore e prezzo.',
     path: '/collections/all',
     noindex: !!searchQuery,
   });
@@ -132,12 +103,10 @@ const AllProducts = () => {
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [introExpanded, setIntroExpanded] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
-  const [colorShowMore, setColorShowMore] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     availability: true,
-    size: true,
     color: true,
     price: true,
   });
@@ -179,21 +148,8 @@ const AllProducts = () => {
     const inStock = searchScoped.filter(productIsInStock).length;
     const outOfStock = searchScoped.length - inStock;
 
-    const sizeOptions = new Map<string, number>();
-    const colorOptions = new Map<string, number>();
     const priceList: number[] = [];
-
     searchScoped.forEach((product) => {
-      const sizes = readProductOptionValues(product, /size|taglia|misura|formato/i);
-      sizes.forEach((value) => {
-        sizeOptions.set(value, (sizeOptions.get(value) || 0) + 1);
-      });
-
-      const colors = readProductOptionValues(product, /color|colore|tonalit/i);
-      colors.forEach((value) => {
-        colorOptions.set(value, (colorOptions.get(value) || 0) + 1);
-      });
-
       priceList.push(parseFloat(product.node.priceRange.minVariantPrice.amount));
     });
 
@@ -205,42 +161,18 @@ const AllProducts = () => {
       currencyCode: currencies.length === 1 ? currencies[0] : null,
       inStock,
       outOfStock,
-      sizeOptions: Array.from(sizeOptions.entries()).map(([value, count]) => ({ value, count })),
-      colorOptions: Array.from(colorOptions.entries()).map(([value, count]) => ({ value, count })),
       priceMinValue,
       priceMaxValue,
     };
   }, [searchScoped]);
 
-  const filteredProducts = useMemo(() => {
-    return searchScoped.filter((product) => {
-      const inStock = productIsInStock(product);
-      if (filters.availability.length) {
-        const wantsIn = filters.availability.includes("in");
-        const wantsOut = filters.availability.includes("out");
-        if (wantsIn && !wantsOut && !inStock) return false;
-        if (wantsOut && !wantsIn && inStock) return false;
-      }
-
-      if (filters.size.length) {
-        const sizes = readProductOptionValues(product, /size|taglia|misura|formato/i);
-        const match = sizes.some((value) => filters.size.includes(value));
-        if (!match) return false;
-      }
-
-      if (filters.color.length) {
-        const colors = readProductOptionValues(product, /color|colore|tonalit/i);
-        const match = colors.some((value) => filters.color.includes(value));
-        if (!match) return false;
-      }
-
-      const price = parseFloat(product.node.priceRange.minVariantPrice.amount);
-      if (filters.priceMin && price < parseFloat(filters.priceMin)) return false;
-      if (filters.priceMax && price > parseFloat(filters.priceMax)) return false;
-
-      return true;
-    });
-  }, [filters, searchScoped]);
+  function inScope(product: CatalogProduct, state: FilterState) {
+    if (state.availability.length && !state.availability.includes(productIsInStock(product)?'in':'out')) return false;
+    const price = parseFloat(product.node.priceRange.minVariantPrice.amount);
+    return !(state.priceMin && price < parseFloat(state.priceMin) || state.priceMax && price > parseFloat(state.priceMax));
+  }
+  const filteredProducts = useMemo(() =>
+    searchScoped.filter(product=>inScope(product,filters) && matchesColors(product,filters.color)), [filters,searchScoped]);
 
   const sortedProducts = useMemo(() => sortProducts(filteredProducts, sort), [filteredProducts, sort]);
   const visibleProducts = sortedProducts.slice(0, visibleCount);
@@ -251,7 +183,6 @@ const AllProducts = () => {
 
   const activeFilterCount =
     filters.availability.length +
-    filters.size.length +
     filters.color.length +
     (filters.priceMin ? 1 : 0) +
     (filters.priceMax ? 1 : 0);
@@ -263,18 +194,6 @@ const AllProducts = () => {
       availability: exists
         ? state.availability.filter((item) => item !== value)
         : [...state.availability, value],
-    };
-  };
-
-  const toggleArrayValue = <K extends "size" | "color">(
-    state: FilterState,
-    key: K,
-    value: string,
-  ): FilterState => {
-    const exists = state[key].includes(value);
-    return {
-      ...state,
-      [key]: exists ? state[key].filter((item) => item !== value) : [...state[key], value],
     };
   };
 
@@ -322,82 +241,11 @@ const AllProducts = () => {
     </div>
   );
 
-  const renderSizeGroup = (state: FilterState, setState: (value: FilterState) => void) => (
-    <div className="space-y-2">
-      {stats.sizeOptions.length === 0 ? (
-        <p className="text-xs text-muted-foreground">Nessun formato disponibile</p>
-      ) : (
-        stats.sizeOptions.map(({ value, count }) => {
-          const checked = state.size.includes(value);
-          return (
-            <label
-              key={value}
-              className="flex cursor-pointer items-center justify-between py-1 text-sm text-foreground"
-            >
-              <span className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => setState(toggleArrayValue(state, "size", value))}
-                  className="h-4 w-4 shrink-0 rounded-none border border-border accent-primary"
-                />
-                <span>{value}</span>
-              </span>
-              <span className="text-xs text-muted-foreground">{count}</span>
-            </label>
-          );
-        })
-      )}
-    </div>
+  const renderColorGroup = (state: FilterState, setState: (value: FilterState) => void) => (
+    <PlantColors selected={state.color} layout="sidebar"
+      counts={colorCounts(searchScoped.filter(product=>inScope(product,state)))}
+      onChange={color=>setState({...state,color})}/>
   );
-
-  const renderColorGroup = (state: FilterState, setState: (value: FilterState) => void) => {
-    const list = colorShowMore ? stats.colorOptions : stats.colorOptions.slice(0, COLOR_LIMIT);
-    return (
-      <div className="space-y-2">
-        {stats.colorOptions.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Nessun colore disponibile</p>
-        ) : (
-          <>
-            {list.map(({ value, count }) => {
-              const checked = state.color.includes(value);
-              const swatch = colorSwatchMap[value.toLowerCase()] || "#e2ded4";
-              return (
-                <label
-                  key={value}
-                  className="flex cursor-pointer items-center justify-between py-1 text-sm text-foreground"
-                >
-                  <span className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => setState(toggleArrayValue(state, "color", value))}
-                      className="h-4 w-4 shrink-0 rounded-none border border-border accent-primary"
-                    />
-                    <span
-                      className="inline-block h-4 w-4 shrink-0 border border-border"
-                      style={{ backgroundColor: swatch }}
-                    />
-                    <span className="capitalize">{value}</span>
-                  </span>
-                  <span className="text-xs text-muted-foreground">{count}</span>
-                </label>
-              );
-            })}
-            {stats.colorOptions.length > COLOR_LIMIT && (
-              <button
-                type="button"
-                onClick={() => setColorShowMore((prev) => !prev)}
-                className="mt-1 text-xs font-semibold text-foreground underline underline-offset-4"
-              >
-                {colorShowMore ? "Mostra meno" : "Mostra tutti"}
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    );
-  };
 
   const renderPriceGroup = (state: FilterState, setState: (value: FilterState) => void) => (
     <div>
@@ -464,7 +312,6 @@ const AllProducts = () => {
       {renderSection("availability", "Disponibilita", renderAvailabilityGroup(state, setState), {
         noBorderTop: true,
       })}
-      {renderSection("size", "Formato", renderSizeGroup(state, setState))}
       {renderSection("color", "Colore", renderColorGroup(state, setState))}
       {renderSection("price", "Prezzo", renderPriceGroup(state, setState))}
     </div>

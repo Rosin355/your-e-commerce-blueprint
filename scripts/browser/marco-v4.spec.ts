@@ -7,8 +7,11 @@ const ten = {
   come_prendersene_cura:'Come prendersene cura',conosci_meglio_la_tua_pianta:'Conosci meglio la tua pianta',
   attributi_prodotto:'Specifiche rapide',origini_e_habitat:'Origini e habitat',
 };
-type Scenario = 'ten'|'hydrangea'|'structured'|'ambiguous'|'palm'|'rose'|'partial'|'conflict'|'drift'|'forbidden'|'transition'|'warnings'|'gid'|'readback'|'saveError';
+type Scenario = 'colors'|'colorsDenied'|'colorsMismatch'|'colorsPartial'|'ten'|'hydrangea'|'structured'|'ambiguous'|'palm'|'rose'|'partial'|'conflict'|'drift'|'forbidden'|'transition'|'warnings'|'gid'|'readback'|'saveError';
 async function setup(page: Page, ai = true, scenario?: Scenario) {
+  const plantColors = scenario?.startsWith('colors');
+  const grants = scenario!=='colorsDenied';
+  const colorKeys = ['colore_fiore','colore_foglia'];
   const palm = scenario === 'palm';
   const hydrangea = scenario==='hydrangea';
   const productName = scenario==='ambiguous' ? 'Pianta in offerta - Ø 19' : scenario==='structured' ? 'Hydrangea paniculata' : hydrangea ? 'Hydrangea Paniculata Mega Mindy - Ortensia' : palm ? 'Chamaedorea Elegans' : scenario ? 'Rosa Maizner Fastnacht' : 'Ibisco da giardino';
@@ -56,6 +59,15 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
         ['key_benefits','key_features','special_bullets'].includes(key)?[s]:s;
       local[key]=shape(label+' aggiornato');
       live[key]=shape(label+' precedente');
+    }
+  }
+  if (plantColors) {
+    document=emptyMarcoDocument(productName,'Appunti confermati del vivaio.');
+    document.botanicalName=productName;
+    for (const key of colorKeys) {
+      local[key]=null;
+      live[key]=null;
+      versions[key]=0;
     }
   }
   const calls: string[] = [];
@@ -110,7 +122,7 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
           canSync: scenario !== 'forbidden',
           canUseAi: ai,
           supportsMarcoPdpFields: true,
-          editableFieldKeys: scenario==='ten'?Object.keys(ten):['description', 'short_description', calendar, 'curiosita'],
+          editableFieldKeys: scenario==='ten'?Object.keys(ten):['description', 'short_description', calendar, 'curiosita',...(plantColors && grants ? colorKeys : [])],
           canRenameFormats: true,
           canManageGallery: true,
         });
@@ -154,6 +166,15 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
                 syncState:local[key]===live[key]?'SYNCED':'PENDING_SYNC',
               })),
             ] : [
+              ...(plantColors ? colorKeys.map(key=>({
+                ...field,key,label:key==='colore_fiore'?'Colore fiore':'Colore foglia',
+                group:'botanical',manualOnly:true,aiAllowed:false,editorType:'text',appliesTo:'both',
+                capabilities:{canUpdate:grants,manualOnly:true,currentValueExists:versions[key]>0},
+                version:versions[key]||null,expectedUpdateVersion:versions[key],value:local[key],
+                shopifyDestination:'custom.'+key,shopifyBaselineHash:'hash-'+key,shopifySyncAllowed:grants,
+                shopifyLiveValue:live[key],syncState:!versions[key]?'INTERNAL_ONLY':local[key]===live[key]?'SYNCED':'PENDING_SYNC',
+                shopifyVerifiedAt:live[key]?'2026-12-16T11:00:00Z':null,
+              })):[]),
               {
                 ...field,
                 key: 'attributi_prodotto',
@@ -268,12 +289,13 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
           writes.push(p.action+':'+key);
           if (p.action==='update_field') {
             expect(key).not.toBe(calendar);
+            if(scenario==='colorsPartial' && key==='colore_foglia') return r.fulfill({json:{ok:false,error:{code:'VERSION_CONFLICT'}}});
             local[key]=p.value;
             return reply({result:{version:++versions[key]}});
           }
           if (scenario==='partial' && key==='description') return r.fulfill({json:{ok:true,result:{}}});
           if (scenario==='ten') readback=true;
-          if (scenario!=='readback') live[key]=local[key];
+          if (scenario!=='readback' && !(scenario==='colorsMismatch' && key==='colore_foglia')) live[key]=local[key];
           return reply({result:{syncState:'SYNCED'}});
         }
         expect(p.fieldKey).toBe('short_description');
@@ -288,7 +310,7 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
   });
   await page.goto('/admin/products/' + id);
   await expect(page.getByRole('heading', { name: productName })).toBeVisible();
-  return { calls, errors, messages, writes, intents, waiting:()=>!!release,
+  return { calls, errors, messages, writes, intents, live, local, waiting:()=>!!release,
     resume:()=>{const fn=release;release=undefined;fn?.();}, changeRemote:()=>{drift=true;}, saved:()=>document };
 }
 test.describe.configure({ mode: 'parallel' });
@@ -635,3 +657,101 @@ for (const scenario of ['structured','ambiguous'] as const) {
     expect(f.calls.filter(c=>/generate|save|sync|update/.test(c))).toEqual([]);
   });
 }
+
+const colorPicker=(page:Page)=>page.locator('details').filter({has:page.locator('summary').filter({hasText:'Colori della pianta'})});
+async function openColors(page:Page) {
+  const box=colorPicker(page);
+  await box.locator('summary').click();
+  return box;
+}
+async function pickColors(page:Page) {
+  const box=await openColors(page);
+  const flower=box.getByRole('group',{name:'Colore della fioritura'});
+  const leaf=box.getByRole('group',{name:'Colore del fogliame'});
+  await expect(flower.getByRole('checkbox')).toHaveCount(11);
+  const rose=flower.getByLabel('Rosa',{exact:true});
+  await rose.focus();
+  await page.keyboard.press('Space');
+  await flower.getByText('Rosa',{exact:true}).click();
+  await expect(rose).not.toBeChecked();
+  await flower.getByText('Rosa',{exact:true}).click();
+  await flower.getByText('Bianco',{exact:true}).click();
+  await leaf.getByText('Verde',{exact:true}).click();
+  await expect(box.getByRole('checkbox',{checked:true})).toHaveCount(3);
+  await expect(shopify(page)).toBeDisabled();
+  return box;
+}
+for(const width of [390,1280]) {
+  test('Colori V4 · salvataggio, riapertura, invio verificato '+width,async({page})=>{
+    await page.setViewportSize({width,height:width===390?844:970});
+    const f=await setup(page,false,'colors');
+    const box=await pickColors(page);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await capture(page,'admin-colori');
+    await page.getByRole('button',{name:'Salva bozza'}).click();
+    await expect(box.getByText('Da sincronizzare')).toHaveCount(2);
+    expect(f.writes).toEqual(['update_field:colore_fiore','update_field:colore_foglia']);
+    expect(f.local.colore_fiore).toBe('Bianco, Rosa');
+    expect(f.local.colore_foglia).toBe('Verde');
+    expect(f.live.colore_fiore).toBeNull();
+    await page.reload();
+    await openColors(page);
+    await expect(box.getByRole('checkbox',{checked:true})).toHaveCount(3);
+    await shopify(page).click();
+    await expect(panel(page).getByRole('checkbox',{checked:true})).toHaveCount(0);
+    await expect(panel(page)).toContainText('custom.colore_fiore');
+    await expect(panel(page)).toContainText('custom.colore_foglia');
+    await panel(page).getByText('Seleziona tutti i campi idonei').click();
+    await confirmSend(page).click();
+    await expect(panel(page)).toContainText('2 di 2 campi sincronizzati e verificati');
+    await expect(panel(page).locator('[data-phase=verified]')).toHaveCount(2);
+    await capture(page,'ricevuta-colori',true);
+    expect(f.writes.slice(2)).toEqual(['sync_field:colore_fiore','sync_field:colore_foglia']);
+    expect(f.calls.filter(c=>/generate|marco_save|publish|draft/.test(c))).toEqual([]);
+    expect(f.errors).toEqual([]);
+    expect(f.live.colore_fiore).toBe('Bianco, Rosa');
+    expect(f.live.colore_foglia).toBe('Verde');
+  });
+}
+test('Colori V4 · profilo non abilitato',async({page})=>{
+  const f=await setup(page,false,'colorsDenied');
+  const box=await openColors(page);
+  await expect(box.getByRole('checkbox',{disabled:true})).toHaveCount(22);
+  await expect(box.getByText(/Modifica non abilitata/)).toHaveCount(2);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await capture(page,'admin-lettura');
+  expect(f.writes).toEqual([]);
+});
+test('Colori V4 · una modifica editoriale e i colori restano separati',async({page})=>{
+  const f=await setup(page,false,'colors');
+  await pickColors(page);
+  await page.getByRole('button',{name:/^Descrizione breve /}).click();
+  await page.getByRole('textbox',{name:'Descrizione breve',exact:true}).fill('Testo manuale.');
+  await page.getByRole('button',{name:'Salva bozza'}).click();
+  await expect(shopify(page)).toBeEnabled();
+  expect(f.saved().texts['Descrizione breve']).toBe('Testo manuale.');
+  expect(JSON.stringify(f.saved())).not.toContain('Bianco, Rosa');
+  expect(f.writes).toHaveLength(2);
+  expect(f.intents).toEqual(['edit']);
+});
+test('Colori V4 · conflitto al salvataggio del secondo colore',async({page})=>{
+  const f=await setup(page,false,'colorsPartial');
+  const box=await pickColors(page);
+  await page.getByRole('button',{name:'Salva bozza'}).click();
+  await expect(page.getByRole('alert').filter({hasText:'Colore della fioritura'})).toBeVisible();
+  await expect(shopify(page)).toBeDisabled();
+  await expect(box.getByRole('checkbox',{checked:true})).toHaveCount(3);
+  expect(f.writes).toHaveLength(2);
+  expect(f.local.colore_foglia).toBeNull();
+});
+test('Colori V4 · rilettura discorde al secondo campo',async({page})=>{
+  const f=await setup(page,false,'colorsMismatch');
+  await pickColors(page);
+  await page.getByRole('button',{name:'Salva bozza'}).click();
+  await shopify(page).click();
+  await panel(page).getByText('Seleziona tutti i campi idonei').click();
+  await confirmSend(page).click();
+  await expect(panel(page).locator('[data-phase=uncertain]')).toContainText('Colore foglia');
+  await expect(panel(page)).toContainText('50%');
+  expect(f.writes).toHaveLength(4);
+});

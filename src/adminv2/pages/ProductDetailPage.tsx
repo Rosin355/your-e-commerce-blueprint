@@ -1,6 +1,7 @@
 import { MARCO_PDP_FIELDS, attributeRows, isMarcoPdpField } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import MarcoBotanicalEditor, {marcoEnabled} from '../components/MarcoBotanicalEditor';
+import { isPlantColor } from '../../lib/plantColors';
 import { useState } from 'react';
 import { catalogEvidence, productFormat } from '../lib/marcoWorkspace';
 import { callAdminApi } from '../lib/adminApi';
@@ -129,7 +130,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
   const calendar = (f: AdminField) => f.editorType === 'month_multiselect' || f.key.startsWith('periodo_');
   const groups = simple ? [
     {name:'Testi', fields:allFields.filter(f=>['title','description','short_description','optimized_description','promo_text'].includes(f.key))},
-    {name:'Botanica', fields:allFields.filter(f=>!calendar(f) && (f.group==='botanical' || isMarcoPdpField(f.key) || ['faq','key_features','key_benefits','special_bullets','curiosita','nome_botanico','nome_comune'].includes(f.key)))},
+    {name:'Botanica', fields:allFields.filter(f=>!calendar(f) && (isPlantColor(f.key) || f.group==='botanical' || isMarcoPdpField(f.key) || ['faq','key_features','key_benefits','special_bullets','curiosita','nome_botanico','nome_comune'].includes(f.key)))},
     {name:'SEO', fields:allFields.filter(f=>f.key.startsWith('seo_') || ['tags','handle'].includes(f.key))},
     {name:'Calendario', fields:allFields.filter(calendar)},
   ] : [
@@ -239,7 +240,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
       owner={context.roles.includes('admin')} management={management}
       canAi={!!context.canUseAi && long?.aiAllowed===true && !long.locked && !long.manualOnly}
       workspace={{
-        title, sku:product.sku, management, sources, fields:available, renderField,
+        title, sku:product.sku, management, sources, fields:available, colorFields:allFields.filter(f=>isPlantColor(f.key)), renderField,
         woodbridge:id==='295f278c-e74f-4305-a35b-e3f7aa259146' && product.sku==='OG_124436-02' &&
           shopifyLive.identityVerified && shopifyLive.productId==='gid://shopify/Product/15357626253652',
         photo:typeof photo==='string' && /^(?:https:\/\/|\/(?!\/))/.test(photo)?photo:undefined,
