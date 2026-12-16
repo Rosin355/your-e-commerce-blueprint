@@ -1,3 +1,4 @@
+import { COLOR_KEYS, isColorKey } from './admin-plant-colors.ts';
 import { MARCO_PDP_FIELDS } from './marco-pdp-fields.ts';
 import { OperationalError, UUID } from "./admin-operational-core.ts";
 import type { AuthContext } from "./admin-v2-types.ts";
@@ -29,6 +30,7 @@ export const CLIENT_FIELD_KEYS = [
   "difficolta_di_coltivazione",
   "faq",
   ...MARCO_PDP_FIELDS,
+  ...COLOR_KEYS,
   "key_benefits", "key_features", "special_bullets",
 ];
 // Initial catalog AI scope, independent of the shared edit field grant.
@@ -55,6 +57,7 @@ export function catalogAllowed(
   fieldKey?: string,
 ): boolean {
   const grant = auth.catalogGrant;
+  if (isColorKey(fieldKey) && capability !== 'edit' && capability !== 'sync') return false;
   return Boolean(
     grant?.enabled && auth.roles.includes("editor") &&
       grant.capabilities.includes(capability) &&

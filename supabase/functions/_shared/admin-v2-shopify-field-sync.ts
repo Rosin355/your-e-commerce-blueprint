@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { canonicalColor, isColorKey, knownColor, sendableColor } from './admin-plant-colors.ts';
 import { isMarcoPdpField, attributeRows } from './marco-pdp-fields.ts';
 import { decodeEditorialList, encodeEditorialList } from "./editorial-list-codec.ts";
 import { shopifyAdminGraphQL, shopifyAdminGraphQLAtVersion } from "./shopify-admin-client.ts";
@@ -18,7 +19,7 @@ import { currentValueOf } from "./admin-v2-validation.ts";
 export const EDITORIAL_SYNC_API_VERSION = '2026-10';
 const editorialGraphQL: ShopifyGraphQL = (query, variables) => shopifyAdminGraphQLAtVersion(EDITORIAL_SYNC_API_VERSION, query, variables, true);
 function graphqlForTarget(target: ShopifyFieldTarget): ShopifyGraphQL {
-  return target.kind === 'metafield' && (isEditorialList(target.key) || target.key === 'short_intro' || isMarcoPdpField(target.key)) ? editorialGraphQL : shopifyAdminGraphQL;
+  return target.kind === 'metafield' && (isEditorialList(target.key) || isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'short_intro') ? editorialGraphQL : shopifyAdminGraphQL;
 }
 
 export type SyncFailureCode =
@@ -265,6 +266,12 @@ export async function readEditorialListTarget(productId: string, target: Shopify
   return {value:field?.value ?? null,metafield:field ?? null,editorialDefinition:{namespace:def.namespace,key:def.key,type:def.type.name}};
 }
 
+// The UI returns this opaque hash unchanged on save and on sync.
+export function colorBaselineHash(productId: string, sku: string, key: string, field?: ShopifyMetafieldSnapshot | null) {
+  return payloadHash({ productId: toProductGid(productId), sku, key,
+    value: field?.value ?? null, compareDigest: field?.compareDigest ?? null });
+}
+
 export async function readExactMetafieldTarget(
   shopifyProductId: string,
   target: ShopifyFieldTarget,
@@ -273,7 +280,7 @@ export async function readExactMetafieldTarget(
   if (target.kind !== "metafield") {
     throw new ShopifyFieldSyncError("BLOCK_SYNC", "Target metafield non valido.");
   }
-  if (target.key === 'short_intro' || isMarcoPdpField(target.key)) {
+  if (isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'short_intro') {
     const id = toProductGid(shopifyProductId);
     const read = await graphql<{
       product: { id: string; metafield: ShopifyMetafieldSnapshot | null } | null;
@@ -407,6 +414,11 @@ export function buildShopifyWritePlan(input: {
     };
   }
   const target = input.target;
+  if (isColorKey(target.key) && (target.namespace !== 'custom' || target.valueType !== 'single_line_text_field' ||
+      !canonicalColor(input.value) || !input.resolvedTarget || !knownColor(input.resolvedTarget.value) ||
+      (input.resolvedTarget.value !== null && !input.resolvedTarget.metafield?.compareDigest))) {
+    throw new ShopifyFieldSyncError('BLOCK_SYNC', 'Colore o confronto Shopify non valido.');
+  }
   const editorial = isEditorialList(target.key);
   if (editorial) {
     const def = input.resolvedTarget?.editorialDefinition;
@@ -433,7 +445,7 @@ export function buildShopifyWritePlan(input: {
         namespace: target.namespace,
         key: target.key,
         type: editorial ? input.resolvedTarget!.editorialDefinition!.type : metafieldType,
-        ...(editorial || target.key === 'short_intro' || isMarcoPdpField(target.key) ? {compareDigest: input.resolvedTarget?.metafield?.compareDigest ?? null} : {}),
+        ...(editorial || isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'short_intro' ? {compareDigest: input.resolvedTarget?.metafield?.compareDigest ?? null} : {}),
         value: wireValue,
       }],
     },
@@ -481,6 +493,7 @@ export async function performVerifiedShopifyFieldWrite(input: {
   previousVerifiedValue: unknown;
   expectedRemote?: unknown;
   hasExpectedRemote?: boolean;
+  expectedColorHash?: unknown;
   graphql?: ShopifyGraphQL;
   verifyBeforeWrite?: () => Promise<void>;
 }): Promise<{ verifiedValue: unknown; writePerformed: boolean }> {
@@ -492,6 +505,14 @@ export async function performVerifiedShopifyFieldWrite(input: {
     graphql,
   });
 
+  if (input.target.kind === 'metafield' && isColorKey(input.target.key) &&
+      (!input.hasExpectedRemote || !knownColor(before.value) || !canonicalColor(input.expected))) {
+    throw new ShopifyFieldSyncError('BLOCK_SYNC', 'Confronto colore non verificabile.');
+  }
+  if (input.target.kind === 'metafield' && isColorKey(input.target.key) &&
+      input.expectedColorHash !== await colorBaselineHash(input.productId, input.sku, input.target.key, before.metafield)) {
+    throw new ShopifyFieldSyncError('STATE_DRIFT', 'Identità o versione del colore Shopify cambiata.');
+  }
   if (input.hasExpectedRemote && !sameShopifyValue(input.target, before.value, input.expectedRemote)) throw new ShopifyFieldSyncError('STATE_DRIFT','Shopify è cambiato dopo la conferma.');
 
   if (input.target.kind === 'metafield' && isEditorialList(input.target.key)) {
@@ -637,6 +658,7 @@ export async function syncFieldToShopify(input: {
   shopifyProductId: string;
   expectedRemote?: unknown;
   hasExpectedRemote?: boolean;
+  expectedColorHash?: unknown;
 }): Promise<Record<string, unknown>> {
   const target = resolveShopifyTarget(input.definition);
   if (!target) {
@@ -653,9 +675,10 @@ export async function syncFieldToShopify(input: {
     expected,
     expectedRemote: input.expectedRemote,
     hasExpectedRemote: input.hasExpectedRemote,
+    expectedColorHash: input.expectedColorHash,
     verifyBeforeWrite: async () => {
       const current = await getCurrentValue(input.db, input.command.productId, input.command.fieldKey);
-      if (!current || current.version !== input.command.expectedVersion || current.review_status !== 'approved' || current.publish_blocked || await payloadHash({value:currentValueOf(current)}) !== await payloadHash({value:currentValueOf(input.row)})) {
+      if (!current || (isColorKey(input.command.fieldKey) && !sendableColor(current)) || current.version !== input.command.expectedVersion || current.review_status !== 'approved' || current.publish_blocked || await payloadHash({value:currentValueOf(current)}) !== await payloadHash({value:currentValueOf(input.row)})) {
         throw new ShopifyFieldSyncError('STATE_DRIFT','La bozza è cambiata dopo la conferma: ricarica prima di sincronizzare.');
       }
     },

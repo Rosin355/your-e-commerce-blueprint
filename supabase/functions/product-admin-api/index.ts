@@ -1,3 +1,4 @@
+import { isColorKey, manualColorDefinition, sendableColor } from '../_shared/admin-plant-colors.ts';
 import { isMarcoPdpField } from '../_shared/marco-pdp-fields.ts';
 import { lifecycleAllowed, lifecycleWrites } from '../_shared/admin-catalog-lifecycle.ts';
 import { assetAllowed, assetWrites } from '../_shared/admin-catalog-assets.ts';
@@ -67,6 +68,7 @@ import { appliesToEntity, type ProductEntityType } from "./capabilities.ts";
 import {
   lookupSyncReplay,
   markSyncResult,
+  colorBaselineHash,
   readExactMetafieldTarget,
   readExactVariantTarget,
   readProductCoreSnapshot,
@@ -116,6 +118,9 @@ Deno.serve(async (req) => {
     await loadCatalogGrant(deliveryDb, auth);
     if (auth.catalogGrant?.enabled && isKnownAction(action) && isCommandAction(action) && !CATALOG_MUTATIONS[action]) {
       return fail('FORBIDDEN', 'Azione fuori dalle capability catalogo autorizzate.');
+    }
+    if (isColorKey(payload.fieldKey) && isKnownAction(action) && (isCommandAction(action) || action === 'validate_field_update')) {
+      requireCatalog(auth, action === 'sync_field' ? 'sync' : 'edit', payload.fieldKey);
     }
     if (action === 'sync_field' && isEditorialList(payload.fieldKey)) requireCatalog(auth, 'sync', String(payload.fieldKey));
     if (action === 'prepare_catalog_approval') {
@@ -316,8 +321,11 @@ Deno.serve(async (req) => {
                 );
                 liveValue = metafield?.value ?? null;
                 liveMetafieldType = metafield?.type;
+                if (isColorKey(def.key) && manualColorDefinition(def)) {
+                  baselineHashes.set(def.key, await colorBaselineHash(live.id, product.sku, def.key, metafield));
+                }
               }
-              baselineHashes.set(def.key, await payloadHash({value:liveValue}));
+              if (!isColorKey(def.key)) baselineHashes.set(def.key, await payloadHash({value:liveValue}));
           shopifyLiveValues.set(
                 def.key,
                 isEditorialList(def.key) && target.kind === 'metafield' && typeof liveValue === 'string' ? decodeEditorialList(liveValue, liveMetafieldType!) : deserializeValueForAdminDisplay(def, liveValue),
@@ -401,11 +409,11 @@ Deno.serve(async (req) => {
             scopedFieldKeys: catalogMode(auth) === "canary" ? canaryScope()?.fieldKeys ?? [] : auth.catalogGrant?.fieldKeys,
             aiEnabled: catalogAiAllowed(auth),
             aiFieldKeys: EDITORIAL_AI_FIELDS,
-            syncFieldKeys: auth.catalogGrant?.enabled ? auth.catalogGrant.fieldKeys.filter(key => catalogAllowed(auth,'sync',key) && (!(isEditorialList(key) || isMarcoPdpField(key)) || baselineHashes.has(key))) : undefined,
+            syncFieldKeys: auth.catalogGrant?.enabled ? auth.catalogGrant.fieldKeys.filter(key => catalogAllowed(auth,'sync',key) && (!(isEditorialList(key) || isMarcoPdpField(key) || isColorKey(key)) || baselineHashes.has(key))) : undefined,
             syncAllowed: writesEnabled() && canaryAllowed && (catalogAllowed(auth,'sync') || canSyncShopify(auth.roles)) && shopifySyncEnabled(),
           },
           { fallbackSnapshot: snapshot, linkedSnapshots, shopifyLiveValues },
-        ).map(section=>({...section,fields:section.fields.map(field=>({...field,shopifyBaselineHash:baselineHashes.get(field.key)??null, ...((isEditorialList(field.key) || isMarcoPdpField(field.key)) && !baselineHashes.has(field.key) ? {shopifySyncBlockReason:'Tipo o definizione Shopify non verificabile: sincronizzazione bloccata. Ricarica la scheda o contatta il responsabile.'} : {})}))})),
+        ).map(section=>({...section,fields:section.fields.map(field=>({...field,shopifyBaselineHash:baselineHashes.get(field.key)??null, ...((isEditorialList(field.key) || isMarcoPdpField(field.key) || isColorKey(field.key)) && !baselineHashes.has(field.key) ? {shopifySyncBlockReason:'Tipo o definizione Shopify non verificabile: sincronizzazione bloccata. Ricarica la scheda o contatta il responsabile.'} : {})}))})),
         shopifyLive,
         history,
       });
@@ -421,6 +429,11 @@ Deno.serve(async (req) => {
 
     const commandProduct = await getProduct(db, productId);
     if (!commandProduct) return fail("NOT_FOUND", "Prodotto inesistente");
+    if (isColorKey(fieldKey) && (!manualColorDefinition(def) || !commandProduct.is_active ||
+        commandProduct.entity_type === 'variation' || (action !== 'validate_field_update' &&
+        (!auth.catalogApproval || auth.catalogApproval.before.sku !== commandProduct.sku)))) {
+      return fail('FIELD_NOT_EDITABLE', 'Colore non disponibile per questo prodotto.');
+    }
     // Resolve identity from the DB and re-read Shopify DRAFT before replay or any command.
     if (!auth.catalogGrant?.enabled && (action !== "validate_field_update" || writesEnabled())) {
       await requireCanaryProduct(db, auth, commandProduct,
@@ -474,6 +487,7 @@ Deno.serve(async (req) => {
 
       const row = await getCurrentValue(db, productId, fieldKey);
       if (!row) return fail("BLOCK_SYNC", "Valore Admin assente");
+      if (isColorKey(fieldKey) && !sendableColor(row)) return fail('BLOCK_SYNC', 'Colore manuale non approvato.');
       if (row.version !== expectedVersion) {
         return fail("VERSION_CONFLICT", "Il valore è stato modificato da un altro utente", {
           currentVersion: row.version,
@@ -517,6 +531,7 @@ Deno.serve(async (req) => {
           shopifyProductId: mapping.shopify_product_id,
           expectedRemote: auth.catalogApproval?.before.remoteValue,
           hasExpectedRemote: Boolean(auth.catalogApproval),
+          expectedColorHash: payload.expectedShopifyHash,
         });
         if (result.ok === false) {
           const code = (result.code as ApiErrorCode) ?? "INTERNAL_ERROR";
@@ -640,6 +655,7 @@ Deno.serve(async (req) => {
       confirm: payload.confirm === true,
       expectedVersion,
       allowLockedManual,
+      colorEditAllowed: isColorKey(fieldKey) && catalogAllowed(auth, 'edit', fieldKey),
     });
 
     if (action === "validate_field_update") {
