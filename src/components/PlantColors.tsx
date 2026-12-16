@@ -19,7 +19,7 @@ export function PlantColors({ selected, onChange, counts, layout='editor' }: Pro
       const dark=['Rosso','Viola','Blu','Verde','Bordeaux'].includes(name);
       return <label key={name}
         className={'flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-lg text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary '+
-          (sidebar ? 'px-2' : 'border px-2.5 ')+(checked?'border-primary bg-secondary font-medium text-primary':'border-border')}>
+          (sidebar ? 'px-2 ' : 'border px-2.5 ')+(checked?'border-primary bg-secondary font-medium text-primary':'border-border')}>
         <input type="checkbox" className="sr-only scroll-mt-32" checked={checked}
           onChange={()=>onChange(checked ? selected.filter(value=>value!==name) : [...selected,name])}/>
         <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full border border-black/20"
