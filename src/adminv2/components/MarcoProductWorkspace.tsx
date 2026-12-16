@@ -1,6 +1,7 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle, CheckCircle2, Circle, CircleDot,
   Archive,
   ArrowLeft,
   BookOpen,
@@ -33,12 +34,13 @@ import {
   speciesName,
   stateLabels,
 } from '../../../supabase/functions/_shared/marco-sheet';
-import { canBatch, draftValue, editDraft, editorialGroups, sourceNotes } from '../lib/marcoWorkspace';
+import { canBatch, draftValue, editDraft, editorialGroups, sourceNotes, recordedSourcesCurrent, commercialName, titleSuggestion } from '../lib/marcoWorkspace';
 import { type Decisions, fieldLabel, type FieldProposal, Proposal, type Proposals } from './MarcoFieldReview';
 import SourceWarningReview from './SourceWarningReview';
 import type { AdminField, AdminContext, ProductDetail } from '../lib/adminApi';
 import ProductReview, { type ReviewItem } from './ProductReview';
-import { marcoSyncItems } from '../lib/marcoSync';
+import type { SyncProgress } from './ShopifyProgress';
+import { marcoSyncItems, matchesLive } from '../lib/marcoSync';
 import type { DraftRow } from './MarcoBotanicalEditor';
 import { formatDate } from '../lib/labels';
 
@@ -53,7 +55,7 @@ export interface WorkspaceCatalog {
   updatedAt: string;
   fields: AdminField[];
   renderField: (field: AdminField) => ReactNode;
-  sources: { key: string; label: string; text: string; origin: string }[];
+  sources: { key: string; label: string; text: string; origin: string; recommended?: boolean }[];
   commercial: ReactNode;
   transfer: (revision: number) => ReactNode;
   prepared: ReactNode;
@@ -65,11 +67,14 @@ export interface WorkspaceCatalog {
   saving: boolean;
   canSync: boolean;
   editing: boolean;
+  editingKeys: string[];
   woodbridge: boolean;
   management: string;
 }
 type Props = {
   catalog: WorkspaceCatalog;
+  structuredName: string;
+  aiError: boolean;
   doc: MarcoDocument;
   saved: MarcoDocument;
   version: number;
@@ -86,7 +91,7 @@ type Props = {
   warnings: string[];
   pending: Proposals;
   decisions: Decisions;
-  change: (doc: MarcoDocument) => void;
+  change: (doc: MarcoDocument) => boolean;
   generate: (h?: MarcoHeading) => void;
   save: (intent: 'edit' | 'review' | 'ready') => void;
   restore: (revision: number) => void;
@@ -98,6 +103,7 @@ type Props = {
 
 function evidenceError(doc: MarcoDocument) {
   if (!speciesName(doc).trim()) return 'Inserisci il nome botanico.';
+  if (commercialName(speciesName(doc))) return 'Usa soltanto il nome botanico e la cultivar.';
   if (!doc.notes.trim()) return 'Conferma i dati del catalogo o inserisci gli appunti del vivaio.';
   if (doc.notes.length > 12000) return 'Riduci gli appunti a 12.000 caratteri.';
   try {
@@ -108,9 +114,12 @@ function evidenceError(doc: MarcoDocument) {
   }
 }
 
-function Sources(
-  { catalog, doc, change }: { catalog: WorkspaceCatalog; doc: MarcoDocument; change: Props['change'] },
-) {
+function Sources({
+  catalog, doc, change, ready, picked, setPicked, confirmInfo, name, hint, disabled, open, setOpen
+}: Pick<Props,'catalog'|'doc'|'change'> & {
+  ready:boolean; picked:string[]; setPicked:(keys:string[])=>void; confirmInfo:(next:MarcoDocument)=>void;
+  name:string; hint:string; disabled:boolean; open:boolean; setOpen:(open:boolean)=>void;
+}) {
   const [importError, setImportError] = useState('');
   async function importNotes(file: File) {
     setImportError('');
@@ -122,102 +131,133 @@ function Sources(
         (b) => b.toString(16).padStart(2, '0'),
       ).join('');
       if (hash !== 'b174fc750dc7841539e89ba3bb67e30da6369a7e088f95201a8850f7143c522b') throw Error();
-      if (
-        window.confirm(
-          'Usare le 19 righe autorizzate al posto degli appunti della copia di lavoro? Le versioni salvate restano nello storico.',
-        )
-      ) {
-        change({ ...doc, notes: new TextDecoder().decode(bytes).trim() });
+      const notes = sourceNotes(doc.notes,[{label:'',origin:'',text:new TextDecoder().decode(bytes)}]);
+      if (notes.length>12000) {
+        setImportError('Gli appunti superano 12.000 caratteri. Riducili prima di aggiungere il file.');
+        return;
       }
+      factsFromText(notes,true,64);
+      change({...doc,notes});
     } catch {
       setImportError('Usa il file originale di 19 righe approvato per Woodbridge.');
     }
   }
-  const [picked, setPicked] = useState<string[]>([]);
   const addition = sourceNotes(doc.notes, catalog.sources.filter((s) => picked.includes(s.key)));
+  const next = {
+    ...doc, notes: addition, botanicalName: name.trim(),
+    name: doc.name === speciesName(doc) || !doc.name ? name.trim() : doc.name,
+  };
+  const problem = evidenceError(next);
+  const suggested = catalog.sources.filter(s=>s.recommended);
   return (
-    <details className='text-sm rounded-lg border bg-card px-4 py-3'>
-      <summary className='cursor-pointer font-medium'>
-        Nome, appunti e fonti · {catalog.sources.length} dati del catalogo
+    <details open={open} onToggle={e=>setOpen(e.currentTarget.open)}
+      className="rounded-lg border bg-card px-4 py-3 text-sm">
+      <summary className="cursor-pointer font-medium">
+        Informazioni di partenza per l’AI
+        <span className="ml-2 text-xs font-normal text-muted-foreground">{ready ? 'Confermate' : 'Da confermare'}</span>
       </summary>
-      <div className='mt-4 space-y-3'>
-        <label className='block'>
-          Nome botanico e cultivar<Input
-            value={speciesName(doc)}
-            maxLength={255}
-            onChange={(e) =>
-              change({
-                ...doc,
-                botanicalName: e.target.value,
-                name: doc.name === speciesName(doc) || !doc.name ? e.target.value : doc.name,
-              })}
-          />
+      <fieldset disabled={disabled} className="mt-4 min-w-0 space-y-4">
+        <label className="block font-medium">
+          Nome botanico e cultivar
+          <Input className="mt-1" value={name} maxLength={255} aria-describedby="plant-identity"
+            onChange={e=>{
+              const value = e.target.value;
+              change({...doc, botanicalName:value, name:doc.name===speciesName(doc) || !doc.name ? value : doc.name});
+            }}/>
         </label>
-        <p>
-          Controlla specie e cultivar. Seleziona solo i dati che hai verificato e puoi usare per la generazione. I
-          valori del catalogo richiedono conferma.
+        <p id="plant-identity" className="!mt-1 text-xs text-muted-foreground">
+          {hint || 'Controlla specie e cultivar. Escludi formato, misure e SKU.'}
         </p>
-        {catalog.woodbridge && /woodbridge/i.test(speciesName(doc)) &&
-          /hibiscus\s+syriacus/i.test(speciesName(doc)) &&
-          (
-            <label className='block'>
-              Appunti Woodbridge approvati · 19 righe
-              <Input
-                type='file'
-                accept='.txt'
-                onChange={(e) => {
-                  const file = e.currentTarget.files?.[0];
-                  e.currentTarget.value = '';
-                  if (file) void importNotes(file);
-                }}
-              />
-            </label>
-          )}
-        {importError && <p role='alert'>{importError}</p>}
-        {catalog.sources.map((s) => (
-          <label key={s.key} className='flex items-start gap-3 border-t pt-2'>
-            <input
-              type='checkbox'
-              className='mt-1'
-              checked={picked.includes(s.key)}
-              onChange={(e) =>
-                setPicked(e.target.checked ? [...picked, s.key] : picked.filter((k) => k !== s.key))}
-            />
-            <span className='min-w-0'>
-              <strong>{s.label}</strong> · {s.origin}
-              <span className='block whitespace-pre-line'>{s.text}</span>
+        <div className="space-y-2 border-t pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {!!suggested.length && <Button variant="outline" className="h-auto whitespace-normal py-2"
+              onClick={()=>setPicked([...new Set([...picked,...suggested.map(s=>s.key)])])}>
+              Seleziona le informazioni consigliate
+            </Button>}
+            <Button disabled={!!problem || ready} onClick={()=>{
+              if (change(next)) confirmInfo(next);
+            }}>Conferma informazioni</Button>
+            <span className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
+              {picked.length===1 ? '1 fonte selezionata' : picked.length+' fonti selezionate'}
             </span>
-          </label>
-        ))}
-        {!!picked.length && (
-          <Button
-            variant='outline'
-            disabled={addition.length > 12000 || addition === doc.notes}
-            onClick={() => {
-              change({ ...doc, notes: addition });
-              setPicked([]);
-            }}
-          >
-            Conferma e aggiungi agli appunti ({picked.length})
-          </Button>
-        )}
-        {addition.length > 12000 && <p role='alert'>La selezione supera i 12.000 caratteri. Scegli meno dati.</p>}
-        <label className='block'>
-          Appunti del vivaio e fatti confermati
-          <Textarea
-            rows={6}
-            value={doc.notes}
-            maxLength={12000}
-            onChange={(e) => change({ ...doc, notes: e.target.value })}
-          />
+          </div>
+          <p role="status" className="text-xs text-muted-foreground">
+            {problem || (ready ? 'Informazioni confermate per questa pianta.' :
+              'Confermi la pianta e aggiungi agli appunti le fonti selezionate, senza avviare l’AI.')}
+          </p>
+        </div>
+        {!!catalog.sources.length && <div className="space-y-2">
+          <h3 className="font-medium">Fonti del catalogo</h3>
+          <p className="text-xs text-muted-foreground">
+            {suggested.length===2 && 'Usa insieme descrizione breve ed estesa se entrambe pertinenti. '}
+            Seleziona solo dati verificati e autorizzati. Controlla anche i testi AI.
+          </p>
+          <div className="divide-y rounded-md border px-3">
+            {catalog.sources.map(s=>(
+              <div key={s.key} className="py-2.5">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary"
+                    checked={picked.includes(s.key)} onChange={e=>setPicked(e.target.checked ?
+                      [...picked,s.key] : picked.filter(k=>k!==s.key))}/>
+                  <span className="min-w-0">
+                    <span className="font-medium">{s.label}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">{s.origin}</span>
+                    {s.text.length<=150 && <span className="block whitespace-pre-line text-sm">{s.text}</span>}
+                  </span>
+                </label>
+                {s.text.length>150 && <details className="ml-7">
+                  <summary className="text-xs text-primary underline">Leggi il testo completo</summary>
+                  <p className="mt-1 whitespace-pre-line">{s.text}</p>
+                </details>}
+              </div>
+            ))}
+          </div>
+        </div>}
+        <label className="block font-medium">
+          Appunti del vivaio <span className="font-normal text-muted-foreground">· facoltativi con le fonti</span>
+          <Textarea rows={3} className="mt-1 font-normal" value={doc.notes} maxLength={12000}
+            onChange={e=>change({...doc,notes:e.target.value})}/>
         </label>
-        <p className='text-muted-foreground'>
-          Solo questi appunti alimentano le proposte. Una fonte per riga. Verifica anche gli appunti delle bozze
-          precedenti prima di procedere.
-        </p>
-      </div>
+        {catalog.woodbridge && /woodbridge/i.test(name) && /hibiscus\s+syriacus/i.test(name) &&
+          <label className="block">Appunti Woodbridge approvati · 19 righe
+            <Input type="file" accept=".txt" onChange={e=>{
+              const file=e.currentTarget.files?.[0];
+              e.currentTarget.value='';
+              if (file) void importNotes(file);
+            }}/>
+          </label>}
+        {importError && <p role="alert">{importError}</p>}
+      </fieldset>
     </details>
   );
+}
+
+const steps = ['Informazioni di partenza','Generazione AI','Revisione e salvataggio','Sincronizzazione Shopify'];
+const states = {
+  todo: [Circle,'Da completare','text-muted-foreground'],
+  active: [CircleDot,'In corso','text-blue-800'],
+  done: [CheckCircle2,'Completato','text-green-800'],
+  warning: [AlertTriangle,'Richiede attenzione','text-amber-900'],
+} as const;
+
+function Workflow({phases}:{phases:(keyof typeof states)[]}) {
+  return <ol aria-label="Fasi di lavoro" className="grid grid-cols-2 gap-3 rounded-lg border bg-card p-3 lg:grid-cols-4">
+    {steps.map((label,i)=>{
+      const [Mark, status, color] = states[phases[i]];
+      return <li key={label} className="min-w-0 text-xs">
+        <span className="font-medium">{i+1}. {label}{i===1 && <span className="font-normal text-muted-foreground"> · facoltativa</span>}</span>
+        <span className={'mt-1 flex items-center gap-1.5 '+color}>
+          <Mark className="size-3.5 shrink-0" aria-hidden/>
+          {i===1 && phases[i]==='todo' && phases[2]!=='todo' ? 'Non avviata' : status}
+        </span>
+      </li>;
+    })}
+  </ol>;
+}
+
+function infoKey(doc: MarcoDocument, sources: WorkspaceCatalog['sources']) {
+  const relevant = sources.filter(s=>s.key==='nome_botanico' || doc.notes.includes(' · '+s.label+'] '));
+  return JSON.stringify([speciesName(doc),doc.notes,relevant.map(s=>[s.key,s.text,s.origin])]);
 }
 
 export default function MarcoProductWorkspace(p: Props) {
@@ -233,7 +273,29 @@ export default function MarcoProductWorkspace(p: Props) {
   const review = openKeys.filter((k) => pending[k]?.assessment.status === 'REVIEW_REQUIRED');
   const gaps = openKeys.filter((k) => pending[k]?.assessment.status === 'MISSING' || !pending[k]?.original.trim());
   const decisionList = Object.values(decisions);
-  const reason = !p.canAi ? 'Generazione non disponibile per questo profilo.' : evidenceError(doc);
+  const [progress,setProgress] = useState<SyncProgress>();
+  const [receipt,setReceipt] = useState<SyncProgress>();
+  function trackProgress(run?:SyncProgress) {
+    setProgress(run);
+    if (run) setReceipt(run);
+  }
+  const [sources,setSources] = useState<string[]>([]);
+  const [confirmed,setConfirmed] = useState(() => version && !evidenceError(saved) &&
+    recordedSourcesCurrent(saved.notes,c.sources) &&
+    (saved.botanicalName || speciesName(saved)!==c.title) ? infoKey(saved,c.sources) : '');
+  const ready = !!confirmed && !sources.length && confirmed===infoKey(doc,c.sources);
+  const [infoOpen,setInfoOpen] = useState(!ready);
+  useEffect(()=>{
+    if (!ready) setInfoOpen(true);
+  },[ready]);
+  const structured = p.structuredName;
+  const suggest = doc.botanicalName===undefined && (!speciesName(doc) || speciesName(doc)===c.title);
+  const name = suggest ? structured || titleSuggestion(c.title) : speciesName(doc);
+  const hint = !ready && suggest && name && !structured
+    ? 'Suggerimento dal titolo, da verificare. Correggi specie e cultivar prima di confermare.' : !ready && name && name===structured
+    ? 'Nome del catalogo, da verificare prima della conferma.' : '';
+  const reason = !p.canAi ? 'Generazione non disponibile per questo profilo.' : ready ? ''
+    : 'Controlla e conferma le informazioni di partenza. La modifica manuale resta disponibile.';
   const emptyKeys = openKeys.filter(k => !pending[k]?.edited.trim() ||
     (pending[k]?.assessment.status === 'MISSING' && pending[k]?.edited === pending[k]?.original));
   const changed = dirty || openKeys.some(k => !emptyKeys.includes(k));
@@ -248,6 +310,15 @@ export default function MarcoProductWorkspace(p: Props) {
     setExpanded((old) => old.includes(i) ? old : [...old, i]);
     setTarget(key);
     generate(key);
+  }
+  function save(intent: 'edit'|'review'|'ready') {
+    // A saved name and notes are reused on reopen. Confirm changed inputs even if
+    // the operator skipped the preparation panel and went straight to Save.
+    if (!ready && !evidenceError(doc) && (speciesName(doc)!==speciesName(saved) || doc.notes!==saved.notes)) {
+      if (!window.confirm('Confermi il nome botanico e gli appunti attuali per questa bozza? Le fonti non aggiunte restano escluse.')) return;
+      setConfirmed(infoKey(doc,c.sources));
+    }
+    p.save(intent);
   }
   function showSync() {
     const el = document.getElementById('invio-shopify');
@@ -278,7 +349,7 @@ export default function MarcoProductWorkspace(p: Props) {
           )}
         <div className='min-w-0 space-y-1'>
           <h1 className='text-lg font-semibold leading-tight sm:text-2xl'>{c.title}</h1>
-          {speciesName(doc) !== c.title && <p className='text-sm italic'>{speciesName(doc)}</p>}
+          {speciesName(doc) && speciesName(doc) !== c.title && <p className='text-sm italic'>{speciesName(doc)}</p>}
           <p className='text-xs text-muted-foreground'>
             SKU {c.sku}
             {c.format && ' · ' + c.format}
@@ -291,8 +362,32 @@ export default function MarcoProductWorkspace(p: Props) {
         </div>
       </header>
 
+      <Workflow phases={[
+        unresolved ? 'warning' : ready ? 'done' : sources.length || doc.notes!==saved.notes || speciesName(doc)!==speciesName(saved) ? 'active' : 'todo',
+        p.error && p.aiError ? 'warning' : busy==='generation' || busy===target ? 'active' :
+          openKeys.length || decisionList.length || Object.keys(doc.generated).length ? 'done' : 'todo',
+        unresolved || (p.error && !p.aiError) || review.length ? 'warning' : changed || c.editing || busy==='save' || busy==='catalog' ? 'active' :
+          version && (state==='ready' || state==='reviewed') ? 'done' : 'todo',
+        receipt?.phase==='failed' || receipt?.phase==='uncertain' || c.fields.some(f=>f.syncState==='SYNC_ERROR') ? 'warning' : busy==='sync' ? 'active' :
+          receipt?.phase==='success' && c.canSync && c.live.identityVerified && !items.length && !changed && !c.editing && !unresolved &&
+          receipt.fields.every(({key})=>c.fields.some(f=>f.key===key && f.syncState==='SYNCED' && matchesLive(f,f.value))) ? 'done' : 'todo',
+      ]}/>
+      <Sources catalog={c} doc={doc} name={name} hint={hint} disabled={!!busy}
+        open={infoOpen} setOpen={setInfoOpen} ready={ready} picked={sources} setPicked={setSources}
+        change={next=>{
+          if (!change(next)) return false;
+          setConfirmed('');
+          return true;
+        }}
+        confirmInfo={next=>{
+          setSources([]);
+          setConfirmed(infoKey(next,c.sources));
+          setInfoOpen(false);
+          requestAnimationFrame(()=>document.getElementById('marco-generate')?.focus());
+        }}/>
       <div className='space-y-2 text-center'>
         <Button
+          id="marco-generate"
           className='h-auto min-h-12 w-full gap-2 whitespace-normal text-sm sm:text-base'
           disabled={!!busy || !!reason}
           onClick={() => {
@@ -305,12 +400,15 @@ export default function MarcoProductWorkspace(p: Props) {
         </Button>
         <p className='text-xs text-muted-foreground'>
           {reason || 'Una sola generazione per tutte le informazioni editoriali.'}
+          {p.canAi && !ready && !infoOpen && <button className="ml-1 font-medium text-primary underline"
+            onClick={()=>{setInfoOpen(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>(
+              'input[aria-describedby="plant-identity"]')?.focus());}}>Completa le informazioni</button>}
         </p>
       </div>
       <div className='sticky top-0 z-10 space-y-2 rounded-lg border bg-background p-2 shadow-sm'>
         <p className='text-xs text-muted-foreground sm:text-center'>
           {changed
-            ? 'Salva la bozza e completa le decisioni aperte prima dell’invio.'
+            ? openKeys.some(k=>!emptyKeys.includes(k)) ? 'Completa le decisioni aperte e salva la bozza prima dell’invio.' : 'Salva la bozza prima dell’invio.'
             : c.editing
             ? 'Completa le modifiche nel catalogo prima dell’invio.'
             : !c.canSync
@@ -326,7 +424,7 @@ export default function MarcoProductWorkspace(p: Props) {
             variant='outline'
             className='flex-1 gap-1 px-2 text-xs sm:text-sm'
             disabled={!!busy || !doc.name.trim() || (!dirty && version > 0)}
-            onClick={() => p.save('edit')}
+            onClick={() => save('edit')}
           >
             <Save size={16} />Salva bozza
           </Button>
@@ -334,6 +432,7 @@ export default function MarcoProductWorkspace(p: Props) {
             variant='shopify'
             className='flex-1 gap-1 px-2 text-xs sm:text-sm'
             disabled={!!busy || !items.length}
+            id="marco-sync"
             onClick={showSync}
           >
             <ShoppingBag size={16} />Aggiorna Shopify
@@ -341,7 +440,6 @@ export default function MarcoProductWorkspace(p: Props) {
         </div>
       </div>
       <fieldset disabled={!!busy} className='min-w-0 space-y-3'>
-        <Sources catalog={c} doc={doc} change={change} />
         {busy && busy !== 'sync' && (
           <p role='status' className='text-sm'>
             {busy === 'catalog' ? 'Salvataggio nel catalogo…'
@@ -408,7 +506,20 @@ export default function MarcoProductWorkspace(p: Props) {
             );
             const targets = fields.filter((k): k is MarcoHeading => !isSeoField(k));
             const current = c.fields.filter((f) => catalog.includes(f.key));
-            const count = fields.filter((k) => draftValue(doc, k)).length;
+            const modified = fields.some(k=>draftValue(doc,k)!==draftValue(saved,k)) ||
+              catalog.some(k=>c.editingKeys.includes(k));
+            const hasDraft = version>0 && fields.some(k=>draftValue(saved,k));
+            const sending = items.some(item=>catalog.includes(item.field.key));
+            const inCatalog = current.filter(f=>f.value || f.shopifyLiveValue);
+            const synced = !changed && !c.editing && !unresolved && c.live.identityVerified && inCatalog.length && inCatalog.every(f=>
+              f.syncState==='SYNCED' && matchesLive(f,f.value) && (f.shopifyVerifiedAt ||
+                receipt?.fields.slice(0,receipt.verified).some(v=>v.key===f.key)));
+            const status = modified ? 'Modifiche non salvate' :
+              keys.some(k=>review.includes(k) || gaps.includes(k)) ? 'Da revisionare' :
+              keys.length ? 'Proposte AI disponibili' :
+              hasDraft && state!=='ready' && state!=='reviewed' ? 'Salvato nell’Admin · Da revisionare' :
+              sending ? 'Da sincronizzare' : synced ? 'Sincronizzato' : hasDraft ? 'Salvato nell’Admin' :
+              inCatalog.length ? 'In catalogo' : 'Da compilare';
             return (
               <div key={title} className='scroll-mt-32'>
                 <div className='flex min-h-16 items-center gap-1 px-2 sm:gap-3 sm:px-4'>
@@ -422,14 +533,11 @@ export default function MarcoProductWorkspace(p: Props) {
                     <Icon className='size-4 shrink-0 text-primary sm:size-5' aria-hidden='true' />
                     <span className='min-w-0'>
                       {title}
-                      <span className='block text-xs font-normal text-muted-foreground'>
-                        {keys.length
-                          ? keys.length + ' da esaminare'
-                          : count
-                          ? count + ' in bozza'
-                          : current.some((f) => f.value || f.shopifyLiveValue)
-                          ? 'In catalogo'
-                          : 'Da compilare'}
+                      <span className={'mt-0.5 flex items-center gap-1 text-xs font-normal '+
+                        (status==='Sincronizzato' ? 'text-green-800' : modified || status.includes('revisionare') ?
+                          'text-amber-900' : sending || keys.length ? 'text-blue-800' : 'text-muted-foreground')}>
+                        {status==='Sincronizzato' && <CheckCircle2 size={13} aria-hidden/>}
+                        {status}
                       </span>
                     </span>
                     <ChevronDown
@@ -601,12 +709,12 @@ export default function MarcoProductWorkspace(p: Props) {
               </>
             )
             : state === 'reviewed' && !dirty
-            ? <Button variant='outline' onClick={() => p.save('ready')}>Pronta per sincronizzazione</Button>
+            ? <Button variant='outline' onClick={() => save('ready')}>Pronta per sincronizzazione</Button>
             : (
               <Button
                 variant='outline'
                 disabled={!Object.values(doc.texts).some((t) => t?.trim())}
-                onClick={() => p.save('review')}
+                onClick={() => save('review')}
               >
                 Segna come revisionata
               </Button>
@@ -616,7 +724,7 @@ export default function MarcoProductWorkspace(p: Props) {
         <ProductReview savedOnly openRequest={request} productId={c.productId}
           title={c.title} live={c.live} items={items} onDone={() => {}} onRefresh={c.refresh}
           blocked={changed || c.editing || unresolved || !c.canSync || (!!busy && busy !== 'sync')}
-          unified={{row, sku:c.sku, onRevision:p.onRevision, onSending:p.onSending}}/>
+          unified={{row, progress, onProgress:trackProgress, sku:c.sku, onRevision:p.onRevision, onSending:p.onSending}}/>
       </fieldset>
     </div>
   );
