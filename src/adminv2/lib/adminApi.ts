@@ -296,8 +296,16 @@ function invokeAdminApi<T>(body: Record<string,unknown>, signal?: AbortSignal) {
 
 /** An uncertain retry reuses the same server request, rather than issuing a new write. */
 const catalogRequests = new Map<string, string>();
-export async function callCatalogCommand<T = unknown>(body: Record<string, unknown>, options: {reviewed?:boolean; sourceDraftId?:string} = {}): Promise<T> {
-  return notifyOperation(body, () => executeCatalogCommand<T>(body,options));
+export async function callCatalogCommand<T = unknown>(
+  body: Record<string, unknown>,
+  options: {reviewed?:boolean; sourceDraftId?:string; verifyReadback?:()=>Promise<void>} = {},
+): Promise<T> {
+  // Keep the operation pending until the workspace has checked the remote value.
+  return notifyOperation(body, async () => {
+    const result = await executeCatalogCommand<T>(body, options);
+    await options.verifyReadback?.();
+    return result;
+  });
 }
 
 async function executeCatalogCommand<T>(body: Record<string,unknown>, options: {reviewed?:boolean; sourceDraftId?:string}) {

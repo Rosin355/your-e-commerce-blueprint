@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactNode, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Archive,
@@ -36,7 +36,10 @@ import {
 import { canBatch, draftValue, editDraft, editorialGroups, sourceNotes } from '../lib/marcoWorkspace';
 import { type Decisions, fieldLabel, type FieldProposal, Proposal, type Proposals } from './MarcoFieldReview';
 import SourceWarningReview from './SourceWarningReview';
-import type { AdminField } from '../lib/adminApi';
+import type { AdminField, AdminContext, ProductDetail } from '../lib/adminApi';
+import ProductReview, { type ReviewItem } from './ProductReview';
+import { marcoSyncItems } from '../lib/marcoSync';
+import type { DraftRow } from './MarcoBotanicalEditor';
 import { formatDate } from '../lib/labels';
 
 const icons = [Text, BookOpen, ListChecks, Leaf, Droplets, CalendarDays, MapPin, MessagesSquare, Search];
@@ -54,8 +57,12 @@ export interface WorkspaceCatalog {
   commercial: ReactNode;
   transfer: (revision: number) => ReactNode;
   prepared: ReactNode;
-  sync: (request: number, blocked: boolean) => ReactNode;
-  syncCount: number;
+  productId: string;
+  live: ProductDetail['shopifyLive'];
+  context: AdminContext;
+  approved: ReviewItem[];
+  refresh: () => Promise<unknown>;
+  saving: boolean;
   canSync: boolean;
   editing: boolean;
   woodbridge: boolean;
@@ -69,6 +76,8 @@ type Props = {
   state: MarcoState;
   history: { revision: number; state: MarcoState; saved_at?: string }[];
   busy: string;
+  onRevision: (row: Pick<DraftRow,'revision'|'state'>) => void;
+  onSending: (active: boolean) => void;
   dirty: boolean;
   error: string;
   message: string;
@@ -81,7 +90,6 @@ type Props = {
   generate: (h?: MarcoHeading) => void;
   save: (intent: 'edit' | 'review' | 'ready') => void;
   restore: (revision: number) => void;
-  leave: (e: MouseEvent) => void;
   discardBlanks: (keys: MarcoField[]) => void;
   accept: (keys: MarcoField[]) => void;
   dismiss: (key: MarcoField) => void;
@@ -226,9 +234,13 @@ export default function MarcoProductWorkspace(p: Props) {
   const gaps = openKeys.filter((k) => pending[k]?.assessment.status === 'MISSING' || !pending[k]?.original.trim());
   const decisionList = Object.values(decisions);
   const reason = !p.canAi ? 'Generazione non disponibile per questo profilo.' : evidenceError(doc);
-  const changed = dirty || openKeys.length > 0;
-  const emptyKeys = openKeys.filter((k) => !pending[k]?.edited.trim());
+  const emptyKeys = openKeys.filter(k => !pending[k]?.edited.trim() ||
+    (pending[k]?.assessment.status === 'MISSING' && pending[k]?.edited === pending[k]?.original));
+  const changed = dirty || openKeys.some(k => !emptyKeys.includes(k));
   const unresolved = p.warnings.some((w) => !doc.sourceWarningResolutions?.some((r) => r.warning === w));
+  const row = { document: saved, revision: version, state };
+  const items = c.canSync && !changed && !c.editing && !unresolved
+    ? marcoSyncItems(c.fields, c.context, c.approved, row) : [];
   const groupedKeys = new Set(editorialGroups.flatMap((g) => g.catalog));
   const extra = c.fields.filter((f) => !groupedKeys.has(f.key));
   const toggle = (i: number) => setExpanded((old) => old.includes(i) ? old.filter((n) => n !== i) : [...old, i]);
@@ -249,10 +261,10 @@ export default function MarcoProductWorkspace(p: Props) {
   return (
     <div className='mx-auto max-w-4xl space-y-4 text-foreground [overflow-wrap:anywhere] [&_summary]:cursor-pointer [&_button]:scroll-my-32 [&_textarea]:scroll-my-32 [&_summary:focus-visible]:outline-primary'>
       <nav className='flex flex-wrap justify-between gap-2 text-sm text-primary'>
-        <Link to='/admin/products' className='inline-flex items-center gap-2' onClick={p.leave}>
+        <Link to='/admin/products' className='inline-flex items-center gap-2'>
           <ArrowLeft size={16} />Torna ai prodotti
         </Link>
-        <Link to='/admin/bozze-editoriali' className='inline-flex items-center gap-2' onClick={p.leave}>
+        <Link to='/admin/bozze-editoriali' className='inline-flex items-center gap-2'>
           <Archive size={16} />Bozze salvate
         </Link>
       </nav>
@@ -303,9 +315,11 @@ export default function MarcoProductWorkspace(p: Props) {
             ? 'Completa le modifiche nel catalogo prima dell’invio.'
             : !c.canSync
             ? 'Invio non disponibile per il profilo o il prodotto corrente.'
-            : c.syncCount
-            ? c.syncCount + ' campi approvati nel catalogo. Confronta e scegli prima di inviare.'
-            : 'Per inviare, approva e salva i campi nel catalogo.'}
+            : unresolved
+            ? 'Risolvi gli avvisi sulle fonti prima di inviare.'
+            : items.length
+            ? items.length + (items.length === 1 ? ' campo disponibile.' : ' campi disponibili.') + ' Confronta e scegli prima di inviare.'
+            : 'Nessuna modifica idonea da inviare.'}
         </p>
         <div className='flex flex-wrap gap-2'>
           <Button
@@ -319,7 +333,7 @@ export default function MarcoProductWorkspace(p: Props) {
           <Button
             variant='shopify'
             className='flex-1 gap-1 px-2 text-xs sm:text-sm'
-            disabled={!!busy || changed || c.editing || !c.syncCount || !c.canSync}
+            disabled={!!busy || !items.length}
             onClick={showSync}
           >
             <ShoppingBag size={16} />Aggiorna Shopify
@@ -328,9 +342,10 @@ export default function MarcoProductWorkspace(p: Props) {
       </div>
       <fieldset disabled={!!busy} className='min-w-0 space-y-3'>
         <Sources catalog={c} doc={doc} change={change} />
-        {busy && (
+        {busy && busy !== 'sync' && (
           <p role='status' className='text-sm'>
-            {busy === 'save'
+            {busy === 'catalog' ? 'Salvataggio nel catalogo…'
+              : busy === 'save'
               ? 'Salvataggio…'
               : busy === 'restore'
               ? 'Caricamento…'
@@ -556,7 +571,7 @@ export default function MarcoProductWorkspace(p: Props) {
           <div className='mt-3 space-y-3'>
             {c.commercial}
             {extra.map(c.renderField)}
-            <Link className='inline-block underline' to={c.management} onClick={p.leave}>Gestione avanzata</Link>
+            <Link className='inline-block underline' to={c.management}>Gestione avanzata</Link>
           </div>
         </details>
         <details className='text-sm'>
@@ -574,14 +589,14 @@ export default function MarcoProductWorkspace(p: Props) {
           {p.history.length < 2 && <p>Nessuna versione precedente.</p>}
         </details>
         <div className='space-y-2 text-sm'>
-          {openKeys.length > 0
+          {openKeys.length > emptyKeys.length
             ? <p>Concludi le decisioni prima di approvare la revisione.</p>
             : unresolved
             ? <p>Controlla gli avvisi sulle fonti e registra la motivazione prima di approvare.</p>
             : state === 'ready' && !dirty
             ? (
               <>
-                <p>Prepara solo i campi da trasferire al catalogo interno.</p>
+                <p>Usa Aggiorna Shopify per l’invio diretto. Puoi anche preparare singoli campi nel catalogo interno.</p>
                 {c.transfer(version)}
               </>
             )
@@ -598,7 +613,10 @@ export default function MarcoProductWorkspace(p: Props) {
             )}
         </div>
         {c.prepared}
-        {c.sync(request, changed || c.editing)}
+        <ProductReview savedOnly openRequest={request} productId={c.productId}
+          title={c.title} live={c.live} items={items} onDone={() => {}} onRefresh={c.refresh}
+          blocked={changed || c.editing || unresolved || !c.canSync || (!!busy && busy !== 'sync')}
+          unified={{row, sku:c.sku, onRevision:p.onRevision, onSending:p.onSending}}/>
       </fieldset>
     </div>
   );

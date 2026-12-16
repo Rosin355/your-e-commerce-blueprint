@@ -225,7 +225,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{!field.capabilities.currentValueExists && field.shopifyLiveValue != null ? 'Valore letto da Shopify' : 'Valore editoriale interno'}</h4>
           {editing ? (
             <div aria-describedby={visibleValidationError ? errorId : undefined}>
-              <FieldEditor field={field} value={draft} onChange={value=>{setAiSource(undefined);setDraft(value);onWorkingValue?.(value,JSON.stringify(value)!==JSON.stringify(initialValue));}} onMonthToggle={(month, checked) => {const months=toggleMonth(draft,month,checked);setDraft(months);onWorkingValue?.(months,true);}} disabled={busy !== null} />
+              <FieldEditor field={field} value={draft} onChange={value=>{setAiSource(undefined);setDraft(value);onWorkingValue?.(value,JSON.stringify(value)!==JSON.stringify(initialValue));}} onMonthToggle={(month, checked) => {const months=toggleMonth(draft,month,checked);setDraft(months);onWorkingValue?.(months,JSON.stringify(months)!==JSON.stringify(initialValue ?? []));}} disabled={busy !== null} />
             </div>
           ) : initialValue == null ? (
             <p className="text-sm text-muted-foreground">Dato assente nei campi editoriali. Per le nuove bozze consulta il riepilogo della creazione.</p>

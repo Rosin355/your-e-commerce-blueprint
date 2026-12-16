@@ -1,3 +1,4 @@
+import { sameValue } from '../lib/marcoSync';
 import MarcoProductWorkspace, { type WorkspaceCatalog } from './MarcoProductWorkspace';
 import { acceptFields } from '../lib/marcoWorkspace';
 import MarcoFieldReview, { fieldLabel, keywordError, type Decisions, type Filter, type FieldProposal, type Proposals } from './MarcoFieldReview';
@@ -82,8 +83,9 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     select(marcoHeadings[0]);
   }
   const scope = useRef(0);
-  const [dirty, setDirty] = useState(false),
-    [busy, setBusy] = useState(''),
+  const dirty = doc !== savedDocument.current && !sameValue(doc, savedDocument.current);
+  const temporary = Object.values(pending).some(field => field?.edited.trim() || field?.original.trim());
+  const [busy, setBusy] = useState(''),
     [error, setError] = useState(''),
     [message, setMessage] = useState('');
   const [preview, setPreview] = useState(false), [showSheet, setShowSheet] = useState(false);
@@ -107,7 +109,6 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       setState(res.row?.state ?? 'incomplete');
       setInputsOpen(!res.row);
       setShowSheet(!!res.row);
-      setDirty(false);
       setLoaded(true);
     }).catch((e) => {
       if (active) setError(describeError(e));
@@ -117,16 +118,38 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       scope.current++;
     };
   }, [id, productId, reload]);
+  const operating = !!busy || !!workspace?.saving;
+  const exitWarning = [
+    dirty && 'Uscire senza salvare le modifiche editoriali?',
+    workspace?.editing && 'Le modifiche al catalogo non salvate andranno perse uscendo.',
+    temporary && (!dirty && version > 0
+      ? 'I testi accettati sono stati salvati. Rimangono proposte AI da revisionare che andranno perse uscendo.'
+      : 'Le proposte AI ancora da revisionare andranno perse uscendo.'),
+  ].filter(Boolean).join(' ');
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty || hasPending || busy || workspace?.editing) {
+      if (exitWarning || operating) {
         e.preventDefault();
         e.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty, hasPending, busy, workspace?.editing]);
+  }, [exitWarning, operating]);
+  // BrowserRouter links in the Admin sidebar also leave the sheet without unloading the page.
+  const unified = !!workspace && !trial;
+  useEffect(() => {
+    if (!unified || (!operating && !exitWarning)) return;
+    function guard(event: MouseEvent) {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest('a[href]');
+      if (!(link instanceof HTMLAnchorElement) || link.target || link.origin !== location.origin ||
+          (link.pathname === location.pathname && link.search === location.search)) return;
+      if (operating || !window.confirm(exitWarning)) event.preventDefault();
+    }
+    document.addEventListener('click', guard, true);
+    return () => document.removeEventListener('click', guard, true);
+  }, [unified, operating, exitWarning]);
   function change(next: MarcoDocument, restoring = false) {
     if (next.botanicalName !== doc.botanicalName || next.name !== doc.name || next.notes !== doc.notes) {
       if (!restoring && hasPending && !window.confirm('Cambiare le fonti scarta le proposte aperte. Continuare?')) return;
@@ -139,7 +162,6 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       delete next.sourceWarningResolutions;
     }
     setDoc(next);
-    setDirty(true);
     setMessage('');
     setError('');
   }
@@ -239,6 +261,12 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     setDecisions(previous=>{ const next={...previous}; for(const [k] of pairs) next[k]='accepted'; return next; });
     setMessage('Proposte accettate nella copia di lavoro · '+pairs.length+'. Salva la bozza per conservarle.');
   }
+  function recordRevision(res: Pick<DraftRow,'revision'|'state'>) {
+    setState(res.state);
+    setVersion(res.revision);
+    setHistory(prev => [res, ...prev.filter(x => x.revision !== res.revision)]);
+    setMessage('');
+  }
   function save(intent: 'edit' | 'review' | 'ready') {
     if (!speciesName(doc).trim() || !doc.name.trim()) {
       setError('Inserisci il nome botanico prima del salvataggio.'); return;
@@ -270,19 +298,17 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         intent,
         confirm: intent !== 'edit',
       });
-      savedDocument.current=doc;
-      setState(res.state);
-      setVersion(res.revision);
-      setDirty(false);
-      setHistory((prev) => [
-        { revision: res.revision, state: res.state },
-        ...prev.filter((x) => x.revision !== res.revision),
-      ]);
-      setMessage('Bozza salvata nell’Admin. Il prodotto non è pubblicato.');
+      if (!Number.isSafeInteger(res.revision) || res.revision <= version || !stateLabels[res.state]) {
+        throw new Error('Salvataggio non confermato. Controlla la revisione.');
+      }
+      savedDocument.current = doc;
+      recordRevision({revision: res.revision, state: res.state});
+      setMessage('Bozza salvata nell’Admin. Le modifiche non sono ancora state inviate a Shopify.');
     });
   }
   function restore(revision: number) {
-    if (!window.confirm('Caricare questa versione per la modifica? Potrai salvarla come nuova revisione.')) {
+    const warning = dirty || temporary ? 'La copia in lavorazione e le proposte aperte saranno sostituite. ' : '';
+    if (!window.confirm(warning + 'Caricare questa versione per la modifica? Potrai salvarla come nuova revisione.')) {
       return;
     }
     void perform('restore', async () => {
@@ -306,7 +332,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const catalogUrl = productId ? '/admin/products/'+productId+'?catalogo=1'+(canTransfer?'&revisione='+version:'')
     : management+'&revisione='+version;
   function leave(e: React.MouseEvent) {
-    if (busy || ((dirty || workspace?.editing || Object.keys(pending).length > 0) && !window.confirm('Uscire senza salvare le modifiche?'))) e.preventDefault();
+    if (operating || (exitWarning && !window.confirm(exitWarning))) e.preventDefault();
   }
   if (workspace && !trial) {
     if (!loaded) return error ? <div role="alert">{error} <Button onClick={()=>setReload(n=>n+1)}>Ricarica</Button>
@@ -314,15 +340,22 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     const existing = original && !workspace.sources.some(s=>s.key==='description' || s.text===original)
       ? [{key:'original',label:'Descrizione iniziale',origin:'Archivio',text:original}] : [];
     return <MarcoProductWorkspace catalog={{...workspace,sources:[...workspace.sources,...existing]}} doc={doc} saved={savedDocument.current} version={version}
-      state={state} history={history} busy={busy} dirty={dirty} error={error} message={message} warnings={globalWarnings}
+      state={state} history={history} busy={busy || (workspace.saving ? 'catalog' : '')}
+      onRevision={recordRevision} onSending={active=>{
+        running.current=active;
+        setBusy(active?'sync':'');
+        setMessage('');
+        setError('');
+      }}
+      dirty={dirty} error={error} message={message} warnings={globalWarnings}
       pending={pending} decisions={decisions} change={change} generate={generate} save={save} restore={restore}
       canAi={canAi && runtime?.prompt!=='UAT'} prompt={promptRevision ?? runtime?.prompt}
       discardBlanks={keys=>setPending(prev=>{
         const next={...prev};
-        for(const k of keys) if(!next[k]?.edited.trim()) delete next[k];
+        for(const k of keys) if (!next[k]?.edited.trim() || (next[k]?.assessment.status==='MISSING' && next[k]?.edited===next[k]?.original)) delete next[k];
         return next;
       })}
-      leave={leave} accept={acceptMany} dismiss={dismiss}
+      accept={acceptMany} dismiss={dismiss}
       edit={(h,text)=>setPending({...pending,[h]:{...pending[h]!,edited:text}})}/>;
   }
   return (
