@@ -185,6 +185,24 @@ export function validateConstrainedFieldValue(
   return value;
 }
 
+export function isCatalogFaq(def: FieldDefinition) {
+  return def.key === 'faq' && def.visible && def.editable && def.publishable && !def.manual_only &&
+    def.data_type === 'json' && def.editor_type === 'json' && def.shopify_mapping?.type === 'metafield' &&
+    def.shopify_mapping.namespace === 'custom' && def.shopify_mapping.key === 'faq_prodotto';
+}
+
+export function faqPairs(raw: unknown) {
+  let value = raw;
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value); } catch { return null; }
+  }
+  if (!Array.isArray(value) || !value.length || !value.every(item =>
+    item && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).length === 2 &&
+    typeof item.question === 'string' && item.question.trim() &&
+    typeof item.answer === 'string' && item.answer.trim())) return null;
+  return value.map(({question, answer}) => ({question, answer}));
+}
+
 function metafieldValueType(def: FieldDefinition): ShopifyFieldTarget & { kind: "metafield" } {
   const mapping = def.shopify_mapping as Record<string, unknown>;
   const key = String(mapping.key ?? "");
@@ -339,6 +357,12 @@ export function sameShopifyValue(
   actual: unknown,
   expected: unknown,
 ): boolean {
+  if (target.kind === 'metafield' && target.key === 'faq_prodotto') {
+    if (actual === null || expected === null) return actual === expected;
+    if (typeof actual === 'string' && actual === expected) return true;
+    const left = faqPairs(actual), right = faqPairs(expected);
+    return left !== null && right !== null && JSON.stringify(left) === JSON.stringify(right);
+  }
   if (target.kind === 'metafield' && target.key === 'attributi_prodotto') {
     if (actual === null || expected === null) return actual === expected;
     const left = attributeRows(actual), right = attributeRows(expected);

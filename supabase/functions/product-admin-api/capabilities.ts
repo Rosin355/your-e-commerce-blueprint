@@ -1,6 +1,6 @@
 // Fase 2B — Capability field-by-field calcolate esclusivamente sul server.
 import { editableColorRow, isColorKey, manualColorDefinition } from '../_shared/admin-plant-colors.ts';
-import { isManualDraftCuriosity } from "./field-policy.ts";
+import { isCatalogFaq, isManualDraftCuriosity } from "./field-policy.ts";
 import {
   canManageLockedManualValues,
   canWrite,
@@ -81,6 +81,13 @@ function writeGate(
   context: CapabilityContext,
 ): FieldCapabilityReason {
   if (!context.writesEnabled) return "writes_disabled";
+  if (def.key === 'faq') {
+    if (entityType === 'variation') return 'not_applicable';
+    if (!context.productActive) return 'product_inactive';
+    if (context.writeMode !== 'full' || !context.roles.includes('editor') ||
+        !context.scopedFieldKeys?.includes('faq') || !context.scopedActions?.includes('update_field')) return 'role_forbidden';
+    if (!isCatalogFaq(def)) return 'definition_readonly';
+  }
   if (isColorKey(def.key)) {
     if (entityType === 'variation') return 'not_applicable';
     if (!context.productActive) return 'product_inactive';
@@ -118,7 +125,7 @@ export function calculateFieldCapabilities(
   const legacyReview = !isColorKey(def.key) && row?.review_status === "legacy_unverified";
   const manualAdmin = def.manual_only &&
     canManageLockedManualValues(context.roles);
-  const clientMissingCreate = manualColorDefinition(def) ||
+  const clientMissingCreate = isCatalogFaq(def) || manualColorDefinition(def) ||
     ((!def.manual_only || isManualDraftCuriosity(def)) && isClientCreatableMissingFieldKey(def.key));
 
   const updateReason = context.scopedActions && !context.scopedActions.includes("update_field") ? "role_forbidden" : baseReason !== "allowed"

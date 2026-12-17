@@ -8,6 +8,7 @@ import { getCurrentValue } from './admin-v2-queries-deferred.ts';
 import { payloadHash } from "./admin-v2-commands.ts";
 import type { CurrentValueRow, FieldDefinition } from "./admin-v2-types.ts";
 import {
+  faqPairs,
   isSeasonalField,
   resolveShopifyTarget,
   sameShopifyValue,
@@ -19,7 +20,7 @@ import { currentValueOf } from "./admin-v2-validation.ts";
 export const EDITORIAL_SYNC_API_VERSION = '2026-10';
 const editorialGraphQL: ShopifyGraphQL = (query, variables) => shopifyAdminGraphQLAtVersion(EDITORIAL_SYNC_API_VERSION, query, variables, true);
 function graphqlForTarget(target: ShopifyFieldTarget): ShopifyGraphQL {
-  return target.kind === 'metafield' && (isEditorialList(target.key) || isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'short_intro') ? editorialGraphQL : shopifyAdminGraphQL;
+  return target.kind === 'metafield' && (isEditorialList(target.key) || isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'faq_prodotto' || target.key === 'short_intro') ? editorialGraphQL : shopifyAdminGraphQL;
 }
 
 export type SyncFailureCode =
@@ -280,7 +281,7 @@ export async function readExactMetafieldTarget(
   if (target.kind !== "metafield") {
     throw new ShopifyFieldSyncError("BLOCK_SYNC", "Target metafield non valido.");
   }
-  if (isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'short_intro') {
+  if (isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'faq_prodotto' || target.key === 'short_intro') {
     const id = toProductGid(shopifyProductId);
     const read = await graphql<{
       product: { id: string; metafield: ShopifyMetafieldSnapshot | null } | null;
@@ -419,6 +420,11 @@ export function buildShopifyWritePlan(input: {
       (input.resolvedTarget.value !== null && !input.resolvedTarget.metafield?.compareDigest))) {
     throw new ShopifyFieldSyncError('BLOCK_SYNC', 'Colore o confronto Shopify non valido.');
   }
+  if (target.key === 'faq_prodotto' && (target.namespace !== 'custom' || target.valueType !== 'json' ||
+      typeof input.value !== 'string' || !faqPairs(input.value) || !input.resolvedTarget ||
+      (input.resolvedTarget.value !== null && !input.resolvedTarget.metafield?.compareDigest))) {
+    throw new ShopifyFieldSyncError('BLOCK_SYNC', 'FAQ o confronto Shopify non validi.');
+  }
   const editorial = isEditorialList(target.key);
   if (editorial) {
     const def = input.resolvedTarget?.editorialDefinition;
@@ -445,7 +451,7 @@ export function buildShopifyWritePlan(input: {
         namespace: target.namespace,
         key: target.key,
         type: editorial ? input.resolvedTarget!.editorialDefinition!.type : metafieldType,
-        ...(editorial || isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'short_intro' ? {compareDigest: input.resolvedTarget?.metafield?.compareDigest ?? null} : {}),
+        ...(editorial || isColorKey(target.key) || isMarcoPdpField(target.key) || target.key === 'faq_prodotto' || target.key === 'short_intro' ? {compareDigest: input.resolvedTarget?.metafield?.compareDigest ?? null} : {}),
         value: wireValue,
       }],
     },
@@ -512,6 +518,10 @@ export async function performVerifiedShopifyFieldWrite(input: {
   if (input.target.kind === 'metafield' && isColorKey(input.target.key) &&
       input.expectedColorHash !== await colorBaselineHash(input.productId, input.sku, input.target.key, before.metafield)) {
     throw new ShopifyFieldSyncError('STATE_DRIFT', 'Identità o versione del colore Shopify cambiata.');
+  }
+  if (input.target.kind === 'metafield' && input.target.key === 'faq_prodotto' &&
+      (!input.hasExpectedRemote || !faqPairs(input.expected))) {
+    throw new ShopifyFieldSyncError('BLOCK_SYNC', 'FAQ o approvazione mancanti.');
   }
   if (input.hasExpectedRemote && !sameShopifyValue(input.target, before.value, input.expectedRemote)) throw new ShopifyFieldSyncError('STATE_DRIFT','Shopify è cambiato dopo la conferma.');
 

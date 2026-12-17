@@ -1,3 +1,4 @@
+import { isCatalogFaq } from '../_shared/admin-v2-field-policy.ts';
 import { isColorKey, manualColorDefinition, sendableColor } from '../_shared/admin-plant-colors.ts';
 import { isMarcoPdpField } from '../_shared/marco-pdp-fields.ts';
 import { lifecycleAllowed, lifecycleWrites } from '../_shared/admin-catalog-lifecycle.ts';
@@ -119,7 +120,7 @@ Deno.serve(async (req) => {
     if (auth.catalogGrant?.enabled && isKnownAction(action) && isCommandAction(action) && !CATALOG_MUTATIONS[action]) {
       return fail('FORBIDDEN', 'Azione fuori dalle capability catalogo autorizzate.');
     }
-    if (isColorKey(payload.fieldKey) && isKnownAction(action) && (isCommandAction(action) || action === 'validate_field_update')) {
+    if ((payload.fieldKey === 'faq' || isColorKey(payload.fieldKey)) && isKnownAction(action) && (isCommandAction(action) || action === 'validate_field_update')) {
       requireCatalog(auth, action === 'sync_field' ? 'sync' : 'edit', payload.fieldKey);
     }
     if (action === 'sync_field' && isEditorialList(payload.fieldKey)) requireCatalog(auth, 'sync', String(payload.fieldKey));
@@ -409,11 +410,11 @@ Deno.serve(async (req) => {
             scopedFieldKeys: catalogMode(auth) === "canary" ? canaryScope()?.fieldKeys ?? [] : auth.catalogGrant?.fieldKeys,
             aiEnabled: catalogAiAllowed(auth),
             aiFieldKeys: EDITORIAL_AI_FIELDS,
-            syncFieldKeys: auth.catalogGrant?.enabled ? auth.catalogGrant.fieldKeys.filter(key => catalogAllowed(auth,'sync',key) && (!(isEditorialList(key) || isMarcoPdpField(key) || isColorKey(key)) || baselineHashes.has(key))) : undefined,
+            syncFieldKeys: auth.catalogGrant?.enabled ? auth.catalogGrant.fieldKeys.filter(key => catalogAllowed(auth,'sync',key) && (!(isEditorialList(key) || isMarcoPdpField(key) || key === 'faq' || isColorKey(key)) || baselineHashes.has(key))) : undefined,
             syncAllowed: writesEnabled() && canaryAllowed && (catalogAllowed(auth,'sync') || canSyncShopify(auth.roles)) && shopifySyncEnabled(),
           },
           { fallbackSnapshot: snapshot, linkedSnapshots, shopifyLiveValues },
-        ).map(section=>({...section,fields:section.fields.map(field=>({...field,shopifyBaselineHash:baselineHashes.get(field.key)??null, ...((isEditorialList(field.key) || isMarcoPdpField(field.key) || isColorKey(field.key)) && !baselineHashes.has(field.key) ? {shopifySyncBlockReason:'Tipo o definizione Shopify non verificabile: sincronizzazione bloccata. Ricarica la scheda o contatta il responsabile.'} : {})}))})),
+        ).map(section=>({...section,fields:section.fields.map(field=>({...field,shopifyBaselineHash:baselineHashes.get(field.key)??null, ...((isEditorialList(field.key) || isMarcoPdpField(field.key) || field.key === 'faq' || isColorKey(field.key)) && !baselineHashes.has(field.key) ? {shopifySyncBlockReason:'Tipo o definizione Shopify non verificabile: sincronizzazione bloccata. Ricarica la scheda o contatta il responsabile.'} : {})}))})),
         shopifyLive,
         history,
       });
@@ -429,6 +430,10 @@ Deno.serve(async (req) => {
 
     const commandProduct = await getProduct(db, productId);
     if (!commandProduct) return fail("NOT_FOUND", "Prodotto inesistente");
+    if (fieldKey === 'faq' && (!isCatalogFaq(def) || !commandProduct.is_active ||
+        commandProduct.entity_type === 'variation' || (action !== 'validate_field_update' && !auth.catalogApproval))) {
+      return fail('FIELD_NOT_EDITABLE', 'FAQ non disponibili per questo prodotto.');
+    }
     if (isColorKey(fieldKey) && (!manualColorDefinition(def) || !commandProduct.is_active ||
         commandProduct.entity_type === 'variation' || (action !== 'validate_field_update' &&
         (!auth.catalogApproval || auth.catalogApproval.before.sku !== commandProduct.sku)))) {
@@ -655,6 +660,7 @@ Deno.serve(async (req) => {
       confirm: payload.confirm === true,
       expectedVersion,
       allowLockedManual,
+      faqEditAllowed: fieldKey === 'faq' && catalogAllowed(auth, 'edit', fieldKey),
       colorEditAllowed: isColorKey(fieldKey) && catalogAllowed(auth, 'edit', fieldKey),
     });
 

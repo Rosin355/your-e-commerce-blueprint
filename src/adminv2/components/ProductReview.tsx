@@ -78,6 +78,7 @@ export default function ProductReview(
   const reviewIdentity = useRef<string|null>(null);
   const submitting = useRef(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [faqChecked, setFaqChecked] = useState(false);
   const handled = useRef(0);
   useEffect(() => {
     if (openRequest===undefined || submitting.current) return;
@@ -89,6 +90,7 @@ export default function ProductReview(
     handled.current = openRequest;
     if (blocked || busy || review || !items.length || !identity.identityVerified || !identity.productId || error) return;
     reviewIdentity.current = identity.productId;
+    setFaqChecked(false);
     setSnapshot(unified?.row);
     setConfirmed(false);
     unified?.onProgress(undefined);
@@ -98,6 +100,9 @@ export default function ProductReview(
     setVerifiedSend(false);
   },[openRequest,blocked,identity.productId,identity.identityVerified,busy,items,error,review,unified]);
   const chosen = review?.filter(item => !item.send || selected.includes(item.field.key)) ?? [];
+  const faqWarning = snapshot?.document.warnings?.['Domande frequenti (Q&A)'];
+  const needsFaqCheck = !!faqWarning && !faqChecked &&
+    chosen.some(item => item.botanical && item.field.key === 'faq');
   const transfer = chosen.some(item => item.botanical);
   const transition = transfer && snapshot?.state !== 'ready';
   const stale = !!unified && (!sameValue(snapshot, unified.row) || !review?.every(item =>
@@ -105,7 +110,7 @@ export default function ProductReview(
       other.botanical === item.botanical && other.field.shopifyDestination === item.field.shopifyDestination)));
   async function submit() {
     if (blocked || !review || submitting.current || error || !chosen.length || stale ||
-      (transition && !confirmed)) return;
+      needsFaqCheck || (transition && !confirmed)) return;
     submitting.current = true;
     setBusy(true);
     unified?.onSending(true);
@@ -300,6 +305,15 @@ export default function ProductReview(
                 {send && <label><input type="checkbox" disabled={busy || stale || !!error} checked={selected.includes(field.key)}
                   onChange={event => setSelected(keys => event.target.checked ? [...keys,field.key] : keys.filter(key => key !== field.key))}/> Invia {field.label}</label>}
                 <strong className="block">{field.label}</strong>
+                {botanical && field.key === 'faq' && faqWarning && (
+                  <div className="my-2 rounded border border-amber-300 p-3 text-amber-900">
+                    <p>{faqWarning}</p>
+                    <label><input type="checkbox" checked={faqChecked} disabled={busy || stale || !!error}
+                      onChange={event => setFaqChecked(event.target.checked)} />{' '}
+                      Ho verificato le FAQ nelle fonti e risolto i dubbi segnalati.
+                    </label>
+                  </div>
+                )}
                 <p>{send ? 'Shopify · '+(field.shopifyDestination ?? field.label) : 'Solo Admin'}</p>
                 <p>{send ? 'Valore Shopify corrente' : 'Valore attuale'}</p>
                 <ValueDisplay
@@ -341,7 +355,7 @@ export default function ProductReview(
             <Button
               variant='shopify'
               className={unified ? 'h-auto whitespace-normal' : undefined}
-              disabled={blocked || stale || (transition && !confirmed) || busy || !!error || (review.every(i=>i.send) && !selected.length) ||
+              disabled={blocked || stale || needsFaqCheck || (transition && !confirmed) || busy || !!error || (review.every(i=>i.send) && !selected.length) ||
                 !review.every((i) =>
                   items.some((v) => v.field.key === i.field.key && v.change.revision === i.change.revision)
                 )}
