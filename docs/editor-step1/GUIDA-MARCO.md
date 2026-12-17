@@ -1,5 +1,15 @@
 # Marco · Come preparare una scheda botanica
 
+## 17 dicembre 2026 · P0 · Autonomia Editor e sincronizzazione Shopify
+
+Apri il prodotto dal [catalogo Admin](https://onlinegarden.it/admin/products) nella vista ordinaria V4. Per la [Gaura Lindheimeri Siskiyou · OG_111433](https://onlinegarden.it/admin/products/472eb9de-14dc-4163-99f2-068c98397159) usa il collegamento diretto. Puoi procedere con il tuo profilo Editor senza l’approvazione del titolare.
+
+1. Controlla il codice SKU e la revisione. Salva i testi accettati e i colori. Completa o annulla le modifiche locali dei singoli campi e verifica le proposte ancora aperte. Non chiudere una scheda con lavoro non salvato.
+2. Leggi il messaggio sopra **Aggiorna Shopify**. Se il pulsante resta inattivo, risolvi gli eventuali avvisi sulle fonti e controlla che il salvataggio sia terminato. Se il comando manca, apri la scheda prodotto ordinaria in una seconda scheda del browser, lasciando intatta la prima. La vista botanica privata ha comandi diversi.
+3. Premi **Aggiorna Shopify**. Controlla le differenze e seleziona i campi da inviare. Il riepilogo parte con zero selezioni. Usa **Seleziona tutti i campi idonei** solo se hai verificato ogni valore.
+4. Per una revisione botanica ancora da approvare, leggi la scheda e spunta la conferma editoriale nel riepilogo. Puoi anche usare **Segna come revisionata** e **Pronta per sincronizzazione**. Conferma l’aggiornamento Shopify una volta sola.
+5. Verifica le ricevute per ogni campo. Se un invio è incerto, controlla il valore su Shopify e lo storico prima di riprovare. Se il blocco persiste, annota SKU, revisione, ora e messaggio esatto sopra il pulsante.
+
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
 **Colori attivi in produzione per Marco e per il titolare.** Apri il prodotto dal [catalogo Admin](https://onlinegarden.it/admin/products) nella vista ordinaria V4. Se la scheda era già aperta prima del rilascio, ricaricala. La sezione colori è nella scheda prodotto. La scheda botanica privata resta separata.

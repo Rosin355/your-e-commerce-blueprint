@@ -1,3 +1,9 @@
+## 17 dicembre 2026 · P0 · Autonomia Editor e sincronizzazione Shopify
+
+La vista V4 ordinaria espone **Aggiorna Shopify** all’Editor abilitato. In produzione la [Gaura Lindheimeri Siskiyou · OG_111433](https://onlinegarden.it/admin/products/472eb9de-14dc-4163-99f2-068c98397159) ha mostrato 16 campi confrontabili nella sessione del titolare. Stesso perimetro di 16 campi nel calcolo con i grant Editor. Le azioni per prezzi, inventario, varianti e ruoli restano fuori da questo flusso.
+
+Distinguere il comando di apertura del riepilogo dalla conferma finale. La prima azione dipende da salvataggio, proposte non vuote, modifiche del catalogo, avvisi, identità verificata e campi idonei. La seconda richiede una selezione esplicita e, quando prevista, la conferma editoriale di chi opera. Conservare queste protezioni. L’anomalia iniziale non è stata riprodotta nella sessione di Marco. Nessun cambio grafico o di autorizzazione. [Verbale P0](../release/editor-botanico-marco/HOTFIX-V4-SALVATAGGIO-SYNC-2026-12-15.md).
+
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
 **MARCO_OPERATIONAL · Rilascio tecnico completato il 16 dicembre 2026.** [Admin V4](https://onlinegarden.it/admin/products) e [filtro Colore](https://onlinegarden.it/collections/all) attivi. Edge `product-admin-api` da `9f6a3a2`, migrazione 0034 e frontend pubblicato [`9f3ca62`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/9f3ca6211e62f1f4195d82caa5cb6f0c27610024). Titolare con 25 chiavi, Marco con 30. Collaudo reale del titolare su Woodbridge da 24 cm con due ricevute Shopify verificate. Consumo agente Lovable di 3,0 crediti. Accettazione formale distinta dal rilascio. [Verbale, verifiche e rollback](../release/og-todo-01/README.md).
