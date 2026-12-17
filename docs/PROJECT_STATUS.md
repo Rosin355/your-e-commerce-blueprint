@@ -1,3 +1,7 @@
+## 17 dicembre 2026 · P0 visibilità Admin sulle bozze del team
+
+**P0_EDGE_LIVE · FRONTEND_PREVIEW_READY · UAT_AUTH_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** L'Admin consulta in sola lettura le bozze botaniche private degli altri autori e vede, campo per campo, cosa è salvato, approvato e riletto su Shopify. Due letture aggiunte a `product-admin-ai`, distribuita alle 16:11 UTC con marker C.2 invariato; controlli di proprietà degli Editor intatti. Yucca rostrata: DRAFT Shopify esistente con cinque campi verificati alla creazione, il resto della scheda mai trasferito. Frontend non pubblicato. Nessuna scrittura Shopify, migrazione o generazione. [Audit, causa, rimedio e rollback](release/editor-botanico-marco/P0-VISIBILITA-ADMIN-2026-12-17.md).
+
 ## 12 dicembre 2026 · Attivazione frontend delle pagine legali
 
 **LEGAL_FRONTEND_READY · COOKIE_COMPLIANCE_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il titolare conferma M.G. PLANT DI GERON MARCO e i testi commerciali del candidato 41742f8. Cinque rotte dirette e link footer verificati nella build, inclusa la Privacy Shopify locale. [Verifiche, limiti e rollback](legal/REVISIONE-2026-12-12.md).

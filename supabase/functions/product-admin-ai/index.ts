@@ -1,4 +1,5 @@
 import { marcoWorkspace, workspaceMeter, verifiedSession, WorkspaceError } from './marco-workspace.ts';
+import { marcoOversight, OVERSIGHT_ACTIONS } from './marco-oversight.ts';
 import { isHeading } from '../_shared/admin-ai-sections.ts';
 import { getFieldDefinitions } from '../_shared/admin-v2-queries.ts';
 import {validRevision} from '../_shared/admin-ai-revision.ts';
@@ -187,7 +188,7 @@ export async function handleProductAdminAi(
       return fail("VALIDATION_ERROR", "Payload non valido");
     }
     const action = payload.action as AiAction;
-    const workspace = ['marco_open','marco_list','marco_save','marco_generate','marco_budget','marco_limits','marco_costs','marco_suspend'].includes(action);
+    const workspace = ['marco_open','marco_list','marco_save','marco_generate','marco_budget','marco_limits','marco_costs','marco_suspend',...OVERSIGHT_ACTIONS].includes(action);
     if (!workspace && !ACTIONS.includes(action)) {
       return fail("VALIDATION_ERROR", "Azione non riconosciuta");
     }
@@ -200,6 +201,8 @@ export async function handleProductAdminAi(
     const repo = deps.repository();
     if (workspace) {
       if (Deno.env.get('MARCO_EDITOR_ENABLED') !== 'true') return fail('MARCO_DISABLED','Editor botanico in attesa di attivazione.',undefined,503);
+      // Admin oversight is read-only and never reaches the editor workspace or its owner checks.
+      if (OVERSIGHT_ACTIONS.includes(action)) return json({ok:true,...await marcoOversight(auth, payload, serviceClient())});
       const result = await marcoWorkspace(req, auth, payload, serviceClient(), repo);
       return json({ok:true,...result});
     }

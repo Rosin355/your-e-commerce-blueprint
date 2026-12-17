@@ -23,3 +23,5 @@
 - Transfer botanical revisions through a separate field-by-field projection with the source draft identity as the catalog request key; this preserves manual values and recovers the same Shopify operation without duplicate creation.
 - Derive contextual workflow guidance from saved revision, pending proposals and existing capabilities; retain the product identity on catalog return and require an empty-by-default field selection before Shopify sends, so guidance cannot imply approval or synchronization.
 - Lifecycle preview omits shipping profiles from its preliminary snapshot, while mutations retain them; a read-only channel check must not require unrelated shipping access.
+
+- Cross-author access to private botanical drafts lives in a separate Admin-role, select-only module with a closed request shape; the editor workspace owner checks stay untouched so oversight can never become a write or impersonation path.

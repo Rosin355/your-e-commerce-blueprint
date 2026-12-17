@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import {useAuth} from '@/hooks/useAuth';
 import {marcoOwnerId} from '../../../supabase/functions/_shared/marco-owner';
 import MarcoCosts from '../components/MarcoCosts';
+import TeamDrafts from '../components/TeamDrafts';
 import { useAdminContext } from '../hooks/useAdminData';
 import { callAdminAiApi } from '../lib/adminApi';
 import { type MarcoState, stateLabels } from '../../../supabase/functions/_shared/marco-sheet';
@@ -124,6 +125,7 @@ export default function MarcoDraftsPage() {
       {canRead ? (
         <DraftArchive key={user?.id} privateDrafts={ctx?.operationalCapabilities?.drafts === true} />
       ) : <p role="alert">Accesso alle bozze non disponibile per questo account.</p>}
+      {ctx?.roles.includes('admin') && <TeamDrafts key={'team:' + user?.id} />}
       {owner && (
         <>
           <Button variant="outline" aria-expanded={budget} onClick={() => setBudget(!budget)}>Consumi AI</Button>

@@ -1,5 +1,18 @@
 # Marco · Come preparare una scheda botanica
 
+## Cosa arriva davvero a Shopify · 17 dicembre 2026
+
+La scheda botanica è il tuo quaderno privato. Creare la bozza Shopify non la copia per intero.
+
+1. Nella nuova bozza apri «Campi della revisione botanica» e scegli **Prepara questo campo** per ogni testo che vuoi portare. Parte solo ciò che hai preparato.
+2. I mesi del calendario vanno confermati a mano.
+3. Dopo la creazione, apri «Apri il prodotto già associato e verifica l’operazione» e prepara lì i campi rimasti. Si aggiornano sulla stessa bozza Shopify.
+4. Non creare un secondo prodotto per completare la scheda.
+
+Per la Yucca rostrata sono arrivati titolo, descrizione, descrizione breve, fioritura e messa a dimora. Le altre sezioni sono ancora solo nella tua bozza.
+
+Il titolare può leggere le tue bozze private da «Bozze del team». Non può modificarle, rigenerarle o inviarle.
+
 ## Verificare le sottocollezioni Rose · 10 dicembre 2026
 
 1. Apri **Shopify Admin → Prodotti → Collezioni** e cerca la sottocollezione. Nella [matrice](../release/navbar-footer/MATRICE.md) trovi i quattro handle e i conteggi Admin e Storefront rilevati.

@@ -32,6 +32,7 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const AdminV2Guard = lazy(() => import("./adminv2/AdminV2Guard"));
 const AdminDashboard = lazy(() => import("./adminv2/pages/DashboardPage"));
 const MarcoDrafts = lazy(() => import("./adminv2/pages/MarcoDraftsPage"));
+const TeamDraft = lazy(() => import("./adminv2/pages/TeamDraftPage"));
 const AdminNewProduct = lazy(() => import("./adminv2/pages/NewProductPage"));
 const AdminProducts = lazy(() => import("./adminv2/pages/ProductsPage"));
 const CustomerArchive = lazy(() => import("./adminv2/pages/CustomerArchivePage"));
@@ -105,6 +106,7 @@ const App = () => (
               <Route index element={<SuspenseLoader><AdminDashboard /></SuspenseLoader>} />
               <Route path="products" element={<SuspenseLoader><AdminProducts /></SuspenseLoader>} />
               {MARCO_EDITOR_ENABLED && <Route path="bozze-editoriali" element={<SuspenseLoader><MarcoDrafts /></SuspenseLoader>} />}
+              {MARCO_EDITOR_ENABLED && <Route path="bozze-editoriali/team/:draftId" element={<SuspenseLoader><TeamDraft /></SuspenseLoader>} />}
               <Route path="products/new" element={<SuspenseLoader>{ADMIN_READ_ONLY_RELEASE ? <ReadOnlyFeaturePage title="Nuovo prodotto non ancora attivo" /> : <AdminNewProduct />}</SuspenseLoader>} />
               <Route path="products/:productId" element={<SuspenseLoader><AdminProductDetail /></SuspenseLoader>} />
               <Route path="imports" element={<SuspenseLoader><AdminImportsPage /></SuspenseLoader>} />

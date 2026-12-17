@@ -1,3 +1,12 @@
+## Bozze del team in sola lettura · 17 dicembre 2026
+
+- «Bozze del team» sta sotto l'archivio in `/admin/bozze-editoriali`, solo per il ruolo Admin. Ogni riga mostra autore, data, stato, revisione e se dalla bozza è nato un prodotto. Unica azione: «Consulta».
+- L'anteprima porta il badge «Sola lettura» accanto al titolo. Non contiene campi di testo né comandi di salvataggio, generazione, invio o pubblicazione.
+- Ordine dei blocchi: intestazione, «Catalogo e Shopify», «Stato campo per campo», contenuto della bozza, revisioni.
+- «Catalogo e Shopify» separa l'esistenza della bozza Shopify dalla sincronizzazione dei campi e lo dice in una frase.
+- La tabella ha cinque colonne: Campo, Salvato in Admin, Approvato, Uguale alla bozza, Shopify. Gli stati Shopify sono testo, non solo colore. Su schermi stretti la tabella scorre dentro il proprio riquadro.
+- Ogni sezione indica l'origine del testo: scritto a mano, proposta AI accettata, proposta AI modificata.
+
 
 
 ## Mega-menu pubblico · 11 dicembre 2026
