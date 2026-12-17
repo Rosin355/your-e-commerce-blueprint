@@ -7,7 +7,7 @@ const ten = {
   come_prendersene_cura:'Come prendersene cura',conosci_meglio_la_tua_pianta:'Conosci meglio la tua pianta',
   attributi_prodotto:'Specifiche rapide',origini_e_habitat:'Origini e habitat',
 };
-type Scenario = 'colors'|'colorsDenied'|'colorsMismatch'|'colorsPartial'|'ten'|'hydrangea'|'structured'|'ambiguous'|'palm'|'rose'|'partial'|'conflict'|'drift'|'forbidden'|'transition'|'warnings'|'gid'|'readback'|'saveError';
+type Scenario = 'faq'|'colors'|'colorsDenied'|'colorsMismatch'|'colorsPartial'|'ten'|'hydrangea'|'structured'|'ambiguous'|'palm'|'rose'|'partial'|'conflict'|'drift'|'forbidden'|'transition'|'warnings'|'gid'|'readback'|'saveError';
 async function setup(page: Page, ai = true, scenario?: Scenario) {
   const plantColors = scenario?.startsWith('colors');
   const grants = scenario!=='colorsDenied';
@@ -70,6 +70,13 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
       versions[key]=0;
     }
   }
+  if (scenario==='faq') {
+    document=emptyMarcoDocument(productName,'Fonti controllate.');
+    document.texts['Domande frequenti (Q&A)']='Prima domanda?\nPrima risposta.\n\nSeconda domanda?\nSeconda risposta.\n\nTerza domanda?\nTerza risposta.';
+    document.warnings['Domande frequenti (Q&A)']='Verificare il presupposto nelle fonti.';
+    local.faq=live.faq=null;
+    versions.faq=0;
+  }
   const calls: string[] = [];
   await page.addInitScript(() =>
     localStorage.setItem(
@@ -122,7 +129,7 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
           canSync: scenario !== 'forbidden',
           canUseAi: ai,
           supportsMarcoPdpFields: true,
-          editableFieldKeys: scenario==='ten'?Object.keys(ten):['description', 'short_description', calendar, 'curiosita',...(plantColors && grants ? colorKeys : [])],
+          editableFieldKeys: scenario==='faq'?['faq','description']:scenario==='ten'?Object.keys(ten):['description', 'short_description', calendar, 'curiosita',...(plantColors && grants ? colorKeys : [])],
           canRenameFormats: true,
           canManageGallery: true,
         });
@@ -166,6 +173,13 @@ async function setup(page: Page, ai = true, scenario?: Scenario) {
                 syncState:local[key]===live[key]?'SYNCED':'PENDING_SYNC',
               })),
             ] : [
+              ...(scenario==='faq'?[{
+                ...field,key:'faq',label:'FAQ',editorType:'json',dataType:'json',aiAllowed:false,
+                capabilities:{canUpdate:true,currentValueExists:versions.faq>0},
+                version:versions.faq||null,expectedUpdateVersion:versions.faq,value:local.faq,
+                shopifyDestination:'custom.faq_prodotto',shopifyBaselineHash:'hash-faq',
+                shopifyLiveValue:live.faq,syncState:!versions.faq?'INTERNAL_ONLY':local.faq===live.faq?'SYNCED':'PENDING_SYNC',
+              }]:[]),
               ...(plantColors ? colorKeys.map(key=>({
                 ...field,key,label:key==='colore_fiore'?'Colore fiore':'Colore foglia',
                 group:'botanical',manualOnly:true,aiAllowed:false,editorType:'text',appliesTo:'both',
@@ -754,4 +768,23 @@ test('Colori V4 · rilettura discorde al secondo campo',async({page})=>{
   await expect(panel(page).locator('[data-phase=uncertain]')).toContainText('Colore foglia');
   await expect(panel(page)).toContainText('50%');
   expect(f.writes).toHaveLength(4);
+});
+
+for (const width of [390,1280]) test('FAQ P0 · avviso e prima sincronizzazione ' + width,async({page})=>{
+  await page.setViewportSize({width,height:890});
+  const f=await setup(page,false,'faq');
+  await shopify(page).click();
+  const select=panel(page).getByRole('checkbox',{name:'Invia FAQ'});
+  await expect(select).not.toBeChecked();
+  await panel(page).getByText('Seleziona tutti i campi idonei').click();
+  await expect(select).toBeChecked();
+  await expect(confirmSend(page)).toBeDisabled();
+  await expect(panel(page).getByText('Verificare il presupposto nelle fonti.')).toBeVisible();
+  expect(f.writes).toEqual([]);
+  await panel(page).getByRole('checkbox',{name:/Ho verificato le FAQ/}).check();
+  await confirmSend(page).click();
+  await expect.poll(()=>f.writes).toEqual(['update_field:faq','sync_field:faq']);
+  expect(f.live.faq).toEqual(['Prima','Seconda','Terza'].map(s=>({question:s+' domanda?',answer:s+' risposta.'})));
+  expect(f.intents).toEqual([]);
+  expect(f.errors).toEqual([]);
 });

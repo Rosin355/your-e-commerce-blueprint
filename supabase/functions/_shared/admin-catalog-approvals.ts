@@ -43,8 +43,10 @@ export async function loadCatalogGrant(db: SupabaseClient, auth: AuthContext) {
     }
     : NO_CATALOG_GRANT;
   const grant = auth.catalogGrant;
-  if (grant.fieldKeys.some(isColorKey) && !await namedColorEditor(auth)) {
-    auth.catalogGrant = { ...grant, fieldKeys: grant.fieldKeys.filter(key => !isColorKey(key)) };
+  // FAQ and colours share the same two verified identities, with separate field grants.
+  const namedOnly = (key: string) => isColorKey(key) || key === 'faq';
+  if (grant.fieldKeys.some(namedOnly) && !await namedColorEditor(auth)) {
+    auth.catalogGrant = { ...grant, fieldKeys: grant.fieldKeys.filter(key => !namedOnly(key)) };
   }
 }
 function demandCommand(auth: AuthContext, p: Record<string, unknown>) {
@@ -58,7 +60,7 @@ function demandCommand(auth: AuthContext, p: Record<string, unknown>) {
     demand(p.action === 'update_field' || p.action === 'sync_field', 'Azione colore non consentita.');
     if (p.action === 'update_field') demand(canonicalColor(p.value), 'Selezione colori non valida.');
   }
-  if (p.action === 'sync_field' && (isEditorialList(p.fieldKey) || isColorKey(p.fieldKey))) demand(shopifySyncEnabled(), 'Sincronizzazione Shopify temporaneamente disabilitata.');
+  if (p.action === 'sync_field' && (isEditorialList(p.fieldKey) || p.fieldKey === 'faq' || isColorKey(p.fieldKey))) demand(shopifySyncEnabled(), 'Sincronizzazione Shopify temporaneamente disabilitata.');
   demand(writesEnabled(), "Modifiche temporaneamente disabilitate.");
 }
 export async function catalogSnapshot(
@@ -129,7 +131,7 @@ export async function catalogSnapshot(
       target && mapping?.shopify_product_id,
       "Campo o mapping Shopify non disponibile.",
     );
-    if (color) await verifyCatalogIdentity(db, product, mapping.shopify_product_id);
+    if (color || p.fieldKey === 'faq') await verifyCatalogIdentity(db, product, mapping.shopify_product_id);
     const remote = await readExactShopifyTarget({
       productId: mapping.shopify_product_id,
       sku: product.sku,
@@ -158,7 +160,7 @@ export function freshListSyncApproval(command: Record<string, unknown>, snapshot
 }
 
 async function demandNoUnresolvedListSync(db: SupabaseClient, auth: AuthContext, command: Record<string, unknown>, target: string, exceptId?: string) {
-  if (command.action !== 'sync_field' || !(isEditorialList(command.fieldKey) || isColorKey(command.fieldKey))) return;
+  if (command.action !== 'sync_field' || !(isEditorialList(command.fieldKey) || command.fieldKey === 'faq' || isColorKey(command.fieldKey))) return;
   const { data: unresolved, error } = await db.from('admin_catalog_approvals').select('id,command')
     .eq('actor', auth.userId).eq('target', target).eq('action', 'sync_field').in('state', ['IN_FLIGHT', 'REVIEW_REQUIRED']);
   demand(!error && !(unresolved ?? []).some((row: {id: string; command: Record<string, unknown>}) => row.id !== exceptId && row.command?.fieldKey === command.fieldKey),

@@ -8,6 +8,7 @@ import type {
   FieldDefinition,
 } from "./admin-v2-types.ts";
 import {
+  faqPairs, isCatalogFaq,
   FieldPolicyError,
   isClientCreatableMissingFieldKey,
   isSeasonalField,
@@ -180,18 +181,7 @@ export function validateValue(
         };
       }
       if (def.key === "faq") {
-        const validFaq = Array.isArray(value) && value.every((entry) => {
-          if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
-            return false;
-          }
-          const item = entry as Record<string, unknown>;
-          const keys = Object.keys(item).sort();
-          return keys.length === 2 && keys[0] === "answer" &&
-            keys[1] === "question" &&
-            typeof item.question === "string" &&
-            item.question.trim().length > 0 &&
-            typeof item.answer === "string" && item.answer.trim().length > 0;
-        });
+        const validFaq = Array.isArray(value) && faqPairs(value) !== null;
         if (!validFaq) {
           return {
             ok: false,
@@ -276,6 +266,7 @@ export function validateCommand(
     confirm?: boolean;
     expectedVersion?: number;
     allowLockedManual?: boolean;
+    faqEditAllowed?: boolean;
     colorEditAllowed?: boolean;
   } = {},
 ): ValidationResult {
@@ -311,7 +302,10 @@ export function validateCommand(
     }
     const manualCreateAllowed = def.manual_only &&
       opts.allowLockedManual === true;
-    const clientCreateAllowed = manualColorDefinition(def) ||
+    if (def.key === 'faq' && (!opts.faqEditAllowed || !isCatalogFaq(def))) {
+      return { ok: false, code: 'FIELD_NOT_EDITABLE', message: 'FAQ non modificabili.' };
+    }
+    const clientCreateAllowed = isCatalogFaq(def) || manualColorDefinition(def) ||
       ((!def.manual_only || isManualDraftCuriosity(def)) && isClientCreatableMissingFieldKey(def.key));
     if (
       action !== "update_field" ||

@@ -101,7 +101,7 @@ export function marcoCatalogFields(doc: MarcoDocument) {
   }
   const benefits = doc.texts.Benefici?.trim();
   if (benefits) values.key_benefits = benefits.split(/\n+/).map((s) => s.trim()).filter(Boolean);
-  const faq = doc.texts['Domande frequenti (Q&A)']?.trim();
+  const faq = reviewedText('Domande frequenti (Q&A)');
   if (faq) {
     const pairs = faq.split(/\n\s*\n/).map((s) => /^([^?]+\?)\s+([^?]+)$/u.exec(s.trim()));
     if (pairs.every((p) => p !== null)) {
