@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { canOpenBotanicalDrafts } from '../lib/flags';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -135,19 +135,34 @@ export default function MarcoDraftsPage() {
 }
 
 function DraftArchive({ privateDrafts }: { privateDrafts: boolean }) {
-  const [search, setSearch] = useState('');
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const privateOnly = privateDrafts && params.has('private');
+  const [search, setSearch] = useState(() => privateOnly && typeof location.state?.search === 'string' ? location.state.search : '');
   const [state, setState] = useState('');
   const [items, setItems] = useState<Item[]>([]),
     [offset, setOffset] = useState(0),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(true);
+  const allPages = privateOnly || !!search.trim() || !!state;
+  const [attempt, retry] = useState(0);
   useEffect(() => {
     let active = true;
     setBusy(true);
     setError('');
-    callAdminAiApi<{ items: Item[] }>({ action: 'marco_list', offset }).then((r) => {
-      if (active) setItems(r.items);
-    })
+    async function readArchive() {
+      const found = new Map<string, Item>();
+      for (let start = allPages ? 0 : offset; active; start += 30) {
+        const {items: page} = await callAdminAiApi<{ items: Item[] }>({ action: 'marco_list', offset:start });
+        if (!active) return;
+        const before = found.size;
+        for (const item of page) found.set(item.id, item);
+        if (!allPages || page.length < 30) break;
+        if (before === found.size) throw Error('Archivio in aggiornamento. Riprova la ricerca.');
+      }
+      if (active) setItems([...found.values()]);
+    }
+    void readArchive()
       .catch((e) => {
         if (active) setError(e.message);
       }).finally(() => {
@@ -156,25 +171,31 @@ function DraftArchive({ privateDrafts }: { privateDrafts: boolean }) {
     return () => {
       active = false;
     };
-  }, [offset]);
+  }, [offset, allPages, attempt]);
   const query = search.trim().toLocaleLowerCase('it');
   const visible = items.filter(item =>
-    (privateDrafts || item.product_id) && (!state || item.state === state) &&
+    (privateDrafts || item.product_id) && (!privateOnly || !item.product_id) && (!state || item.state === state) &&
     item.name.toLocaleLowerCase('it').includes(query)
   );
   return (
     <section aria-label="Archivio botanico" className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Schede interne dalla più recente. Lo stato Shopify si verifica nella scheda prodotto.
+        {privateOnly ? 'Le mie bozze private · schede botaniche personali per nuovi prodotti. Apri la scheda per verificare se è già collegata al catalogo.' :
+          'Schede interne dalla più recente. Lo stato Shopify si verifica nella scheda prodotto.'}
       </p>
-      {privateDrafts && <Link className="inline-block underline" to="/admin/products/new">Nuova scheda botanica</Link>}
+      {privateDrafts && <div className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" aria-pressed={privateOnly} onClick={()=>{
+          setOffset(0);setParams(privateOnly ? {} : {private:'1'});
+        }}>{privateOnly ? 'Mostra tutte le schede' : 'Solo le mie bozze private'}</Button>
+        <Link className="underline" to="/admin/products/new">Nuova scheda botanica</Link>
+      </div>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-sm font-medium">
-          <span>Cerca per nome in questa pagina</span>
+          <span>Cerca per nome nell’archivio</span>
           <Input type="search" value={search} onChange={event => setSearch(event.target.value)} />
         </label>
         <label className="space-y-1 text-sm font-medium">
-          <span>Stato in questa pagina</span>
+          <span>Stato della scheda</span>
           <select className="block h-10 w-full rounded-md border border-input bg-background px-3"
             value={state} onChange={event => setState(event.target.value)}>
             <option value="">Tutti gli stati</option>
@@ -182,7 +203,7 @@ function DraftArchive({ privateDrafts }: { privateDrafts: boolean }) {
           </select>
         </label>
       </div>
-      {error ? <p role="alert">{error}</p> : busy ? <p role="status">Caricamento…</p> : (
+      {error ? <p role="alert">{error} <Button onClick={()=>retry(n=>n+1)}>Riprova</Button></p> : busy ? <p role="status">Caricamento…</p> : (
         <ul className="divide-y rounded-lg border bg-card">
           {visible.map(item => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -202,11 +223,11 @@ function DraftArchive({ privateDrafts }: { privateDrafts: boolean }) {
             </li>
           ))}
           {!visible.length && <li className="p-4" role="status">
-            {search || state ? 'Nessun risultato in questa pagina.' : 'Nessuna bozza in questa pagina.'}
+            {privateOnly ? 'Nessuna bozza privata corrispondente.' : allPages ? 'Nessun risultato in archivio.' : 'Nessuna bozza in questa pagina.'}
           </li>}
         </ul>
       )}
-      {(offset > 0 || items.length === 30) && (
+      {!allPages && (offset > 0 || items.length === 30) && (
         <div className="flex gap-2">
           <Button variant="outline" disabled={busy || offset === 0} onClick={() => setOffset(offset - 30)}>Precedenti</Button>
           <Button variant="outline" disabled={busy || items.length < 30} onClick={() => setOffset(offset + 30)}>Successive</Button>

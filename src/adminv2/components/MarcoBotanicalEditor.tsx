@@ -9,7 +9,7 @@ import WorkflowGuide from './WorkflowGuide';
 import { marcoCatalogFields } from '../lib/marcoCatalog';
 import SourceWarningReview from './SourceWarningReview';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -48,19 +48,21 @@ function plainOriginal(html: string) {
 }
 const describeError = (e: unknown) =>
   e instanceof Error ? e.message : 'Operazione interrotta. I testi restano disponibili.';
-export default function MarcoBotanicalEditor({ id, productId, title, canAi, owner, management, sku, photo, format, workspace, catalogSources = [] }: {
+export default function MarcoBotanicalEditor({ id, productId, title, canAi, owner, management, sku, photo, format, workspace, calendar, catalogSources = [] }: {
   id: string;
   productId: string | null;
   title: string;
   canAi: boolean;
   owner: boolean;
   management: string;
+  calendar?: React.ReactNode;
   workspace?: WorkspaceCatalog;
   sku?: string;
   photo?: string;
   format?: string;
   catalogSources?: {label:string; text:string}[];
 }) {
+  const navigate = useNavigate();
   const colors=usePlantColors(workspace);
   const [doc, setDoc] = useState<MarcoDocument>(() => emptyMarcoDocument(title));
   const [version, setVersion] = useState(0), [state, setState] = useState<MarcoState>('incomplete');
@@ -276,7 +278,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
     setHistory(prev => [res, ...prev.filter(x => x.revision !== res.revision)]);
     setMessage('');
   }
-  function save(intent: 'edit' | 'review' | 'ready') {
+  function save(intent: 'edit' | 'review' | 'ready', proceed = false) {
     const saveColors = workspace && !trial && intent==='edit' && colors.dirty;
     if (saveColors && !dirty) {
       if (!colors.confirmSave()) return;
@@ -303,6 +305,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       intent !== 'edit' && !window.confirm(
         intent === 'review'
           ? 'Confermi di aver letto la scheda e verificato le informazioni botaniche?'
+          : proceed ? 'Confermi che la scheda è pronta per compilare i dati prodotto? Shopify resta invariato.'
           : 'Confermi che questa revisione è pronta per una futura sincronizzazione?',
       )
     ) return;
@@ -322,6 +325,11 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       }
       savedDocument.current = doc;
       recordRevision({revision: res.revision, state: res.state});
+      if (proceed && !productId) {
+        if (res.state !== 'ready') throw Error('Revisione non pronta. Riapri la scheda prima di continuare.');
+        navigate(management + '&revisione=' + res.revision);
+        return;
+      }
       if (saveColors) {
         try { await colors.save(); }
         catch (e) { throw Error('Bozza botanica salvata. Colori da controllare. '+describeError(e)); }
@@ -349,9 +357,15 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
   const changedFields=allMarcoFields.filter(h=>isSeoField(h)
     ? doc.seo[seoFields[h].key]!==savedDocument.current.seo[seoFields[h].key]
     : doc.texts[h]!==savedDocument.current.texts[h]);
-  const firstProposal = allMarcoFields.find(h=>pending[h]);
+  const firstProposal = allMarcoFields.find(h => {
+    const proposal = pending[h];
+    return productId ? proposal : proposal?.edited.trim() || proposal?.original.trim();
+  });
   const hasTexts = Object.values(doc.texts).some(text=>text?.trim());
   const canTransfer = state === 'ready' && marcoCatalogFields(doc).length > 0;
+  const sourceBlocked = globalWarnings.some(w => !doc.sourceWarningResolutions?.some(r => r.warning === w));
+  const nextProduct = !productId && !dirty && !firstProposal && !sourceBlocked && version > 0 &&
+    (state === 'reviewed' || state === 'ready');
   const catalogUrl = productId ? '/admin/products/'+productId+'?catalogo=1'+(canTransfer?'&revisione='+version:'')
     : management+'&revisione='+version;
   function leave(e: React.MouseEvent) {
@@ -387,7 +401,7 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
         {productId && <Link to={'/admin/products/'+productId+'?catalogo=1'} onClick={leave}>Torna al prodotto</Link>}
         <Link to='/admin/products' onClick={leave}>Cerca un prodotto</Link>
         <Link to='/admin/bozze-editoriali' onClick={leave}>Bozze salvate</Link>
-        <Link to={management} onClick={leave}>{owner ? 'Editor avanzato' : 'Gestione catalogo'}</Link>
+        {productId && <Link to={management} onClick={leave}>{owner ? 'Editor avanzato' : 'Gestione catalogo'}</Link>}
       </nav>
       <header className="flex items-center gap-3">
         {photo && <img className="h-16 w-16 shrink-0 rounded-lg object-cover" alt="" src={photo} />}
@@ -405,14 +419,17 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
       {loaded && !trial && <WorkflowGuide action={!busy && (
         firstProposal ? <a className="underline" href="#marco-review" onClick={() => {setFilter('Tutti'); select(firstProposal);}}>Rivedi la proposta</a> :
         dirty && doc.name.trim() ? <a className="underline" href="#marco-save">Vai alle opzioni di salvataggio</a> :
-        !dirty && version > 0 && (productId || canTransfer) ? <Link className="font-semibold underline" onClick={leave} to={catalogUrl}>
-          {productId ? 'Continua alla scheda prodotto' : 'Continua alla compilazione della nuova bozza'}
+        !productId && version > 0 && hasTexts ? <a className="underline" href="#marco-save">{nextProduct ? 'Vai alla creazione del prodotto' : 'Completa la revisione'}</a> :
+        !dirty && version > 0 && productId ? <Link className="font-semibold underline" onClick={leave} to={catalogUrl}>
+          Continua alla scheda prodotto
         </Link> : version > 0 && hasTexts ? <a className="underline" href="#marco-save">Completa la revisione</a> :
         !showSheet ? <a className="underline" href="#marco-input">Vai alle informazioni botaniche</a> :
         <a className="underline" href="#marco-review">Vai ai testi della scheda</a>)}>
         {!dirty && !firstProposal && version > 0 && productId && 'Scheda salvata. Ora puoi continuare alla scheda prodotto. '}
         {firstProposal ? 'Accetta o rifiuta le proposte ancora aperte prima di uscire.' :
          dirty || !version ? 'Completa i testi e salva la bozza botanica.' :
+         !productId && sourceBlocked ? 'Controlla gli avvisi sulle fonti prima di continuare.' :
+         nextProduct ? 'Ora puoi compilare i dati commerciali e controllare il calendario. La bozza è ancora privata.' :
          canTransfer ? 'La revisione è pronta per il trasferimento.' :
          !hasTexts ? 'Aggiungi almeno un testo da revisionare.' :
          state==='reviewed' ? 'Segna la revisione come pronta per trasferire i campi.' :
@@ -536,22 +553,29 @@ export default function MarcoBotanicalEditor({ id, productId, title, canAi, owne
                 regenerate={canAi && doc.notes.trim() && speciesName(doc).trim() ? generate : undefined} />
             </section>
           )}
+          {!productId && calendar}
           <section id='marco-save' tabIndex={-1} className='scroll-mt-20 space-y-3'>
             <h2 className='text-xl font-semibold'>Revisione</h2>
             <div className='flex flex-wrap gap-2'>
-              <Button
+              {nextProduct ? (
+                <Button variant="editorial" className="min-h-11 h-auto whitespace-normal" disabled={operating}
+                  onClick={() => state === 'ready' ? navigate(catalogUrl) : save('ready', true)}>
+                  Continua alla creazione del prodotto
+                </Button>
+              ) : <Button
                 variant='outline'
-                disabled={!Object.values(doc.texts).some((t) => t?.trim())}
+                disabled={!hasTexts || (!productId && (!!firstProposal || sourceBlocked))}
                 onClick={() => save('review')}
               >
                 Segna come revisionata
-              </Button>
-              {!dirty && state === 'reviewed' && (
+              </Button>}
+              {productId && !dirty && state === 'reviewed' && (
                 <Button variant='outline' onClick={() => save('ready')}>Pronta per sincronizzazione</Button>
               )}
             </div>
             <p className='text-sm text-muted-foreground'>
-              La bozza resta privata nell’Admin. Puoi riaprirla da Bozze salvate.
+              {productId ? 'La bozza resta privata nell’Admin. Puoi riaprirla da Bozze salvate.' :
+                'Trovi questa scheda in Bozze salvate. Comparirà fra i prodotti dopo il salvataggio nel catalogo interno.'}
             </p>
           </section>
           {(original || history.length > 0) && (
