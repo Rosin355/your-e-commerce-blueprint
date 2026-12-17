@@ -129,7 +129,7 @@ export default function MarcoCatalogTransfer(
     destination?: string;
     workspace?: boolean;
     revision: number;
-    onAvailable?: (ready: boolean) => void;
+    onAvailable?: (ready: boolean, row?: DraftRow) => void;
     allowed: (key: string) => boolean;
     definitionFor: (key: string) => TransferDefinition | undefined;
     current: (key: string) => unknown;
@@ -157,9 +157,12 @@ export default function MarcoCatalogTransfer(
       } else if (destination && catalogProductId !== destination) {
         setError('Questa scheda non è associata al prodotto aperto.');
       } else if (catalogProductId && !destination) setLinked(catalogProductId);
-      else if (row?.state === 'ready' && row.revision === revision) {
+      else if (!productId && row?.document.sourceWarnings?.some(w =>
+        !row.document.sourceWarningResolutions?.some(r => r.warning === w))) {
+        setError('Verifica gli avvisi sulle fonti nella scheda botanica prima di continuare.');
+      } else if (row?.state === 'ready' && row.revision === revision) {
         setRow(row);
-        onAvailable?.(true);
+        onAvailable?.(true, row);
       } else setError('La revisione è cambiata. Riapri la scheda botanica.');
     }).catch(() => {
       if (active) setError('Revisione botanica non disponibile.');
@@ -180,7 +183,8 @@ export default function MarcoCatalogTransfer(
           Apri il prodotto già associato e verifica l’operazione
         </Link>
       )}
-      {error && <p role='alert'>{error}</p>}
+      {error && <p role='alert'>{error} {!productId && <Link className="underline" to={'/admin/products/new?bozza='+id}>Riapri la bozza privata</Link>}</p>}
+      {row && !productId && !destination && <p className="text-sm">Apri i testi verificati e scegli «Prepara questo campo» per trasferirli. Controlla la descrizione estesa e completa i mesi manualmente.</p>}
       {row && row.document.texts['Domande frequenti (Q&A)']?.trim() &&
         !fields.some(([key]) => key === 'faq') &&
         (
@@ -199,7 +203,7 @@ export default function MarcoCatalogTransfer(
           Modifica o rigenera nella scheda botanica
         </Link>
       )}
-      {fields.filter(([key])=>!workspace || !key.startsWith('periodo_')).map(([key, value]) => (
+      {fields.filter(([key])=>(!workspace && (productId || destination)) || !key.startsWith('periodo_')).map(([key, value]) => (
         <TransferProposal
           key={id + ':' + revision + ':' + key + (workspace ? ':'+JSON.stringify(current(key)) : '')}
           name={key}

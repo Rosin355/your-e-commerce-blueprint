@@ -106,7 +106,12 @@ export default function ProductsPage() {
             : <Button asChild className="min-h-11"><Link to="/admin/products/new">Nuovo prodotto</Link></Button>)}
         </div>
         {ADMIN_READ_ONLY_RELEASE && <p className="text-sm text-muted-foreground">Creazione bozze non ancora attiva. Il catalogo è disponibile in sola lettura.</p>}
-        <p className="text-sm text-muted-foreground">Catalogo interno e modifiche secondo le autorizzazioni del tuo account.</p>
+        {canAuthorDraft && canOpenBotanicalDrafts(context.data) ? (
+          <p className="text-sm text-muted-foreground">
+            Qui trovi i prodotti già salvati nel catalogo. Le nuove schede botaniche restano in{' '}
+            <Link className="font-medium underline" to="/admin/bozze-editoriali?private=1">Bozze private</Link>.
+          </p>
+        ) : <p className="text-sm text-muted-foreground">Catalogo interno e modifiche secondo le autorizzazioni del tuo account.</p>}
       </div>
 
       <section aria-label="Filtri" className="space-y-4 rounded-lg border bg-card p-4">
@@ -123,6 +128,11 @@ export default function ProductsPage() {
                 className="pl-8"
               />
             </div>
+            {search.trim() && canAuthorDraft && canOpenBotanicalDrafts(context.data) &&
+              <Link className="inline-block text-sm font-medium underline [overflow-wrap:anywhere]"
+                to="/admin/bozze-editoriali?private=1" state={{search:search.trim()}}>
+                Cerca «{search.trim()}» nelle mie bozze private
+              </Link>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sku">Codice prodotto (SKU)</Label>

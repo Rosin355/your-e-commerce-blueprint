@@ -189,7 +189,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
       management={'/admin/products/'+product.productId+'?gestione=1'}/>;
   }
   const operations = <>
-      {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId} productId={product.productId} live={shopifyLive} />}
+      {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId+':'+user?.id} productId={product.productId} sku={product.sku} live={shopifyLive} creation={params.get('creazione')} />}
       {!ADMIN_READ_ONLY_RELEASE && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' && <CatalogActions key={product.productId} productId={product.productId} technical={technical} showPublication={shopifyLive.publicationStatus==='DRAFT' || (shopifyLive.publicationStatus==='ACTIVE' && shopifyLive.siteVisible===false)} context={context} />}
       {!ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog && context.canSync && context.lifecycleActions && <ProductLifecycle key={product.productId} productId={product.productId} allowed={canManageAssets?context.lifecycleActions:[]} status={shopifyLive.publicationStatus} visible={shopifyLive.siteVisible} />}
       {canManageAssets && <>
