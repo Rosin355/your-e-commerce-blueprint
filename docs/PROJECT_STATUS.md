@@ -1,3 +1,9 @@
+## 17 dicembre 2026 · P0 · Prima compilazione delle FAQ
+
+**FAQ_FIRST_FILL_LIVE · FAQ_SHOPIFY_SYNC_READY** · Frontend e `product-admin-api` in produzione su `2461c20`, migrazione `0035` su `e8cf4f8`. Titolare e Marco possono creare il primo valore FAQ con i permessi esistenti. Verificati in produzione il comando di modifica e il riepilogo dell’invio nella sessione del titolare. Nessuna scrittura di contenuti.
+
+La [Gaura OG_111433](https://onlinegarden.it/admin/products/472eb9de-14dc-4163-99f2-068c98397159) conserva le tre coppie nella revisione 7. Rimane da verificare l’avviso botanico sulla terza risposta prima dell’invio. Storefront verificato sull’Hibiscus con quattro FAQ già presenti e in locale sulla Gaura con tre coppie. La verifica pubblica post-invio della Gaura è aperta. [Verbale e ripristino](release/editor-botanico-marco/HOTFIX-FAQ-2026-12-17.md) · **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%**.
+
 ## 17 dicembre 2026 · P0 · Autonomia Editor e sincronizzazione Shopify
 
 **MARCO_SHOPIFY_SYNC_LIVE** indica la disponibilità operativa del comando per l’Editor. Il titolare conferma che Marco può revisionare e sincronizzare. Verifiche sulla [Gaura Lindheimeri Siskiyou · OG_111433](https://onlinegarden.it/admin/products/472eb9de-14dc-4163-99f2-068c98397159) in produzione e sulle regole applicate ai due profili. Riepilogo con 16 campi idonei nella sessione del titolare, stesso esito del calcolo dei permessi per Marco. Alle 12:04 italiane la revisione 5 era intatta e sei valori manuali risultavano ancora in attesa di invio. Nessuna ricevuta di invio di Marco per queste modifiche a quell’ora.

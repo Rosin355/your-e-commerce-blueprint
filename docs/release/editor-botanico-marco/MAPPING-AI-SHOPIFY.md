@@ -1,5 +1,11 @@
 # Matrice AI, Admin, Shopify e pagina prodotto
 
+## 17 dicembre 2026 · P0 · Prima compilazione delle FAQ
+
+`Domande frequenti (Q&A)` → `faq` → `custom.faq_prodotto` (PRODUCT, JSON, `PUBLIC_READ`) → `useProduct.faqItems` → `parseFaqItems` → accordion PDP. Ogni oggetto contiene soltanto `question` e `answer`, entrambe stringhe non vuote. Primo valore interno con `expectedVersion=0`, modifica successiva con versione corrente. La sincronizzazione usa approvazione, confronto, `compareDigest` e rilettura. Il JSON viene confrontato senza dipendere dall’ordine delle proprietà. L’ordine delle coppie resta significativo.
+
+Le FAQ generate rimaste identiche alla proposta richiedono citazioni ed evidenza per il trasferimento. La presenza di fonti non risolve automaticamente gli avvisi. [Esito tecnico e approvazione della Gaura](HOTFIX-FAQ-2026-12-17.md).
+
 ## 16 dicembre 2026 · OG-TODO-01 · Colori della pianta
 
 | Campo manuale Admin | Metafield Shopify PRODUCT | Lettura Storefront | Uso |

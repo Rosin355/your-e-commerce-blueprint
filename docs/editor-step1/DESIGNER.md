@@ -1,3 +1,9 @@
+## 17 dicembre 2026 · P0 · Prima compilazione delle FAQ
+
+Nella scheda catalogo un valore FAQ assente può convivere con «Puoi modificare qui» e **Modifica FAQ**. Il comando apre **Aggiungi FAQ**. Nella vista V4 la revisione privata compare come **Da sincronizzare** finché il confronto rileva una modifica idonea. La dicitura «Nessun valore» nel confronto riguarda il valore Shopify.
+
+Nel riepilogo l’operatore vede la revisione, le coppie, la destinazione e l’eventuale avviso botanico. Per le FAQ della bozza con avviso, anche «Seleziona tutti» lascia la conferma disabilitata fino alla verifica esplicita delle fonti. Deselezionare FAQ permette di lavorare sui restanti campi idonei. Nessun cambio alla PDP. L’accordion appare in presenza di coppie valide. [Prove Admin e PDP a 390 e 1280 px](../release/editor-botanico-marco/HOTFIX-FAQ-2026-12-17.md).
+
 ## 17 dicembre 2026 · P0 · Autonomia Editor e sincronizzazione Shopify
 
 La vista V4 ordinaria espone **Aggiorna Shopify** all’Editor abilitato. In produzione la [Gaura Lindheimeri Siskiyou · OG_111433](https://onlinegarden.it/admin/products/472eb9de-14dc-4163-99f2-068c98397159) ha mostrato 16 campi confrontabili nella sessione del titolare. Stesso perimetro di 16 campi nel calcolo con i grant Editor. Le azioni per prezzi, inventario, varianti e ruoli restano fuori da questo flusso.

@@ -1,5 +1,14 @@
 # Marco · Come preparare una scheda botanica
 
+## 17 dicembre 2026 · P0 · Prima compilazione delle FAQ
+
+1. Se hai la scheda aperta, salva prima eventuali modifiche e ricarica. Nella [Gaura OG_111433](https://onlinegarden.it/admin/products/472eb9de-14dc-4163-99f2-068c98397159) apri **Domande frequenti**. La revisione 7 contiene già tre coppie. Non serve riscriverle o usare l’AI.
+2. Controlla le domande e le risposte confrontandole con le fonti. Per la Gaura verifica in particolare la terza risposta sulla sicurezza per persone e animali. Se hai dubbi lascia le FAQ fuori dall’invio. In caso di correzioni usa **Salva bozza**. Lascia una riga vuota fra le coppie.
+3. Apri **Aggiorna Shopify** e confronta la revisione con il valore attuale. Seleziona **Invia FAQ** soltanto quando il gruppo è corretto. La casella di verifica delle fonti è separata dalla selezione dei campi. Spuntala solo dopo aver risolto i dubbi indicati, poi scegli **Conferma aggiornamento Shopify**.
+4. Attendi la ricevuta verificata per FAQ e apri la [pagina pubblica](https://onlinegarden.it/products/gaura-lindheimeri-siskiyou). Controlla ciascuna risposta. In caso di errore o risultato incerto rileggi il prodotto prima di riprovare.
+
+Se parti da zero nel catalogo interno, apri **Botanica → FAQ → Modifica FAQ → Aggiungi FAQ**. Il messaggio «Dato assente nei campi editoriali» indica che non è stato ancora salvato il primo valore locale. Può esistere una bozza privata. Controllala prima di inserire un valore manuale, che ha precedenza nel riepilogo.
+
 ## 17 dicembre 2026 · P0 · Autonomia Editor e sincronizzazione Shopify
 
 Apri il prodotto dal [catalogo Admin](https://onlinegarden.it/admin/products) nella vista ordinaria V4. Per la [Gaura Lindheimeri Siskiyou · OG_111433](https://onlinegarden.it/admin/products/472eb9de-14dc-4163-99f2-068c98397159) usa il collegamento diretto. Puoi procedere con il tuo profilo Editor senza l’approvazione del titolare.
