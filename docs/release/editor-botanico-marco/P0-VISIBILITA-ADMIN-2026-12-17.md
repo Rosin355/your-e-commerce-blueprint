@@ -99,3 +99,11 @@ Quindi i cinque campi salvati hanno raggiunto Shopify e sono stati riletti. Tutt
 
 - Frontend: revert del commit di questo intervento.
 - Edge: ridistribuire `product-admin-ai` dalla revisione `cea0e91`. Le due azioni aggiunte sono sole letture; senza di esse il resto del servizio è identico.
+
+## 17 dicembre 2026 · Attivazione richiesta dall'utente
+
+Il titolare chiede accesso Admin in sola lettura alle bozze private di Marco e confronto tra dati interni e Shopify. Deploy frontend richiesto tramite Lovable per la revisione `52c5fc38515c5427eed6a0d4eb183318d2903aa2` con ID `81b9d00b-c99e-5df8-bf3b-30d1102bd62c`. La chiamata di deploy ha risposto `pending`; il progetto risulta `ready` e pubblicato nel pannello, ma la propagazione della nuova interfaccia su `onlinegarden.it` non è stata attestata con una lettura indipendente del bundle in questa verifica. Non registrare `FRONTEND_LIVE` prima di tale verifica.
+
+La query diretta Lovable Cloud delle ricevute `admin_catalog_approvals` ha confermato sul prodotto Yucca GID `gid://shopify/Product/16138526949716` la creazione `create_shopify_draft` con cinque campi in stato `VERIFIED`: titolo e descrizione nativi; `short_description`, `periodo_di_fioritura`, `periodo_di_messa_a_dimora` nei metafield. Questo corregge la lettura delle sole righe `product_current_values`, dove `shopify_verified_at` nullo non significa mancata verifica alla creazione. Le restanti sezioni botaniche non figurano nell'operazione di creazione e richiedono trasferimento sul prodotto DRAFT esistente, non una seconda creazione.
+
+Nessuna nuova scrittura sui prodotti Shopify effettuata durante questa verifica. Test autenticato dell'accesso Admin reale ancora in attesa; permessi Editor sulle bozze private invariati. **PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
