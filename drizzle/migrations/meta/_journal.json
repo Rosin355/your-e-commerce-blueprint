@@ -246,6 +246,13 @@
       "when": 1797441617255,
       "tag": "0034_og_todo_01_colori",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797507982636,
+      "tag": "0035_og_p0_faq",
+      "breakpoints": true
     }
   ]
 }
