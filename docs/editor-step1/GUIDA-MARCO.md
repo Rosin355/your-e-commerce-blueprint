@@ -1,8 +1,10 @@
 # Marco · Come preparare una scheda botanica
 
-## 17 dicembre 2026 · Preparare un prodotto nuovo in preview
+## 17 dicembre 2026 · Preparare un prodotto nuovo in produzione
 
-**Per riprendere la Yucca di dicembre**, apri [Bozze private](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/bozze-editoriali?private=1) con il tuo account, cerca *Yucca rostrata* e scegli **Continua modifica**. Al controllo di oggi la revisione 5 era già pronta. Le due Yucca Rostrata di novembre tra i prodotti sono schede diverse. Evita di modificarle o di ricominciare con «Nuovo prodotto».
+Il 17 dicembre 2026 è entrata in produzione la versione `cea0e91`. Per una nuova scheda usa [Nuovo prodotto](https://onlinegarden.it/admin/products/new). Se una pagina già aperta mostra ancora il vecchio percorso, conserva prima gli eventuali dati in lavorazione e apri il collegamento in una nuova scheda.
+
+**Per la Yucca di dicembre**, accedi con il tuo account e [riprendi la scheda privata](https://onlinegarden.it/admin/products/new?bozza=56ca4d0b-85a5-46f0-85c0-9915fdd7f562). In alternativa, apri [Bozze private](https://onlinegarden.it/admin/bozze-editoriali?private=1), cerca *Yucca rostrata* e scegli **Continua modifica**. Al rilascio la revisione 5 era pronta e conteneva 19 testi. Le due Yucca Rostrata di novembre tra i prodotti sono schede diverse. Evita di modificarle o di ricominciare con «Nuovo prodotto». Il primo utilizzo commerciale di Marco rimane da verificare separatamente.
 
 1. **Scheda botanica.** Controlla la revisione e le fonti. Apri **Calendario** e seleziona a mano i mesi verificati. Se la scheda è già pronta, premi direttamente **Continua alla creazione del prodotto**. Per una scheda in lavorazione completa le proposte e gli avvisi, usa **Segna come revisionata**, poi **Continua alla creazione del prodotto** e conferma la preparazione.
 2. **Dati prodotto e calendario.** Apri i testi che vuoi usare e scegli **Prepara questo campo**. Controlla nome, descrizione estesa, formato, prezzo e SKU. Conferma la fonte di ciascun periodo selezionato. Cambiare i mesi annulla la conferma di quel periodo. Fino al salvataggio nel catalogo i mesi sono temporanei nella stessa scheda del browser. Mantienila aperta.
@@ -11,7 +13,7 @@
 
 **Se manca la risposta**, resta nella stessa scheda. Per il catalogo usa **Recupera salvataggio con la stessa richiesta**. Per Shopify usa **Rileggi lo stato prima di proseguire** o **Recupera stato senza ricreare** secondo la ricevuta. Se la revisione cambia, riapri la bozza privata e ricontrolla i valori prima di confermare. Non creare un’altra scheda per aggirare un errore.
 
-[Dettagli della preview](../release/editor-botanico-marco/P0-NUOVO-PRODOTTO-FLUSSO-CALENDARIO-2026-12-17.md) · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+[Verbale di produzione e rollback](../release/editor-botanico-marco/P0-NUOVO-PRODOTTO-FLUSSO-CALENDARIO-2026-12-17.md) · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
 
 ## Verificare le sottocollezioni Rose · 10 dicembre 2026
 

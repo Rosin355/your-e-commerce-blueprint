@@ -1,6 +1,32 @@
 # P0 — Flusso nuovo prodotto Marco: bozza, calendario e Shopify (17 dicembre 2026)
 
-## Esito del 17 dicembre 2026 · Candidato in preview
+## Produzione · 17 dicembre 2026
+
+**P0_NEW_PRODUCT_WORKFLOW_LIVE · P0_NEW_PRODUCT_CALENDAR_LIVE · P0_PRIVATE_DRAFT_NAVIGATION_LIVE**
+
+| Riferimento | Riscontro |
+| --- | --- |
+| SHA approvato e pubblicato | [`cea0e91a9a8c8273ed1b1506a180719e2ff9694a`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/cea0e91a9a8c8273ed1b1506a180719e2ff9694a) |
+| Deployment Lovable | `cd0e47ef-3454-58ce-8096-c8fb08a06bf6` |
+| Prima risposta aggiornata osservata | 17 dicembre 2026, 14:03:34 CET · 13:03:34 UTC |
+| Bundle principale | `index-Dh7KveFv.js` |
+| Ripristino frontend | `2461c2079982941aa49a8c9d89d2452e8a0cb3ca` · deployment precedente `59a23baa-3164-54a4-bb8c-2b99869ea303` · `index-DCSfXjzL.js` |
+
+### Prove del rilascio
+
+- Prima del Publish, HEAD GitHub del ramo collegato e revisione Lovable identiche allo SHA autorizzato. Il confronto con il genitore ha confermato solo nove file in `src/adminv2`. Un solo Publish frontend tramite Lovable. Nessun intervento su Edge, SQL, permessi, Gemini o Shopify.
+- La cronologia mostra «P0 · Nuovo prodotto, calendario e bozze private Admin V4» come pubblicato. Il pannello segnala «Il tuo sito web è aggiornato». Durante la propagazione il dominio ha temporaneamente servito la versione precedente. Tra le 14:03:43 e le 14:03:47 CET, homepage, catalogo Admin, nuovo prodotto e archivio privato hanno risposto HTTP 200 con lo stesso identificativo della richiesta di Publish. Anche il dominio nativo, seguendo il reindirizzamento, ha restituito la nuova versione.
+- Controlli mirati nel browser con la sessione del titolare. In [Nuovo prodotto](https://onlinegarden.it/admin/products/new) sono visibili Scheda botanica, Dati prodotto e calendario, Salvataggio catalogo interno e Creazione DRAFT Shopify. Calendario aperto con 12 mesi per ciascuno dei quattro periodi. Nessun mese modificato o dato salvato.
+- Dal catalogo la ricerca «Yucca rostrata» passa a [Bozze private](https://onlinegarden.it/admin/bozze-editoriali?private=1) conservando il testo. Nessun risultato personale per il titolare. Il [collegamento alla bozza di Marco](https://onlinegarden.it/admin/products/new?bozza=56ca4d0b-85a5-46f0-85c0-9915fdd7f562) apre il percorso e nega correttamente l’accesso all’account del titolare. Nessuna regressione evidente nelle viste controllate.
+- Rilettura del database prima e dopo il Publish e dopo il controllo del collegamento. Proprietario Editor invariato, stato `ready`, revisione 5 presente nello storico, 19 testi compilati, impronta dell’intero documento identica, nessuna operazione di catalogo associata. L’apertura positiva dal profilo di Marco e il primo utilizzo commerciale restano da verificare separatamente. La suite del candidato non è stata rieseguita.
+
+### Ripristino in produzione
+
+Se autorizzato, ripristinare il frontend precedente tramite la revisione di riferimento. Se nel frattempo sono entrate altre modifiche, annullare selettivamente il solo delta P0, controllare il confronto e pubblicare il frontend risultante. Verificare l’identificativo della nuova distribuzione, l’accesso Admin e l’integrità delle bozze. Nessun ripristino di dati, grant o funzioni Edge.
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+## Storico del 17 dicembre 2026 · Candidato in preview
 
 **P0_NEW_PRODUCT_WORKFLOW_READY · P0_NEW_PRODUCT_CALENDAR_READY · P0_PRIVATE_DRAFT_NAVIGATION_READY**
 
@@ -43,7 +69,7 @@ Definizioni lette nel registro attivo. `FieldEditor` e `toggleMonth` usano l’e
 - Typecheck e build Vite superati. Fixture `scripts/browser/marco-nuovo-prodotto.spec.ts` con API locali simulate, 13 casi per motore, 26/26 superati su Chromium e WebKit. Il percorso a 390 e 1280 px controlla anche l’assenza di overflow. Coperti ripresa, fonti, revisione, conferma e persistenza mesi, ricerca oltre i primi 30 record, diniego ad altro account, prodotto associato, avvisi irrisolti, SKU occupato o discordante, revisione cambiata, salvataggio interrotto, doppio clic, annullamento, invio disabilitato e riconciliazione.
 - Safari macOS nativo con fixture locale separata. Verificati apertura, revisione 5, Calendario e CTA. Il controllo remoto era disattivato e la finestra ha perso il focus durante l’interazione. Il percorso completo è verificato su WebKit. Nessuna prova fisica su iPhone.
 - Confronto aggiuntivo della suite storica `marco-botanico.spec.ts` su Chromium. Tre passati e sei falliti sia sulla baseline sia sul candidato. Le attese riguardano il controllo SEO, la casella Irrigazione e il link Nuova scheda botanica nei test dei consumi. Nessun aggiornamento opportunistico dei test preesistenti.
-- Il collaudo con l’account personale di Marco, una creazione Shopify effettiva e il Publish restano separati. La preview può usare servizi reali. Evitare conferme commerciali durante la sola verifica dell’interfaccia.
+- Alla preparazione del candidato, il collaudo personale, la creazione Shopify e il Publish erano separati. Il successivo rilascio frontend è documentato sopra. La preview può usare servizi reali. Evitare conferme commerciali durante la sola verifica dell’interfaccia.
 
 ### Ripristino
 

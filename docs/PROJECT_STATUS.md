@@ -1,12 +1,22 @@
-## 17 dicembre 2026 · Nuovo prodotto Marco in preview
+## 17 dicembre 2026 · Nuovo prodotto Marco in produzione
+
+**P0_NEW_PRODUCT_WORKFLOW_LIVE · P0_NEW_PRODUCT_CALENDAR_LIVE · P0_PRIVATE_DRAFT_NAVIGATION_LIVE**
+
+Il frontend approvato `cea0e91a9a8c8273ed1b1506a180719e2ff9694a` è attivo su [Online Garden](https://onlinegarden.it/admin/products). Lovable ha confermato la pubblicazione. Il deployment `cd0e47ef-3454-58ce-8096-c8fb08a06bf6` è stato rilevato sul dominio alle 14:03:34 CET. Ripristino di riferimento `2461c2079982941aa49a8c9d89d2452e8a0cb3ca`.
+
+Verificati in produzione i quattro passaggi, il calendario con 48 selettori e la ricerca nelle bozze personali. La Yucca di Marco è rimasta privata, pronta alla revisione 5 con 19 testi e documento invariato. Nessun prodotto creato. [Verbale di rilascio, verifiche e rollback](release/editor-botanico-marco/P0-NUOVO-PRODOTTO-FLUSSO-CALENDARIO-2026-12-17.md).
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Primo utilizzo commerciale di Marco e accettazione formale ancora distinti dal rilascio tecnico.
+
+## 17 dicembre 2026 · Storico del candidato in preview
 
 **P0_NEW_PRODUCT_WORKFLOW_READY · P0_NEW_PRODUCT_CALENDAR_READY · P0_PRIVATE_DRAFT_NAVIGATION_READY**
 
-Il candidato `97b50fda298c8cab5a05d6ff1ce2a3583d141e46` è su `codex/p0-nuovo-prodotto-marco-20261217`. Lovable indica `cea0e91a9a8c8273ed1b1506a180719e2ff9694a` come revisione pronta. Soltanto nove file frontend Admin sono entrati in preview. Il sito pubblico resta alla baseline `2461c2079982941aa49a8c9d89d2452e8a0cb3ca`. Nessun Publish, deploy Edge, intervento sul database, cambio permessi, generazione AI o invio Shopify.
+Il candidato `97b50fda298c8cab5a05d6ff1ce2a3583d141e46` è su `codex/p0-nuovo-prodotto-marco-20261217`. Lovable indica `cea0e91a9a8c8273ed1b1506a180719e2ff9694a` come revisione pronta. Soltanto nove file frontend Admin sono entrati in preview. Al momento della preparazione il sito pubblico era alla baseline `2461c2079982941aa49a8c9d89d2452e8a0cb3ca`. Nessun Publish, deploy Edge, intervento sul database, cambio permessi, generazione AI o invio Shopify.
 
 La bozza privata di Yucca rostrata è rimasta alla revisione 5, pronta e senza prodotto associato. Nel catalogo ci sono due omonimi di novembre. Il [verbale P0](release/editor-botanico-marco/P0-NUOVO-PRODOTTO-FLUSSO-CALENDARIO-2026-12-17.md) distingue la verifica reale in lettura dalle 26 prove su fixture, riporta i limiti di Safari e i sei test storici già in errore sulla baseline.
 
-**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Collaudo personale di Marco e rilascio pubblico restano distinti.
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il Publish è documentato nella sezione di produzione sopra.
 
 ## 12 dicembre 2026 · Attivazione frontend delle pagine legali
 
