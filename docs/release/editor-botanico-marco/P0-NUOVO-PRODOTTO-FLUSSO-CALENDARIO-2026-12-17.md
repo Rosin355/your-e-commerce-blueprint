@@ -1,6 +1,59 @@
 # P0 — Flusso nuovo prodotto Marco: bozza, calendario e Shopify (17 dicembre 2026)
 
-**Stato: OPEN · analisi basata su screenshot reale e codice frontend. Nessun fix o deploy eseguito.** Baseline produzione: `2461c2079982941aa49a8c9d89d2452e8a0cb3ca`. Conservare PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+## Esito del 17 dicembre 2026 · Candidato in preview
+
+**P0_NEW_PRODUCT_WORKFLOW_READY · P0_NEW_PRODUCT_CALENDAR_READY · P0_PRIVATE_DRAFT_NAVIGATION_READY**
+
+| Riferimento | Riscontro |
+| --- | --- |
+| Produzione di riferimento | `2461c2079982941aa49a8c9d89d2452e8a0cb3ca` |
+| Branch di lavoro | `codex/p0-nuovo-prodotto-marco-20261217` |
+| Codice e fixture | `97b50fda298c8cab5a05d6ff1ce2a3583d141e46` |
+| Preview Lovable · 13:37 CET | `cea0e91a9a8c8273ed1b1506a180719e2ff9694a` su `codex/navbar-categorie-footer`, stato `ready` |
+| Accessi preview | [Nuovo prodotto](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products/new) · [Bozze private](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/bozze-editoriali?private=1) |
+
+Import selettivo dei soli nove file in `src/adminv2`. Confronto di `src` identico al candidato. Controllati direttamente nella revisione Lovable il pulsante di prosecuzione, la lettura del calendario, il filtro privato e il pulsante DRAFT. Prima e dopo, onlinegarden.it serve lo stesso identificativo di distribuzione `59a23baa-3164-54a4-bb8c-2b99869ea303` e `index-DCSfXjzL.js`. Nessun Publish, deploy Edge, migrazione, scrittura sul catalogo reale, intervento su grant o chiamata Gemini. Invariati storefront, checkout, colori, FAQ, varianti esistenti e backend C.2.
+
+### Riscontri reali in sola lettura
+
+- Yucca rostrata del caso sotto riportato, proprietario Editor nominativo, scheda privata `ready` alla revisione 5, 19 testi compilati e zero avvisi di fonte irrisolti. Prima e dopo l’import coincidono impronta dell’intero documento, revisione, stato e presenza della versione nello storico. Nessuna operazione di catalogo con lo stesso autore e la stessa chiave. I due omonimi di novembre, uno `LOCAL_DRAFT` e uno `VERIFIED_DRAFT`, sono distinti dalla scheda di dicembre. Lo SKU identifica il prodotto commerciale, il nome da solo può essere ambiguo.
+- Marco resta Editor. Entrambi i profili nominativi attivi hanno `drafts`, `edit`, `sync` e i quattro campi del registro. Lo storico dell’Editor contiene anche una creazione verificata. Nella sessione disponibile del titolare è visibile «Nuovo prodotto». Nessun blocco nominativo riscontrato. Nessuna impersonificazione o scrittura per provare le capability.
+- La disponibilità runtime dipende da `canAuthorDraft`, `canSaveDraft`, `canSendDraft`, `canRecover` e dalla proprietà dell’operazione. La risposta corrente della sessione personale di Marco e il flag di invio Shopify non sono stati verificati direttamente. I grant da soli non certificano la disponibilità commerciale.
+
+### Percorso e protezioni
+
+1. `marco_list` mantiene lato server il filtro proprietario per le bozze senza prodotto. `marco_open` verifica il proprietario anche da URL diretto. Ricerca e filtro privato leggono le pagine autorizzate da 30 record, eliminando duplicati. L’archivio può richiedere più richieste in presenza di molte schede.
+2. La CTA controlla proposte, modifiche e avvisi. Da `reviewed` attende la conferma e la risposta `ready`. Da `ready` usa la revisione esistente. `MarcoCatalogTransfer` rilegge l’associazione e rende esplicita la scelta dei testi. Prima di salvare si ricontrollano revisione e collegamento. Una modifica concorrente rilevata blocca l’invio. La rilettura e il salvataggio restano due operazioni distinte.
+3. `preview_new_product` verifica SKU e dati commerciali. Il salvataggio richiede conferma, approvazione server e chiave della bozza privata. La RPC esistente riconcilia la richiesta per autore e chiave. `save_new_product` apre il prodotto restituito con il riferimento dell’operazione. Una scheda già associata rimanda al prodotto esistente.
+4. `get_product_operations` espone riepilogo, proprietà e stato. Nel percorso guidato servono SKU coincidente, autorizzazioni, revisione botanica completata quando richiesta e stato locale. La conferma esplicita avvia `create_shopify_draft`. Il blocco del doppio clic si aggiunge al controllo atomico esistente `admin_claim_draft`. Per `IN_FLIGHT` o `NEEDS_RECONCILIATION` usare `recover_shopify_draft`. Nessuna seconda creazione automatica e nessuna pubblicazione.
+
+### Matrice Admin → Shopify del calendario
+
+| Etichetta | Registro e chiave in draft.botanical | Metafield prodotto |
+| --- | --- | --- |
+| Fioritura | periodo_di_fioritura | custom.periodo_di_fioritura |
+| Messa a dimora | periodo_di_messa_a_dimora | custom.periodo_di_messa_a_dimora |
+| Raccolta | periodo_di_raccolta | custom.periodo_di_raccolta |
+| Potatura | periodo_ottimale_di_potatura | custom.periodo_ottimale_di_potatura |
+
+Definizioni lette nel registro attivo. `FieldEditor` e `toggleMonth` usano l’elenco esistente. Nessuna proposta automatica dei periodi. Prima del salvataggio interno solo i mesi vengono conservati in `sessionStorage` per account e bozza nella scheda corrente, senza testi o conferme. Con memoria browser indisponibile rimangono in React durante il passaggio. Non sono salvati nella revisione botanica remota. La conferma di ogni chiave viene annullata alla modifica. Il backend esistente normalizza i mesi e usa il proprio formato testuale per Shopify. Nessuna nuova definizione.
+
+### Collaudo e limiti
+
+- Typecheck e build Vite superati. Fixture `scripts/browser/marco-nuovo-prodotto.spec.ts` con API locali simulate, 13 casi per motore, 26/26 superati su Chromium e WebKit. Il percorso a 390 e 1280 px controlla anche l’assenza di overflow. Coperti ripresa, fonti, revisione, conferma e persistenza mesi, ricerca oltre i primi 30 record, diniego ad altro account, prodotto associato, avvisi irrisolti, SKU occupato o discordante, revisione cambiata, salvataggio interrotto, doppio clic, annullamento, invio disabilitato e riconciliazione.
+- Safari macOS nativo con fixture locale separata. Verificati apertura, revisione 5, Calendario e CTA. Il controllo remoto era disattivato e la finestra ha perso il focus durante l’interazione. Il percorso completo è verificato su WebKit. Nessuna prova fisica su iPhone.
+- Confronto aggiuntivo della suite storica `marco-botanico.spec.ts` su Chromium. Tre passati e sei falliti sia sulla baseline sia sul candidato. Le attese riguardano il controllo SEO, la casella Irrigazione e il link Nuova scheda botanica nei test dei consumi. Nessun aggiornamento opportunistico dei test preesistenti.
+- Il collaudo con l’account personale di Marco, una creazione Shopify effettiva e il Publish restano separati. La preview può usare servizi reali. Evitare conferme commerciali durante la sola verifica dell’interfaccia.
+
+### Ripristino
+
+Annullare il solo commit `cea0e91a9a8c8273ed1b1506a180719e2ff9694a` con un commit inverso sul ramo di preview e controllare il confronto dei nove file Admin con la baseline, preservando eventuali modifiche successive. Nessun ripristino dati o backend. Chiudere la scheda elimina le selezioni temporanee non salvate. Conservare separatamente i mesi verificati prima di cambiare versione.
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.**
+
+## Segnalazione iniziale e analisi storica
+
+**Stato iniziale OPEN · analisi basata su screenshot reale e codice frontend. Nessun fix o deploy eseguito.** Baseline produzione: `2461c2079982941aa49a8c9d89d2452e8a0cb3ca`. Conservare PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
 
 ## Caso reale riproducibile
 
@@ -23,7 +76,7 @@ L'Editor Marco sta creando una scheda *Yucca rostrata* nella pagina `/admin/prod
 6. **Accessi e qualità:** verificare con Editor Marco e Admin; stati loading/error/partial, mobilità Safari/iOS, responsive. Controlli mirati con fixture, nessuna riscrittura dell'Admin V4.
 7. **Documentazione:** aggiornare `docs/PROJECT_STATUS.md`, `docs/editor-step1/GUIDA-MARCO.md`, `docs/editor-step1/DESIGNER.md`, questo verbale e matrice Admin→Shopify. Distinguere controlli sintetici da prove effettive.
  
-## Procedura attuale provvisoria per Marco
+## Procedura provvisoria precedente al candidato
 
 Salvare la revisione 5; completare 'Segna come revisionata' e successivo stato di preparazione, quando disponibile; usare la CTA `Continua alla compilazione della nuova bozza`, oppure la pagina `/admin/products/new?gestione=1&bozza=<id>&revisione=5` dopo avere salvato e verificato lo stato corrente; compilare dati prodotto e il gruppo Calendario, confermare i dati con fonte, eseguire anteprima e 'Salva bozza nell’Admin'; solo dopo esplicita conferma creare `DRAFT Shopify`. Non cliccare ripetutamente in caso di risultato incerto; verificare stato con 'Recupera stato senza ricreare'. Creare DRAFT non pubblica il prodotto nel sito.
 

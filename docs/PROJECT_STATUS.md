@@ -1,3 +1,13 @@
+## 17 dicembre 2026 · Nuovo prodotto Marco in preview
+
+**P0_NEW_PRODUCT_WORKFLOW_READY · P0_NEW_PRODUCT_CALENDAR_READY · P0_PRIVATE_DRAFT_NAVIGATION_READY**
+
+Il candidato `97b50fda298c8cab5a05d6ff1ce2a3583d141e46` è su `codex/p0-nuovo-prodotto-marco-20261217`. Lovable indica `cea0e91a9a8c8273ed1b1506a180719e2ff9694a` come revisione pronta. Soltanto nove file frontend Admin sono entrati in preview. Il sito pubblico resta alla baseline `2461c2079982941aa49a8c9d89d2452e8a0cb3ca`. Nessun Publish, deploy Edge, intervento sul database, cambio permessi, generazione AI o invio Shopify.
+
+La bozza privata di Yucca rostrata è rimasta alla revisione 5, pronta e senza prodotto associato. Nel catalogo ci sono due omonimi di novembre. Il [verbale P0](release/editor-botanico-marco/P0-NUOVO-PRODOTTO-FLUSSO-CALENDARIO-2026-12-17.md) distingue la verifica reale in lettura dalle 26 prove su fixture, riporta i limiti di Safari e i sei test storici già in errore sulla baseline.
+
+**PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Collaudo personale di Marco e rilascio pubblico restano distinti.
+
 ## 12 dicembre 2026 · Attivazione frontend delle pagine legali
 
 **LEGAL_FRONTEND_READY · COOKIE_COMPLIANCE_PENDING · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.** Il titolare conferma M.G. PLANT DI GERON MARCO e i testi commerciali del candidato 41742f8. Cinque rotte dirette e link footer verificati nella build, inclusa la Privacy Shopify locale. [Verifiche, limiti e rollback](legal/REVISIONE-2026-12-12.md).

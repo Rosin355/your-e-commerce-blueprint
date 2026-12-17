@@ -1,5 +1,18 @@
 # Marco · Come preparare una scheda botanica
 
+## 17 dicembre 2026 · Preparare un prodotto nuovo in preview
+
+**Per riprendere la Yucca di dicembre**, apri [Bozze private](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/bozze-editoriali?private=1) con il tuo account, cerca *Yucca rostrata* e scegli **Continua modifica**. Al controllo di oggi la revisione 5 era già pronta. Le due Yucca Rostrata di novembre tra i prodotti sono schede diverse. Evita di modificarle o di ricominciare con «Nuovo prodotto».
+
+1. **Scheda botanica.** Controlla la revisione e le fonti. Apri **Calendario** e seleziona a mano i mesi verificati. Se la scheda è già pronta, premi direttamente **Continua alla creazione del prodotto**. Per una scheda in lavorazione completa le proposte e gli avvisi, usa **Segna come revisionata**, poi **Continua alla creazione del prodotto** e conferma la preparazione.
+2. **Dati prodotto e calendario.** Apri i testi che vuoi usare e scegli **Prepara questo campo**. Controlla nome, descrizione estesa, formato, prezzo e SKU. Conferma la fonte di ciascun periodo selezionato. Cambiare i mesi annulla la conferma di quel periodo. Fino al salvataggio nel catalogo i mesi sono temporanei nella stessa scheda del browser. Mantienila aperta.
+3. **Catalogo interno.** Premi **Vai all’anteprima** e **Verifica anteprima**. Controlla gli avvisi e i codici, conferma i dati, quindi premi **Salva bozza nell’Admin**. Si apre il prodotto interno fuori vendita. Se esiste già un collegamento, aprilo per controllare lo storico.
+4. **DRAFT Shopify.** Solo durante l’operazione commerciale autorizzata, controlla il riepilogo e lo SKU, premi **Crea DRAFT Shopify** e conferma. La bozza resta fuori vendita. La pubblicazione è separata.
+
+**Se manca la risposta**, resta nella stessa scheda. Per il catalogo usa **Recupera salvataggio con la stessa richiesta**. Per Shopify usa **Rileggi lo stato prima di proseguire** o **Recupera stato senza ricreare** secondo la ricevuta. Se la revisione cambia, riapri la bozza privata e ricontrolla i valori prima di confermare. Non creare un’altra scheda per aggirare un errore.
+
+[Dettagli della preview](../release/editor-botanico-marco/P0-NUOVO-PRODOTTO-FLUSSO-CALENDARIO-2026-12-17.md) · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
+
 ## Verificare le sottocollezioni Rose · 10 dicembre 2026
 
 1. Apri **Shopify Admin → Prodotti → Collezioni** e cerca la sottocollezione. Nella [matrice](../release/navbar-footer/MATRICE.md) trovi i quattro handle e i conteggi Admin e Storefront rilevati.

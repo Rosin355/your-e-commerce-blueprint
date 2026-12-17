@@ -1,4 +1,10 @@
+## 17 dicembre 2026 · P0 nuovo prodotto in preview
 
+La sequenza distingue la scheda privata, i dati commerciali con calendario, il salvataggio interno e il DRAFT Shopify. Il passaggio corrente usa `aria-current="step"`. La guida in alto rimanda alla revisione e il pulsante **Continua alla creazione del prodotto** compare nella sezione Revisione. La scheda già pronta prosegue senza riscrittura.
+
+La ricerca prodotti offre un collegamento separato alle bozze personali con il testo cercato. Le schede private riportano stato e numero di revisione. Il calendario è richiudibile in entrambe le fasi. I mesi si scelgono manualmente e la conferma della fonte avviene nella seconda fase. La ricevuta del catalogo apre il prodotto interno. Il comando Shopify mostra lo SKU e richiede conferma esplicita. In caso di esito incerto viene proposta la verifica della stessa operazione.
+
+[Preview cea0e91](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products/new) · [Verbale e matrice](../release/editor-botanico-marco/P0-NUOVO-PRODOTTO-FLUSSO-CALENDARIO-2026-12-17.md) · PENDING_CLIENT_ACCEPTANCE · SAL 57,75%.
 
 ## Mega-menu pubblico · 11 dicembre 2026
 
