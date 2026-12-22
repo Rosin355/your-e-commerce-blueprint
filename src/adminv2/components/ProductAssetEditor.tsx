@@ -112,7 +112,7 @@ function AssetForm({ productId, kind, actor, title }: AssetProps & { actor: stri
             {!pending && !!data?.images?.length && (
               <span className="og-guard">
                 <ShieldCheck size={21} />
-                Le aggiunte mantengono la copertina
+                Le aggiunte conservano la copertina
               </span>
             )}
             <ChevronDown size={24} />

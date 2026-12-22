@@ -76,6 +76,25 @@ async function copySource(media: Media) {
   if (fileError(file)) throw Error(cannotCopy);
   return file;
 }
+function LibraryTile({ media, choose }: { media: Media; choose: () => void }) {
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  return (
+    <button type="button" disabled={status !== "ready"} onClick={choose}>
+      {status === "failed" ? (
+        <span className="og-missing">Foto non disponibile</span>
+      ) : (
+        <img
+          src={media.url}
+          alt=""
+          loading="lazy"
+          onLoad={() => setStatus("ready")}
+          onError={() => setStatus("failed")}
+        />
+      )}
+      {media.alt || "Foto senza descrizione"}
+    </button>
+  );
+}
 function Preview({ file }: { file: File }) {
   const [url, set] = useState("");
   useEffect(() => {
@@ -109,16 +128,19 @@ export default function GalleryEditor({ actor, images, version, writable, compar
     alt,
     images.filter((i) => i.id !== edit?.old?.id),
   );
-  const error = stale
-    ? "Il prodotto è cambiato. Annulla e scegli di nuovo la foto."
-    : invalid ||
-      (alt.length > 250
-        ? "Accorcia il testo alternativo, compreso il titolo, a 250 caratteri."
-        : conflict
-          ? "Questo dettaglio è già presente. Usa Sostituisci."
-          : selected && !copy && images.some((i) => i.url === selected.url)
-            ? "Questa immagine è già nella galleria. Scegli una foto diversa."
-            : null);
+  const error =
+    !edit?.slot && Object.values(detailSubjects).some((s) => alt.startsWith(s + " — "))
+      ? "Per aggiungere un dettaglio scegli la riga Foglia o Fiore."
+      : stale
+        ? "Il prodotto è cambiato. Annulla e scegli di nuovo la foto."
+        : invalid ||
+          (alt.length > 250
+            ? "Accorcia il testo alternativo, compreso il titolo, a 250 caratteri."
+            : conflict
+              ? "Questo dettaglio è già presente. Usa Sostituisci."
+              : selected && !copy && images.some((i) => i.url === selected.url)
+                ? "Questa immagine è già nella galleria. Scegli una foto diversa."
+                : null);
   const prepare = useMutation({
     retry: false,
     mutationFn: async () => {
@@ -327,7 +349,7 @@ export default function GalleryEditor({ actor, images, version, writable, compar
               <div className="og-existing">
                 <img className="og-thumb" alt={edit.old.alt} src={edit.old.url} />
                 {edit.old.id === images[0]?.id
-                  ? "Stai modificando la copertina. La prima foto rimasta diventerà la copertina."
+                  ? "Stai modificando la copertina. Controlla la nuova prima foto dopo la sincronizzazione."
                   : "Foto attuale · " + (edit.old.alt || "Senza descrizione")}
               </div>
             )}
@@ -343,14 +365,11 @@ export default function GalleryEditor({ actor, images, version, writable, compar
                     {library.data.media
                       .filter((m) => m.url)
                       .map((m) => (
-                        <button
-                          type="button"
-                          key={m.id}
-                          onClick={() => show({ ...edit, mode: "reuse", media: m })}
-                        >
-                          <img src={m.url} alt="" loading="lazy" />
-                          {m.alt || "Foto senza descrizione"}
-                        </button>
+                        <LibraryTile
+                          key={m.id + m.url}
+                          media={m}
+                          choose={() => show({ ...edit, mode: "reuse", media: m })}
+                        />
                       ))}
                   </div>
                 ) : (

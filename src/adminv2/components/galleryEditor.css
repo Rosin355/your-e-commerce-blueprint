@@ -267,6 +267,19 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
+.og-grid button:disabled {
+  opacity: 1;
+  color: #586256;
+}
+.og-missing {
+  display: grid;
+  place-items: center;
+  min-height: 118px;
+  background: #f4efe9;
+  color: #754a25;
+  border-radius: 8px;
+  width: 100%;
+}
 .og-grid button img {
   width: 100%;
   height: 118px;
@@ -292,6 +305,8 @@
     text-underline-offset: 4px;
     padding: 8px;
   }
+}
+@container (max-width: 760px) {
   .og-photo-panel .og-guard {
     display: none;
   }
