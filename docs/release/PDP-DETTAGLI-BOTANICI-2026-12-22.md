@@ -2,7 +2,7 @@
 
 Rilascio del 22 dicembre 2026. Segue la [V3 integrata](PDP-PINK-BELLS-V3-INTEGRATA-2026-12-22.md). Pubblicato su onlinegarden.it e verificato sul dominio.
 
-## Guida per Marco
+## Guida per Marco e per il titolare
 
 - **Prodotto esistente.** Apri la scheda dal catalogo ordinario. La difficoltà è in primo piano accanto ai colori. Scegli «Modifica Difficoltà di coltivazione», poi Facile, Media o Difficile. Salva e controlla la voce nel riepilogo di aggiornamento Shopify. Nella versione precedente la voce è sotto «Cura e manutenzione» e «Valori del catalogo e modifica diretta».
 - **Prodotto nuovo.** Continua dalla scheda botanica ai dati prodotto. Nell’editor avanzato la difficoltà si trova sotto il nome. Conferma la fonte come per gli altri dati e procedi con il salvataggio e l’invio previsti. Nella versione precedente apri «Botanica».
@@ -47,3 +47,12 @@ Controlli locali superati su 18 casi della scheda e 6 della diagnostica, control
 - [Magic Daydream](https://onlinegarden.it/products/abelia-grandiflora-magic-daydream#descrizione-estesa) conferma il modello condiviso su desktop, con i propri dati e colori e senza promemoria. Nessuna riscrittura del catalogo.
 - Admin in produzione, sessione del titolare. Verificati sulla scheda esistente di Pink Bells i due promemoria «Da confermare» e i comandi di modifica. Non è stato eseguito alcun invio come Marco. Per la prova reale della galleria usare l’account abilitato alla gestione delle immagini del prodotto collegato a Shopify.
 - Nessun invio di prodotti, modifica delle autorizzazioni, migrazione, generazione AI o distribuzione di funzioni. L’accettazione editoriale resta separata dalla verifica grafica.
+
+## Accesso alla galleria dei prodotti esistenti
+
+Il titolare e Marco possono gestire la galleria di prodotti attivi con identità Shopify verificata. L’abilitazione di catalogo `product_gallery` è unica per la galleria, compresa la sostituzione o rimozione delle immagini consentite. Per aggiungere una fotografia mantenendo tutte le precedenti, lasciare **Foto attuale → Aggiungi una foto**. Dopo la scelta del file e della destinazione, inserire il testo alternativo. È normale che il pulsante di caricamento sia disabilitato finché mancano file o descrizione.
+
+- Titolare. Aggiunta esclusivamente la chiave di galleria alla configurazione del catalogo esistente. Su Pink Bells in produzione sono stati aperti i controlli e selezionati entrambi i dettagli, verificando il testo alternativo proposto per ciascuno.
+- Marco. La chiave di galleria era già presente. Confermati operatore attivo, ruolo editor, modifica, immagini e sincronizzazione. Nessun cambiamento al suo profilo. Nessun accesso alla sua sessione.
+- Nessun caricamento, rimozione, salvataggio o invio commerciale eseguito. Il collaudo con foto reale resta da fare. Nessuna modifica dell’applicazione o dello schema e nessuna nuova pubblicazione.
+- Per revocare la modifica, rimuovere soltanto `product_gallery` dall’elenco dei campi del titolare, preservando tutti gli altri campi e le autorizzazioni successive. Non modificare la configurazione di Marco.
