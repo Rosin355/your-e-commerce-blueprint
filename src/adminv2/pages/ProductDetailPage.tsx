@@ -189,7 +189,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
       management={'/admin/products/'+product.productId+'?gestione=1'}/>;
   }
   const galleryEditor = canManageAssets && context?.canManageGallery
-    ? <ProductAssetEditor key={product.productId+'-gallery'} productId={product.productId} kind="gallery"/>
+    ? <ProductAssetEditor key={product.productId+'-gallery'} productId={product.productId} title={title} kind="gallery"/>
     : null;
   const operations = <>
       {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId+':'+user?.id} productId={product.productId} sku={product.sku} live={shopifyLive} creation={params.get('creazione')} />}

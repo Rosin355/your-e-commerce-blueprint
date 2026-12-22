@@ -23,20 +23,9 @@ async function mediaRequestKey(base64: string, mimeType: string, altKey = '') {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }
 
-export default function CatalogImages({ images, onChange, ordinary, enabled, sku, requestKey, onUploadingChange, separateAlt = false, errors = {} }: {
-  separateAlt?: boolean; errors?: Record<string,string>; images: Image[]; onChange: (images: Image[]) => void; ordinary: boolean; enabled: boolean; sku: string; requestKey?: string | null; onUploadingChange: (busy: boolean) => void;
-}) {
-  const [file, setFile] = useState<File>();
-  const [description, setDescription] = useState('');
-  const [subject, setSubject] = useState<DetailSubject | ''>('');
-  const alt = detailCaption(subject, description);
-  const assigned = Boolean(subject && !separateAlt && images.some(image => image.alt?.startsWith(detailSubjects[subject] + ' — ')));
-  const { user } = useAuth();
-  const library = useQuery({ queryKey: ['admin', 'own-media', user?.id], enabled: ordinary && enabled, retry: false,
-    queryFn: () => callAdminApi<{ media: Media[] }>({ action: 'list_catalog_media' }) });
-  const add = (image: Image) => { if (!images.some(i => i.url === image.url)) onChange([...images, image]); };
-  const upload = useMutation({ onMutate: () => onUploadingChange(true), onSettled: () => onUploadingChange(false), mutationFn: () => notifyOperation({action:"upload_catalog_image",requestKey}, async () => {
-    if (assigned) throw new Error('Hai già scelto una foto per questo dettaglio.');
+// Both product flows use the same upload, idempotency key and status checks.
+export async function uploadCatalogImage(file: File, alt: string, sku: string, requestKey?: string | null, separateAlt = false) {
+  return notifyOperation({action:"upload_catalog_image",requestKey}, async () => {
     if (!file || !['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024 || !alt.trim() || alt.length > 250) {
       throw new Error('Scegli un’immagine JPEG o PNG fino a 5 MB e inserisci il testo alternativo.');
     }
@@ -51,9 +40,29 @@ export default function CatalogImages({ images, onChange, ordinary, enabled, sku
       result = await callAdminApi<{ media: Media }>({ action: 'get_catalog_media', ...scope, mediaId: result.media.id });
     }
     if (result.media.state !== 'READY' || !result.media.url) throw new Error('Immagine in verifica: riprova con lo stesso file, senza creare un nuovo caricamento.');
-    if (subject && result.media.alt !== alt) throw new Error('Foto già presente con un altro testo. Usa un file distinto per il dettaglio.');
-    return { url: result.media.url, alt: result.media.alt };
-  }), onSuccess: image => { add(image); if (ordinary && enabled) void library.refetch(); } });
+    return { id: result.media.id, url: result.media.url, alt: result.media.alt };
+  });
+}
+
+export default function CatalogImages({ images, onChange, ordinary, enabled, sku, requestKey, onUploadingChange, separateAlt = false, errors = {} }: {
+  separateAlt?: boolean; errors?: Record<string,string>; images: Image[]; onChange: (images: Image[]) => void; ordinary: boolean; enabled: boolean; sku: string; requestKey?: string | null; onUploadingChange: (busy: boolean) => void;
+}) {
+  const [file, setFile] = useState<File>();
+  const [description, setDescription] = useState('');
+  const [subject, setSubject] = useState<DetailSubject | ''>('');
+  const alt = detailCaption(subject, description);
+  const assigned = Boolean(subject && !separateAlt && images.some(image => image.alt?.startsWith(detailSubjects[subject] + ' — ')));
+  const { user } = useAuth();
+  const library = useQuery({ queryKey: ['admin', 'own-media', user?.id], enabled: ordinary && enabled, retry: false,
+    queryFn: () => callAdminApi<{ media: Media[] }>({ action: 'list_catalog_media' }) });
+  const add = (image: Image) => { if (!images.some(i => i.url === image.url)) onChange([...images, image]); };
+  const upload = useMutation({ onMutate: () => onUploadingChange(true), onSettled: () => onUploadingChange(false), mutationFn: async () => {
+    if (assigned) throw new Error('Hai già scelto una foto per questo dettaglio.');
+    if (!file) throw new Error('Scegli una foto.');
+    const image = await uploadCatalogImage(file, alt, sku, requestKey, separateAlt);
+    if (subject && image.alt !== alt) throw new Error('Foto già presente con un altro testo. Usa un file distinto per il dettaglio.');
+    return { url: image.url, alt: image.alt };
+  }, onSuccess: image => { add(image); if (ordinary && enabled) void library.refetch(); } });
   return <section className='space-y-3'>
     <h2 className='font-semibold'>Fotografie (facoltative)</h2>
     <p className='text-sm'>Carica dal computer un file JPEG o PNG, massimo 5 MB. L’immagine viene aggiunta soltanto quando Shopify la rende disponibile.</p>

@@ -683,18 +683,18 @@ test('breve ed estesa approvate separatamente restano distinte nella bozza riape
 for(const kind of ['galleria','formato']) test('Editor nominale · confronto e salvataggio '+kind,async({page})=>{
   const model=await simulate(page,{assets:true,media:true});
   await page.goto('/admin/products/'+productId);
-  const section=page.getByText(kind==='galleria'?'Immagini e testi alternativi':'Modifica dei formati',{exact:true});
-  await section.click();
+  const section=page.getByText('Modifica dei formati',{exact:true});
   if(kind==='galleria'){
-    await page.getByText('Scegli fra le tue immagini già caricate').click();
+    await page.getByRole('button',{name:'Biblioteca per Galleria'}).click();
     await page.getByRole('button',{name:/Foto lavanda sintetica/}).click();
   }else{
+    await section.click();
     await page.getByLabel('Formato attuale').selectOption('option-value');
     await page.getByLabel('Nuovo nome del formato').fill('Vaso grande');
   }
   await page.getByRole('button',{name:'Salva e confronta la modifica'}).click();
   await page.reload();
-  await section.click();
+  if(kind==='formato') await section.click();
   const comparison=page.getByRole('region',{name:'Confronto con Shopify'});
   await expect(comparison).toContainText(kind==='galleria'?'Foto lavanda sintetica':'Vaso grande');
   const action=kind==='galleria'?'set_catalog_image':'rename_catalog_format';
@@ -1017,4 +1017,32 @@ test('Marco conferma destinazione e valore già salvato senza riscrivere la bozz
   await expect(review.getByText(/aggiornamento verificato/)).toBeVisible();
   expect(model.calls.filter(k=>k==='sync_field')).toHaveLength(1);
   expect(model.calls).not.toContain('update_field');
+});
+
+test('Foto del prodotto · selezione esplicita, biblioteca e annullamento senza scritture',async({page})=>{
+  const model=await simulate(page,{assets:true,media:true});
+  await page.goto('/admin/products/'+productId);
+  const panel=page.locator('.og-photo-panel');
+  for(const width of [390,1280]){
+    await page.setViewportSize({width,height:844});
+    for(const label of ['Aggiungi foto','Carica foglia','Carica fiore']){
+      await expect(panel.getByRole('button',{name:label,exact:true})).toBeVisible();
+    }
+    expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  }
+  for(const [section,caption] of [['Foglia','Dettaglio della foglia'],['Fiore','Dettaglio del fiore']]){
+    await panel.getByRole('button',{name:'Biblioteca per '+section}).click();
+    const modal=panel.getByRole('dialog');
+    await modal.getByRole('button',{name:/Foto lavanda sintetica/}).click();
+    await expect(modal).toContainText(caption+' — Foto lavanda sintetica');
+    await modal.getByRole('button',{name:'Annulla'}).click();
+    const picker=page.waitForEvent('filechooser');
+    await panel.getByRole('button',{name:'Carica '+section.toLowerCase(),exact:true}).click();
+    await (await picker).setFiles({name:'invalid.txt',mimeType:'text/plain',buffer:Buffer.from('test')});
+    await expect(modal.getByRole('alert')).toContainText('JPEG o PNG');
+    await modal.getByRole('button',{name:'Annulla'}).click();
+  }
+  await expect(panel.getByRole('region',{name:'Confronto con Shopify'})).toHaveCount(0);
+  expect(model.calls).not.toContain('set_catalog_image');
+  expect(model.calls).not.toContain('upload_catalog_image');
 });
