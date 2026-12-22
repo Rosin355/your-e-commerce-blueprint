@@ -1,5 +1,5 @@
 import { readBotanicalPeriod } from '../../../supabase/functions/_shared/botanical-period';
-import { sanitizeProductDescription } from './productDescription';
+import { projectPdpEditorial } from './pdpEditorial';
 import './productDescription.css';
 import { formatMoney, formatProductPrice } from "@/lib/storefront-money";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ProductGallery } from "./ProductGallery";
 import { ProductStoreRatings } from "./StoreReviews";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 import { ProductPayments } from "./ProductPayments";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -38,8 +37,6 @@ import {
   parseBotanicalInfo,
   parseFaqItems,
   parseMultilineMetafield,
-  parseKeyBenefits,
-  parseProductAttributes,
   parseSeasonalCalendar,
   parseSingleLineMetafield,
   type ProductAttribute,
@@ -93,7 +90,6 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
   const isMobile = useIsMobile();
 
   const [zoomOpen, setZoomOpen] = useState(false);
-  const [detailTab, setDetailTab] = useState("description");
   const [quantity, setQuantity] = useState(1);
 
   const [relatedProducts, setRelatedProducts] = useState<ShopifyProduct[]>([]);
@@ -105,14 +101,13 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
   const price = selectedVariant?.price ?? node.priceRange.minVariantPrice;
   const inCartQuantity = selectedVariant ? cartItems.find((item) => item.variantId === selectedVariant.id)?.quantity ?? 0 : 0;
 
-  const resolvedSpecialBullets = parseMultilineMetafield(node.specialBullets);
-  const resolvedKeyFeatures = parseMultilineMetafield(node.keyFeatures);
-  const resolvedKeyBenefits = parseKeyBenefits(node.keyBenefits, [...resolvedSpecialBullets, ...resolvedKeyFeatures]);
-  const resolvedOriginsHabitat = parseMultilineMetafield(node.originsHabitat);
-  const resolvedPlantKnowledge = parseMultilineMetafield(node.plantKnowledge);
-  const resolvedCareGuide = parseMultilineMetafield(node.careGuide);
+  const {
+    descriptionHtml, hadHtml, showMaintenance,
+    attributes: resolvedProductAttributes, special: resolvedSpecialBullets,
+    features: resolvedKeyFeatures, benefits: resolvedKeyBenefits,
+    origins: resolvedOriginsHabitat, knowledge: resolvedPlantKnowledge, care: resolvedCareGuide,
+  } = useMemo(() => projectPdpEditorial(node), [node]);
   const botanical = parseBotanicalInfo(node);
-  const resolvedProductAttributes = parseProductAttributes(node.productAttributes);
 
   // Nuovi metafield cliente (STEP B). Tutti condizionali: se vuoti, nulla cambia.
   const isRose = isRoseProduct(node);
@@ -259,11 +254,10 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
     }
   };
 
-  const descriptionHtml = useMemo(() => sanitizeProductDescription(node.descriptionHtml), [node.descriptionHtml]);
   const descriptionParagraphs = node.description
     ? node.description.split(/\n+/).map((item) => item.trim()).filter(Boolean)
     : [];
-  const hasDescription = Boolean(descriptionHtml || descriptionParagraphs.length);
+  const hasDescription = Boolean(descriptionHtml || (!hadHtml && descriptionParagraphs.length));
   const intro = node.shortIntro?.value.trim();
   const distinctIntro = intro && intro.replace(/\s+/g, ' ') !== descriptionParagraphs.join(' ').replace(/\s+/g, ' ');
 
@@ -314,7 +308,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
             <hr className="mt-4 border-border/70" />
 
             {distinctIntro && <p aria-label="Descrizione breve" className="mt-4 whitespace-pre-line text-[15px] leading-7">{intro}</p>}
-            {hasDescription && <a className="mt-2 inline-block text-sm underline" href="#descrizione-estesa" onClick={() => setDetailTab("description")}>Leggi la descrizione estesa</a>}
+            {hasDescription && <a className="mt-2 inline-block text-sm underline" href="#descrizione-estesa">Leggi la descrizione estesa</a>}
 
             {optionGroups.map((group) => {
               // Nascondi l'opzione "Title / Default Title" di Shopify per prodotti senza varianti reali
@@ -468,13 +462,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
             <li key={label} className="flex items-center justify-center gap-2 text-sm"><Icon aria-hidden className="shrink-0 text-primary-dark" />{label}</li>
           ))}
         </ul>
-        <Tabs id="descrizione-estesa" value={detailTab} onValueChange={setDetailTab} className="scroll-mt-36">
-          <TabsList className="h-auto w-full justify-start gap-1 rounded-none border-b bg-transparent p-0 md:gap-4">
-            {[["description", "Descrizione"], ["care", "Coltivazione"], ["shipping", "Spedizione e resi"]].map(([value, label]) => (
-              <TabsTrigger key={value} value={value} className="whitespace-normal rounded-none border-b-2 border-transparent px-2 py-3 text-xs data-[state=active]:border-primary data-[state=active]:shadow-none sm:px-4 sm:text-sm">{label}</TabsTrigger>
-            ))}
-          </TabsList>
-          <TabsContent value="description" className="space-y-5 py-5">
+        <div id="descrizione-estesa" className="scroll-mt-36 space-y-5 py-5">
             {hasDescription && <section aria-labelledby="titolo-descrizione" className="mt-8 scroll-mt-28 space-y-3">
               <h2 id="titolo-descrizione" className="font-heading text-xl font-semibold">Descrizione estesa</h2>
               {descriptionHtml
@@ -530,7 +518,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
                             style={{ backgroundColor: attr.swatch }}
                           />
                         )}
-                        <span>{attr.value}</span>
+                        <span className="whitespace-pre-line">{attr.value}</span>
                       </p>
                     </div>
                   ))}
@@ -652,9 +640,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
               </div>
             )}
 
-          </TabsContent>
-          <TabsContent value="care" className="space-y-5 py-5">
-            {careInfoContent}
+            {showMaintenance && careInfoContent}
             {resolvedCareGuide.length > 0 && (
               <div className="border border-border bg-card p-5 md:p-7">
                 <h2 className="text-[1.35rem] font-heading font-semibold text-foreground md:text-[1.5rem]">
@@ -668,12 +654,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
               </div>
             )}
 
-          </TabsContent>
-          <TabsContent value="shipping" className="space-y-2 py-5 text-sm leading-7">
-            <p>Costi e opzioni di spedizione vengono mostrati nel checkout prima della conferma.</p>
-            <p>Per informazioni su consegna, resi o assistenza, <a href="mailto:info@onlinegarden.it" className="underline underline-offset-4">contatta il vivaio</a>.</p>
-          </TabsContent>
-        </Tabs>
+        </div>
             <div className="mt-4 flex items-center gap-3">
               <p className="text-sm font-semibold text-foreground">Condividi:</p>
               <div className="flex items-center gap-3 text-muted-foreground">
