@@ -1,6 +1,6 @@
 # Foto del prodotto · proposta per Marco e titolare
 
-**Disegno approvato. In preparazione per la sola anteprima Lovable.** La modifica riguarda la galleria dei prodotti esistenti nell’Admin. Per le istruzioni attualmente in vigore resta valida la [guida operativa](PDP-DETTAGLI-BOTANICI-2026-12-22.md).
+**Disegno approvato. Verificato in anteprima Lovable. Publish non eseguito.** La modifica riguarda la galleria dei prodotti esistenti nell’Admin. Per le istruzioni attualmente in vigore resta valida la [guida operativa](PDP-DETTAGLI-BOTANICI-2026-12-22.md).
 
 Oggi, per aggiungere una foto si deve cercare la relativa opzione dentro «Foto attuale». Se si sceglie una foto esistente, la stessa interfaccia prepara una sostituzione o una rimozione. Il testo piccolo rende difficile distinguere queste operazioni.
 
@@ -34,3 +34,12 @@ Dopo la scelta, verificare l’anteprima e il testo alternativo. «Carica e conf
 - Riutilizzati il percorso di caricamento, il controllo dei permessi, la versione prodotto, il confronto di sessione e la conferma Shopify. Il modulo dei prodotti nuovi conserva la propria interfaccia. Nessuna modifica delle API, dei permessi o dello schema.
 - Verificati in Chromium locale con API simulate i tre caricamenti, le due modalità della biblioteca, i file non validi, annullamento, sostituzione, protezioni dell’ultima immagine e delle varianti, rilettura del confronto, conflitti di versione e sola lettura. Controllo tipi mirato con dipendenze esterne simulate. Aggiornata la suite Playwright di consegna senza eseguire qui l’intera applicazione.
 - Per tornare alla UI precedente ripristinare insieme i componenti dell’Admin dal riferimento precedente 0fb9fbf. Il confronto esistente conserva il formato dei dati.
+
+## Riscontro del 22 dicembre 2026
+
+[Anteprima di Pink Bells](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/admin/products/de4dde8d-0878-4df5-8c3a-26155edb3a8c) · [Revisione verificata](https://github.com/Rosin355/your-e-commerce-blueprint/commit/cf99deb68dc6531f8f1681b20a76f7bb8c7b398b).
+
+- In sessione titolare il riquadro è aperto sotto i colori. Controllati i tre comandi per il file e i tre accessi alla biblioteca. Desktop a 1630 px, simulazione mobile a 390 px. Le due foto leggibili risultano selezionabili. Una vecchia miniatura di prova non si carica. La sua voce resta in archivio e mostra «Foto non disponibile» con selezione disabilitata.
+- Titolare e Marco hanno entrambi i permessi di galleria attivi. La sessione personale di Marco non è stata usata. Le foto personali disponibili possono essere diverse per i due operatori.
+- La preview usa servizi condivisi. Per vedere la finestra si può aprire «Biblioteca» e poi «Annulla». «Carica e confronta» può già creare un file reale, anche se si annulla il successivo invio. Non è stato eseguito alcun caricamento, salvataggio, intervento sui file o invio commerciale. La copia con testo alternativo diverso è stata provata solo su risposte simulate.
+- Ulteriori regressioni della pagina prodotto e della diagnostica editoriale superate in locale su 24 casi. Nessun Publish, modifica dei permessi o aggiornamento del database.
