@@ -22,6 +22,10 @@ import {
   RotateCcw,
   ChevronRight,
   Facebook,
+  Flower2,
+  Ruler,
+  Thermometer,
+  Tags,
   Leaf,
   Link2,
   Loader2,
@@ -81,6 +85,22 @@ const colorSwatchMap: Record<string, string> = {
   fucsia: "#c64373",
 };
 
+const specPalette: Record<string, string> = { ...colorSwatchMap, crema: "#f2e5c4" };
+const specIcons = new Map([
+  ["famiglia", Sprout],
+  ["tipologia foglia", Leaf],
+  ["dettagli del fiore", Flower2],
+  ["misure massime", Ruler],
+  ["temperature", Thermometer],
+  ["colore fiore", Flower2],
+  ["colore foglia", Leaf],
+]);
+
+function colorSwatches(value: string) {
+  const colors = value.toLowerCase().split(",").map(token => specPalette[token.trim()]);
+  return colors.every(color => typeof color === "string") ? colors : [];
+}
+
 export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoContent }: PdpProps) => {
   const addItem = useCartStore((state) => state.addItem);
   const isCheckingOut = useCartStore((state) => state.isLoading);
@@ -116,11 +136,11 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
   const resolvedLeafColor = parseSingleLineMetafield(node.leafColor);
   const resolvedCuriosity = parseMultilineMetafield(node.curiosity);
 
-  // Specifiche rapide = attributi JSON + colori + ibridatore (rose). `swatch` opzionale per i colori.
-  const quickSpecs: Array<ProductAttribute & { swatch?: string }> = [
+  // Specifiche rapide = attributi JSON + colori + ibridatore (rose).
+  const quickSpecs: Array<ProductAttribute & { swatches?: string[] }> = [
     ...resolvedProductAttributes,
-    ...(resolvedFlowerColor ? [{ key: "Colore fiore", value: resolvedFlowerColor, swatch: colorSwatchMap[resolvedFlowerColor.toLowerCase().trim()] }] : []),
-    ...(resolvedLeafColor ? [{ key: "Colore foglia", value: resolvedLeafColor, swatch: colorSwatchMap[resolvedLeafColor.toLowerCase().trim()] }] : []),
+    ...(resolvedFlowerColor ? [{ key: "Colore fiore", value: resolvedFlowerColor, swatches: colorSwatches(resolvedFlowerColor) }] : []),
+    ...(resolvedLeafColor ? [{ key: "Colore foglia", value: resolvedLeafColor, swatches: colorSwatches(resolvedLeafColor) }] : []),
     ...(resolvedHybridizer ? [{ key: "Ibridatore", value: resolvedHybridizer }] : []),
   ];
 
@@ -457,14 +477,14 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
       </section>
 
       <section className="container mx-auto max-w-[1200px] px-4 py-10">
-        <ul className="mb-8 grid grid-cols-2 gap-4 rounded-xl bg-secondary/60 p-5 md:grid-cols-4">
+        <ul className="mb-7 grid grid-cols-2 gap-4 rounded-xl bg-secondary/60 md:mb-9 p-5 md:grid-cols-4">
           {[{ Icon: Truck, label: "Spedizione in Italia" }, { Icon: RotateCcw, label: "Informazioni sui resi" }, { Icon: Leaf, label: "Piante selezionate" }, { Icon: Headset, label: "Assistenza clienti" }].map(({ Icon, label }) => (
             <li key={label} className="flex items-center justify-center gap-2 text-sm"><Icon aria-hidden className="shrink-0 text-primary-dark" />{label}</li>
           ))}
         </ul>
-        <div id="descrizione-estesa" className="scroll-mt-36 space-y-5 py-5">
-            {hasDescription && <section aria-labelledby="titolo-descrizione" className="mt-8 scroll-mt-28 space-y-3">
-              <h2 id="titolo-descrizione" className="font-heading text-xl font-semibold">Descrizione estesa</h2>
+        <div id="descrizione-estesa" className="scroll-mt-36 space-y-5 pb-5">
+            {hasDescription && <section aria-labelledby="titolo-descrizione" className="scroll-mt-28 space-y-3">
+              <h2 id="titolo-descrizione" className="font-heading text-2xl font-semibold tracking-tight md:text-[1.65rem]">Descrizione estesa</h2>
               {descriptionHtml
                 ? <div className="pdp-description" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
                 : <div className="pdp-description">{descriptionParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>}
@@ -499,31 +519,36 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
             )}
 
             {quickSpecs.length > 0 && (
-              <div className="border border-border bg-card p-5 md:p-7">
-                <h2 className="text-lg font-semibold text-foreground">Specifiche rapide</h2>
-                <div className="mt-4 grid grid-cols-1 min-[375px]:grid-cols-2 gap-3 md:grid-cols-3">
-                  {quickSpecs.map((attr) => (
-                    <div
-                      key={`${attr.key}-${attr.value}`}
-                      className="border border-border/70 bg-background px-3 py-2.5"
-                    >
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {attr.key}
-                      </p>
-                      <p className="mt-1 flex break-words items-center gap-2 text-[14px] font-medium leading-tight text-foreground">
-                        {attr.swatch && (
-                          <span
-                            aria-hidden="true"
-                            className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-border/60"
-                            style={{ backgroundColor: attr.swatch }}
-                          />
-                        )}
-                        <span className="whitespace-pre-line">{attr.value}</span>
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <section aria-labelledby="titolo-specifiche" className="rounded-2xl border border-border bg-card p-4 md:p-6">
+                <h2 id="titolo-specifiche" className="font-heading text-xl font-semibold text-foreground">Specifiche rapide</h2>
+                <dl className="pdp-specs mt-4">
+                  {quickSpecs.map((attr) => {
+                    const Icon = specIcons.get(attr.key.trim().toLowerCase()) ?? Tags;
+                    return (
+                      <div
+                        key={`${attr.key}-${attr.value}`}
+                        className="min-w-0 rounded-xl border border-border/70 bg-background px-3.5 py-3 md:p-4"
+                        data-color={attr.swatches ? "" : undefined}
+                      >
+                        <dt className="flex items-center gap-2 text-[13px] font-semibold leading-5 text-primary-dark">
+                          <Icon aria-hidden="true" size={16} strokeWidth={1.75} className="shrink-0" />
+                          <span>{attr.key}</span>
+                        </dt>
+                        <dd className="mt-1.5 whitespace-pre-line text-sm leading-[1.45] text-foreground">
+                          {!!attr.swatches?.length && (
+                            <span aria-hidden="true" className="mr-2 inline-flex -space-x-0.5 align-middle">
+                              {attr.swatches.map((color, index) => (
+                                <span key={index} className="h-3.5 w-3.5 rounded-full border border-foreground/15" style={{ backgroundColor: color }} />
+                              ))}
+                            </span>
+                          )}
+                          {attr.value}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </section>
             )}
 
             {seasonalCalendar.length > 0 && (

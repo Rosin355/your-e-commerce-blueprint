@@ -33,3 +33,13 @@ Nella scheda salvata «Periodo di potatura» contiene «Prolungato e abbondante,
 - Resa React locale di Pdp nei due rami mobile e desktop, con servizi esterni e componenti accessori simulati. Verificati i conteggi, i valori tecnici e il link. Un secondo prodotto simulato controlla la descrizione semplice, il consiglio di cura, le FAQ e il calendario.
 - Prima della pubblicazione controllare la differenza con la versione attiva. Dopo il rilascio verificare sul dominio la navigazione da «Leggi la descrizione estesa», i due conteggi e la presenza di FAQ e calendario sui prodotti che li hanno.
 - Per annullare la modifica ripristinare `Pdp.tsx` dalla base e ritirare il nuovo modulo e il test insieme. Nessun ripristino dati.
+
+## Seconda anteprima · Spaziatura, titoli e specifiche
+
+La revisione grafica parte da `47afa9f`. È destinata alla sola anteprima Lovable sul ramo `codex/navbar-categorie-footer`. [Apri l’Abelia in anteprima](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/products/abelia-grandiflora-magic-daydream#descrizione-estesa).
+
+- **Lettura.** Tra la fascia dei servizi e il titolo restano 36 px su desktop e 28 px su telefono con dimensione del carattere predefinita. Il titolo principale è più grande. I sottotitoli verdi distinguono le sezioni botaniche.
+- **Specifiche rapide.** Riquadri arrotondati, icone e nomi dei colori sempre leggibili. Per le sette voci dell’Abelia sono previste tre schede sopra e quattro sotto su desktop. A 390 px i testi lunghi occupano tutta la riga e le ultime due voci colore si affiancano. I campioni sono indicativi e compaiono solo se tutti i colori elencati sono riconosciuti.
+- **Sviluppo.** Le modifiche sono circoscritte a `Pdp.tsx` e `productDescription.css`. Le specifiche usano una lista di definizioni con icone decorative. La palette delle varianti di acquisto resta invariata. Il calendario e le FAQ mantengono il comportamento precedente.
+- **Verifica.** Otto regressioni editoriali superate. La resa React isolata copre anche i due colori composti, un valore sconosciuto e la conservazione dei testi. In anteprima controllare assenza di overflow, ordine delle sette voci e accesso dalla descrizione su desktop e telefono.
+- **Ripristino.** Ripristinare i due file del frontend dalla versione `47afa9f` per annullare solo questi ritocchi. Le modifiche al generatore AI, ai contenuti e al negozio pubblico restano fuori da questa fase.
