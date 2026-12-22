@@ -15,3 +15,11 @@ export function detailPhoto(images: {node: {url: string; altText: string | null}
     && node.altText.slice(prefix.length).trim());
   return matches.length === 1 ? matches[0].node : undefined;
 }
+
+// Editing a product must not accidentally assign two photos to the same slot.
+export function detailConflict(alt: string, remaining: {alt: string | null}[]) {
+  return Object.values(detailSubjects).find(subject => {
+    const prefix = subject + ' — ';
+    return alt.startsWith(prefix) && remaining.some(image => image.alt?.startsWith(prefix));
+  });
+}

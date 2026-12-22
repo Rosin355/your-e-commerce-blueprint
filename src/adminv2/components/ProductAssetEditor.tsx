@@ -1,3 +1,4 @@
+import { detailConflict } from '../../lib/botanicalPhotos';
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -105,8 +106,11 @@ function AssetForm({ productId, kind, actor }: AssetProps & { actor: string }) {
   const existing = data?.images?.find((m) => m.id === old);
   const format = data?.formats?.find((v) => v.id === old);
   const remove = !!existing && !selected.length;
+  const conflict = gallery && file
+    ? detailConflict(file.alt, (data?.images ?? []).filter(image => image.id !== old))
+    : undefined;
   const ready = gallery
-    ? (!selected.length || !!file) && (!!existing || !!file) &&
+    ? !conflict && (!selected.length || !!file) && (!!existing || !!file) &&
       (!remove || (data?.images?.length ?? 0) > 1)
     : !!format && !!name.trim() &&
       !data?.formats?.some((v) =>
@@ -165,6 +169,10 @@ function AssetForm({ productId, kind, actor }: AssetProps & { actor: string }) {
               {gallery
                 ? (
                   <>
+                    <p className="text-sm">
+                      Per aggiungere un dettaglio, lascia «Aggiungi una foto» e scegli la destinazione in «Mostra la foto».
+                      Per sostituirlo seleziona la foto precedente e scegli la nuova prima del confronto.
+                    </p>
                     <label className="block">
                       Foto attuale<select
                         className="block w-full rounded border p-2"
@@ -250,6 +258,8 @@ function AssetForm({ productId, kind, actor }: AssetProps & { actor: string }) {
                       )}
                   </>
                 )}
+              {conflict && <p role="alert">Esiste già una foto per «{conflict}». Selezionala in «Foto attuale» per sostituirla.</p>}
+              {gallery && remove && <p role="status">Senza una nuova foto, il confronto propone la rimozione della foto selezionata.</p>}
               <Button
                 variant="editorial"
                 disabled={!ready || uploading || data.canModify === false}

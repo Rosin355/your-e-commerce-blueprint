@@ -84,6 +84,8 @@
 .pdp-specs dt { display:flex; gap:.65rem; align-items:center; }
 .pdp-specs svg, .plant-row svg { color:var(--plant-green); flex:none; stroke-width:1.75; }
 .pdp-specs dd { text-align:right; font-weight:650; white-space:pre-line; }
+.plant-unit { white-space:nowrap; }
+.pdp-specs .plant-wide { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 .pdp-specs dd em { font-weight:400; color:#52634f; }
 .plant-colors { display:inline-flex; vertical-align:middle; margin-right:.45rem; }
 .plant-colors span { width:.85rem; height:.85rem; border-radius:50%; border:1px solid #0002; }
@@ -105,6 +107,8 @@
   .plant-detail, .pdp-specs > div { font-size:.9375rem; }
   .pdp-specs > div { gap:.6rem; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .pdp-specs dt { gap:.4rem; }
+  .pdp-specs .plant-wide { grid-template-columns:minmax(0,1fr); gap:.45rem; }
+  .pdp-specs .plant-wide dd { text-align:left; padding-inline-start:calc(17px + .4rem); }
   .pdp-specs svg { width:17px; }
   .plant-symbol { width:2.5rem; height:2.5rem; }
   .plant-symbol svg { width:22px; }

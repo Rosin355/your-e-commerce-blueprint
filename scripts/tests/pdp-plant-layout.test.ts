@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { test, before } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { plantLayout } from '../../src/components/storefront/plantLayout';
-import { detailCaption, detailPhoto } from '../../src/lib/botanicalPhotos';
+import { detailParts, plantLayout } from '../../src/components/storefront/plantLayout';
+import { detailCaption, detailConflict, detailPhoto } from '../../src/lib/botanicalPhotos';
 
 before(() => {
   const {window} = new JSDOM('');
@@ -60,4 +60,21 @@ test('foto non assegnate, rimosse, duplicate o senza descrizione lasciano spazio
     assert.equal(detailPhoto(photos,'leaf'),undefined);
   }
   assert.equal(detailPhoto([leaf],'flower'),undefined);
+});
+
+test('il dettaglio si ferma a frase conclusa, anche per le etichette ravvicinate', () => {
+  const line = 'Forma e dimensioni: foglie lunghe 1.5 cm, ovate e leggermente appuntite.';
+  const rest = 'Consistenza: coriacee e molto lucide.Colore stagionale: foglie verdi in estate con sfumature violacee nei mesi più freddi.';
+  const [lead,more] = detailParts(line + rest);
+  assert.equal(lead, line);
+  assert.equal(more,' ' + rest.replace('.Colore', '. Colore'));
+  const long = 'Senza interruzioni '.repeat(24);
+  assert.deepEqual(detailParts(long), [long,'']);
+});
+test('un dettaglio già presente richiede la sostituzione esplicita', () => {
+  const leaf = {alt:detailCaption('leaf','Margine')};
+  assert.ok(detailConflict(detailCaption('leaf','Profilo'),[leaf]));
+  assert.equal(detailConflict(detailCaption('flower','Fioritura'),[leaf]),undefined);
+  assert.equal(detailConflict(leaf.alt,[]),undefined);
+  assert.equal(detailConflict('Foglie in estate',[leaf]),undefined);
 });

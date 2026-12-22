@@ -188,12 +188,15 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
       owner={context.roles.includes('admin')} canAi={context.canUseAi===true && long?.aiAllowed===true}
       management={'/admin/products/'+product.productId+'?gestione=1'}/>;
   }
+  const galleryEditor = canManageAssets && context?.canManageGallery
+    ? <ProductAssetEditor key={product.productId+'-gallery'} productId={product.productId} kind="gallery"/>
+    : null;
   const operations = <>
       {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId+':'+user?.id} productId={product.productId} sku={product.sku} live={shopifyLive} creation={params.get('creazione')} />}
       {!ADMIN_READ_ONLY_RELEASE && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' && <CatalogActions key={product.productId} productId={product.productId} technical={technical} showPublication={shopifyLive.publicationStatus==='DRAFT' || (shopifyLive.publicationStatus==='ACTIVE' && shopifyLive.siteVisible===false)} context={context} />}
       {!ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog && context.canSync && context.lifecycleActions && <ProductLifecycle key={product.productId} productId={product.productId} allowed={canManageAssets?context.lifecycleActions:[]} status={shopifyLive.publicationStatus} visible={shopifyLive.siteVisible} />}
       {canManageAssets && <>
-        {context?.canManageGallery && <ProductAssetEditor key={product.productId+'-gallery'} productId={product.productId} kind="gallery"/>}
+        {galleryEditor}
         {context?.canRenameFormats && <ProductAssetEditor key={product.productId+'-formats'} productId={product.productId} kind="formats"/>}
       </>}
 
@@ -249,6 +252,9 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
           shopifyLive.publicationStatus==='ACTIVE'?'Attivo su Shopify':shopifyLive.publicationStatus==='DRAFT'?'Bozza Shopify':siteState(shopifyLive),
         editingKeys:available.filter(f=>f.key in working || prepared[id+f.key]).map(f=>f.key),
         updatedAt:product.updatedAt, editing:!!Object.keys(working).length || !!Object.keys(prepared).length,
+        gallery: galleryEditor ?? (canManageAssets && context?.canManageGallery === false
+          ? <p className="text-sm text-muted-foreground">Foto di foglia e fiore · questo account non è abilitato alla modifica della galleria.</p>
+          : null),
         commercial:<p>SKU {product.sku} · Prezzo {shopifyLive.price ?? 'non disponibile'} · {siteState(shopifyLive)}</p>,
         transfer:revision=><MarcoCatalogTransfer workspace key={revision} id={id} productId={id} revision={revision}
           definitionFor={k=>available.find(f=>f.key===k)}

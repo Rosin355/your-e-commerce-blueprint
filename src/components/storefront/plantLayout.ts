@@ -70,3 +70,13 @@ export function plantLayout(html: string, attributes: Spec[], difficulty: string
   }
   return { intro: root.innerHTML.trim(), more, specs, details, care };
 }
+
+// Do not split decimals or stop mid-sentence. Keep the whole text if there is
+// no suitable punctuation. Whitespace fixes are limited to display labels.
+export function detailParts(value: string) {
+  const clean = value.replace(/([.!?])(?=(?:Consistenza|Colore stagionale|Forma e dimensioni|Comportamento|Massima estiva):)/gu, '$1 ');
+  const stop = clean.length < 190 ? -1 : clean.slice(60,185).search(/[.!?](?=\s)/u);
+  const end = stop + 61;
+  if (stop < 0 || clean.length - end < 40) return [clean, ''] as const;
+  return [clean.slice(0,end), clean.slice(end)] as const;
+}

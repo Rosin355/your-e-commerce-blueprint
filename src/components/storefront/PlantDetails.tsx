@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Bug, ChevronDown, Droplets, Fence, Flower2, Globe2, Info, Leaf, Minus, Network, Plus,
   Ruler, Scissors, ShieldCheck, Sprout, Tags, Thermometer, type LucideIcon } from 'lucide-react';
 import { detailPhoto, type DetailSubject } from '../../lib/botanicalPhotos';
-import { fieldName, plantLayout, type Spec } from './plantLayout';
+import { detailParts, fieldName, plantLayout, type Spec } from './plantLayout';
 import type { BotanicalInfo } from './pdpMetafields';
 import type { ShopifyProduct } from '@/lib/shopify';
 
@@ -51,16 +51,18 @@ function Care({rows}: {rows: Spec[]}) {
   </section>;
 }
 
+function Units({text}: {text: string}) {
+  // Avoid a detached unit at the end of a line without changing the saved value.
+  return <>{text.split(/([-−+]?\d+(?:[.,]\d+)?[ \u00a0]*(?:°[CF]|mm|cm|m)\b)/gu).map((part,i) =>
+    i % 2 ? <span key={i} className="plant-unit">{part}</span> : part)}</>;
+}
+
 function FullText({value, label}: {value: string; label: string}) {
-  if (value.length < 190) return <>{value}</>;
-  // Preserve the original characters on both sides of the break, including spaces.
-  const stop = value.slice(65,180).search(/[.!?]\s/u);
-  const end = stop < 0 ? value.lastIndexOf(' ',140) : 66 + stop;
-  if (end < 45 || value.length - end < 40) return <>{value}</>;
-  return <>{value.slice(0,end)}<details className="plant-expand">
+  const [lead, rest] = detailParts(value);
+  return <><Units text={lead}/>{rest && <details className="plant-expand">
     <summary className="plant-toggle"><span>{label}</span><span>Mostra meno</span><ChevronDown size={16} aria-hidden/></summary>
-    <div>{value.slice(end)}</div>
-  </details></>;
+    <div><Units text={rest}/></div>
+  </details>}</>;
 }
 
 type Props = {
@@ -108,11 +110,11 @@ export function PlantDetails({html, paragraphs, botanical, attributes, images}: 
         <dl className="pdp-specs">
           {specs.map(({key,value,swatches},i) => {
             const Icon = Object.prototype.hasOwnProperty.call(icons,fieldName(key)) ? icons[fieldName(key)] : Tags;
-            return <div key={i} data-color={swatches ? '' : undefined}>
+            return <div key={i} className={value.length > 44 ? 'plant-wide' : undefined} data-color={swatches ? '' : undefined}>
               <dt><Icon aria-hidden size={20}/>{key}</dt>
               <dd>{!!swatches?.length && <span aria-hidden className="plant-colors">
                 {swatches.map((color,j) => <span key={j} style={{backgroundColor:color}}/>)}
-              </span>}{value ? (fieldName(key) === "temperature" ? <FullText value={value} label="Vedi dettagli"/> : value) : <em>Da confermare</em>}</dd>
+              </span>}{value ? (fieldName(key) === "temperature" ? <FullText value={value} label="Vedi dettagli"/> : <Units text={value}/>) : <em>Da confermare</em>}</dd>
             </div>;
           })}
         </dl>
