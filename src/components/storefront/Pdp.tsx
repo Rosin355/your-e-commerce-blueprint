@@ -1,3 +1,4 @@
+import { PlantDetails } from './PlantDetails';
 import { readBotanicalPeriod } from '../../../supabase/functions/_shared/botanical-period';
 import { projectPdpEditorial } from './pdpEditorial';
 import './productDescription.css';
@@ -22,21 +23,15 @@ import {
   RotateCcw,
   ChevronRight,
   Facebook,
-  Flower2,
-  Ruler,
-  Thermometer,
-  Tags,
   Leaf,
   Link2,
   Loader2,
   Minus,
   Plus,
-  Sprout,
   Twitter,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  getDifficultyLevel,
   isRoseProduct,
   parseBotanicalInfo,
   parseFaqItems,
@@ -86,15 +81,6 @@ const colorSwatchMap: Record<string, string> = {
 };
 
 const specPalette: Record<string, string> = { ...colorSwatchMap, crema: "#f2e5c4" };
-const specIcons = new Map([
-  ["famiglia", Sprout],
-  ["tipologia foglia", Leaf],
-  ["dettagli del fiore", Flower2],
-  ["misure massime", Ruler],
-  ["temperature", Thermometer],
-  ["colore fiore", Flower2],
-  ["colore foglia", Leaf],
-]);
 
 function colorSwatches(value: string) {
   const colors = value.toLowerCase().split(",").map(token => specPalette[token.trim()]);
@@ -116,7 +102,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
   const [relatedLoading, setRelatedLoading] = useState(true);
 
   const { node } = product;
-  const images = node.images.edges;
+  const images = useMemo(() => node.images.edges.slice(0, 5), [node.images.edges]);
   const variants = useMemo(() => node.variants.edges.map((edge) => edge.node), [node.variants.edges]);
   const price = selectedVariant?.price ?? node.priceRange.minVariantPrice;
   const inCartQuantity = selectedVariant ? cartItems.find((item) => item.variantId === selectedVariant.id)?.quantity ?? 0 : 0;
@@ -147,16 +133,6 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
   const seasonalCalendar = parseSeasonalCalendar(node);
   const faqItems = parseFaqItems(node.faqItems);
   const faqTitle = parseSingleLineMetafield(node.faqTitle) || "Domande frequenti";
-  const difficultyLevel = getDifficultyLevel(botanical.cultivationDifficulty);
-  const difficultyStyle: Record<typeof difficultyLevel, { bg: string; text: string; dot: string }> = {
-    easy:    { bg: "rgba(74,122,74,0.12)",  text: "#3d6a3d", dot: "#4a7a4a" },
-    medium:  { bg: "rgba(217,139,63,0.14)", text: "#a06424", dot: "#d98b3f" },
-    hard:    { bg: "rgba(180,72,60,0.14)",  text: "#8a3a30", dot: "#B4483C" },
-    unknown: { bg: "rgba(100,100,100,0.08)", text: "#5a5a5a", dot: "#8a8a8a" },
-  };
-  const hasBotanicalCard = Boolean(
-    botanical.commonName || botanical.botanicalName || botanical.cultivationDifficulty,
-  );
 
   useEffect(() => {
     // Related products are non-critical: a Shopify failure here must never break the PDP.
@@ -483,73 +459,8 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
           ))}
         </ul>
         <div id="descrizione-estesa" className="scroll-mt-36 space-y-5 pb-5">
-            {hasDescription && <section aria-labelledby="titolo-descrizione" className="scroll-mt-28 space-y-3">
-              <h2 id="titolo-descrizione" className="font-heading text-2xl font-semibold tracking-tight md:text-[1.65rem]">Descrizione estesa</h2>
-              {descriptionHtml
-                ? <div className="pdp-description" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
-                : <div className="pdp-description">{descriptionParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>}
-            </section>}
-            {hasBotanicalCard && (
-              <div className="border border-border bg-card p-5 md:p-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-dark">
-                  Scheda botanica
-                </p>
-                <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  {botanical.commonName && (
-                    <h2 className="text-xl font-heading font-semibold text-foreground md:text-[1.4rem]">
-                      {botanical.commonName}
-                    </h2>
-                  )}
-                  {botanical.botanicalName && (
-                    <p className="text-[15px] italic text-muted-foreground">{botanical.botanicalName}</p>
-                  )}
-                </div>
-                {botanical.cultivationDifficulty && (
-                  <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 text-[13px] font-semibold"
-                    style={{
-                      backgroundColor: difficultyStyle[difficultyLevel].bg,
-                      color: difficultyStyle[difficultyLevel].text,
-                    }}
-                  >
-                    <Sprout className="h-3.5 w-3.5" />
-                    Difficolta di coltivazione: {botanical.cultivationDifficulty}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {quickSpecs.length > 0 && (
-              <section aria-labelledby="titolo-specifiche" className="rounded-2xl border border-border bg-card p-4 md:p-6">
-                <h2 id="titolo-specifiche" className="font-heading text-xl font-semibold text-foreground">Specifiche rapide</h2>
-                <dl className="pdp-specs mt-4">
-                  {quickSpecs.map((attr) => {
-                    const Icon = specIcons.get(attr.key.trim().toLowerCase()) ?? Tags;
-                    return (
-                      <div
-                        key={`${attr.key}-${attr.value}`}
-                        className="min-w-0 rounded-xl border border-border/70 bg-background px-3.5 py-3 md:p-4"
-                        data-color={attr.swatches ? "" : undefined}
-                      >
-                        <dt className="flex items-center gap-2 text-[13px] font-semibold leading-5 text-primary-dark">
-                          <Icon aria-hidden="true" size={16} strokeWidth={1.75} className="shrink-0" />
-                          <span>{attr.key}</span>
-                        </dt>
-                        <dd className="mt-1.5 whitespace-pre-line text-sm leading-[1.45] text-foreground">
-                          {!!attr.swatches?.length && (
-                            <span aria-hidden="true" className="mr-2 inline-flex -space-x-0.5 align-middle">
-                              {attr.swatches.map((color, index) => (
-                                <span key={index} className="h-3.5 w-3.5 rounded-full border border-foreground/15" style={{ backgroundColor: color }} />
-                              ))}
-                            </span>
-                          )}
-                          {attr.value}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </section>
-            )}
+            <PlantDetails key={node.id} html={descriptionHtml} botanical={botanical}
+              paragraphs={hadHtml ? [] : descriptionParagraphs} attributes={quickSpecs} images={node.images.edges}/>
 
             {seasonalCalendar.length > 0 && (
               <div className="border border-border bg-card p-5 md:p-7">
@@ -669,7 +580,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
             {resolvedCareGuide.length > 0 && (
               <div className="border border-border bg-card p-5 md:p-7">
                 <h2 className="text-[1.35rem] font-heading font-semibold text-foreground md:text-[1.5rem]">
-                  Come prendersene cura
+                  Altri consigli di cura
                 </h2>
                 <div className="mt-3 space-y-3 text-[15px] leading-7 text-muted-foreground">
                   {resolvedCareGuide.map((paragraph, idx) => (

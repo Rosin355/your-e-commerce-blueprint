@@ -39,6 +39,8 @@ export default function FieldEditor({ field, value, onChange, onMonthToggle, dis
           value={row[part]} onChange={event => onChange(rows.map((item,j) => i === j ? {...item,[part]:event.target.value} : item))}/>)}
         <Button type="button" variant="outline" onClick={() => onChange(rows.filter((_,j) => j !== i))}>Rimuovi attributo {i+1}</Button>
       </div>)}
+      {!rows.some(r => r.key.trim().toLowerCase() === 'utilizzo') &&
+        <Button type="button" variant="outline" onClick={() => onChange([...rows, {key:'Utilizzo',value:''}])}>Aggiungi utilizzo</Button>}
       <Button type="button" variant="outline" onClick={() => onChange([...rows,{key:'',value:''}])}>Aggiungi attributo</Button>
     </fieldset>;
   }
@@ -167,7 +169,7 @@ export default function FieldEditor({ field, value, onChange, onMonthToggle, dis
     if (options.length) {
       return (
         <Select value={typeof value === 'string' ? value : ''} onValueChange={onChange} disabled={disabled}>
-          <SelectTrigger aria-label={`Modifica ${field.label}`}><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label={`Modifica ${field.label}`}><SelectValue placeholder="Scegli un valore" /></SelectTrigger>
           <SelectContent>{options.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
         </Select>
       );

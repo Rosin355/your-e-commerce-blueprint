@@ -36,31 +36,77 @@
   font-weight: inherit;
 }
 
-.pdp-specs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+.plant-grid, .plant-care {
+  --plant-green: hsl(var(--primary-dark));
+  --rule: hsl(var(--foreground) / .12);
   overflow-wrap: anywhere;
 }
-
+.plant-grid { display:grid; gap: 1.75rem; grid-template-columns: minmax(0,1fr); align-items:start; }
+.plant-grid h2, .plant-care h2 {
+  font-size:clamp(1.35rem, 1rem + 1vw, 1.75rem);
+  line-height:1.2;
+  letter-spacing:-.03em;
+  font-family:var(--font-heading,inherit);
+  font-weight:650;
+}
+.plant-expand > div:not(.pdp-description) { font-weight:400; }
+.plant-grid h2 { margin-bottom:.8rem; }
+.plant-name { margin-bottom:.75rem; color:var(--plant-green); }
+.plant-grid .pdp-description + .pdp-description { margin-top:.8rem; }
+.plant-toggle {
+  display:inline-flex; align-items:center; gap:.3rem; min-height:44px;
+  color:var(--plant-green); cursor:pointer; font-weight:650; text-decoration:underline;
+  text-underline-offset:.2em; font-size:.9375rem;
+}
+.plant-toggle::-webkit-details-marker { display:none; }
+.plant-expand:not([open]) summary span:nth-child(2), .plant-expand[open] summary span:first-child { display:none; }
+.plant-grid details[open] > summary svg { transform:rotate(180deg); }
+.plant-detail {
+  display:flex; align-items:flex-start; gap:clamp(.875rem,2vw,1.4rem); border-top:1px solid var(--rule);
+  margin-top:1rem; padding-top:1.25rem;
+}
+.plant-detail h3 { font-weight:650; font-size:1.125rem; line-height:1.35; margin-bottom:.35rem; }
+.plant-detail p, .plant-copy, .plant-row p { line-height:1.65; white-space:pre-line; }
+.plant-detail p+p, .plant-copy + .plant-copy { margin-top:.65rem; }
+.plant-photo { width:30%; flex:none; border-radius:.9rem; aspect-ratio: 5 / 4; object-fit:cover; }
+.plant-symbol {
+  flex:none; width:3.25rem; height:3.25rem; border-radius:50%;
+  display:grid; place-items:center; background:#eaf0e3; color:var(--plant-green);
+}
+.plant-detail[data-subject="flower"] .plant-symbol { background:#f6e8e4; color:#91473b; }
+.plant-spec { border-radius:1.5rem; background:#eaf0e3; color:#1e2d21; padding:clamp(1.1rem,2.3vw,1.85rem); }
 .pdp-specs > div {
-  flex: 1 1 100%;
+  display:grid; grid-template-columns:minmax(0, .94fr) minmax(0, 1.06fr);
+  gap:1rem; align-items:center; padding:1rem 0; line-height:1.4;
 }
-
-@media (min-width: 375px) and (max-width: 639px) {
-  .pdp-specs > [data-color] { flex-basis: calc(50% - 0.375rem); }
+.pdp-specs > div + div { border-top:1px solid var(--rule); }
+.pdp-specs > div:last-child { padding-bottom:.25rem; }
+.pdp-specs dt { display:flex; gap:.65rem; align-items:center; }
+.pdp-specs svg, .plant-row svg { color:var(--plant-green); flex:none; stroke-width:1.75; }
+.pdp-specs dd { text-align:right; font-weight:650; white-space:pre-line; }
+.pdp-specs dd em { font-weight:400; color:#52634f; }
+.plant-colors { display:inline-flex; vertical-align:middle; margin-right:.45rem; }
+.plant-colors span { width:.85rem; height:.85rem; border-radius:50%; border:1px solid #0002; }
+.plant-colors span + span { margin-left:-.125rem; }
+.plant-care { padding:1rem 0; }
+.plant-care-head, .plant-row button { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+.plant-care-head { padding-bottom:.6rem; }
+.plant-care-head button { flex:none; }
+.plant-row { border-top:1px solid var(--rule); }
+.plant-row button { width:100%; min-height:3.75rem; text-align:left; font-weight:650; font-size:1.0625rem; }
+.plant-row button svg:last-child { margin-left:auto; }
+.plant-row p { max-width:90ch; padding:0 0 1.25rem 2.0625rem; }
+@media (min-width: 960px) {
+  .plant-grid.plant-pair { grid-template-columns:minmax(0, 1.22fr) minmax(0,1fr); gap:4%; }
+  .plant-photo { aspect-ratio:5 / 3; }
 }
-
-@media (min-width: 640px) and (max-width: 1023px) {
-  .pdp-specs > div { flex-basis: calc(50% - 0.375rem); }
-  .pdp-specs > :first-child:nth-last-child(odd) { flex-basis: 100%; }
-}
-
-@media (min-width: 1024px) {
-  .pdp-specs > div { flex-basis: calc((100% - 1.5rem) / 3); }
-  /* Use four equal cards in the final row instead of leaving a single card. */
-  .pdp-specs > :nth-child(3n + 1):nth-last-child(4),
-  .pdp-specs > :nth-child(3n + 1):nth-last-child(4) ~ div {
-    flex-basis: calc((100% - 2.25rem) / 4);
-  }
+@media (max-width: 520px) {
+  .plant-grid { gap:1.5rem; }
+  .plant-detail, .pdp-specs > div { font-size:.9375rem; }
+  .pdp-specs > div { gap:.6rem; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .pdp-specs dt { gap:.4rem; }
+  .pdp-specs svg { width:17px; }
+  .plant-symbol { width:2.5rem; height:2.5rem; }
+  .plant-symbol svg { width:22px; }
+  .plant-care-head h2 { font-size:1.24rem; }
 }

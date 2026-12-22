@@ -268,16 +268,9 @@ function NewProductForm({source,revision,actor}:{source:string|null;revision:num
     editableKeys: adminContext.data?.editableFieldKeys ?? [],
     supportsType: adminContext.data?.supportsCatalogSourceAndProductType === true,
   };
-  function fieldGroup(group: 'Botanica' | 'Calendario') {
-    return <details key={group}><summary className='cursor-pointer font-medium'>{group}</summary>
-            <p className='my-2 text-sm'>Inserisci soltanto i dati e i periodi che hai verificato.</p>
-            {source && group==='Calendario' && <p className="text-sm text-muted-foreground">
-              {sheet ? 'Scegli i mesi a mano. Confermerai le fonti nei dati prodotto. ' : 'Conferma la fonte per ciascun periodo selezionato. '}
-              {storageFailed ? 'I mesi si conservano soltanto passando al prossimo passaggio senza ricaricare.' : 'I mesi restano in questa scheda del browser fino al salvataggio nel catalogo interno.'}
-            </p>}
-            {definitions.isLoading && <p role="status">Caricamento dei campi…</p>}
-            {definitions.isError && <p role='alert'>Registro campi non disponibile. <Button onClick={()=>void definitions.refetch()}>Riprova</Button></p>}
-            {definitions.data?.definitions.filter((d) =>
+  function fieldGroup(group: 'Botanica' | 'Calendario' | 'Difficoltà') {
+    const inputs = definitions.data?.definitions.filter((d) =>
+              (group === 'Difficoltà') === (d.key === 'difficolta_di_coltivazione') &&
               (d.key==='curiosita' || !isMarcoPdpField(d.key) || (ordinary && adminContext.data?.supportsMarcoPdpFields===true)) && (d.key!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && (group==='Calendario')===isSeasonalField(d.key) && (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
               d.editable && (d.key === 'curiosita' ? adminContext.data?.supportsManualDraftCuriosity && adminContext.data.editableFieldKeys?.includes(d.key) && isManualDraftCuriosity(d) : !d.manual_only)
             ).map((d) => (
@@ -315,7 +308,17 @@ function NewProductForm({source,revision,actor}:{source:string|null;revision:num
                 </label>}
                 {errors[d.key] && <p id={d.key + "-error"} className="text-sm text-destructive">{errors[d.key]}</p>}
               </div>
-            ))}
+            ));
+    if (group === 'Difficoltà') return inputs?.length ? <div className="rounded-lg border p-3">{inputs}</div> : null;
+    return <details key={group}><summary className='cursor-pointer font-medium'>{group}</summary>
+            <p className='my-2 text-sm'>Inserisci soltanto i dati e i periodi che hai verificato.</p>
+            {source && group==='Calendario' && <p className="text-sm text-muted-foreground">
+              {sheet ? 'Scegli i mesi a mano. Confermerai le fonti nei dati prodotto. ' : 'Conferma la fonte per ciascun periodo selezionato. '}
+              {storageFailed ? 'I mesi si conservano soltanto passando al prossimo passaggio senza ricaricare.' : 'I mesi restano in questa scheda del browser fino al salvataggio nel catalogo interno.'}
+            </p>}
+            {definitions.isLoading && <p role="status">Caricamento dei campi…</p>}
+            {definitions.isError && <p role='alert'>Registro campi non disponibile. <Button onClick={()=>void definitions.refetch()}>Riprova</Button></p>}
+            {inputs}
             </details>;
   }
   if (sheet && source) return <div className="space-y-4">
@@ -386,6 +389,7 @@ function NewProductForm({source,revision,actor}:{source:string|null;revision:num
         <legend className='px-2 font-semibold'>{steps[step]}</legend>
         <div hidden={step !== 0} className="space-y-5">
           {field('Nome prodotto (obbligatorio)', 'title')}
+          {fieldGroup('Difficoltà')}
           {!source && adminContext.data?.canUseAi && catalogue.data?.canAuthorDraft && definitions.data &&
             <DraftSheetAssistant draft={draft} context={sheetContext} onApply={(change,extra) => {
               update(previous=>({...change, botanical:{...previous.botanical,...extra}}));

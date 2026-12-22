@@ -459,6 +459,7 @@ export default function MarcoProductWorkspace(p: Props) {
         )}
         {p.error && <p role='alert' className='rounded-lg border border-destructive p-3 text-sm'>{p.error}</p>}
         {p.message && <p role='status' className='text-sm text-primary'>{p.message}</p>}
+        {c.fields.filter(f => f.key === 'difficolta_di_coltivazione').map(c.renderField)}
         <PlantColorSection catalog={c} form={p.colors}/>
         <SourceWarningReview
           warnings={p.warnings}
@@ -512,6 +513,7 @@ export default function MarcoProductWorkspace(p: Props) {
             );
             const targets = fields.filter((k): k is MarcoHeading => !isSeoField(k));
             const current = c.fields.filter((f) => catalog.includes(f.key));
+            const nested = current.filter(f => f.key !== 'difficolta_di_coltivazione');
             const modified = fields.some(k=>draftValue(doc,k)!==draftValue(saved,k)) ||
               catalog.some(k=>c.editingKeys.includes(k));
             const hasDraft = version>0 && fields.some(k=>draftValue(saved,k));
@@ -609,10 +611,10 @@ export default function MarcoProductWorkspace(p: Props) {
                       I periodi proposti sono testo. Imposta i mesi manualmente nel catalogo.
                     </p>
                   )}
-                  {current.length > 0 && (
+                  {nested.length > 0 && (
                     <details className='rounded-lg bg-muted/50 p-3 text-sm'>
-                      <summary>Valori del catalogo e modifica diretta ({current.length})</summary>
-                      <div className='mt-3 space-y-2'>{current.map(c.renderField)}</div>
+                      <summary>Valori del catalogo e modifica diretta ({nested.length})</summary>
+                      <div className='mt-3 space-y-2'>{nested.map(c.renderField)}</div>
                     </details>
                   )}
                   {fields.map((k) => {

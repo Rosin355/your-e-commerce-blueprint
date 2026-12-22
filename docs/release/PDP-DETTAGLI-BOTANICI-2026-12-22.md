@@ -1,0 +1,24 @@
+# Schede prodotto · Foglia, fiore e difficoltà
+
+Proposta per anteprima del 22 dicembre 2026. Segue la [V3 integrata](PDP-PINK-BELLS-V3-INTEGRATA-2026-12-22.md). Accettazione e pubblicazione restano aperte.
+
+## Guida per Marco
+
+- **Prodotto esistente.** Apri la scheda dal catalogo ordinario. La difficoltà è in primo piano accanto ai colori. Scegli «Modifica Difficoltà di coltivazione», poi Facile, Media o Difficile. Salva e controlla la voce nel riepilogo di aggiornamento Shopify. Nella versione precedente la voce è sotto «Cura e manutenzione» e «Valori del catalogo e modifica diretta».
+- **Prodotto nuovo.** Continua dalla scheda botanica ai dati prodotto. Nell’editor avanzato la difficoltà si trova sotto il nome. Conferma la fonte come per gli altri dati e procedi con il salvataggio e l’invio previsti. Nella versione precedente apri «Botanica».
+- **Utilizzo.** Nella modifica di Specifiche rapide scegli «Aggiungi utilizzo» se la voce è assente. Se presente, modifica la riga esistente.
+- **Foto.** Per una nuova foto vai in Fotografie. Su un prodotto esistente usa «Dati commerciali e altri campi» e la gestione delle immagini. Scegli un file, indica «Anche in Tipologia foglia» oppure «Anche in Dettagli del fiore» e descrivilo brevemente. Verifica il testo alternativo mostrato e completa la consueta conferma. Una sola foto per dettaglio. I file già in libreria conservano il loro testo. Per correggere una foto esistente segui la procedura di sostituzione con copia oppure aggiorna il testo alternativo direttamente in Shopify se sei autorizzato. Non sovrascrivere l’originale condiviso con altri prodotti.
+- Nessuna scheda richiede di rigenerare i testi. La modifica della difficoltà appartiene ai dati del catalogo, distinta dal salvataggio della bozza privata.
+
+## Grafica e dati
+
+Il modello condiviso applica lo stesso impianto a tutte le schede che usano Pdp. Il primo blocco conserva la galleria di cinque posizioni, le varianti e gli acquisti. Il calendario e le FAQ restano al loro posto. Foglia e fiore passano nella descrizione. Utilizzo e difficoltà sono prioritari nelle specifiche botaniche. La dicitura «Da confermare» indica un valore mancante nella vista e non viene salvata. Gli articoli privi di dati botanici non ricevono specifiche fittizie.
+
+Solo i capitoli semplici e riconosciuti vengono ricollocati. Il testo completo rimane accessibile dai controlli di espansione. Le note libere, i link e le liste restano nella descrizione. Irrigazione e tossicità si aprono inizialmente. Le foto di dettaglio sono ritagliate al centro senza deformazione. L’icona sostituisce la foto assente, ambigua o non caricabile. Desktop a due colonne e mobile a colonna singola.
+
+## Note tecniche e limiti
+
+- Utilizzo proviene da una voce di custom.attributi_prodotto. Difficoltà legge custom.difficolta_di_coltivazione e rispetta anche eventuali attributi storici distinti. I valori manuali seguono i normali controlli di salvataggio, revisione e sincronizzazione. Nessun campo viene compilato a partire da congetture sul testo.
+- L’associazione manuale usa una didascalia accessibile conservata nel testo alternativo Shopify. Le convenzioni esatte sono «Dettaglio della foglia — testo descrittivo» e «Dettaglio del fiore — testo descrittivo». Cambiare il prefisso interrompe l’associazione. Solo le prime 20 immagini del prodotto sono considerate. Il selettore agisce sul nuovo caricamento, senza riclassificare l’archivio. Niente richieste di riconoscimento AI o URL esterni tratti dai testi.
+- La grafica è una proiezione in lettura. Non richiede migrazioni, cambi ai permessi, riscritture del catalogo, operazioni sui file esistenti o modifiche Edge. Prima del Publish controllare sul prodotto reale la vista e l’uso in sessione autorizzata. Il ripristino del frontend precedente lascia intatti testi e media.
+- Verifiche locali su HTML e dati campione, tra cui la ricostruzione dalla pagina pubblica Pink Bells. Controllate le sette specifiche, le otto sezioni di cura, le espansioni e le immagini di riserva. Suite mirate da eseguire con node --import tsx --test scripts/tests/pdp-editorial.test.ts scripts/tests/pdp-plant-layout.test.ts. Nessun invio al negozio. Verifica del flusso di caricamento reale da completare con Marco.
