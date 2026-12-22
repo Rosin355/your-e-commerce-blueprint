@@ -1,3 +1,4 @@
+import { plantReminder } from '../lib/plantReminder';
 import { isMarcoPdpField } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import MarcoCatalogTransfer from '../components/MarcoCatalogTransfer';
 import {catalogDraftKey, prepareMarcoDraftField} from '../lib/marcoCatalog';
@@ -273,9 +274,11 @@ function NewProductForm({source,revision,actor}:{source:string|null;revision:num
               (group === 'Difficoltà') === (d.key === 'difficolta_di_coltivazione') &&
               (d.key==='curiosita' || !isMarcoPdpField(d.key) || (ordinary && adminContext.data?.supportsMarcoPdpFields===true)) && (d.key!=='special_bullets' || adminContext.data?.supportsDraftSpecialBullets===true) && (group==='Calendario')===isSeasonalField(d.key) && (DRAFT_BOTANICAL_KEYS as readonly string[]).includes(d.key) && (!ordinary || adminContext.data?.editableFieldKeys?.includes(d.key)) && (!['key_features','key_benefits'].includes(d.key) || (adminContext.data?.supportsSheetEvidence && adminContext.data.editableFieldKeys?.includes(d.key))) && d.visible &&
               d.editable && (d.key === 'curiosita' ? adminContext.data?.supportsManualDraftCuriosity && adminContext.data.editableFieldKeys?.includes(d.key) && isManualDraftCuriosity(d) : !d.manual_only)
-            ).map((d) => (
-              <div key={d.key} id={d.key} tabIndex={-1} role="group" aria-label={d.label} aria-describedby={errors[d.key] ? d.key + "-error" : undefined}>
+            ).map((d) => {
+              const missingSpec = plantReminder(d.key, draft.botanical[d.key]);
+              return <div key={d.key} id={d.key} tabIndex={-1} role="group" aria-label={d.label} aria-describedby={errors[d.key] ? d.key + "-error" : undefined}>
                 <h3>{d.label}</h3>
+                {missingSpec && <p className="text-sm text-amber-900">{missingSpec} · Da confermare</p>}
                 <FieldEditor
                   field={{
                     key: d.key,
@@ -307,8 +310,8 @@ function NewProductForm({source,revision,actor}:{source:string|null;revision:num
                   Confermo la fonte e il valore di {d.label.toLocaleLowerCase('it')}.
                 </label>}
                 {errors[d.key] && <p id={d.key + "-error"} className="text-sm text-destructive">{errors[d.key]}</p>}
-              </div>
-            ));
+              </div>;
+            });
     if (group === 'Difficoltà') return inputs?.length ? <div className="rounded-lg border p-3">{inputs}</div> : null;
     return <details key={group}><summary className='cursor-pointer font-medium'>{group}</summary>
             <p className='my-2 text-sm'>Inserisci soltanto i dati e i periodi che hai verificato.</p>

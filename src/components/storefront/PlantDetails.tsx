@@ -70,8 +70,8 @@ type Props = {
 };
 export function PlantDetails({html, paragraphs, botanical, attributes, images}: Props) {
   const {intro,more,details,specs,care} = useMemo(() =>
-    plantLayout(html, attributes, botanical.cultivationDifficulty, !!(botanical.botanicalName || botanical.commonName)),
-    [html,attributes,botanical.cultivationDifficulty,botanical.botanicalName,botanical.commonName]);
+    plantLayout(html, attributes, botanical.cultivationDifficulty),
+    [html,attributes,botanical.cultivationDifficulty]);
   const hasPhoto = detailPhoto(images, "leaf") || detailPhoto(images, "flower");
   const hasText = !!(hasPhoto || intro || paragraphs.length || details.leaf.length || details.flower.length || details.bloom.length);
   const left = hasText || botanical.commonName || botanical.botanicalName;
@@ -114,7 +114,7 @@ export function PlantDetails({html, paragraphs, botanical, attributes, images}: 
               <dt><Icon aria-hidden size={20}/>{key}</dt>
               <dd>{!!swatches?.length && <span aria-hidden className="plant-colors">
                 {swatches.map((color,j) => <span key={j} style={{backgroundColor:color}}/>)}
-              </span>}{value ? (fieldName(key) === "temperature" ? <FullText value={value} label="Vedi dettagli"/> : <Units text={value}/>) : <em>Da confermare</em>}</dd>
+              </span>}{fieldName(key) === "temperature" ? <FullText value={value} label="Vedi dettagli"/> : <Units text={value}/>}</dd>
             </div>;
           })}
         </dl>

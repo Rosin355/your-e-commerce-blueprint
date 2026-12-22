@@ -1,3 +1,4 @@
+import { plantReminder } from '../lib/plantReminder';
 import type { suggestConfirmedField } from '../lib/adminApi';
 import ConfirmedAiAssistant from './ConfirmedAiAssistant';
 import { useState } from 'react';
@@ -86,6 +87,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
   const [editHash, setEditHash] = useState(prepared?.hash ?? field.shopifyBaselineHash);
   const [editMissing, setEditMissing] = useState(!field.capabilities.currentValueExists);
   const [draft, setDraft] = useState<unknown>(() => cloneValue(prepared?.value ?? initialValue));
+  const missingSpec = plantReminder(field.key, editing ? draft : initialValue);
   const [busy, setBusy] = useState<null | FieldCommandAction | 'sync_field'>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [conflictVersion, setConflictVersion] = useState<number | null>(null);
@@ -220,6 +222,7 @@ export default function FieldCard({ field, prepared, advanced, simple, onStage, 
         </div>
       </header>
 
+      {missingSpec && <p className="mb-2 text-sm text-amber-900">{missingSpec} · Da confermare</p>}
       <div className="mb-3 space-y-3">
         <section className="min-w-0 rounded-md border p-3">
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{!field.capabilities.currentValueExists && field.shopifyLiveValue != null ? 'Valore letto da Shopify' : 'Valore editoriale interno'}</h4>

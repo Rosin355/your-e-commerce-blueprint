@@ -1,3 +1,4 @@
+import { hasSpecValue } from '../../lib/plantSpecification';
 import type { ProductAttribute } from './pdpMetafields';
 
 export type Spec = ProductAttribute & { swatches?: string[] };
@@ -14,7 +15,7 @@ function part(name: string) {
 
 // Receives only the already sanitized projection. Keep every unknown, mixed
 // or rich-text chapter in place. Never parse flattened plain text as markup.
-export function plantLayout(html: string, attributes: Spec[], difficulty: string | null, botanical: boolean) {
+export function plantLayout(html: string, attributes: Spec[], difficulty: string | null) {
   const root = document.createElement('div');
   root.innerHTML = html;
   const details = { leaf: [] as string[], flower: [] as string[], bloom: [] as string[] };
@@ -26,7 +27,9 @@ export function plantLayout(html: string, attributes: Spec[], difficulty: string
     if (!details[kind].includes(value)) details[kind].push(value);
     return true;
   }
-  for (const attr of attributes) if (!detail(attr.key, attr.value)) specs.push(attr);
+  for (const attr of attributes) {
+    if (hasSpecValue(attr.value) && !detail(attr.key, attr.value)) specs.push(attr);
+  }
   for (const title of root.querySelectorAll(':scope > h3')) {
     const key = title.textContent?.trim() ?? '';
     const kind = part(fieldName(key));
@@ -50,13 +53,8 @@ export function plantLayout(html: string, attributes: Spec[], difficulty: string
     const i = order.indexOf(fieldName(s.key));
     return i < 0 ? order.length : i;
   };
-  if (difficulty && !specs.some(s => rank(s) === 1 && s.value === difficulty)) {
+  if (hasSpecValue(difficulty) && !specs.some(s => rank(s) === 1 && s.value === difficulty)) {
     specs.unshift({ key: 'Difficoltà di coltivazione', value: difficulty });
-  }
-  if (botanical || attributes.length || care.length || Object.values(details).some(rows => rows.length) || difficulty) {
-    for (const [i,key] of ['Utilizzo','Difficoltà di coltivazione'].entries()) {
-      if (!specs.some(s => rank(s) === i)) specs.push({key, value: ''});
-    }
   }
   specs.sort((a,b) => rank(a) - rank(b));
   care.sort((a,b) => careNames.indexOf(fieldName(a.key)) - careNames.indexOf(fieldName(b.key)));

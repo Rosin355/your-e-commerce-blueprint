@@ -1,3 +1,4 @@
+import { plantReminder } from '../../src/adminv2/lib/plantReminder';
 import { strict as assert } from 'node:assert';
 import { test, before } from 'node:test';
 import { JSDOM } from 'jsdom';
@@ -20,28 +21,27 @@ test('specifiche, note e varianti restano integre, solo foglia e fiore cambiano 
     {key:'Nota libera',value:'nota 1\nnota 2'},
   ];
   const original = JSON.stringify(attrs);
-  const x = plantLayout('<p>Inizio</p>'+chapter('Dettagli fiore','Rosa intenso'),attrs,'Media',true);
+  const x = plantLayout('<p>Inizio</p>'+chapter('Dettagli fiore','Rosa intenso'),attrs,'Media');
   assert.equal(JSON.stringify(attrs),original);
   assert.deepEqual(x.details, {leaf:['Lanceolata'],flower:['Rosa','Rosa intenso'],bloom:[]});
   assert.deepEqual(x.specs.map(r => r.value), ['Vaso','Media','X','Vivaio','nota 1\nnota 2']);
 });
 test('nessuna difficoltà inventata e nessun dato botanico artificiale sugli accessori', () => {
-  assert.deepEqual(plantLayout('',[],null,false).specs,[]);
-  assert.deepEqual(plantLayout('',[],null,true).specs.map(r => r.value),['','']);
+  assert.deepEqual(plantLayout('',[],null).specs,[]);
   for (const grade of ['Facile','Media','Difficile']) {
-    assert.equal(plantLayout('',[],grade,false).specs[1].value,grade);
+    assert.equal(plantLayout('',[],grade).specs[0].value,grade);
   }
 });
 test('testo libero, HTML misto, link, elenchi e capitoli sconosciuti rimangono accessibili', () => {
   const html='<p>Prima</p><p>Seconda</p>'+chapter('Irrigazione','Prima <a href="/abc">leggi</a>')+
     '<ol><li>Voce</li></ol>'+chapter('Non standard','Dettaglio');
-  const x = plantLayout(html,[],null,false);
+  const x = plantLayout(html,[],null);
   assert.equal(x.intro+x.more,html);
   assert.equal(x.care.length,0);
 });
 test('paragrafi multipli, avvertenze e fioritura mantengono le singole informazioni', () => {
   const x=plantLayout(chapter('Tossicità','Nota')+chapter('Irrigazione','Uno')+'<p>Due</p>'+
-    chapter('Fioritura','Estate')+chapter('Tipologia foglia','Fitta'),[],null,false);
+    chapter('Fioritura','Estate')+chapter('Tipologia foglia','Fitta'),[],null);
   assert.deepEqual(x.care.map(row=>row.value),['Uno\nDue','Nota']);
   assert.deepEqual(x.details,{leaf:['Fitta'],flower:[],bloom:['Estate']});
   assert.equal(x.intro+x.more,'');
@@ -77,4 +77,24 @@ test('un dettaglio già presente richiede la sostituzione esplicita', () => {
   assert.equal(detailConflict(detailCaption('flower','Fioritura'),[leaf]),undefined);
   assert.equal(detailConflict(leaf.alt,[]),undefined);
   assert.equal(detailConflict('Foglie in estate',[leaf]),undefined);
+});
+
+test('il negozio omette i segnaposto senza mascherare le note editoriali', () => {
+  const attrs = [{key:'Utilizzo',value:' Da  CONFERMARE '}, {key:'Altezza',value:' '},
+    {key:'Dettagli del fiore',value:'Da confermare'}, {key:'Nota',value:'Periodo da confermare in zona montana'}];
+  const before = JSON.stringify(attrs);
+  const x = plantLayout('',attrs,'Da confermare');
+  assert.deepEqual(x.specs,[attrs[3]]);
+  assert.deepEqual(x.details.flower,[]);
+  assert.equal(JSON.stringify(attrs),before);
+  assert.deepEqual(plantLayout('',[{key:'Utilizzo',value:'Vaso'}],null).specs, [{key:'Utilizzo',value:'Vaso'}]);
+});
+test('i promemoria di utilizzo e difficoltà restano in Admin finché manca il valore', () => {
+  for (const empty of [null,undefined,'',' Da confermare ']) {
+    assert.equal(plantReminder('difficolta_di_coltivazione',empty),'Difficoltà di coltivazione');
+  }
+  assert.equal(plantReminder('attributi_prodotto', [{key:'Famiglia',value:'X'}]), 'Utilizzo');
+  assert.equal(plantReminder('attributi_prodotto', '[{"key":"Utilizzo","value":"Bordura"}]'), null);
+  assert.equal(plantReminder('difficolta_di_coltivazione','Media'),null);
+  assert.equal(plantReminder('faq',null),null);
 });
