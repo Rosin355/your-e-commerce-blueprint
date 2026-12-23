@@ -1,3 +1,4 @@
+import { readEditorialFaq } from './editorialFaq';
 import { MARCO_PDP_FIELDS, type ProductAttribute } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import { DIFFICULTY_OPTIONS } from '../../../supabase/functions/_shared/admin-v2-field-policy';
 import { MONTHS, readBotanicalPeriod } from '../../../supabase/functions/_shared/botanical-period';
@@ -101,13 +102,8 @@ export function marcoCatalogFields(doc: MarcoDocument) {
   }
   const benefits = doc.texts.Benefici?.trim();
   if (benefits) values.key_benefits = benefits.split(/\n+/).map((s) => s.trim()).filter(Boolean);
-  const faq = reviewedText('Domande frequenti (Q&A)');
-  if (faq) {
-    const pairs = faq.split(/\n\s*\n/).map((s) => /^([^?]+\?)\s+([^?]+)$/u.exec(s.trim()));
-    if (pairs.every((p) => p !== null)) {
-      values.faq = pairs.flatMap((p) => p ? [{ question: p[1].trim(), answer: p[2].trim() }] : []);
-    }
-  }
+  const faq = readEditorialFaq(doc);
+  if (faq.items.length) values.faq = faq.items;
   return Object.entries(values).filter(([, v]) => v.length > 0);
 }
 export function catalogDraftKey(key: string) {

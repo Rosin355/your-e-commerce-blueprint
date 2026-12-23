@@ -9,7 +9,7 @@ import type { AdminContext, AdminField } from './adminApi';
 import type { DraftRow } from '../components/MarcoBotanicalEditor';
 import type { ReviewItem } from '../components/ProductReview';
 import { fieldWriteVersion } from './fieldWriteVersion';
-import { isEditorValueSupported, normalizeEditorValue } from './fieldValueCodecs';
+import { parseFaqValue, isEditorValueSupported, normalizeEditorValue } from './fieldValueCodecs';
 import { marcoCatalogFields } from './marcoCatalog';
 import { combineDestination } from './marcoWorkspace';
 
@@ -82,7 +82,15 @@ export function marcoSyncItems(
     const proposal = projected.get(key);
     if (!proposal || isSeasonalField(key) || key.startsWith('periodo_') || field.manualOnly ||
       field.capabilities.manualOnly || field.editorType === 'month_multiselect') continue;
-    const current = field.value ?? field.shopifyLiveValue;
+    let current = field.value ?? field.shopifyLiveValue;
+    if (key === 'faq' && field.value != null && field.shopifyLiveValue != null) {
+      // Do not automatically project over a different remote set, even if a stale
+      // catalog status says it is synchronized. Manual review remains available.
+      const local = parseFaqValue(field.value), live = parseFaqValue(field.shopifyLiveValue);
+      if (live.kind !== 'supported' || local.kind !== 'supported' ||
+          (live.items.length && local.items.length && !sameValue(local.items, live.items))) continue;
+      if (!local.items.length) current = field.shopifyLiveValue;
+    }
     const value = normalizedChange(field, combineDestination(key, current, proposal));
     if (value === undefined || sameValue(value, field.value)) continue;
     items.push({ field, send: true, botanical: true,

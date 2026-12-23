@@ -1,3 +1,4 @@
+import { ProductFaq } from './ProductFaq';
 import { PlantDetails } from './PlantDetails';
 import { readBotanicalPeriod } from '../../../supabase/functions/_shared/botanical-period';
 import { projectPdpEditorial } from './pdpEditorial';
@@ -675,27 +676,7 @@ export const Pdp = ({ product, selectedVariant, setSelectedVariant, careInfoCont
         </Accordion>
       </section>
 
-      {faqItems.length > 0 && (
-        <section className="container mx-auto max-w-[1200px] px-4 pb-10">
-          <div className="mb-4">
-            <h2 className="text-2xl font-heading font-semibold text-foreground md:text-[1.75rem]">
-              {faqTitle}
-            </h2>
-          </div>
-          <Accordion type="multiple" className="w-full">
-            {faqItems.map((item, idx) => (
-              <AccordionItem key={`faq-${idx}`} value={`faq-${idx}`}>
-                <AccordionTrigger className="py-5 text-left text-[15px] font-semibold text-foreground hover:no-underline md:text-base">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent className="pb-6 text-[15px] leading-7 text-muted-foreground">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </section>
-      )}
+      <ProductFaq items={faqItems} title={faqTitle} />
 
       <section
         className="relative isolate overflow-hidden text-white"

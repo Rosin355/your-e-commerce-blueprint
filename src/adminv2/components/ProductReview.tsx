@@ -1,10 +1,11 @@
+import { ProductFaq } from '../../components/storefront/ProductFaq';
 import { useEffect, useRef, useState } from 'react';
 import ShopifyProgress, { type SyncProgress } from './ShopifyProgress';
 import { Button } from '@/components/ui/button';
 import type { DraftRow } from './MarcoBotanicalEditor';
 import { eligibleField, matchesLive, sameValue } from '../lib/marcoSync';
 import { type AdminField, callAdminAiApi, callAdminApi, callCatalogCommand, type ProductDetail } from '../lib/adminApi';
-import { normalizeEditorValue } from '../lib/fieldValueCodecs';
+import { normalizeEditorValue, parseFaqValue } from '../lib/fieldValueCodecs';
 import { fieldWriteVersion } from '../lib/fieldWriteVersion';
 import ValueDisplay from './ValueDisplay';
 import AiErrorNotice from './AiErrorNotice';
@@ -53,6 +54,15 @@ async function advanceRevision(productId: string, flow: UnifiedReview, inline: b
   }
   return snapshot;
 }
+function FaqPreview({ value }: { value: unknown }) {
+  const parsed = parseFaqValue(value);
+  if (parsed.kind !== 'supported' || !parsed.items.length) return <ValueDisplay value={value} label="FAQ" />;
+  return <div className="my-2 rounded-lg border bg-background">
+    <p className="p-4 font-medium text-primary">Anteprima · {parsed.items.length} FAQ</p>
+    <ProductFaq items={parsed.items} expandAll />
+  </div>;
+}
+
 export default function ProductReview(
   { productId, title, live: identity, items, onDone, onRefresh, savedOnly = false, openRequest, blocked, unified, onSaving }: {
     productId: string;
@@ -117,7 +127,10 @@ export default function ProductReview(
     onSaving?.(true);
     setDone([]);
     // Freeze the selection before the first request. Never derive progress from refreshed props.
-    const fields = chosen.map(({field})=>({key:field.key,label:field.label}));
+    const fields = chosen.map(({field, change}) => ({
+      key: field.key,
+      label: field.key === 'faq' && Array.isArray(change.value) ? field.label + ' · ' + change.value.length + ' FAQ' : field.label,
+    }));
     const inline = !!unified && fields.length > 1;
     let completed = 0;
     function progress(phase: SyncProgress['phase']) {
@@ -299,11 +312,14 @@ export default function ProductReview(
               {selected.length === review.length ? 'Deseleziona tutti' : 'Seleziona tutti i campi idonei'}
             </Button>
           </>}
+          {review.some(i => i.send && i.field.key === 'faq') && !selected.includes('faq') && (
+            <p className="text-sm text-amber-900" role="status">FAQ non selezionate. Per includerle scegli «Invia FAQ».</p>
+          )}
           <ul className='space-y-3'>
             {review.map(({ field, change, send, botanical }) => (
               <li key={field.key} className='rounded border p-3'>
                 {send && <label><input type="checkbox" disabled={busy || stale || !!error} checked={selected.includes(field.key)}
-                  onChange={event => setSelected(keys => event.target.checked ? [...keys,field.key] : keys.filter(key => key !== field.key))}/> Invia {field.label}</label>}
+                  onChange={event => setSelected(keys => event.target.checked ? [...keys,field.key] : keys.filter(key => key !== field.key))}/> Invia {field.label}{field.key === 'faq' && Array.isArray(change.value) && ' (' + change.value.length + ')'}</label>}
                 <strong className="block">{field.label}</strong>
                 {botanical && field.key === 'faq' && faqWarning && (
                   <div className="my-2 rounded border border-amber-300 p-3 text-amber-900">
@@ -324,11 +340,11 @@ export default function ProductReview(
                 {botanical && !sameValue(field.value, field.shopifyLiveValue) && field.value != null &&
                   <><p>Valore da sostituire nel catalogo interno</p><ValueDisplay richText={field.editorType==='richtext'} value={field.value} label={field.label}/></>}
                 <p>{botanical ? 'Nuovo valore dalla revisione ' + snapshot?.revision : savedOnly ? 'Valore approvato nell’Admin' : 'Valore da salvare nell’Admin'}</p>
-                <ValueDisplay
+                {field.key === 'faq' ? <FaqPreview value={change.value} /> : <ValueDisplay
                   richText={field.editorType === 'richtext'}
                   value={change.value}
                   label={field.label}
-                />
+                />}
               </li>
             ))}
           </ul>

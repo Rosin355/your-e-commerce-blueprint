@@ -1,3 +1,4 @@
+import { readEditorialFaq } from '../lib/editorialFaq';
 import { toast } from '@/components/ssntl/toast';
 import { PDP_LABELS } from '../../../supabase/functions/_shared/marco-pdp-fields';
 import FieldEditor from './FieldEditor';
@@ -189,8 +190,7 @@ export default function MarcoCatalogTransfer(
         !fields.some(([key]) => key === 'faq') &&
         (
           <p role='status'>
-            Le FAQ restano nella scheda privata. Per trasferirle, separa ogni domanda e risposta dalla
-            coppia successiva con una riga vuota e revisiona la scheda.
+            Le FAQ restano nella scheda privata. {readEditorialFaq(row.document).issue || 'Controlla la revisione prima di trasferirle.'}
           </p>
         )}
       {row && !workspace && (

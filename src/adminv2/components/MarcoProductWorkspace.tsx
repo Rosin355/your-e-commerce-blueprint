@@ -1,3 +1,5 @@
+import { readEditorialFaq, faqHeading, containsEditorialFaq } from '../lib/editorialFaq';
+import { ProductFaq } from '../../components/storefront/ProductFaq';
 import PlantColorSection from './PlantColorSection';
 import type { ColorForm } from './usePlantColors';
 import { isPlantColor } from '../../lib/plantColors';
@@ -309,6 +311,11 @@ export default function MarcoProductWorkspace(p: Props) {
   const row = { document: saved, revision: version, state };
   const items = c.canSync && !changed && !c.editing && !unresolved
     ? marcoSyncItems(c.fields, c.context, c.approved, row) : [];
+  const faq = readEditorialFaq(doc);
+  const faqField = c.fields.find(f => f.key === 'faq');
+  const faqPending = faq.items.length > 0 && !changed && !c.editing && !unresolved &&
+    !items.some(item => item.field.key === 'faq') &&
+    (!faqField || !c.live.identityVerified || !containsEditorialFaq(faqField.shopifyLiveValue, faq.items));
   const groupedKeys = new Set(editorialGroups.flatMap((g) => g.catalog));
   const extra = c.fields.filter((f) => !groupedKeys.has(f.key) && !isPlantColor(f.key));
   const toggle = (i: number) => setExpanded((old) => old.includes(i) ? old.filter((n) => n !== i) : [...old, i]);
@@ -374,7 +381,7 @@ export default function MarcoProductWorkspace(p: Props) {
           openKeys.length || decisionList.length || Object.keys(doc.generated).length ? 'done' : 'todo',
         unresolved || (p.error && !p.aiError) || review.length ? 'warning' : changed || c.editing || busy==='save' || busy==='catalog' ? 'active' :
           version && (state==='ready' || state==='reviewed') ? 'done' : 'todo',
-        receipt?.phase==='failed' || receipt?.phase==='uncertain' || c.fields.some(f=>f.syncState==='SYNC_ERROR') ? 'warning' : busy==='sync' ? 'active' :
+        faq.issue || faqPending || receipt?.phase==='failed' || receipt?.phase==='uncertain' || c.fields.some(f=>f.syncState==='SYNC_ERROR') ? 'warning' : busy==='sync' ? 'active' :
           receipt?.phase==='success' && c.canSync && c.live.identityVerified && !items.length && !changed && !c.editing && !unresolved &&
           receipt.fields.every(({key})=>c.fields.some(f=>f.key===key && f.syncState==='SYNCED' && matchesLive(f,f.value))) ? 'done' : 'todo',
       ]}/>
@@ -524,7 +531,8 @@ export default function MarcoProductWorkspace(p: Props) {
             const synced = !changed && !c.editing && !unresolved && c.live.identityVerified && inCatalog.length && inCatalog.every(f=>
               f.syncState==='SYNCED' && matchesLive(f,f.value) && (f.shopifyVerifiedAt ||
                 receipt?.fields.slice(0,receipt.verified).some(v=>v.key===f.key)));
-            const status = modified ? 'Modifiche non salvate' :
+            const isFaq = fields.includes(faqHeading);
+            const status = isFaq && (faq.issue || faqPending) ? 'FAQ da revisionare' : modified ? 'Modifiche non salvate' :
               keys.some(k=>review.includes(k) || gaps.includes(k)) ? 'Da revisionare' :
               keys.length ? 'Proposte AI disponibili' :
               hasDraft && state!=='ready' && state!=='reviewed' ? 'Salvato nell’Admin · Da revisionare' :
@@ -542,7 +550,7 @@ export default function MarcoProductWorkspace(p: Props) {
                   >
                     <Icon className='size-4 shrink-0 text-primary sm:size-5' aria-hidden='true' />
                     <span className='min-w-0'>
-                      {title}
+                      {title}{isFaq && faq.items.length > 0 && ' · ' + faq.items.length}
                       <span className={'mt-0.5 flex items-center gap-1 text-xs font-normal '+
                         (status==='Sincronizzato' ? 'text-green-800' : modified || status.includes('revisionare') ?
                           'text-amber-900' : sending || keys.length ? 'text-blue-800' : 'text-muted-foreground')}>
@@ -582,6 +590,13 @@ export default function MarcoProductWorkspace(p: Props) {
                   )}
                 </div>
                 <div id={'group-' + i} hidden={!open} className='space-y-4 px-3 pb-5 sm:px-5'>
+                  {isFaq && faq.issue && <p className="rounded-md bg-amber-50 p-3 text-amber-950" role="status">
+                    {faq.issue} Il testo originale resta nella bozza.
+                  </p>}
+                  {isFaq && faq.items.length > 0 && <details className="rounded-lg border bg-background">
+                    <summary className="cursor-pointer p-4 font-medium">Anteprima delle FAQ della bozza · {faq.items.length}</summary>
+                    <ProductFaq items={faq.items} />
+                  </details>}
                   {targets.length > 1 && p.canAi && (
                     <div className='space-y-2'>
                       <p tabIndex={-1} id={'pick-' + i} className='text-sm'>
@@ -640,8 +655,10 @@ export default function MarcoProductWorkspace(p: Props) {
                           Testo della bozza
                           <Textarea
                             aria-label={label}
-                            rows={k === 'Descrizione lunga e dettagliata' ? 7 : 2}
-                            value={draftValue(doc, k)}
+                            rows={k === faqHeading || k === 'Descrizione lunga e dettagliata' ? 7 : 2}
+                            value={k === faqHeading && faq.items.length && !draftValue(doc, k).trimStart().startsWith('[')
+                              ? draftValue(doc, k).replace(/\\r\\n|\\n/g, '\n')
+                              : draftValue(doc, k)}
                             maxLength={isSeoField(k) ? seoFields[k].max : 8000}
                             onChange={(e) => change(editDraft(doc, k, e.target.value))}
                           />
@@ -731,6 +748,12 @@ export default function MarcoProductWorkspace(p: Props) {
             )}
         </div>
         {c.prepared}
+        {(faq.issue || faqPending) && !busy && (
+          <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">
+            <strong>FAQ escluse dall’invio. </strong>
+            {faq.issue || 'Confronta le FAQ della bozza con il catalogo e Shopify prima di procedere.'}
+          </p>
+        )}
         <ProductReview savedOnly openRequest={request} productId={c.productId}
           title={c.title} live={c.live} items={items} onDone={() => {}} onRefresh={c.refresh}
           blocked={changed || c.editing || unresolved || !c.canSync || (!!busy && busy !== 'sync')}
