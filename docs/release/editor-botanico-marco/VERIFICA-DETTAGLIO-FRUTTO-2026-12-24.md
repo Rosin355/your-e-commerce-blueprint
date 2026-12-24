@@ -20,3 +20,23 @@ Fra le 30 bozze riconducibili a Marco nel controllo, un altro campo frutto compi
 In `src/adminv2/lib/marcoCatalog.ts` il capitolo entra in `descriptionHtml` attraverso la descrizione. Non fa parte dell’elenco per `attributi_prodotto`. L’eventuale riga esplicita di raccolta alimenta il calendario. In `src/components/storefront/plantLayout.ts` la funzione `part` distingue foglia, fiore, fioritura e cura. I capitoli rimanenti dopo il primo paragrafo confluiscono in `more`, racchiuso in un elemento richiudibile da `PlantDetails.tsx`.
 
 Per le schede nuove ed esistenti si propone di mostrare **Dettagli del frutto** con titolo e avvio del testo visibili sotto i dettagli del fiore. Consentire di espandere i testi lunghi mantenendo paragrafi e formattazione. Evitare la duplicazione nella descrizione. Conservare nel testo originale i blocchi non riconosciuti. Nessun segnaposto per campi assenti e nessuna modifica al calendario. Verificare anche la resa su mobile e il caso di titoli interni ripetuti.
+
+## Proposta grafica per il Ciliegio Giorgia
+
+Due mockup statici, desktop e mobile, consegnati per valutazione. Nessuna modifica applicativa. La foto è già nella galleria del prodotto. È stata scelta manualmente per il mockup e viene ritagliata senza deformazioni. Non si presume che la prima foto del catalogo rappresenti sempre il frutto.
+
+- Su desktop il blocco segue foglia e fiore, prima di «Come prendersene cura». La foto è a sinistra e i dati a destra.
+- Su mobile il blocco segue il fiore, prima delle specifiche tecniche. Il titolo precede la foto. Peso medio, colore, sapore e utilizzi sono disposti su due colonne.
+- La sintesi è un esempio ricavato dal testo esistente. «Leggi tutti i dettagli del frutto» deve dare accesso al testo integrale di Marco. In assenza di dati strutturati mostrare il testo disponibile senza dedurre valori. Prevedere anche il caso senza foto. Preservare il calendario e i contenuti originali.
+
+## Navigazione e collezioni del 24 dicembre 2026
+
+Il [Ciliegio Giorgia](https://onlinegarden.it/products/prunus-avium-giorgia-ciliegio) (SKU `OG_991255-01`) è attivo. La categoria tassonomica Shopify termina con «Alberi da frutto». La collezione omonima è manuale e l'appartenenza va controllata separatamente.
+
+| Collezione | Verifica |
+| --- | --- |
+| [Piante da frutto](https://onlinegarden.it/collections/piante-da-frutto) | Giorgia presente in Shopify e prima scheda sul sito senza filtri. 138 prodotti in Admin e 137 indicati sul sito al momento della verifica. Causa dello scarto non accertata. |
+| [Alberi da frutto](https://onlinegarden.it/collections/alberi-da-frutto) | Collegamento distinto nel menu. Un solo prodotto, Ficus Benjamina, sia in Shopify sia sul sito. Giorgia assente. |
+| [Piccoli frutti](https://onlinegarden.it/collections/piccoli-frutti) | Un solo prodotto in Shopify, Myrtillocactus. Verifica limitata all'Admin Shopify. |
+
+Proposta da approvare separatamente. Aggiungere lo stesso prodotto anche a «Alberi da frutto» mantenendo «Piante da frutto». Rivedere gli abbinamenti delle due sottocollezioni prima di eventuali rimozioni. Nessuna scrittura sul catalogo, nessun Publish.
