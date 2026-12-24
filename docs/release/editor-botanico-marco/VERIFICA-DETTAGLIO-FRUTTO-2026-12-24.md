@@ -1,8 +1,21 @@
 # Dettagli del frutto · 24 dicembre 2026
 
-## Anteprima della versione semplice · 24 dicembre 2026
+## Rilascio in produzione · 24 dicembre 2026
 
-**Solo anteprima Lovable, in attesa di approvazione.** La versione semplice è stata scelta per il componente comune delle schede prodotto. Per il [Ciliegio Giorgia in anteprima](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/products/prunus-avium-giorgia-ciliegio#descrizione-estesa) scorrere sotto «Dettagli del fiore» e aprire «Leggi tutto» nella riga del frutto. Il primo paragrafo resta visibile. Gli altri tre contengono colore e forma, sapore e utilizzi. Nessun campo da ricompilare o sincronizzare.
+**Pubblicato e verificato sul [Ciliegio Giorgia](https://onlinegarden.it/products/prunus-avium-giorgia-ciliegio).** Il Publish Lovable `3c0b5f12-9761-545c-b077-d4cb05659d46` è stato richiesto sulla revisione approvata [`631b9b8`](https://github.com/Rosin355/your-e-commerce-blueprint/commit/631b9b8731920e2e4bd38b0c4897b2bdf6759cb4). La conferma è avvenuta direttamente sul dominio pubblico.
+
+| Verifica | Esito |
+| --- | --- |
+| Desktop Chrome 1630 × 968 | Foglia, fiore e frutto nell’ordine previsto. Apertura e chiusura riuscite. Nessun paragrafo duplicato anche con la descrizione estesa aperta. |
+| Chrome in modalità mobile 390 × 844 | Stesso testo. «Leggi tutto» e «Mostra meno» funzionanti. Nessuna eccedenza orizzontale anche con il blocco espanso. |
+| Testi di Marco | Quattro paragrafi presenti una volta ciascuno su entrambi i formati. Confronto esatto con gli 832 caratteri ripristinando nel confronto il prefisso trasferito nel titolo e la minuscola iniziale. |
+| Elementi adiacenti | Specifiche tecniche, calendario, tre domande frequenti e azioni di acquisto presenti. Apertura e chiusura della risposta sulle caratteristiche dei frutti verificate in modalità mobile. Nessun acquisto. |
+
+La modifica interessa il componente comune. Il controllo pubblico è stato eseguito sul Ciliegio e non su ogni articolo del catalogo. Nessuna operazione di scrittura su Shopify, collezioni o dati editoriali. Per il ritiro ripristinare il codice precedente con il revert di `631b9b8` e pubblicare di nuovo dopo verifica in anteprima.
+
+## Anteprima approvata · 24 dicembre 2026
+
+La versione semplice è stata scelta per il componente comune delle schede prodotto. Per il [Ciliegio Giorgia in anteprima](https://id-preview--95cad199-55fd-4870-9d5c-a2653edf88f5.lovable.app/products/prunus-avium-giorgia-ciliegio#descrizione-estesa) scorrere sotto «Dettagli del fiore» e aprire «Leggi tutto» nella riga del frutto. Il primo paragrafo resta visibile. Gli altri tre contengono colore e forma, sapore e utilizzi. Nessun campo da ricompilare o sincronizzare.
 
 Il componente usa il testo riconoscibile degli attributi e dei capitoli semplici dell’Editor. Il titolo interno identico viene omesso in visualizzazione. Testi diversi vengono mantenuti. I blocchi ricchi o non riconosciuti restano nella descrizione. I campi vuoti o con il solo segnaposto non generano una riga. Nessuna modifica ai dati o al calendario. Le collezioni sono escluse.
 
