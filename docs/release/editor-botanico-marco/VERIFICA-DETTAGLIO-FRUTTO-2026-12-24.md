@@ -21,7 +21,15 @@ In `src/adminv2/lib/marcoCatalog.ts` il capitolo entra in `descriptionHtml` attr
 
 Per le schede nuove ed esistenti si propone di mostrare **Dettagli del frutto** con titolo e avvio del testo visibili sotto i dettagli del fiore. Consentire di espandere i testi lunghi mantenendo paragrafi e formattazione. Evitare la duplicazione nella descrizione. Conservare nel testo originale i blocchi non riconosciuti. Nessun segnaposto per campi assenti e nessuna modifica al calendario. Verificare anche la resa su mobile e il caso di titoli interni ripetuti.
 
-## Proposta grafica per il Ciliegio Giorgia
+## Proposta aggiornata per il Ciliegio Giorgia · versione semplice
+
+La proposta da valutare è una terza riga sotto «Tipologia foglia» e «Dettagli del fiore». Stesso stile, icona del frutto, titolo «Dettagli del frutto» e testo libero già presente in «Frutto (se presente)». Nessuna foto necessaria, nessun campo aggiuntivo per Marco, nessuna estrazione di peso, colore, sapore o utilizzi. Non serve rigenerare le schede.
+
+Mostrare integralmente un testo breve. Per un testo lungo mostrare l’inizio e rendere disponibile il resto con «Leggi tutto». Evitare di ripetere il titolo all'inizio del testo quando coincide esattamente. Conservare il contenuto originale in archivio. Omettere il blocco se vuoto. Se il capitolo non è riconoscibile con certezza, lasciare il testo nella posizione attuale.
+
+Nei mockup desktop e mobile il primo paragrafo del Ciliegio è visibile e gli altri tre si leggono all’apertura. Riscontro sul prototipo locale. Nessuna modifica al sito, al catalogo o all’Admin.
+
+## Prima proposta grafica · superata
 
 Due mockup statici, desktop e mobile, consegnati per valutazione. Nessuna modifica applicativa. La foto è già nella galleria del prodotto. È stata scelta manualmente per il mockup e viene ritagliata senza deformazioni. Non si presume che la prima foto del catalogo rappresenti sempre il frutto.
 
