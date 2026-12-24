@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Bug, ChevronDown, Droplets, Fence, Flower2, Globe2, Info, Leaf, Minus, Network, Plus,
+import { Bug, Cherry, ChevronDown, Droplets, Fence, Flower2, Globe2, Info, Leaf, Minus, Network, Plus,
   Ruler, Scissors, ShieldCheck, Sprout, Tags, Thermometer, type LucideIcon } from 'lucide-react';
 import { detailPhoto, type DetailSubject } from '../../lib/botanicalPhotos';
-import { detailParts, fieldName, plantLayout, type Spec } from './plantLayout';
+import { detailParts, fruitParts, fieldName, plantLayout, type Spec } from './plantLayout';
 import type { BotanicalInfo } from './pdpMetafields';
 import type { ShopifyProduct } from '@/lib/shopify';
 
@@ -57,8 +57,10 @@ function Units({text}: {text: string}) {
     i % 2 ? <span key={i} className="plant-unit">{part}</span> : part)}</>;
 }
 
-function FullText({value, label}: {value: string; label: string}) {
-  const [lead, rest] = detailParts(value);
+function FullText({value, label, split = detailParts}: {
+  value: string; label: string; split?: (value: string) => readonly [string, string];
+}) {
+  const [lead, rest] = split(value);
   return <><Units text={lead}/>{rest && <details className="plant-expand">
     <summary className="plant-toggle"><span>{label}</span><span>Mostra meno</span><ChevronDown size={16} aria-hidden/></summary>
     <div><Units text={rest}/></div>
@@ -73,7 +75,7 @@ export function PlantDetails({html, paragraphs, botanical, attributes, images}: 
     plantLayout(html, attributes, botanical.cultivationDifficulty),
     [html,attributes,botanical.cultivationDifficulty]);
   const hasPhoto = detailPhoto(images, "leaf") || detailPhoto(images, "flower");
-  const hasText = !!(hasPhoto || intro || paragraphs.length || details.leaf.length || details.flower.length || details.bloom.length);
+  const hasText = !!(hasPhoto || intro || paragraphs.length || details.leaf.length || details.flower.length || details.bloom.length || details.fruit.length);
   const left = hasText || botanical.commonName || botanical.botanicalName;
   return <>
     {(left || specs.length > 0) && <div className={'plant-grid' + (left && specs.length ? ' plant-pair' : '')}>
@@ -104,6 +106,13 @@ export function PlantDetails({html, paragraphs, botanical, attributes, images}: 
             </div>
           </div>;
         })}
+        {details.fruit.length > 0 && <div className="plant-detail" data-subject="fruit">
+          <span aria-hidden="true" className="plant-symbol"><Cherry size={28} strokeWidth={1.5}/></span>
+          <div>
+            <h3>Dettagli del frutto</h3>
+            <div className="plant-copy"><FullText value={details.fruit.join('\n\n')} label="Leggi tutto" split={fruitParts}/></div>
+          </div>
+        </div>}
       </section>}
       {specs.length > 0 && <section className="plant-spec" aria-labelledby="titolo-specifiche">
         <h2 id="titolo-specifiche">Specifiche tecniche</h2>

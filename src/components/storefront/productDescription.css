@@ -74,6 +74,7 @@
   display:grid; place-items:center; background:#eaf0e3; color:var(--plant-green);
 }
 .plant-detail[data-subject="flower"] .plant-symbol { background:#f6e8e4; color:#91473b; }
+.plant-detail[data-subject="fruit"] .plant-symbol { background:#f6e5e6; color:#973748; }
 .plant-spec { border-radius:1.5rem; background:#eaf0e3; color:#1e2d21; padding:clamp(1.1rem,2.3vw,1.85rem); }
 .pdp-specs > div {
   display:grid; grid-template-columns:minmax(0, .94fr) minmax(0, 1.06fr);
