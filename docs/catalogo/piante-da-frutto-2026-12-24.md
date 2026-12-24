@@ -20,3 +20,11 @@ Per scegliere una destinazione commerciale, leggere insieme nome botanico, varie
 - **Sviluppo** · Conservare gli indirizzi in [configurazione](../../src/config/categories.ts). Per ogni aggiornamento verificare [ricerca e navigazione](../../src/lib/storefrontDiscovery.ts), filtri e paginazione.
 - **Catalogo** · Controllare che la stessa varietà sia raggiungibile dai percorsi approvati e che le altre destinazioni pertinenti rimangano disponibili.
 - **Revisione** · Annotare separatamente data, proposta, decisione e verifica sul sito. Mantenere i dettagli operativi e i dati gestionali nei documenti privati.
+
+## Verifica della navigazione pubblica del 24 dicembre 2026
+
+La struttura rimane quella esistente. Per questa revisione cambiano solo le appartenenze dei prodotti nelle due sottocategorie. Nomi, indirizzi, menu e filtri rimangono invariati.
+
+- Il Ciliegio Giorgia è raggiungibile da Alberi da frutto e dalla raccolta principale.
+- Il mirtillo Top Hat è raggiungibile da Piccoli frutti e dalla raccolta principale.
+- Il controllo comprende anche le schede disponibili tramite «Carica altri prodotti». Per le verifiche successive confrontare i collegamenti univoci delle schede con l’elenco approvato.
