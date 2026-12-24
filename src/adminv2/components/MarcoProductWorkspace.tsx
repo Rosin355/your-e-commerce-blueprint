@@ -64,6 +64,7 @@ export interface WorkspaceCatalog {
   sources: { key: string; label: string; text: string; origin: string; recommended?: boolean }[];
   commercial: ReactNode;
   gallery?: ReactNode;
+  categories?: ReactNode;
   transfer: (revision: number) => ReactNode;
   prepared: ReactNode;
   productId: string;
@@ -470,6 +471,7 @@ export default function MarcoProductWorkspace(p: Props) {
         {c.fields.filter(f => f.key === 'difficolta_di_coltivazione').map(c.renderField)}
         <PlantColorSection catalog={c} form={p.colors}/>
         {c.gallery}
+        {c.categories}
         <SourceWarningReview
           warnings={p.warnings}
           resolutions={doc.sourceWarningResolutions ?? []}

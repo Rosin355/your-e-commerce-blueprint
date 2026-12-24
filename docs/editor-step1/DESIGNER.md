@@ -1,3 +1,13 @@
+## Riquadro Categorie nella scheda · 24 dicembre 2026
+
+Un solo componente, usato nella scheda botanica, nella scheda prodotto semplice e dentro «Operazioni su Shopify» della gestione avanzata (dove perde cornice e passa a titolo di terzo livello). Nella stessa pagina non compare mai due volte.
+
+- **Struttura**: titolo «Categorie» con il comando testuale «Aggiorna da Shopify», una riga di spiegazione, «Categorie attuali» come etichette secondarie, ricerca (solo oltre sei voci), elenco a due colonne da tablet in su e una su telefono, riepilogo su fondo secondario, comandi.
+- **Comandi**: «Conferma categorie» usa la variante blu già riservata agli invii a Shopify ed è spenta finché non c'è una differenza; «Annulla modifiche» è secondaria. La conferma finale è una finestra di dialogo con il riepilogo e i comandi «Conferma e invia» / «Torna alla scelta».
+- **Stati**: lettura in corso, errore di lettura con «Riprova», conflitto con «Ricarica le categorie attuali», invio in corso, esito verificato, account che può solo consultare (caselle spente e nota).
+- **Accessibilità**: regione con nome, gruppo di caselle con legenda, etichette cliccabili alte almeno 44 px, ricerca con etichetta visibile, errori annunciati come avvisi e progressi come stato; nessuna informazione affidata al solo colore.
+- **Token**: solo colori, bordi e raggi semantici esistenti; nessun nuovo stile.
+
 ## Bozze del team in sola lettura · 17 dicembre 2026
 
 - «Bozze del team» sta sotto l'archivio in `/admin/bozze-editoriali`, solo per il ruolo Admin. Ogni riga mostra autore, data, stato, revisione e se dalla bozza è nato un prodotto. Unica azione: «Consulta».

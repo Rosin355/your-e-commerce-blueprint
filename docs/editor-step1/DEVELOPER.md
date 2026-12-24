@@ -1,5 +1,16 @@
 # Step 1 — editor prodotti: implementazione e limiti
 
+## Categorie editoriali: flusso dedicato · 24 dicembre 2026
+
+- `supabase/functions/_shared/admin-catalog-categories.ts` possiede lettura (`get_catalog_collections`), snapshot di approvazione e scrittura (`set_catalog_collections`). `admin-catalog-commerce.ts` instrada soltanto, dopo `requireCatalog(auth, 'categories')`, e riesporta `editorialCollections` per `list_editorial_collections` e per la creazione bozza.
+- La lettura del prodotto chiede solo `id`, `updatedAt`, SKU delle varianti e collezioni, con paginazione fino a 20 pagine. Non chiede prezzi, inventario, media, pubblicazione né profili di spedizione: non riusare `readCatalogSnapshot` per le categorie.
+- Tutto il flusso usa `CATEGORY_API_VERSION` (`2026-01`): elenco ammesso con `ruleSet`, `collectionAddProducts`, `collectionRemoveProducts` con job, rilettura. È il contratto precedente al modello a sorgenti introdotto da Shopify nella versione 2026-07; nelle versioni successive `ruleSet` e queste mutazioni sono deprecate. La migrazione al nuovo modello è un intervento separato e va fatta in blocco per lettura e scrittura.
+- Elenco ammesso: collezioni manuali (`ruleSet` nullo) con handle in `CANONICAL_HANDLES`, escluse le due logistiche. Solo queste possono essere aggiunte o rimosse; ogni altra associazione resta nel valore atteso della rilettura.
+- Controlli invariati in scrittura: grant `categories` e `sync` tramite `demandCommand`, approvazione server per azione, flag `PRODUCT_ADMIN_CATEGORIES_ENABLED`, scritture e sync abilitati, `expectedUpdatedAt`, prodotto padre, identità SKU/varianti, journal delle approvazioni.
+- Errori: un errore del provider prima di qualsiasi scrittura diventa `CATALOG_UNAVAILABLE` con `details.kind` (`ACCESS_DENIED`, `GRAPHQL_ERROR`, `API_VERSION`, `PROVIDER_UNAVAILABLE`, `MAPPING_CONFLICT`) e messaggio «Nessuna modifica»; dopo la prima mutazione diventa `RECONCILE` e non dichiara mai che nulla è cambiato. Nessun retry automatico.
+- Frontend: `src/adminv2/components/EditorialCategories.tsx` (unico riquadro) e `src/adminv2/lib/editorialCategories.ts` (logica pura). Il client invia solo ID presenti nell'elenco ricevuto e passa da `prepare_catalog_approval` come ogni comando di catalogo.
+- Test: `deno test --allow-env --allow-read --allow-net=none --no-check scripts/tests/admin-catalog-categories.test.ts` e `node --import tsx --test scripts/tests/editorial-categories.test.ts`.
+
 ## V3 · Contratto e mapping
 
 La domanda editoriale usa lo stesso endpoint, la stessa prenotazione per operatore e la stessa validazione dei fatti. La risposta V3 espone il prompt versionato. La destinazione di una revisione deve coincidere con la sezione o il campo autorizzato. Per SEO e tag la richiesta mirata usa le chiavi ammesse dalla riserva batch. Le conferme botaniche si applicano esclusivamente ai valori strutturati presentati nella revisione finale. La chiave idempotente della bozza attraversa verifica e salvataggio. [Matrice dei campi, provenienza e controlli](../release/ai-editor-v3/README.md)

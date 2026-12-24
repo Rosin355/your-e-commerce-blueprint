@@ -1,5 +1,23 @@
 # Marco · Come preparare una scheda botanica
 
+## Categorie nella scheda · 24 dicembre 2026
+
+Le categorie del prodotto si gestiscono ora direttamente nella scheda, nel riquadro **Categorie**, senza aprire la gestione avanzata. Sarà visibile dopo la pubblicazione del sito Admin.
+
+1. **Categorie attuali** mostra le collezioni editoriali già assegnate su Shopify. Se il prodotto ha altre associazioni (per esempio logistiche o automatiche) il riquadro ne indica solo il numero: non si possono modificare da qui e restano sempre invariate.
+2. Usa **Cerca una categoria** per filtrare l'elenco, poi spunta o togli la spunta. Le caselle partono già compilate con lo stato attuale.
+3. **Modifiche da confermare** riepiloga cosa verrà aggiunto e cosa rimosso. **Annulla modifiche** riporta tutto allo stato letto da Shopify.
+4. **Conferma categorie** apre un riepilogo: solo premendo **Conferma e invia** le categorie arrivano a Shopify. È una conferma separata: salvare i testi non tocca le categorie e viceversa.
+5. Dopo l'invio il riquadro rilegge Shopify e mostra **Categorie aggiornate e rilette da Shopify**.
+
+Se compare un errore:
+
+- **Non è stato possibile leggere le categorie… Nessuna modifica è stata eseguita**: premi **Riprova**.
+- **Il prodotto è cambiato su Shopify durante la scelta**: premi **Ricarica le categorie attuali** e ripeti la selezione.
+- **Associazioni da riconciliare**: non ripetere subito l'invio. Ricarica le categorie, controlla lo stato mostrato e segnala il caso se non corrisponde a quanto volevi.
+
+Un prodotto in bozza può restare senza categoria; per pubblicarlo ne serve almeno una.
+
 ## Cosa arriva davvero a Shopify · 17 dicembre 2026
 
 La scheda botanica è il tuo quaderno privato. Creare la bozza Shopify non la copia per intero.

@@ -2,6 +2,8 @@ import { lifecycleWrites, lifecycleAllowed, lifecyclePlan, lifecycleDigest, exec
 import { assetActions, assetWrites, requireAsset, readAssetState, assetPlan, assetView, applyAsset } from './admin-catalog-assets.ts';
 import { HIDDEN_STOREFRONT_PRODUCT_IDS } from './storefront-excluded-products.ts';
 import { verifyCatalogIdentity } from './admin-catalog-identity.ts';
+import { categorySnapshot, editorialCollections, handleCategories } from './admin-catalog-categories.ts';
+export { editorialCollections };
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 import type { AuthContext } from "./admin-v2-types.ts";
 import {
@@ -132,65 +134,6 @@ export async function mappedCatalogProduct(
   }
   return remote;
 }
-export async function editorialCollections() {
-  const items: {
-    id: string;
-    handle: string;
-    title: string;
-    ruleSet: unknown;
-  }[] = [];
-  let after: string | null = null;
-  for (let n = 0; n < 20; n++) {
-    const data: {
-      collections: {
-        nodes: {
-          id: string;
-          handle: string;
-          title: string;
-          ruleSet: unknown;
-        }[];
-        pageInfo: { hasNextPage: boolean; endCursor: string | null };
-      };
-    } = await shopifyAdminGraphQLAtVersion<
-      {
-        collections: {
-          nodes: {
-            id: string;
-            handle: string;
-            title: string;
-            ruleSet: unknown;
-          }[];
-          pageInfo: { hasNextPage: boolean; endCursor: string | null };
-        };
-      }
-    >(
-      "2026-01",
-      "query EditorialCollections($after:String){collections(first:50,after:$after){nodes{id handle title ruleSet{appliedDisjunctively}} pageInfo{hasNextPage endCursor}}}",
-      { after },
-    );
-    for (const c of data.collections.nodes) {
-      if (
-        c.id !== A && c.id !== B &&
-        (CANONICAL_HANDLES as readonly string[]).includes(c.handle) &&
-        c.ruleSet === null
-      ) items.push(c);
-    }
-    if (!data.collections.pageInfo.hasNextPage) {
-      demand(
-        new Set(items.map((c) => c.handle)).size === items.length,
-        "Handle collezione non univoco.",
-      );
-      return items.map(({ id, handle, title }) => ({ id, handle, title }));
-    }
-    const next: string | null = data.collections.pageInfo.endCursor;
-    demand(next && next !== after, "Paginazione collezioni non valida.");
-    after = next;
-  }
-  throw new OperationalError(
-    "CATALOG_UNAVAILABLE",
-    "Collezioni oltre il limite verificato.",
-  );
-}
 export function priceProposal(
   product: CatalogProduct,
   p: Record<string, unknown>,
@@ -241,6 +184,8 @@ export async function commerceSnapshot(
     return plan;
   }
   if (assetWrites.includes(String(p.action))) requireAsset(auth,p.action);
+  // Categories use their own lean snapshot: no prices, inventory or shipping profiles.
+  if (p.action === "set_catalog_collections") return await categorySnapshot(db, p);
   const product = await mappedCatalogProduct(db, p);
   demand(
     p.expectedUpdatedAt === product.updatedAt,
@@ -264,12 +209,6 @@ export async function commerceSnapshot(
         price: v.price,
         compareAtPrice: v.compareAtPrice,
       })),
-    };
-  }
-  if (p.action === "set_catalog_collections") {
-    return {
-      updatedAt: product.updatedAt,
-      collections: product.collections.nodes,
     };
   }
   if (p.action === "publish_catalog_product") {
@@ -555,6 +494,9 @@ export async function handleCatalogCommerce(
   if (action === "list_editorial_collections") {
     return { ok: true, collections: await editorialCollections() };
   }
+  if (action === "get_catalog_collections" || action === "set_catalog_collections") {
+    return await handleCategories(db, auth, p);
+  }
   const product = await mappedCatalogProduct(db, p);
   if (action === "get_catalog_prices") {
     return {
@@ -567,14 +509,6 @@ export async function handleCatalogCommerce(
         price: v.price,
         compareAtPrice: v.compareAtPrice,
       })),
-    };
-  }
-  if (action === "get_catalog_collections") {
-    return {
-      ok: true,
-      updatedAt: product.updatedAt,
-      selected: product.collections.nodes.map((c) => c.id),
-      collections: await editorialCollections(),
     };
   }
   if (action === "preview_catalog_publication") {
@@ -635,66 +569,6 @@ export async function handleCatalogCommerce(
       ok: true,
       result: { state: "VERIFIED", updatedAt: after.updatedAt },
     };
-  }
-  if (action === "set_catalog_collections") {
-    demand(Deno.env.get('PRODUCT_ADMIN_CATEGORIES_ENABLED') === 'true','Assegnazioni editoriali temporaneamente disabilitate.');
-    const eligible = await editorialCollections();
-    demand(
-      Array.isArray(p.collectionIds) &&
-        new Set(p.collectionIds).size === p.collectionIds.length &&
-        p.collectionIds.every((id) => eligible.some((c) => c.id === id)),
-      "Selezione editoriale non verificata.",
-    );
-    const ids = p.collectionIds as string[],
-      before = product.collections.nodes.map((c) => c.id),
-      allowed = eligible.map((c) => c.id);
-    const add = ids.filter((id) => !before.includes(id)),
-      remove = before.filter((id) => allowed.includes(id) && !ids.includes(id));
-    for (const id of add) {
-      const r = await gql<{ collectionAddProducts: { userErrors: unknown[] } }>(
-        "mutation DeliveryAssign($id:ID!,$products:[ID!]!){collectionAddProducts(id:$id,productIds:$products){userErrors{message}}}",
-        { id, products: [product.id] },
-      );
-      demand(
-        !r.collectionAddProducts.userErrors.length,
-        "Associazione rifiutata.",
-      );
-    }
-    for (const id of remove) {
-      const r = await gql<
-        {
-          collectionRemoveProducts: {
-            job: { id: string; done: boolean } | null;
-            userErrors: unknown[];
-          };
-        }
-      >(
-        "mutation DeliveryUnassign($id:ID!,$products:[ID!]!){collectionRemoveProducts(id:$id,productIds:$products){job{id done} userErrors{message}}}",
-        { id, products: [product.id] },
-      );
-      demand(
-        !r.collectionRemoveProducts.userErrors.length &&
-          r.collectionRemoveProducts.job,
-        "Rimozione in verifica: non ripetere.",
-      );
-      let done = r.collectionRemoveProducts.job.done;
-      for (let attempt = 0; !done && attempt < 8; attempt++) {
-        await new Promise((resolve) => setTimeout(resolve, 400));
-        const checked = await gql<{ job: { done: boolean } | null }>(
-          "query DeliveryCollectionJob($id:ID!){job(id:$id){done}}",
-          { id: r.collectionRemoveProducts.job.id },
-        );
-        done = checked.job?.done === true;
-      }
-      demand(done, "Rimozione in verifica: non ripetere.");
-    }
-    const after = (await mappedCatalogProduct(db, p)).collections.nodes.map(
-        (c) => c.id,
-      ).sort(),
-      expected = [...before.filter((id) => !remove.includes(id)), ...add]
-        .sort();
-    demand(same(after, expected), "Associazioni da riconciliare.");
-    return { ok: true, result: { state: "VERIFIED" } };
   }
   if (action === "publish_catalog_product") {
     await publicationChecks(product, p.logistics);

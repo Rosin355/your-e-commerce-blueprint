@@ -16,6 +16,7 @@ import ProductReview from '../components/ProductReview';
 import ProductLifecycle from '../components/ProductLifecycle';
 import ProductAssetEditor from '../components/ProductAssetEditor';
 import CatalogActions from '../components/CatalogActions';
+import EditorialCategories from '../components/EditorialCategories';
 import ProductOperations from '../components/ProductOperations';
 import { ADMIN_READ_ONLY_RELEASE, readOnlyField, READ_ONLY_RELEASE_NOTICE } from '../lib/readOnlyRelease';
 // F6 — Scheda prodotto in sola lettura, organizzata per sezioni.
@@ -193,7 +194,7 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
     : null;
   const operations = <>
       {ADMIN_READ_ONLY_RELEASE ? <p>{siteState(shopifyLive)}</p> : <ProductOperations key={product.productId+':'+user?.id} productId={product.productId} sku={product.sku} live={shopifyLive} creation={params.get('creazione')} />}
-      {!ADMIN_READ_ONLY_RELEASE && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' && <CatalogActions key={product.productId} productId={product.productId} technical={technical} showPublication={shopifyLive.publicationStatus==='DRAFT' || (shopifyLive.publicationStatus==='ACTIVE' && shopifyLive.siteVisible===false)} context={context} />}
+      {!ADMIN_READ_ONLY_RELEASE && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' && <CatalogActions key={product.productId} productId={product.productId} categoriesInSheet={Boolean(simple)} technical={technical} showPublication={shopifyLive.publicationStatus==='DRAFT' || (shopifyLive.publicationStatus==='ACTIVE' && shopifyLive.siteVisible===false)} context={context} />}
       {!ADMIN_READ_ONLY_RELEASE && context?.ordinaryCatalog && context.canSync && context.lifecycleActions && <ProductLifecycle key={product.productId} productId={product.productId} allowed={canManageAssets?context.lifecycleActions:[]} status={shopifyLive.publicationStatus} visible={shopifyLive.siteVisible} />}
       {canManageAssets && <>
         {galleryEditor}
@@ -255,6 +256,8 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         gallery: galleryEditor ?? (canManageAssets && context?.canManageGallery === false
           ? <p className="text-sm text-muted-foreground">Foto di foglia e fiore · questo account non è abilitato alla modifica della galleria.</p>
           : null),
+        categories: shopifyLive.mapped && shopifyLive.identityVerified
+          ? <EditorialCategories key={id+'-categories'} productId={id} context={context}/> : null,
         commercial:<p>SKU {product.sku} · Prezzo {shopifyLive.price ?? 'non disponibile'} · {siteState(shopifyLive)}</p>,
         transfer:revision=><MarcoCatalogTransfer workspace key={revision} id={id} productId={id} revision={revision}
           definitionFor={k=>available.find(f=>f.key===k)}
@@ -330,6 +333,8 @@ function ProductEditor({ productId }: {productId: string | undefined}) {
         allFields.some(f=>f.syncState==='PENDING_SYNC') ? 'Modifiche da sincronizzare' :
         shopifyLive.syncStatus==='synced' && shopifyLive.identityVerified ? 'Sincronizzato e verificato' :
         shopifyLive.syncStatus==='error' ? 'Errore da risolvere' : 'Modifiche salvate nell’Admin'}</p>}
+      {simple && shopifyLive.mapped && shopifyLive.identityVerified && product.entityType !== 'variation' &&
+        <EditorialCategories key={product.productId+'-categories'} productId={product.productId} context={context}/>}
       {!ADMIN_READ_ONLY_RELEASE && context?.canUseAi && aiSuggestions.isLoading && <p role="status">Recupero delle proposte salvate…</p>}
       {context?.canUseAi && aiSuggestions.isError && <AiErrorNotice>Lettura delle proposte non riuscita. Puoi modificare la bozza manualmente.{' '}
         <button className="underline" onClick={() => void aiSuggestions.refetch()}>Rileggi le proposte salvate</button>
