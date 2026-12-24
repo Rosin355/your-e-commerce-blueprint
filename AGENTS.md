@@ -25,3 +25,5 @@
 - Lifecycle preview omits shipping profiles from its preliminary snapshot, while mutations retain them; a read-only channel check must not require unrelated shipping access.
 
 - Cross-author access to private botanical drafts lives in a separate Admin-role, select-only module with a closed request shape; the editor workspace owner checks stay untouched so oversight can never become a write or impersonation path.
+
+- Editorial category reads and writes run through one dedicated module on a single pinned Shopify API version and never load price, inventory or shipping data; category access must not depend on unrelated provider scopes.
